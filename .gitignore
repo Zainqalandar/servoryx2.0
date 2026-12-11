@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+
+# Environment files and local secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.mobileprovision
+*.provisionprofile
+
+# Build output and test coverage
+dist/
+build/
+coverage/
+android/.gradle/
+android/app/build/
+ios/build/
+ios/Pods/
+DerivedData/
+
+# Local tooling caches and temporary files
+.expo/
+.next/
+.cache/
+.metro-health-check*
+*.tsbuildinfo
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local configuration
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
