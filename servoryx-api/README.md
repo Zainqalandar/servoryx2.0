@@ -1,8 +1,9 @@
-# Servoryx local API
+# Servoryx API
 
-Existing Express/Mongoose TypeScript starter. Use **Node 26.15.0 / npm 11.21.3**
-for this workspace; see the [P01 setup runbook](../documentation/implementation/06-local-setup.md)
-for tool versions, native requirements, networking and current limitations.
+Existing Express 5 / Mongoose TypeScript project. Use **Node 26.15.0 / npm 11.21.3**.
+See the [local setup runbook](../documentation/implementation/06-local-setup.md)
+for tooling/networking and the [API foundation guide](../documentation/implementation/08-api-foundation.md)
+for configuration, DTOs, error codes, pagination, logging and shutdown.
 
 From this directory:
 
@@ -11,40 +12,54 @@ MONGOMS_DISABLE_POSTINSTALL=1 SCARF_ANALYTICS=false npm ci --no-audit --no-fund
 if [ ! -f .env ]; then cp .env.example .env; fi
 npm run setup:check-db
 npm run typecheck
+npm run test:types
+npm test
+npm run openapi:validate
 npm run build
-npm run dev
+npm start
 ```
 
-The install variables skip an optional test MongoDB binary download and Scarf
-analytics. Future MongoMemoryServer tests still need their own isolated binary;
-they must never use `servoryx_local`.
+`npm run dev` uses the existing tsx watcher. Installation variables skip the optional
+MongoMemoryServer binary download and Scarf analytics; tests are not disabled.
+P03's Node/Supertest tests use injected dependency states and ephemeral HTTP ports,
+never the local development database. P04 will add isolated replica-set DB tests.
+Both `seed:*` scripts still reference absent files; **neither seed is usable**.
 
-The example connects to `mongodb://127.0.0.1:27017/servoryx_local` and listens on
-port 3000. Preserve an existing `.env`. `npm run setup:check-db` reads server
-metadata and existing `items` count/index names without printing document values
-or writing data. `npm start` runs `dist/server.js` after `npm run build`;
-`npm run dev` uses the existing tsx watcher.
+Preserve an existing `.env`. Defaults: `0.0.0.0:3000`, local MongoDB on 27017,
+64 KiB JSON, 120 API requests/IP/minute, no trusted proxies or browser origins.
+Use exact `CORS_ORIGINS` for browser access; native clients normally send no Origin.
+The app factory imports without dotenv, database connections or listeners.
+`server.ts` validates configuration, connects/checks the DB, then starts HTTP.
 
-| Route | Purpose |
+| Route | Actual contract |
 | --- | --- |
-| `GET /api/test` | Starter HTTP smoke endpoint |
-| `/api-docs/` | Interactive Swagger UI |
-| `GET /api-docs.json` | OpenAPI contract |
+| `GET /api/test` | Preserved `{success:true,message:"Servoryx local API is working."}` |
+| `GET /api/v1/health` | Liveness 200 with versioned success envelope; independent of DB |
+| `GET /api/v1/ready` | 200 only with writable transaction-capable DB; otherwise typed 503 |
+| `/api-docs/` | Swagger UI, existing URL preserved |
+| `GET /api-docs.json` | Validated OpenAPI 3.0.3 document |
 
-Open `http://127.0.0.1:3000/api/test` on the host. The API binds to `0.0.0.0`.
-Android emulator clients use `http://10.0.2.2:3000`; USB devices can use
-`adb reverse tcp:3000 tcp:3000` and `http://127.0.0.1:3000`. Wi-Fi devices need
-the host's reachable LAN address. Metro 8081 is a separate port. See the runbook
-for full platform/debug-networking instructions.
+Examples (host):
 
-Reuse a reachable local MongoDB first. Compose declares `mongo:8`, localhost port
-27017 and the existing named volume. With Docker access and no conflicting
-listener, `docker compose up -d mongo` starts it. P01 reached MongoDB **9.0.8
-standalone**, but Docker socket access was denied; container/image ownership is
-unverified. Do not replace that server or reset data. Replica-set setup is P04.
+```bash
+curl -i http://127.0.0.1:3000/api/v1/health
+curl -i http://127.0.0.1:3000/api/v1/ready
+curl -i http://127.0.0.1:3000/api/v1/not-a-route
+```
 
-`npm test` currently exits 0 with **zero tests**. `npm run test:types` fails
-because `tsconfig.test.json` is absent. Both `seed:*` scripts reference absent
-files; no seed is usable. P03/P04 and the relevant feature phases will implement
-that infrastructure. These commands do not prove test coverage or working auth
-and dashboard features.
+Every handled response has `X-Request-ID`. New JSON contracts use `meta.requestId`
+and an ISO UTC timestamp. Legacy smoke and raw documentation keep their shapes.
+The [Postman collection](postman/servoryx-foundation.postman_collection.json)
+contains only existing operational/smoke/docs requests and a 404 example, no auth
+or fictitious domain endpoints. A standalone DB's readiness 503 is expected.
+
+Android emulator: `http://10.0.2.2:3000`; USB device after
+`adb reverse tcp:3000 tcp:3000`: `http://127.0.0.1:3000`; Wi-Fi: reachable host LAN
+address. Metro 8081 is separate. CORS does not configure native device networking.
+
+The current local server is MongoDB **9.0.8 standalone**, with 3 existing `items`.
+It supports smoke/health/docs but **not readiness or transaction workflows**.
+P04 owns replica-set setup. Compose declares `mongo:8`; Docker socket permission
+was denied, so container ownership is unverified. Reuse reachable MongoDB and
+preserve data/volume; do not replace it to make readiness green.
+`setup:check-db` only reads metadata/count/index names and never prints data or URI.

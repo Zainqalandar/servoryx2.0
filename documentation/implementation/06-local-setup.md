@@ -66,8 +66,10 @@ already reachable, reuse it. On a machine with Docker access and no conflicting
 listener, `docker compose up -d mongo` uses the existing named volume. Never run
 `docker compose down -v`, drop collections or recreate the volume for setup.
 
-Standalone MongoDB supports this starter; transactional workflows need P04's
-replica-set work. Test databases must be separate and disposable.
+Standalone MongoDB supports smoke/health/docs; P03 readiness intentionally returns
+503 `TRANSACTIONS_REQUIRED`. Transaction workflows need P04's replica-set work.
+Test databases must be separate and disposable. See [API configuration/contracts](08-api-foundation.md)
+for current JSON, CORS, proxy, logging and shutdown settings.
 
 ## Android native toolchain
 
@@ -245,6 +247,9 @@ and real release signing belong to P23.
 | Mobile | `npm test -- --runInBand` | One existing starter render test |
 | Mobile | `./node_modules/.bin/react-native info` | Diagnostic observations, not build verification |
 
-The API `tests/` directory has no files and the `postman/` directory is absent in
-this checkout. Keep the future scripts until their owning phases implement real
-behavior. P01 adds no product features, fake seeds or empty passing tests.
+At the P01 baseline, API tests and Postman files were absent. P03 now repairs the
+test/types configuration, adds 25 meaningful Node/Supertest checks and a current
+foundation Postman collection; `npm run openapi:validate` validates the contract.
+See [P03 guide](08-api-foundation.md) and [progress](PROGRESS.md). The table above
+is historical P01 evidence. Seed targets remain absent until their owning phases;
+no fake seed or empty passing test was added.

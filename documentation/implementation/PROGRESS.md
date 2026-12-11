@@ -1,6 +1,6 @@
 # Servoryx — implementation progress
 
-Last updated: **11 December 2026**. Current state: **P02 source implemented; native verification outstanding**. P02 is **IMPLEMENTED_AWAITING_VERIFICATION** and P01 remains **IN_PROGRESS** because required native tooling/builds are missing. Next requested prompt: **P03** from [step-by-step prompts](05-step-by-step-prompts.md); it has not been started.
+Last updated: **11 December 2026**. Current state: **P03 COMPLETE — API foundation and contracts verified**. P01 remains **IN_PROGRESS** and P02 **IMPLEMENTED_AWAITING_VERIFICATION** for their recorded Android/iOS requirements. Next requested prompt: **P04** from [step-by-step prompts](05-step-by-step-prompts.md); it has not been started.
 
 ## Planning completed
 
@@ -20,7 +20,7 @@ Statuses: `PENDING`, `IN_PROGRESS`, `IMPLEMENTED_AWAITING_VERIFICATION`, `COMPLE
 | Planning | Review, rules, full plan and sequential prompts | COMPLETE | This pack; docs/link checks recorded below |
 | P01      | Existing project/development foundation         | IN_PROGRESS | Lock installs/source checks done; adb installed; remaining Android tooling/build and Mac/iOS resolution pending |
 | P02      | Design system and mobile navigation shells      | IMPLEMENTED_AWAITING_VERIFICATION | Theme, gallery, controls, typed shells; 17 JS checks and platform JS bundles pass; native build/device checks pending |
-| P03      | API foundation and contracts                    | PENDING  |                                            |
+| P03      | API foundation and contracts                    | COMPLETE | Validated config, HTTP/error/DTO boundaries, health/readiness and shutdown; 25 tests, build/types and OpenAPI pass; local standalone readiness correctly 503 |
 | P04      | Replica set, schemas/indexes and DB tests       | PENDING  |                                            |
 | P05      | Auth and mobile secure sessions                 | PENDING  |                                            |
 | P06      | Public/restricted media                         | PENDING  |                                            |
@@ -247,6 +247,71 @@ screenshots and visual review are unrun, with no fabricated evidence.
 Next requested prompt: **P03 — API foundation and contracts**. Do not automatically
 start it. Auth/session-gated production navigation and API state integration remain
 P05; Customer/Company native audience packaging remains P23.
+
+## P03 — 11 December 2026
+
+### Outcomes and changed areas
+
+- Initial working tree/index were clean. Preserved the index and unrelated/mobile files; no staging, commit, reset, scaffold replacement, database mutation or volume/container change. Existing ignored `.env` was never edited or printed.
+- Added pure validated configuration, safe configuration failures and documented `.env.example` defaults. Only `server.ts` loads dotenv/registers process handlers. `createApp` import does not connect, listen, load env, log or register handlers; tests verify that boundary.
+- Added UUID request correlation, JSON Pino/Pino HTTP logs with credential redaction and metadata-only serializers. Raw URL/path/query, headers, bodies, private content and exception message/stack/cause are excluded. Response completion logs retain the actual public error classification/severity; partial-response failures close the connection without Express fallback error disclosure.
+- Configured strict bounded JSON, URL/header/time limits, exact browser origin allowlist, explicit proxy IP/CIDR trust (universal /0 rejected), Helmet and per-process/IP API rate limits with standard headers. Native/no-Origin requests remain supported; browser CORS is not authorization or device routing. Upload/auth-specific policies stay in their owning phases.
+- Replaced the disconnected-database heuristic with typed cause-based errors: validation/cast 400, duplicate-key 409, actual Mongo connectivity/operation timeout 503, unknown exceptions 500, and stable 404/413/414/415/429 responses. Unknown routes and unrelated errors no longer become database 503s.
+- Established `/api/v1/health` and `/api/v1/ready`, success/error DTOs, UTC millisecond timestamps, bounded decimal-string money and versioned cursor pagination helpers. No fake domain/list/auth endpoints were added. Existing `/api/test` response and `/api-docs`/`/api-docs.json` endpoints remain available.
+- Readiness probes actual writable/session/topology capabilities; the current standalone intentionally returns 503 `NOT_READY` / `TRANSACTIONS_REQUIRED`. Startup validates configuration and writable DB before listening; graceful SIGINT/SIGTERM drains HTTP before disconnect, bounds stalled HTTP/DB shutdown and reports timeout/fatal exit 1.
+- Repaired Node test types and added meaningful Node/Supertest tests, a separate test tsconfig and `openapi:validate`. Expanded OpenAPI to 5 current paths and shared error/money/page/date schemas, added a current 5-request Postman collection and [API foundation guide](08-api-foundation.md). Updated API/root/setup/dependency documentation. Mobile has no API consumer yet; P05 must consume these contracts.
+
+### Dependencies and conventions
+
+- Installed exact **pino 10.4.0** and **pino-http 11.0.0**, after official documentation/npm engine/dependency checks. Pino HTTP uses Pino ^10; the tree resolves one shared Pino. Transitive thread-stream 4.2.1 needs Node ≥20, satisfied by **26.15.0** / npm **11.21.3**. Existing Zod, Express middleware, Node/Supertest and Swagger Parser were reused.
+- Lock comparison: **255 preexisting non-root package nodes retain their versions**, 15 nodes added, no removals or broad upgrades. Manifest/lock dependency and engine metadata agree; full npm tree has no problems.
+- Money's documented initial allowlist is PKR/USD/GBP/EUR/AED/SAR, exactly two fraction digits, at most 12 integer digits, zero allowed; no float conversion or currency conversion. Other precisions/currencies require an explicit contract update. Decimal128 persistence remains P04.
+- Pagination defaults to 20, rejects limits outside 1–100, repeated/unknown inputs and malformed/noncanonical cursors. Future repositories must reapply tenant/visibility/filter predicates with `createdAt DESC, _id DESC` and limit+1 lookahead. Codec tests do not claim an implemented tenant-safe repository.
+
+### Commands and actual results
+
+From `servoryx-api` unless marked root:
+
+| Command/check | Actual result |
+| --- | --- |
+| `node --version`, `npm --version`; npm metadata and official middleware/logging docs | 26.15.0 / 11.21.3; compatible selected dependencies, no peer/engine bypass. References are linked in the foundation guide. |
+| `npm install --save-exact pino@10.4.0 pino-http@11.0.0 --no-audit --no-fund` | PASS, 15 packages added. Existing install-script policy warnings for Scarf/esbuild/MongoMemoryServer remain; no blanket approval or policy bypass added. |
+| `MONGOMS_DISABLE_POSTINSTALL=1 SCARF_ANALYTICS=false npm ci --no-audit --no-fund` | PASS, clean lockfile reinstall, 244 installed packages in 8s. Optional MongoDB test binary remains deferred; P03 tests do not need it. |
+| `npm run typecheck`, `npm run test:types`, `npm run build` | PASS. Node types explicit; test config checks source, tests and validation script without emitting them into dist. |
+| `npm test` | PASS, **25 tests / 25 passes / 0 failures / 0 skipped** in 4 test files. Covers configuration failures/redaction, UTC/money/paging bounds, capability detection, preserved routes, DTO/request IDs, body/query limits, actual error causes and log severity/redaction, CORS/proxy/IP limits, import boundary, startup sequencing, HTTP drain and hung/failed disconnect deadlines. No development DB connections in tests. |
+| `npm run openapi:validate` | PASS, **OpenAPI 3.0.3 / 5 documented paths**. Node contract test also validates the document and compares current operational examples with actual Supertest responses. |
+| `npm ls --depth=0`, `npm ls --all --json`; Python lock/manifest/index comparison | PASS; full tree exit 0 / no problems; all preexisting lock versions and captured index preserved. Mobile, Compose and existing read-only DB diagnostic unchanged. |
+| `npm run setup:check-db` before/after runtime work and clean install | PASS: MongoDB **9.0.8 standalone**, writable, **3 items**, only `_id_` index. Metadata only; no documents/URI printed and no writes. |
+| Compiled runtime smoke: `node /tmp/servoryx-p03-runtime-smoke.cjs` (spawned `node dist/server.js` on ephemeral host-only ports) | PASS: health/smoke/Swagger/OpenAPI 200; real standalone readiness **503 TRANSACTIONS_REQUIRED**; both SIGTERM and SIGINT exit 0 with completed shutdown and closed temporary listeners. Existing port 3000 process not stopped. |
+| Same compiled harness: invalid PORT with dummy credentials; unreachable isolated URI on 127.0.0.1:1 | Expected exit **1** before listening; structured configuration/startup failures contain no URI/credential/error detail. No connection to or write on a test database. |
+| Existing mobile Prettier executable with `--single-quote --trailing-comma all --arrow-parens avoid` on changed API source/tests/validation script/test config | PASS; reused available formatter without adding API dependencies. |
+| Root Python Markdown/local-link/fence checks, Postman JSON parsing, `git diff --check` | PASS; 13 Markdown files / 52 local links in the final check, balanced fences; 5 current Postman GET requests parsed. Postman GUI/runner itself was not executed. |
+
+Initial test compilation exposed strict optional-header/example types, which were
+fixed. An initial import assertion incorrectly included standard-output pipes in
+network socket detection; it now checks TCP resources, process listeners, env and
+output. Final checks above pass; no failing/zero-test result is presented as
+coverage. Temporary compiled smoke processes exited and were not left running.
+
+### Limitations and next prompt
+
+P03 is **COMPLETE** for the requested foundation. Real replica-set commit/rollback,
+isolated MongoMemoryReplSet tests, schemas and index constraints are **unimplemented
+P04 work**, not verified by capability fixtures. The existing local standalone
+must remain readiness 503 until a safe transaction-capable DB is configured;
+Docker socket access/data ownership constraints from P01 remain unresolved.
+No cleanup, migration, provider integration or auth/product behavior was added.
+
+Both seed scripts still target missing files and were **not run**. Postman content
+is provided/JSON-checked, with no Postman runner claim. Android/iOS source/device
+verification gaps remain under P01/P02; no native check was run or claimed in this
+API-only phase. No external credentials or Mac access is needed for the P03
+checks completed here.
+
+Next requested prompt: **P04 — replica set, schemas, indexes and DB tests**.
+Do not start it automatically. Preserve the existing items collection/local volume;
+resolve transaction-capable development/test infrastructure safely before atomic
+product workflows.
 
 ## Update format for every implementation phase
 

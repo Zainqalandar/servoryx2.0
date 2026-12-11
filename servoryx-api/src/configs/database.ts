@@ -1,11 +1,54 @@
 import mongoose from 'mongoose';
+export { localMongoUri } from './environment';
 
-const localMongoUri = 'mongodb://127.0.0.1:27017/servoryx_local';
-
-export async function connectDatabase(): Promise<void> {
-  const mongoUri = process.env.MONGODB_URI ?? localMongoUri;
-  await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 5000 });
-  console.log(`MongoDB connected (${mongoose.connection.name})`);
+export interface DatabaseStatus {
+  connected: boolean;
+  transactions: boolean;
 }
-
-export { localMongoUri };
+export interface Database {
+  connect(): Promise<void>;
+  status(): Promise<DatabaseStatus>;
+  disconnect(): Promise<void>;
+}
+export function databaseStatusFromHello(
+  hello: Record<string, unknown>,
+): DatabaseStatus {
+  const connected = hello.isWritablePrimary === true;
+  return {
+    connected,
+    transactions:
+      connected &&
+      typeof hello.logicalSessionTimeoutMinutes === 'number' &&
+      typeof hello.maxWireVersion === 'number' &&
+      hello.maxWireVersion >= 8 &&
+      (typeof hello.setName === 'string' || hello.msg === 'isdbgrid'),
+  };
+}
+/** No connection or environment access at import; no indexes/collections created in P03. */
+export function createDatabase(uri: string): Database {
+  return {
+    async connect() {
+      await mongoose.connect(uri, {
+        serverSelectionTimeoutMS: 5000,
+        socketTimeoutMS: 5000,
+        autoIndex: false,
+        autoCreate: false,
+      });
+    },
+    async status() {
+      if (mongoose.connection.readyState !== 1 || !mongoose.connection.db)
+        return { connected: false, transactions: false };
+      try {
+        const hello = await mongoose.connection.db
+          .admin()
+          .command({ hello: 1 }, { timeoutMS: 2000 });
+        return databaseStatusFromHello(hello);
+      } catch {
+        return { connected: false, transactions: false };
+      }
+    },
+    async disconnect() {
+      await mongoose.disconnect();
+    },
+  };
+}

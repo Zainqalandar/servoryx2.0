@@ -91,11 +91,19 @@ No UI kit, utility-CSS framework, full chat framework, heavy chart library or se
 
 For RN 0.89, Reanimated's current [compatibility table](https://docs.swmansion.com/react-native-reanimated/docs/guides/compatibility/) lists compatible 4.8/4.9 lines; exact patch and Worklets pairing still require phase-time verification. Do not copy an older Reanimated 3 or Babel plugin recipe. [React Navigation setup](https://reactnavigation.org/docs/getting-started/) covers required native dependencies. Selected icon API comes from [Lucide's React Native guide](https://lucide.dev/guide/react-native).
 
+## P03 installed API additions
+
+Exact **pino 10.4.0 / pino-http 11.0.0** are installed in the API. pino-http
+uses Pino ^10; npm resolves one shared Pino. Transitive thread-stream 4.2.1
+requires Node ≥20, satisfied by Node 26.15.0. No existing lockfile package
+versions changed. Structured serializers omit private request/error content;
+configuration, limits and verification are in the [API foundation guide](08-api-foundation.md).
+Existing Zod, Helmet, CORS, rate-limit, Node/Supertest and Swagger Parser were reused.
+
 ## Planned additions — API and delivery tools
 
 | Package / tool                             | Purpose                                                   | Phase                                               |
 | ------------------------------------------ | --------------------------------------------------------- | --------------------------------------------------- |
-| `pino`, `pino-http`                        | Request IDs, structured redacted logs                     | P03                                                 |
 | `cloudinary`                               | Public/restricted media provider SDK                      | P06                                                 |
 | `socket.io`                                | Authorized live update gateway                            | P16                                                 |
 | `firebase-admin`                           | Server push integration                                   | P17                                                 |
@@ -121,7 +129,7 @@ API proposed keys, added when their phase is implemented:
 
 | Phase | Configuration names / rule                                                                                                 |
 | ----- | -------------------------------------------------------------------------------------------------------------------------- |
-| P03   | `NODE_ENV`, `PORT`, `MONGODB_URI`, explicit CORS origins, log level and request/upload bounds                              |
+| P03   | `NODE_ENV`, `HOST`, `PORT`, `MONGODB_URI`, `CORS_ORIGINS`, `TRUST_PROXY`, log level, JSON/rate/shutdown bounds; upload limits P06                              |
 | P05   | Access JWT secret/issuer/audience/TTL, opaque refresh-session TTL; server-side only                                        |
 | P06   | Cloudinary cloud name/API key/secret and restricted-delivery configuration; never put secret in mobile                     |
 | P17   | Firebase Admin credentials path/secret reference and push feature configuration; keep service-account material out of repo |
@@ -145,12 +153,13 @@ For development HTTP use narrow debug-only platform exceptions where required. P
 
 | Check                   | Current/planned command                                  | State                                                                  |
 | ----------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------- |
-| API types               | `npm run typecheck` from API directory                   | PASS in P01                                                            |
-| Mobile types            | `npm run typecheck` from mobile directory                | PASS in P01                                                            |
-| API build               | `npm run build`                                          | PASS in P01                                                            |
-| API tests               | `npm test`                                               | P01: exit 0, **zero tests**; harness belongs to P03/P04                  |
-| API test types          | `npm run test:types`                                     | Target config absent; create/fix in test-infrastructure phase          |
-| Mobile lint/tests       | `npm run lint`, `npm test -- --runInBand`                | PASS in P01; one starter render test                                   |
+| API types               | `npm run typecheck` from API directory                   | PASS in P03                                                            |
+| Mobile types            | `npm run typecheck` from mobile directory                | PASS in P02                                                            |
+| API build               | `npm run build`                                          | PASS in P03                                                            |
+| API tests               | `npm test`                                               | P03: PASS, **25 meaningful Node/Supertest tests**; isolated DB tests P04                  |
+| API OpenAPI            | `npm run openapi:validate`                               | P03: PASS, OpenAPI 3.0.3 / 5 paths                                   |
+| API test types          | `npm run test:types`                                     | P03: PASS, `tsconfig.test.json` includes source/tests/validation script          |
+| Mobile lint/tests       | `npm run lint`, `npm test -- --runInBand`                | P02: PASS, 17 interaction/source tests; native evidence pending                                   |
 | Android development     | `npm run android`                                        | Requires verified JDK/SDK/device                                       |
 | iOS development         | `npm run ios`                                            | Requires Mac/Xcode and resolved native dependencies                    |
 | Audience release builds | Dedicated Customer/Company npm/native scripts            | Add and document real script names in P23                              |

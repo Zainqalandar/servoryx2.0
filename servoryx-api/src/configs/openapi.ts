@@ -1,40 +1,376 @@
+const ref = (name: string) => ({ $ref: `#/components/schemas/${name}` });
+const json = (schema: object, example?: object) => ({
+  'application/json': { schema, ...(example ? { example } : {}) },
+});
+const requestIdHeader = {
+  description:
+    'Validated client UUID or server-generated UUID; also present in meta.',
+  schema: { type: 'string', format: 'uuid' },
+};
+const metaExample = {
+  requestId: '4efcbeb9-8e2a-4f32-b7b8-e5ce2130123d',
+  timestamp: '2026-12-11T10:00:00.000Z',
+};
+const errors = Object.fromEntries(
+  [400, 403, 404, 413, 414, 415, 429, 500, 503].map(status => [
+    String(status),
+    { $ref: `#/components/responses/Error${status}` },
+  ]),
+);
+const response = (description: string, schema: object, example: object) => ({
+  description,
+  headers: { 'X-Request-ID': requestIdHeader },
+  content: json(schema, example),
+});
+
 export const openApiDocument = {
   openapi: '3.0.3',
   info: {
     title: 'Servoryx API',
     version: '1.0.0',
-    description: 'Local development API for Servoryx.',
+    description:
+      'P03 foundation. New application routes use /api/v1. Success: {success,data,meta}; errors: {success:false,error,meta}. Dates are UTC ISO 8601 with milliseconds. No authentication/domain endpoints exist yet. Native clients may omit Origin; browsers need an exact configured origin. JSON only, 64 KiB default, no compressed bodies. See the API foundation guide for bounded pagination, money, proxy and shutdown conventions.',
   },
   servers: [{ url: '/', description: 'Current server' }],
-  tags: [{ name: 'Test', description: 'API status check' }],
+  tags: [
+    { name: 'Operations' },
+    { name: 'Test', description: 'Preserved legacy smoke contract' },
+    { name: 'Documentation' },
+  ],
   paths: {
     '/api/test': {
       get: {
         tags: ['Test'],
-        summary: 'Check that the API is running',
+        summary: 'Legacy HTTP smoke (independent of database)',
         operationId: 'testApi',
         responses: {
-          '200': {
-            description: 'The API is running.',
-            content: {
-              'application/json': {
-                schema: { $ref: '#/components/schemas/TestResponse' },
-                example: { success: true, message: 'Servoryx local API is working.' },
+          ...errors,
+          '200': response(
+            'The API is running. Legacy DTO is preserved.',
+            ref('TestResponse'),
+            { success: true, message: 'Servoryx local API is working.' },
+          ),
+        },
+      },
+    },
+    '/api/v1/health': {
+      get: {
+        tags: ['Operations'],
+        summary: 'Liveness; does not depend on the database',
+        operationId: 'getHealth',
+        description:
+          'Unknown query/body fields fail validation. HEAD is supported by Express. Excluded from the application rate budget.',
+        parameters: [{ $ref: '#/components/parameters/RequestId' }],
+        responses: {
+          ...errors,
+          '200': response(
+            'Process is alive, including while draining.',
+            ref('HealthResponse'),
+            { success: true, data: { status: 'alive' }, meta: metaExample },
+          ),
+        },
+      },
+    },
+    '/api/v1/ready': {
+      get: {
+        tags: ['Operations'],
+        summary:
+          'Readiness: writable DB, sessions and transaction-capable topology',
+        operationId: 'getReadiness',
+        description:
+          '503 NOT_READY identifies DATABASE_UNAVAILABLE or TRANSACTIONS_REQUIRED in error.details. A connected standalone server is not ready. Draining yields 503 SHUTTING_DOWN. This capability probe is not a transaction/rollback test; P04 provides that evidence. Excluded from application rate budget.',
+        parameters: [{ $ref: '#/components/parameters/RequestId' }],
+        responses: {
+          ...errors,
+          '200': response(
+            'Required database capabilities detected.',
+            ref('ReadinessResponse'),
+            {
+              success: true,
+              data: {
+                status: 'ready',
+                checks: { database: 'up', transactions: 'supported' },
               },
+              meta: metaExample,
             },
+          ),
+        },
+      },
+    },
+    '/api-docs.json': {
+      get: {
+        tags: ['Documentation'],
+        summary: 'OpenAPI document',
+        operationId: 'getOpenApi',
+        responses: {
+          ...errors,
+          '200': {
+            description: 'OpenAPI 3.0.3 document (no success envelope).',
+            content: json({
+              type: 'object',
+              required: ['openapi', 'info', 'paths'],
+            }),
+          },
+        },
+      },
+    },
+    '/api-docs/': {
+      get: {
+        tags: ['Documentation'],
+        summary: 'Swagger UI',
+        operationId: 'getSwaggerUi',
+        responses: {
+          ...errors,
+          '200': {
+            description:
+              'Swagger UI HTML; CSP relaxation is confined to this UI.',
+            content: { 'text/html': { schema: { type: 'string' } } },
           },
         },
       },
     },
   },
   components: {
+    parameters: {
+      RequestId: {
+        name: 'X-Request-ID',
+        in: 'header',
+        required: false,
+        description:
+          'UUID; invalid or duplicate values are replaced. Correlation only, never an idempotency or authorization key.',
+        schema: { type: 'string', format: 'uuid' },
+      },
+      Limit: {
+        name: 'limit',
+        in: 'query',
+        required: false,
+        description:
+          'Canonical positive decimal integer; reject invalid/out-of-range values rather than silently clamp.',
+        schema: { type: 'integer', minimum: 1, maximum: 100, default: 20 },
+      },
+      Cursor: {
+        name: 'cursor',
+        in: 'query',
+        required: false,
+        description:
+          'Opaque base64url v1 position. Use unchanged with the same filters; never grants access. Sort createdAt DESC, _id DESC. No list endpoints exist in P03.',
+        schema: { type: 'string', maxLength: 256, pattern: '^[A-Za-z0-9_-]+$' },
+      },
+    },
+    responses: Object.fromEntries(
+      Object.entries({
+        400: 'Invalid request/JSON, aborted body or validation error.',
+        403: 'Origin denied (future authorization also uses 403).',
+        404: 'Route or resource not found.',
+        409: 'Unique constraint conflict.',
+        413: 'Body exceeds configured limit.',
+        414: 'URL exceeds 4096 bytes.',
+        415: 'Body media type, encoding or charset unsupported.',
+        429: 'Per-process/IP application budget exhausted; Retry-After is in seconds.',
+        500: 'Unexpected internal error; no implementation details disclosed.',
+        503: 'Database unavailable, readiness failed or server draining; Retry-After: 5.',
+      }).map(([status, description]) => [
+        `Error${status}`,
+        {
+          description,
+          headers: {
+            'X-Request-ID': requestIdHeader,
+            ...(['429', '503'].includes(status)
+              ? {
+                  'Retry-After': {
+                    schema: { type: 'integer', minimum: 1 },
+                    description: 'Seconds before retry.',
+                  },
+                }
+              : {}),
+          },
+          content: json(ref('ErrorResponse')),
+        },
+      ]),
+    ),
     schemas: {
+      UtcDate: {
+        type: 'string',
+        format: 'date-time',
+        pattern: '^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$',
+        example: metaExample.timestamp,
+      },
+      ResponseMeta: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['requestId', 'timestamp'],
+        properties: {
+          requestId: { type: 'string', format: 'uuid' },
+          timestamp: ref('UtcDate'),
+        },
+      },
+      SuccessResponse: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['success', 'data', 'meta'],
+        properties: {
+          success: { type: 'boolean', enum: [true] },
+          data: { type: 'object' },
+          meta: ref('ResponseMeta'),
+        },
+      },
+      HealthResponse: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['success', 'data', 'meta'],
+        properties: {
+          success: { type: 'boolean', enum: [true] },
+          meta: ref('ResponseMeta'),
+          data: {
+            type: 'object',
+            additionalProperties: false,
+            required: ['status'],
+            properties: { status: { type: 'string', enum: ['alive'] } },
+          },
+        },
+      },
+      ReadinessResponse: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['success', 'data', 'meta'],
+        properties: {
+          success: { type: 'boolean', enum: [true] },
+          meta: ref('ResponseMeta'),
+          data: {
+            type: 'object',
+            additionalProperties: false,
+            required: ['status', 'checks'],
+            properties: {
+              status: { type: 'string', enum: ['ready'] },
+              checks: {
+                type: 'object',
+                additionalProperties: false,
+                required: ['database', 'transactions'],
+                properties: {
+                  database: { type: 'string', enum: ['up'] },
+                  transactions: { type: 'string', enum: ['supported'] },
+                },
+              },
+            },
+          },
+        },
+      },
+      ErrorResponse: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['success', 'error', 'meta'],
+        properties: {
+          success: { type: 'boolean', enum: [false] },
+          meta: ref('ResponseMeta'),
+          error: {
+            type: 'object',
+            additionalProperties: false,
+            required: ['code', 'message'],
+            properties: {
+              code: {
+                type: 'string',
+                enum: [
+                  'VALIDATION_ERROR',
+                  'INVALID_JSON',
+                  'PAYLOAD_TOO_LARGE',
+                  'UNSUPPORTED_MEDIA_TYPE',
+                  'REQUEST_ABORTED',
+                  'URI_TOO_LONG',
+                  'CORS_ORIGIN_DENIED',
+                  'NOT_FOUND',
+                  'CONFLICT',
+                  'UNAUTHENTICATED',
+                  'FORBIDDEN',
+                  'RATE_LIMITED',
+                  'DATABASE_UNAVAILABLE',
+                  'NOT_READY',
+                  'SHUTTING_DOWN',
+                  'INTERNAL_ERROR',
+                ],
+              },
+              message: { type: 'string' },
+              details: {
+                type: 'array',
+                maxItems: 20,
+                items: {
+                  type: 'object',
+                  additionalProperties: false,
+                  required: ['path', 'code'],
+                  properties: {
+                    path: { type: 'string' },
+                    code: { type: 'string' },
+                  },
+                },
+              },
+            },
+          },
+        },
+        example: {
+          success: false,
+          error: {
+            code: 'NOT_READY',
+            message: 'Required database capabilities are unavailable.',
+            details: [{ path: 'transactions', code: 'TRANSACTIONS_REQUIRED' }],
+          },
+          meta: metaExample,
+        },
+      },
+      Money: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['amount', 'currencyCode'],
+        properties: {
+          amount: {
+            type: 'string',
+            pattern: '^(0|[1-9]\\d{0,11})\\.\\d{2}$',
+            example: '1200.00',
+            description:
+              'Nonnegative canonical decimal, max 12 integer digits, exactly 2 fraction digits; never a JSON number.',
+          },
+          currencyCode: {
+            type: 'string',
+            enum: ['PKR', 'USD', 'GBP', 'EUR', 'AED', 'SAR'],
+          },
+        },
+      },
+      Page: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['limit', 'hasMore', 'nextCursor'],
+        properties: {
+          limit: { type: 'integer', minimum: 1, maximum: 100 },
+          hasMore: { type: 'boolean' },
+          nextCursor: {
+            type: 'string',
+            nullable: true,
+            maxLength: 256,
+            pattern: '^[A-Za-z0-9_-]+$',
+          },
+        },
+      },
+      CursorPage: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['items', 'page'],
+        properties: {
+          items: {
+            type: 'array',
+            maxItems: 100,
+            items: {
+              type: 'object',
+              description: 'Replace with the endpoint-specific public DTO.',
+            },
+          },
+          page: ref('Page'),
+        },
+      },
       TestResponse: {
         type: 'object',
+        additionalProperties: false,
         required: ['success', 'message'],
         properties: {
-          success: { type: 'boolean', example: true },
-          message: { type: 'string', example: 'Servoryx local API is working.' },
+          success: { type: 'boolean', enum: [true] },
+          message: { type: 'string', enum: ['Servoryx local API is working.'] },
         },
       },
     },

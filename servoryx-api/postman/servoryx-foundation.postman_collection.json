@@ -1,0 +1,163 @@
+{
+  "info": {
+    "name": "Servoryx P03 foundation",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Foundation only; no auth, seeds or domain fixtures. Standalone development MongoDB intentionally yields 503 readiness. Start the API before running. No credentials stored."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Liveness",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "health"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Request has correlation ID\", () => pm.expect(pm.response.headers.get(\"X-Request-ID\")).to.match(/^[0-9a-f-]{36}$/i));",
+              "pm.test(\"HTTP contract\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().data.status).to.eql(\"alive\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Readiness",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/ready",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "ready"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Request has correlation ID\", () => pm.expect(pm.response.headers.get(\"X-Request-ID\")).to.match(/^[0-9a-f-]{36}$/i));",
+              "pm.test(\"HTTP contract\", () => { pm.expect([200, 503]).to.include(pm.response.code); const body = pm.response.json(); if (pm.response.code === 200) { pm.expect(body.data.status).to.eql(\"ready\"); } else { pm.expect([\"NOT_READY\", \"SHUTTING_DOWN\", \"DATABASE_UNAVAILABLE\"]).to.include(body.error.code); } });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Legacy smoke",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/test",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "test"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Request has correlation ID\", () => pm.expect(pm.response.headers.get(\"X-Request-ID\")).to.match(/^[0-9a-f-]{36}$/i));",
+              "pm.test(\"HTTP contract\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.eql({ success: true, message: \"Servoryx local API is working.\" }); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "OpenAPI",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api-docs.json",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api-docs.json"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Request has correlation ID\", () => pm.expect(pm.response.headers.get(\"X-Request-ID\")).to.match(/^[0-9a-f-]{36}$/i));",
+              "pm.test(\"HTTP contract\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().openapi).to.eql(\"3.0.3\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unknown route",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/not-a-route",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "not-a-route"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Request has correlation ID\", () => pm.expect(pm.response.headers.get(\"X-Request-ID\")).to.match(/^[0-9a-f-]{36}$/i));",
+              "pm.test(\"HTTP contract\", () => { pm.response.to.have.status(404); pm.expect(pm.response.json().error.code).to.eql(\"NOT_FOUND\"); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -12,7 +12,8 @@
     "test": "tsx --test tests/*.test.ts",
     "test:types": "tsc -p tsconfig.test.json --noEmit",
     "seed:auth": "tsx src/scripts/seed-auth-demo.ts",
-    "seed:dashboard": "tsx src/scripts/seed-dashboard-demo.ts"
+    "seed:dashboard": "tsx src/scripts/seed-dashboard-demo.ts",
+    "openapi:validate": "tsx scripts/validate-openapi.ts"
   },
   "author": "Mr Syed Zain Qalandar",
   "license": "ISC",
@@ -28,6 +29,8 @@
     "mongoose": "^9.11.4",
     "multer": "^2.5.0",
     "pdfkit": "^0.20.2",
+    "pino": "10.4.0",
+    "pino-http": "11.0.0",
     "swagger-ui-express": "^5.0.1",
     "zod": "^4.6.7"
   },
