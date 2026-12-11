@@ -2,7 +2,7 @@
 
 ## Installation policy
 
-Planning phase mein koi package install/update nahi hua. Jab aap selected implementation prompt dein ge, AI us phase ki required npm dependencies, native configuration, lockfiles aur checks khud handle karega. User ko manually package-by-package installation list execute karwana default workflow nahi hai.
+Planning phase mein koi package install/update nahi hua. P01 mein existing lockfiles se dono projects install aur baseline-check kiye gaye; runtime aur exact commands [local setup runbook](06-local-setup.md) aur [progress](PROGRESS.md) mein hain. Future selected phases ki required npm dependencies, native configuration, lockfiles aur checks AI handle karega.
 
 Use npm in the relevant project; preserve separate API/mobile lockfiles. Existing reproducible installs use `npm ci` only when needed. New dependencies use a compatible selected version with `--save-exact`, and dev tools also use `--save-dev`. Before installation inspect official setup instructions, `peerDependencies`, `engines`, New Architecture support, Android/iOS minimums and native integration requirements. Install only packages needed by the selected phase.
 
@@ -79,12 +79,12 @@ Node `crypto` covers random tokens, hashes and request IDs. Existing Node test r
 
 ## P01 toolchain checklist
 
-1. Inspect working tree, npm lockfiles, Node engine ranges and installed versions. Current shell reports Node 26.15.0/npm 11.21.3; choose and document one supported runtime after verifying both projects, not merely the API's older minimum.
+1. Selected shared runtime: Node **26.15.0** (`.nvmrc`) / npm **11.21.3** (`packageManager` in both manifests). Locked RN requires `^22.13.0 || ^24.3.0 || >=26.0.0`; mobile manifest/lock root now match. Existing API minimum alone does not select the workspace runtime.
 2. Check JDK, Android Studio, SDK/platform/build tools, NDK, emulator and `adb` in PATH and standard installation locations. Install/configure compatible missing tools when available to the agent; record host access restrictions.
 3. Match the existing Gradle wrapper/Android plugin/RN project values first: checked-in minSdk 24, compile/target 37, Build Tools 37.0.0, NDK 28.2.13676358, Kotlin 2.3.21. Determine actual JDK and SDK requirements from these versions and versioned official docs. Do not downgrade to a generic tutorial's values.
 4. Validate emulator/device networking and Metro connection. Android emulator host API usually uses `10.0.2.2`; physical device uses configured LAN address or an explicit `adb reverse` setup. An API bound to `0.0.0.0` is already present, but reachability must be checked.
-5. Inspect Xcode project/dependency manager state on an available Mac. The repository has a Podfile; preserve CocoaPods unless actual resolved project state shows otherwise. Do not mix SPM/Pods instructions from the scaffold README.
-6. Record minimum OS support from the resolved RN/native modules and real builds; Android minSdk is a checked-in observation, and iOS deployment target must be resolved from the actual build. Avoid promising every OS/device before checks.
+5. CocoaPods is confirmed in source: Podfile/Gemfile, Pods xcconfigs/library and `[CP]` build phases; no SPM package references. Gemfile.lock, Podfile.lock and generated workspace are absent. Resolve/install on a Mac with `bundle install` then `bundle exec pod install`; the scaffold's SPM instructions have been replaced.
+6. Android minSdk 24 and iOS deployment target 15.1 are checked-in observations. Locked RN's helper declares iOS 15.1 / Xcode 16.1 minimums. Resolved Pods and actual builds remain required before promising platform/device support. See the runbook for JDK 17, AGP 9.2.1, Gradle 9.4.1, exact SDK package IDs and current tool availability.
 
 The official [React Native environment guide](https://reactnative.dev/docs/set-up-your-environment) describes the required native toolchains. iOS compilation, simulator, archive and signing need macOS/Xcode; this Linux host cannot complete those checks. Use a user-provided Mac or configured macOS runner when available, and record missing verification without blocking unrelated development.
 
@@ -118,12 +118,12 @@ For development HTTP use narrow debug-only platform exceptions where required. P
 
 | Check                   | Current/planned command                                  | State                                                                  |
 | ----------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------- |
-| API types               | `./node_modules/.bin/tsc --noEmit` from API directory    | Passed during planning review                                          |
-| Mobile types            | `./node_modules/.bin/tsc --noEmit` from mobile directory | Passed during planning review                                          |
-| API build               | `npm run build`                                          | Existing script; not run during docs-only planning                     |
-| API tests               | `npm test`                                               | Script exists but test files absent; implement test harness in P03/P04 |
+| API types               | `npm run typecheck` from API directory                   | PASS in P01                                                            |
+| Mobile types            | `npm run typecheck` from mobile directory                | PASS in P01                                                            |
+| API build               | `npm run build`                                          | PASS in P01                                                            |
+| API tests               | `npm test`                                               | P01: exit 0, **zero tests**; harness belongs to P03/P04                  |
 | API test types          | `npm run test:types`                                     | Target config absent; create/fix in test-infrastructure phase          |
-| Mobile lint/tests       | `npm run lint`, `npm test -- --runInBand`                | Existing scripts; run when mobile changes warrant them                 |
+| Mobile lint/tests       | `npm run lint`, `npm test -- --runInBand`                | PASS in P01; one starter render test                                   |
 | Android development     | `npm run android`                                        | Requires verified JDK/SDK/device                                       |
 | iOS development         | `npm run ios`                                            | Requires Mac/Xcode and resolved native dependencies                    |
 | Audience release builds | Dedicated Customer/Company npm/native scripts            | Add and document real script names in P23                              |

@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "setup:check-db": "node scripts/check-db.cjs",
     "start": "node dist/server.js",
     "test": "tsx --test tests/*.test.ts",
     "test:types": "tsc -p tsconfig.test.json --noEmit",
@@ -14,6 +16,7 @@
   },
   "author": "Mr Syed Zain Qalandar",
   "license": "ISC",
+  "packageManager": "npm@11.21.3",
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",

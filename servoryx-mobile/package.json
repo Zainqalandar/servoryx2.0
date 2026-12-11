@@ -7,6 +7,7 @@
     "ios": "react-native run-ios",
     "ios:clear-prebuild-caches": "rm -rf $HOME/Library/Caches/ReactNative",
     "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
     "start": "react-native start",
     "test": "jest"
   },
@@ -36,7 +37,8 @@
     "react-test-renderer": "19.3.0",
     "typescript": "^6.0.3"
   },
+  "packageManager": "npm@11.21.3",
   "engines": {
-    "node": ">= 22.11.0"
+    "node": "^22.13.0 || ^24.3.0 || >=26.0.0"
   }
 }
