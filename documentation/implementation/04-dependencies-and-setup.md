@@ -1,0 +1,133 @@
+# Dependencies, installation responsibility and platform setup
+
+## Installation policy
+
+Planning phase mein koi package install/update nahi hua. Jab aap selected implementation prompt dein ge, AI us phase ki required npm dependencies, native configuration, lockfiles aur checks khud handle karega. User ko manually package-by-package installation list execute karwana default workflow nahi hai.
+
+Use npm in the relevant project; preserve separate API/mobile lockfiles. Existing reproducible installs use `npm ci` only when needed. New dependencies use a compatible selected version with `--save-exact`, and dev tools also use `--save-dev`. Before installation inspect official setup instructions, `peerDependencies`, `engines`, New Architecture support, Android/iOS minimums and native integration requirements. Install only packages needed by the selected phase.
+
+Do not guess future exact versions. Current versions below come from the existing lockfiles; new exact versions are resolved and recorded when their phase runs. Never use blanket upgrades, global React Native CLI, `--force`, `--legacy-peer-deps`, lockfile deletion or an unreviewed `npm audit fix --force`.
+
+## Already installed — API
+
+| Dependency                       | Current installed version | Intended use / phase                                                         |
+| -------------------------------- | ------------------------- | ---------------------------------------------------------------------------- |
+| express, cors, helmet            | 5.3.0 / 2.8.6 / 8.3.1     | REST and baseline middleware; P03 hardens configuration                      |
+| dotenv, zod                      | 18.0.10 / 4.6.7           | Validated environment and request DTOs, P03                                  |
+| mongoose                         | 9.13.4                    | Schemas, indexes, transactions, P04 onward                                   |
+| bcryptjs, jsonwebtoken           | 3.0.3 / 9.0.3             | Password hashes and short-lived signed access tokens, P05                    |
+| express-rate-limit               | 8.7.6                     | Auth/write endpoint abuse limits, P03/P05                                    |
+| multer                           | 2.5.0                     | Bounded validated uploads, P06                                               |
+| swagger-ui-express               | 5.0.1                     | Existing docs endpoints, continued through all API phases                    |
+| pdfkit                           | 0.20.2                    | Already present; no required PDF feature in current scope, do not invent one |
+| typescript, tsx                  | 5.9.3 / 4.23.15           | Build and existing Node test runner                                          |
+| supertest, mongodb-memory-server | 7.3.2 / 11.5.0            | API tests and isolated `MongoMemoryReplSet`                                  |
+| @apidevtools/swagger-parser      | 13.1.0                    | OpenAPI validation                                                           |
+
+Existing matching `@types/*` packages remain in devDependencies. Scripts mentioning absent tests/seeds do not mean those features exist.
+
+## Already installed — mobile
+
+| Dependency                     | Current installed version | Action                                                                       |
+| ------------------------------ | ------------------------- | ---------------------------------------------------------------------------- |
+| react / react-native           | 19.3.0 / 0.89.0           | Preserve pairing; verify peer compatibility for additions                    |
+| @react-native-community/cli    | 21.1.2                    | Use local project CLI                                                        |
+| react-native-safe-area-context | 5.11.1                    | Reuse; no duplicate installation needed                                      |
+| @react-native/new-app-screen   | 0.89.0                    | Remove only when P02 actually replaces starter screen                        |
+| TypeScript                     | 6.0.3                     | Keep current compatible config unless verified tooling issue                 |
+| Jest / ESLint / Prettier       | 29.7.0 / 8.57.1 / 2.8.8   | Reuse existing tooling, avoid unrelated version churn                        |
+| react-test-renderer            | 19.3.0                    | Preserve React compatibility; validate selected testing-library requirements |
+
+## Planned additions — mobile
+
+Package names are intended choices, not a claim of already installed or tested compatibility.
+
+| Packages                                                                                                              | Why needed                                                  | Install phase / native work                                                           |
+| --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `@react-navigation/native`, `@react-navigation/native-stack`, `@react-navigation/bottom-tabs`, `react-native-screens` | Typed navigation, native stack and role/audience tabs       | P02; Android activity and iOS native setup per selected releases                      |
+| `react-native-gesture-handler`, `react-native-reanimated`, `react-native-worklets`, `@gorhom/bottom-sheet`            | Filter/scope sheets and restrained native motion            | P02; confirm compatible Reanimated/Worklets pair, Babel setup and native builds       |
+| `react-native-svg`, `lucide-react-native`                                                                             | Consistent icons and simple accessible analytics visuals    | P02; native SVG linking; use documented exports for selected Lucide version           |
+| `@testing-library/react-native`                                                                                       | Meaningful component interaction verification               | P02 devDependency; match React/Jest/renderer support                                  |
+| `@tanstack/react-query`, `axios`, `zustand`                                                                           | Server state, one HTTP/refresh path and minimal local state | P05; no duplicate server-state persistence                                            |
+| `react-hook-form`, `@hookform/resolvers`, `zod`                                                                       | Consistent form validation and errors                       | P05; mobile project needs its own direct Zod dependency                               |
+| `react-native-keychain`                                                                                               | OS secure credential storage                                | P05; native setup and secure-storage adapter                                          |
+| `@react-native-async-storage/async-storage`                                                                           | Non-sensitive location/theme preferences                    | P05; never store auth tokens or private history here                                  |
+| `react-native-config`                                                                                                 | Public API origin and audience/build configuration          | P05, expanded P23; native config and sample file, no embedded secrets                 |
+| `@react-native-community/netinfo`                                                                                     | Connectivity feedback and reconnect-triggered query sync    | P05; does not itself prove backend availability                                       |
+| `react-native-image-picker`, `@react-native-documents/picker`                                                         | Chat/listing images and verification document selection     | P06; MIME limits, iOS purpose strings and platform permissions as needed              |
+| `react-native-maps`                                                                                                   | Branch map markers and selected branch card                 | P11; proposed Google Android/Apple iOS adapters, native key restrictions              |
+| `@react-native-community/geolocation`                                                                                 | Optional current-location assist                            | P11; action-triggered permission; manual country/city/area remains usable             |
+| `socket.io-client`                                                                                                    | Live committed-message updates                              | P16; align protocol/version with backend Socket.IO                                    |
+| `@react-native-firebase/app`, `@react-native-firebase/messaging`                                                      | Device push token, foreground/background handlers           | P17; distinct native Firebase apps, Android config, iOS APNs capabilities and signing |
+
+No UI kit, utility-CSS framework, full chat framework, heavy chart library or second state library is required. Build simple labelled charts with existing SVG primitives and text summaries. Use native system typography, built-in date/Intl formatting and standard RN list/image controls until measured needs justify additions. Use an OS share sheet for invite links; no sharing library is automatically required.
+
+For RN 0.89, Reanimated's current [compatibility table](https://docs.swmansion.com/react-native-reanimated/docs/guides/compatibility/) lists compatible 4.8/4.9 lines; exact patch and Worklets pairing still require phase-time verification. Do not copy an older Reanimated 3 or Babel plugin recipe. [React Navigation setup](https://reactnavigation.org/docs/getting-started/) covers required native dependencies. Selected icon API comes from [Lucide's React Native guide](https://lucide.dev/guide/react-native).
+
+## Planned additions — API and delivery tools
+
+| Package / tool                             | Purpose                                                   | Phase                                               |
+| ------------------------------------------ | --------------------------------------------------------- | --------------------------------------------------- |
+| `pino`, `pino-http`                        | Request IDs, structured redacted logs                     | P03                                                 |
+| `cloudinary`                               | Public/restricted media provider SDK                      | P06                                                 |
+| `socket.io`                                | Authorized live update gateway                            | P16                                                 |
+| `firebase-admin`                           | Server push integration                                   | P17                                                 |
+| `k6` CLI or equivalent focused HTTP runner | Repeatable Chapter 2 concurrency/performance measurements | P22; external tool, not backend runtime dependency  |
+| Maestro CLI                                | Device end-to-end smoke flows for both platforms          | P22; install/use only with compatible device runner |
+
+Node `crypto` covers random tokens, hashes and request IDs. Existing Node test runner/Supertest/Mongoose are sufficient; no Jest/Vitest migration is planned for the API. No Redis/BullMQ/cloud queue initially: the persisted pending-event worker handles bounded demo/deployment load, with leasing and retries.
+
+## P01 toolchain checklist
+
+1. Inspect working tree, npm lockfiles, Node engine ranges and installed versions. Current shell reports Node 26.15.0/npm 11.21.3; choose and document one supported runtime after verifying both projects, not merely the API's older minimum.
+2. Check JDK, Android Studio, SDK/platform/build tools, NDK, emulator and `adb` in PATH and standard installation locations. Install/configure compatible missing tools when available to the agent; record host access restrictions.
+3. Match the existing Gradle wrapper/Android plugin/RN project values first: checked-in minSdk 24, compile/target 37, Build Tools 37.0.0, NDK 28.2.13676358, Kotlin 2.3.21. Determine actual JDK and SDK requirements from these versions and versioned official docs. Do not downgrade to a generic tutorial's values.
+4. Validate emulator/device networking and Metro connection. Android emulator host API usually uses `10.0.2.2`; physical device uses configured LAN address or an explicit `adb reverse` setup. An API bound to `0.0.0.0` is already present, but reachability must be checked.
+5. Inspect Xcode project/dependency manager state on an available Mac. The repository has a Podfile; preserve CocoaPods unless actual resolved project state shows otherwise. Do not mix SPM/Pods instructions from the scaffold README.
+6. Record minimum OS support from the resolved RN/native modules and real builds; Android minSdk is a checked-in observation, and iOS deployment target must be resolved from the actual build. Avoid promising every OS/device before checks.
+
+The official [React Native environment guide](https://reactnative.dev/docs/set-up-your-environment) describes the required native toolchains. iOS compilation, simulator, archive and signing need macOS/Xcode; this Linux host cannot complete those checks. Use a user-provided Mac or configured macOS runner when available, and record missing verification without blocking unrelated development.
+
+## Local networking and environment contract
+
+API proposed keys, added when their phase is implemented:
+
+| Phase | Configuration names / rule                                                                                                 |
+| ----- | -------------------------------------------------------------------------------------------------------------------------- |
+| P03   | `NODE_ENV`, `PORT`, `MONGODB_URI`, explicit CORS origins, log level and request/upload bounds                              |
+| P05   | Access JWT secret/issuer/audience/TTL, opaque refresh-session TTL; server-side only                                        |
+| P06   | Cloudinary cloud name/API key/secret and restricted-delivery configuration; never put secret in mobile                     |
+| P17   | Firebase Admin credentials path/secret reference and push feature configuration; keep service-account material out of repo |
+| P23   | Hosted API/worker origins, HTTPS/proxy configuration, production DB and signing/runtime secret references                  |
+
+Mobile proposed public keys: API base URL, socket URL if different, `APP_AUDIENCE=CUSTOMER|COMPANY`, environment name, permitted public native map/Firebase configuration. Put examples with placeholders in `.env.example`; actual secrets stay ignored. Bundle values can be extracted from mobile binaries, so they are not secret storage.
+
+Native map/Firebase identifiers must match Customer/Company bundle/application IDs. API auth secrets, provider API secrets, refresh tokens, signing keys and service-account JSON never belong in a mobile build or committed docs.
+
+For development HTTP use narrow debug-only platform exceptions where required. Production uses HTTPS/WSS and validates origin/proxy behavior. Do not set global iOS arbitrary loads or ship Android release cleartext access. iOS simulator host address and device LAN routing are verified separately from Android.
+
+## Each dependency change is finished when
+
+- Selected compatible version, reason, official setup source and phase recorded in `PROGRESS.md` or the feature's setup notes.
+- Manifest/lockfile updated in correct project; no hidden peer conflict or gratuitous upgrade.
+- Required native configuration, permission text, app audience variants and development examples updated.
+- Relevant TypeScript/lint/tests pass; native compile/runtime evidence recorded per available platform.
+- External credentials/device limitations are explicit. A mock provider test is not reported as a successful live Cloudinary/FCM integration.
+
+## Check commands and when they become valid
+
+| Check                   | Current/planned command                                  | State                                                                  |
+| ----------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------- |
+| API types               | `./node_modules/.bin/tsc --noEmit` from API directory    | Passed during planning review                                          |
+| Mobile types            | `./node_modules/.bin/tsc --noEmit` from mobile directory | Passed during planning review                                          |
+| API build               | `npm run build`                                          | Existing script; not run during docs-only planning                     |
+| API tests               | `npm test`                                               | Script exists but test files absent; implement test harness in P03/P04 |
+| API test types          | `npm run test:types`                                     | Target config absent; create/fix in test-infrastructure phase          |
+| Mobile lint/tests       | `npm run lint`, `npm test -- --runInBand`                | Existing scripts; run when mobile changes warrant them                 |
+| Android development     | `npm run android`                                        | Requires verified JDK/SDK/device                                       |
+| iOS development         | `npm run ios`                                            | Requires Mac/Xcode and resolved native dependencies                    |
+| Audience release builds | Dedicated Customer/Company npm/native scripts            | Add and document real script names in P23                              |
+
+Do not state that proposed scripts already work. Add sample-data commands only when the corresponding deterministic, non-destructive seed exists.
+
+Provider setup references: [React Native Firebase messaging](https://rnfirebase.io/messaging/usage), [react-native-maps](https://github.com/react-native-maps/react-native-maps), [React Native document picker](https://react-native-documents.github.io/), [Cloudinary access control](https://cloudinary.com/documentation/control_access_to_media). Recheck these when implementing the integration.

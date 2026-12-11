@@ -1,0 +1,38 @@
+# Servoryx — implementation planning pack
+
+Planning baseline: **11 December 2026**. Yeh pack Chapters 1–3, database diagram, current code aur local database ke review par based hai. Abhi product implementation ya package installation start nahi hui.
+
+## Kaise use karna hai
+
+1. Pehle [project review](00-project-review.md) aur [master plan](01-master-plan.md) parh lein.
+2. [Step-by-step prompts](05-step-by-step-prompts.md) se **Prompt 01** copy karke chat mein dein.
+3. AI us phase ka code, required dependency installation, configuration aur checks karega aur [progress tracker](PROGRESS.md) update karega.
+4. Result dekhne ke baad agla prompt dein. Har prompt ke liye context dobara likhne ki zaroorat nahi; rules aur progress files continuity rakhein gi.
+
+Aap seedha `Prompt 01 implement karo` bhi keh sakte hain. Sirf yeh planning pack banana implementation phases ki execution request nahi hai.
+
+## Files
+
+| File                                                   | Kis liye hai                                                                                  |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| [Project review](00-project-review.md)                 | Report, running DB aur source code ki actual situation; gaps aur decisions.                   |
+| [Master plan](01-master-plan.md)                       | Android/iOS architecture, complete feature scope, phase order, deliverables aur acceptance.   |
+| [Database plan](02-database-plan.md)                   | Collections, constraints, indexes, permissions, transactions aur retry behavior.              |
+| [Mobile design](03-mobile-design.md)                   | Professional visual direction, colors, typography, components, screens aur platform behavior. |
+| [Dependencies and setup](04-dependencies-and-setup.md) | Existing packages, planned installs, compatibility checks aur Android/iOS setup.              |
+| [24 copy-paste prompts](05-step-by-step-prompts.md)    | Har implementation step ka scope, prerequisites aur completion criteria.                      |
+| [Progress tracker](PROGRESS.md)                        | Kya complete hua, kya verify hua aur agla prompt kya hai.                                     |
+| [Root AI rules](../../AGENTS.md)                       | Har AI contributor ke liye automatically discoverable working instructions.                   |
+| [API rules](../../servoryx-api/AGENTS.md)              | Backend aur database implementation rules.                                                    |
+| [Mobile rules](../../servoryx-mobile/AGENTS.md)        | React Native aur UI implementation rules.                                                     |
+
+## Agreed planning direction
+
+- Android **aur iOS** dono; yeh original Android-only academic scope ki user-requested extension hai.
+- Existing TypeScript Express/Mongoose API aur React Native CLI scaffold ko extend karna hai.
+- Shared mobile code se **Servoryx Customer** aur **Servoryx Company** builds; Admin mobile module Company build mein authorized role se accessible hoga.
+- Local MongoDB se development shuru hoga; transaction workflows se pehle replica-set topology chahiye. Hosted production ke liye Atlas planned hai.
+- Clean navy/teal visual identity, warm neutral surfaces, strong photography, readable screens aur native Android/iOS interactions.
+- Har phase ki required dependencies AI install/configure karega. Credentials, signing access aur iOS build hardware ki actual availability progress mein alag record hogi.
+
+Brand direction aur two-app packaging planning assumptions hain; aap ki future instruction inhein badal sakti hai. Business rules Chapter 3 se aligned rahenge.
