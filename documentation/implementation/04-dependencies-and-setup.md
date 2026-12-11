@@ -33,14 +33,41 @@ Existing matching `@types/*` packages remain in devDependencies. Scripts mention
 | react / react-native           | 19.3.0 / 0.89.0           | Preserve pairing; verify peer compatibility for additions                    |
 | @react-native-community/cli    | 21.1.2                    | Use local project CLI                                                        |
 | react-native-safe-area-context | 5.11.1                    | Reuse; no duplicate installation needed                                      |
-| @react-native/new-app-screen   | 0.89.0                    | Remove only when P02 actually replaces starter screen                        |
+| @react-native/new-app-screen   | Removed in P02            | Starter screen replaced by the Servoryx foundation/gallery                   |
 | TypeScript                     | 6.0.3                     | Keep current compatible config unless verified tooling issue                 |
 | Jest / ESLint / Prettier       | 29.7.0 / 8.57.1 / 2.8.8   | Reuse existing tooling, avoid unrelated version churn                        |
 | react-test-renderer            | 19.3.0                    | Preserve React compatibility; validate selected testing-library requirements |
 
+## P02 installed additions
+
+Installed with exact versions in the mobile project; no existing locked package
+version was upgraded. Safe-area-context 5.11.1 and React/renderer 19.3.0 were reused.
+Full decisions, native setup and verification limits are in the
+[mobile foundation guide](07-mobile-foundation.md).
+
+| Package | Installed version |
+| --- | --- |
+| `@react-navigation/native` | 7.5.3 |
+| `@react-navigation/native-stack` | 7.21.2 |
+| `@react-navigation/bottom-tabs` | 7.22.1 |
+| `react-native-screens` | 4.31.0 |
+| `react-native-gesture-handler` | 2.33.1 |
+| `react-native-reanimated` / `react-native-worklets` | 4.8.1 / 0.14.1 |
+| `@gorhom/bottom-sheet` | 5.2.14 |
+| `react-native-svg` / `lucide-react-native` | 15.16.2 / 1.90.0 |
+| `@testing-library/react-native` (dev) | 13.3.3 |
+
+Installed Reanimated/Worklets compatibility tables explicitly include RN 0.89.
+Gesture Handler 2 retains the APIs used by the selected sheet; testing-library 13
+retains the existing renderer rather than migrating to v14's separate renderer.
+Peer checks, TypeScript, JS bundles and interaction checks are recorded separately
+from pending native compilation/device validation. Worklets Babel plugin is last;
+Android screen restoration and React Navigation 7 back configuration are applied.
+
 ## Planned additions — mobile
 
-Package names are intended choices, not a claim of already installed or tested compatibility.
+P02 rows below now have installed versions above. Later rows remain planned
+choices, with compatibility rechecked in their selected phases.
 
 | Packages                                                                                                              | Why needed                                                  | Install phase / native work                                                           |
 | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------- |

@@ -1,6 +1,6 @@
 # Servoryx — implementation progress
 
-Last updated: **11 December 2026**. Current state: **P01 setup/source work and baseline checks recorded; remaining native tooling/build checks blocked by host/download requirements**. P01 stays **IN_PROGRESS**, not complete. Next requested product prompt: **P02** from [step-by-step prompts](05-step-by-step-prompts.md); it has not been started. Available source work can proceed when requested, with native validation still outstanding.
+Last updated: **11 December 2026**. Current state: **P02 source implemented; native verification outstanding**. P02 is **IMPLEMENTED_AWAITING_VERIFICATION** and P01 remains **IN_PROGRESS** because required native tooling/builds are missing. Next requested prompt: **P03** from [step-by-step prompts](05-step-by-step-prompts.md); it has not been started.
 
 ## Planning completed
 
@@ -19,7 +19,7 @@ Statuses: `PENDING`, `IN_PROGRESS`, `IMPLEMENTED_AWAITING_VERIFICATION`, `COMPLE
 | -------- | ----------------------------------------------- | -------- | ------------------------------------------ |
 | Planning | Review, rules, full plan and sequential prompts | COMPLETE | This pack; docs/link checks recorded below |
 | P01      | Existing project/development foundation         | IN_PROGRESS | Lock installs/source checks done; adb installed; remaining Android tooling/build and Mac/iOS resolution pending |
-| P02      | Design system and mobile navigation shells      | PENDING  |                                            |
+| P02      | Design system and mobile navigation shells      | IMPLEMENTED_AWAITING_VERIFICATION | Theme, gallery, controls, typed shells; 17 JS checks and platform JS bundles pass; native build/device checks pending |
 | P03      | API foundation and contracts                    | PENDING  |                                            |
 | P04      | Replica set, schemas/indexes and DB tests       | PENDING  |                                            |
 | P05      | Auth and mobile secure sessions                 | PENDING  |                                            |
@@ -169,6 +169,84 @@ Next requested product phase: **P02 — design system and mobile navigation shel
 Do not automatically start it. Its source work can proceed when requested, while
 native verification remains tracked. API test/config work stays in P03/P04 and
 seed commands stay unavailable until implemented in their owning phases.
+
+## P02 — 11 December 2026
+
+### Outcomes and changed areas
+
+- Replaced `NewAppScreen` with the Servoryx mobile foundation. Shared light tokens match the navy/teal/warm-neutral design; semantic dark preview, native typography, spacing/radius/sizes, safe-area layouts and live reduced-motion handling are in `src/theme/` and `src/components/`.
+- Added accessible minimum-size buttons/icon buttons, labelled/password/multiline/search/select fields, cards, headers, badges, chips, dividers, keyboard form and bottom action bar. Feedback includes static skeleton/loading, empty, retryable error, offline, unavailable, permission-changed and dismissible notice components.
+- Added scrollable sheets with close/escape/Android-back handling, background accessibility isolation, heading focus and optional return focus. Component interaction tests exercise selection, cancellation and form retention; native portal/gesture/keyboard geometry still needs devices.
+- Added typed Customer and Company tab foundations, with Owner/Manager/Admin layouts. Gallery previews are explicitly unauthenticated. Release registers only the public welcome route; no role selector, private workspace, API mock, account, fake statistics or auth implementation is shipped.
+- Isolated all example values and preview routes in `src/development/`; conditional `__DEV__` require removes that graph from release bundles. Real controls and React Navigation are used in tests. Production/shared copy is centralized in `src/content/copy.ts`; no API/OpenAPI changes were needed.
+- Installed exact P02 dependencies, reused Safe Area 5.11.1 and React/renderer 19.3.0, removed only the replaced `@react-native/new-app-screen`. No preexisting locked package version was upgraded; 60 package nodes added, one starter package removed.
+- Configured Worklets Babel plugin last, GestureHandlerRootView/entry initialization, Android Screens fragment restoration and React Navigation 7's predictive-back opt-out. iOS retains CocoaPods autolinking; six native dependencies (including existing Safe Area) resolve for both platforms in RN CLI config.
+- Added [mobile foundation guide](07-mobile-foundation.md), updated setup/dependency and root/mobile index documentation. Existing P01 work is preserved; this phase issued no staging, reset or commit commands. API, database, `.env`, P01 toolchain script and native scaffold identities were preserved. P03 has not started.
+
+### Installed versions and compatibility decisions
+
+| Packages | Versions / evidence |
+| --- | --- |
+| React Navigation native / native-stack / bottom-tabs | 7.5.3 / 7.21.2 / 7.22.1; stable v7, matching peers |
+| Screens | 4.31.0; Fabric RN 0.86+ support and native-stack v7 from official table |
+| Gesture Handler | 2.33.1; retains the 2.x APIs consumed by Bottom Sheet; peer/source/JS compatibility checked, native compilation pending |
+| Reanimated / Worklets | 4.8.1 / 0.14.1; installed compatibility tables explicitly include RN 0.89 and this pairing; New Architecture already enabled |
+| Bottom Sheet | 5.2.14; Reanimated 4 / Gesture Handler 2 peers satisfied |
+| SVG / Lucide | 15.16.2 / 1.90.0; SVG ^15 peer satisfied; public per-icon subpaths avoid importing the full icon catalogue |
+| RNTL (dev) | 13.3.3; Jest 29 and existing React/renderer 19.3.0 peers; no unnecessary v14 renderer migration |
+
+Official setup/compatibility/exports sources and fuller reasons are linked in the
+[foundation guide](07-mobile-foundation.md). Metadata and JS compatibility do
+not constitute Android/iOS binary verification.
+
+### Commands and actual results
+
+From `servoryx-mobile` unless specified:
+
+| Command / check | Result |
+| --- | --- |
+| `npm install --save-exact @react-navigation/native@7.5.3 @react-navigation/native-stack@7.21.2 @react-navigation/bottom-tabs@7.22.1 react-native-screens@4.31.0 react-native-gesture-handler@2.33.1 react-native-reanimated@4.8.1 react-native-worklets@0.14.1 @gorhom/bottom-sheet@5.2.14 react-native-svg@15.16.2 lucide-react-native@1.90.0 --no-audit --no-fund` | PASS, 45 packages added; no force/peer bypass. |
+| `npm install --save-dev --save-exact @testing-library/react-native@13.3.3 --no-audit --no-fund` | PASS, 15 packages added. |
+| `npm uninstall @react-native/new-app-screen --no-audit --no-fund` | PASS; starter replaced and unused import removed. |
+| Clean lockfile reinstall: `npm ci --no-audit --no-fund` | PASS, 921 packages in 28s. Existing transitive deprecation warnings preserved; no broad upgrade. |
+| `npm run typecheck` | PASS. RN 0.89's generated host ref types used for text/input refs. |
+| `npm run lint` | PASS, no source warnings/errors in final run. |
+| `npm test -- --runInBand` | PASS, **4 suites / 17 tests**, no snapshots. Covers duplicate/busy/disabled actions, field error/retention, password visibility, select/close/back, retry/refresh, local reset cancellation/confirmation, semantic theme contrast, live reduced motion, safe-area/large-text configuration, all four role tab layouts and release entry isolation. |
+| `./node_modules/.bin/prettier --check App.tsx index.js babel.config.js jest.config.js jest.setup.js src __tests__` | PASS. |
+| `npm ls --depth=0`, full `npm ls --all --json` | PASS; full tree exit 0, `problems: []`; no forced dependency resolution. |
+| Installed Reanimated/Worklets `compatibility.json` check | PASS: Reanimated 4.8.x includes RN 0.89 and Worklets 0.14.x; Worklets 0.14.x includes RN 0.89. |
+| `node node_modules/react-native/cli.js config` (parsed, summarized) | PASS: Gesture Handler, Reanimated, existing Safe Area, Screens, SVG and Worklets each have Android + iOS autolinking entries. |
+| `./node_modules/.bin/react-native bundle --platform android --dev true --entry-file index.js --bundle-output /tmp/servoryx-p02-android.dev.bundle --assets-dest /tmp/servoryx-p02-assets/android-dev --max-workers 2` | PASS, gallery included; 8,651,427-byte JS bundle / 24 assets. |
+| `./node_modules/.bin/react-native bundle --platform android --dev false --entry-file index.js --bundle-output /tmp/servoryx-p02-android.release.bundle --assets-dest /tmp/servoryx-p02-assets/android-release --max-workers 2` | PASS, 5,200,368-byte JS bundle / 19 assets. |
+| `./node_modules/.bin/react-native bundle --platform ios --dev false --entry-file index.js --bundle-output /tmp/servoryx-p02-ios.release.bundle --assets-dest /tmp/servoryx-p02-assets/ios-release --max-workers 2` | PASS, 5,188,872-byte JS bundle / 15 assets. **JS only; not an Xcode build.** |
+| Release bundle fixture-marker inspection (Python) | PASS on Android and iOS: gallery notice, DevelopmentNavigator, example validation notice, Manager preview and reset-form markers absent. |
+| Root `source scripts/android-env.sh`; `adb devices -l` | Empty device list; no emulator/device runtime or screenshot evidence. |
+| Android `./gradlew :app:assembleDebug --no-daemon` | FAIL before compilation: Java/JAVA_HOME unavailable. SDK platform/Build Tools/NDK/CMake/emulator remain missing from P01. |
+| iOS dependency resolution/build | NOT RUN: Linux host, Ruby/Bundler/CocoaPods/Xcode absent; Mac required. No Pod/Gem locks fabricated. |
+| Root `git diff --check`, Markdown/link/lock/index checks | PASS: 13 Markdown files / 43 local links / balanced fences; manifest-lock consistency; no existing package-version changes; captured index and unrelated P01/API files preserved. |
+
+Jest uses official RN/Gesture/Safe Area setup, documented Reanimated/Worklets
+resolver, real Lucide/SVG components and a test-only sheet/portal boundary. It
+does not verify native dragging, animation, keyboard geometry or screen readers.
+Gesture Handler's official Jest mock warns about deprecated DrawerLayoutAndroid;
+the app does not use a drawer. Metro emitted terminal NO_COLOR/FORCE_COLOR
+warnings; bundle commands still succeeded. No warnings were concealed by package
+upgrades or blanket mocks.
+
+### Remaining verification and next prompt
+
+P02 stays **IMPLEMENTED_AWAITING_VERIFICATION**, not COMPLETE. Finish the P01
+Android toolchain, compile/run the app and validate real safe areas, keyboard,
+320–430 layouts, large accessibility text, sheet gestures/focus, TalkBack and OS
+reduced motion. On a Mac resolve/install Pods, compile/run and validate Simulator/
+device layouts, native back and VoiceOver. Source minimums and JS bundles do not
+prove platform support. Android predictive back is opted out per current v7
+guidance; actual target-37 native behavior remains to be checked. Light/dark
+screenshots and visual review are unrun, with no fabricated evidence.
+
+Next requested prompt: **P03 — API foundation and contracts**. Do not automatically
+start it. Auth/session-gated production navigation and API state integration remain
+P05; Customer/Company native audience packaging remains P23.
 
 ## Update format for every implementation phase
 

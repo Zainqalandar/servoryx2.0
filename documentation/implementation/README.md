@@ -1,11 +1,11 @@
 # Servoryx — implementation planning pack
 
-Planning baseline: **11 December 2026**. Yeh pack Chapters 1–3, database diagram, current code aur local database ke review par based hai. P01 setup aur baseline checks ab [progress](PROGRESS.md) mein recorded hain; product features abhi implement nahi huay.
+Planning baseline: **11 December 2026**. Yeh pack Chapters 1–3, database diagram, current code aur local database ke review par based hai. P01 setup aur P02 mobile foundation ke outcomes [progress](PROGRESS.md) mein recorded hain; native verification pending hai.
 
 ## Kaise use karna hai
 
 1. Pehle [project review](00-project-review.md) aur [master plan](01-master-plan.md) parh lein.
-2. Current phase [progress](PROGRESS.md) se dekhein; agla product prompt **P02** hai. P01 native requirements alag recorded hain.
+2. Current phase [progress](PROGRESS.md) se dekhein; agla prompt **P03** hai. P01/P02 native requirements alag recorded hain.
 3. AI us phase ka code, required dependency installation, configuration aur checks karega aur [progress tracker](PROGRESS.md) update karega.
 4. Result dekhne ke baad agla prompt dein. Har prompt ke liye context dobara likhne ki zaroorat nahi; rules aur progress files continuity rakhein gi.
 
@@ -23,6 +23,7 @@ Aap seedha `Prompt 01 implement karo` bhi keh sakte hain. Sirf yeh planning pack
 | [24 copy-paste prompts](05-step-by-step-prompts.md)    | Har implementation step ka scope, prerequisites aur completion criteria.                      |
 | [Progress tracker](PROGRESS.md)                        | Kya complete hua, kya verify hua aur agla prompt kya hai.                                     |
 | [Local development runbook](06-local-setup.md)          | P01 runtime, reproducible installs, native toolchain aur API/device networking.               |
+| [Mobile foundation](07-mobile-foundation.md)          | P02 component gallery, typed shells, dependency decisions aur native checks.                  |
 | [Root AI rules](../../AGENTS.md)                       | Har AI contributor ke liye automatically discoverable working instructions.                   |
 | [API rules](../../servoryx-api/AGENTS.md)              | Backend aur database implementation rules.                                                    |
 | [Mobile rules](../../servoryx-mobile/AGENTS.md)        | React Native aur UI implementation rules.                                                     |

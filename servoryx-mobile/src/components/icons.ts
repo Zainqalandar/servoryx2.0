@@ -1,0 +1,27 @@
+// Public v1 icon subpaths keep Metro/Jest from traversing the full icon catalogue.
+export { default as ArrowRightIcon } from 'lucide-react-native/icons/arrow-right';
+export { default as CheckIcon } from 'lucide-react-native/icons/check';
+export { default as ChevronDownIcon } from 'lucide-react-native/icons/chevron-down';
+export { default as CircleAlertIcon } from 'lucide-react-native/icons/circle-alert';
+export { default as CompassIcon } from 'lucide-react-native/icons/compass';
+export { default as EllipsisIcon } from 'lucide-react-native/icons/ellipsis';
+export { default as EyeIcon } from 'lucide-react-native/icons/eye';
+export { default as EyeOffIcon } from 'lucide-react-native/icons/eye-off';
+export { default as FlagIcon } from 'lucide-react-native/icons/flag';
+export { default as InboxIcon } from 'lucide-react-native/icons/inbox';
+export { default as LayoutDashboardIcon } from 'lucide-react-native/icons/layout-dashboard';
+export { default as LayoutGridIcon } from 'lucide-react-native/icons/layout-grid';
+export { default as LockKeyholeIcon } from 'lucide-react-native/icons/lock-keyhole';
+export { default as MessageSquareIcon } from 'lucide-react-native/icons/message-square';
+export { default as MoonIcon } from 'lucide-react-native/icons/moon';
+export { default as RotateCcwIcon } from 'lucide-react-native/icons/rotate-ccw';
+export { default as SearchIcon } from 'lucide-react-native/icons/search';
+export { default as ShieldAlertIcon } from 'lucide-react-native/icons/shield-alert';
+export { default as ShieldCheckIcon } from 'lucide-react-native/icons/shield-check';
+export { default as SunIcon } from 'lucide-react-native/icons/sun';
+export { default as UserRoundIcon } from 'lucide-react-native/icons/user-round';
+export { default as WifiOffIcon } from 'lucide-react-native/icons/wifi-off';
+export { default as WrenchIcon } from 'lucide-react-native/icons/wrench';
+export { default as XIcon } from 'lucide-react-native/icons/x';
+export { default as ZapIcon } from 'lucide-react-native/icons/zap';
+export type { LucideIcon } from 'lucide-react-native';

@@ -12,10 +12,19 @@
     "test": "jest"
   },
   "dependencies": {
+    "@gorhom/bottom-sheet": "5.2.14",
+    "@react-navigation/bottom-tabs": "7.22.1",
+    "@react-navigation/native": "7.5.3",
+    "@react-navigation/native-stack": "7.21.2",
+    "lucide-react-native": "1.90.0",
     "react": "19.3.0",
     "react-native": "0.89.0",
-    "@react-native/new-app-screen": "0.89.0",
-    "react-native-safe-area-context": "^5.5.2"
+    "react-native-gesture-handler": "2.33.1",
+    "react-native-reanimated": "4.8.1",
+    "react-native-safe-area-context": "^5.5.2",
+    "react-native-screens": "4.31.0",
+    "react-native-svg": "15.16.2",
+    "react-native-worklets": "0.14.1"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",
@@ -28,6 +37,7 @@
     "@react-native/jest-preset": "0.89.0",
     "@react-native/metro-config": "0.89.0",
     "@react-native/typescript-config": "0.89.0",
+    "@testing-library/react-native": "13.3.3",
     "@types/jest": "^29.5.13",
     "@types/react": "^19.2.0",
     "@types/react-test-renderer": "^19.1.0",

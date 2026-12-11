@@ -7,7 +7,8 @@ Project implementation se pehle [complete planning pack](documentation/implement
 parhein. Is mein Android/iOS architecture, professional mobile design, database/access
 rules, dependency setup aur [24 step-by-step prompts](documentation/implementation/05-step-by-step-prompts.md)
 hain. P01 ke setup commands [local development runbook](documentation/implementation/06-local-setup.md)
-mein hain; agla product phase **P02** hai.
+mein hain. [P02 mobile foundation aur gallery](documentation/implementation/07-mobile-foundation.md)
+source mein implement hain; agla prompt **P03** hai.
 
 - [Original project report — Chapters 1–3](documentation/README.md)
 - [Implementation progress](documentation/implementation/PROGRESS.md)
@@ -15,6 +16,7 @@ mein hain; agla product phase **P02** hai.
 - [API setup](servoryx-api/README.md)
 - [Mobile scaffold setup](servoryx-mobile/README.md)
 
-Product code abhi starter stage par hai. P01 mein runtime/dependency setup aur
-baseline checks kiye gaye; native tools aur platform verification ki baqi
-requirements [progress](documentation/implementation/PROGRESS.md) mein recorded hain.
+P02 mein theme, shared controls, development gallery aur typed audience shells
+implement huay hain. Real account/API features baqi phases mein aayenge. Native
+tooling aur Android/iOS verification ki baqi requirements
+[progress](documentation/implementation/PROGRESS.md) mein recorded hain.

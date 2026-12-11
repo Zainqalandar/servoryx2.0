@@ -1,0 +1,177 @@
+import React from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import {
+  createBottomTabNavigator,
+  type BottomTabBarProps,
+} from '@react-navigation/bottom-tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  CompassIcon,
+  MessageSquareIcon,
+  UserRoundIcon,
+  LayoutDashboardIcon,
+  LayoutGridIcon,
+  ShieldCheckIcon,
+  FlagIcon,
+  EllipsisIcon,
+  type LucideIcon,
+} from '../../components/icons';
+import { copy } from '../../content/copy';
+import { AppText } from '../../components/AppText';
+import { AppHeader } from '../../components/Surfaces';
+import { Screen } from '../../components/Screen';
+import { UnavailableState } from '../../components/States';
+import { useAppTheme } from '../../theme/ThemeProvider';
+import type { CompanyRole, CompanyTabs, CustomerTabs } from './types';
+
+const Customer = createBottomTabNavigator<CustomerTabs>();
+const Company = createBottomTabNavigator<CompanyTabs>();
+const icons: Record<string, LucideIcon> = {
+  Explore: CompassIcon,
+  Inquiries: MessageSquareIcon,
+  Account: UserRoundIcon,
+  Overview: LayoutDashboardIcon,
+  Workspace: LayoutGridIcon,
+  Assigned: LayoutGridIcon,
+  Verification: ShieldCheckIcon,
+  Reports: FlagIcon,
+  More: EllipsisIcon,
+};
+
+function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
+  const { colors, space, sizes, motion } = useAppTheme();
+  const insets = useSafeAreaInsets();
+  return (
+    <View
+      style={[
+        styles.tabs,
+        {
+          backgroundColor: colors.surface,
+          borderTopColor: colors.border,
+          paddingTop: space[8],
+          paddingBottom: Math.max(insets.bottom, space[8]),
+          paddingLeft: insets.left,
+          paddingRight: insets.right,
+        },
+      ]}
+    >
+      {state.routes.map((route, index) => {
+        const selected = state.index === index;
+        const options = descriptors[route.key].options;
+        const label = options.title ?? route.name;
+        const Icon = icons[route.name];
+        return (
+          <Pressable
+            key={route.key}
+            accessibilityRole="tab"
+            accessibilityLabel={label}
+            accessibilityState={{ selected }}
+            onPress={() => {
+              const event = navigation.emit({
+                type: 'tabPress',
+                target: route.key,
+                canPreventDefault: true,
+              });
+              if (!selected && !event.defaultPrevented)
+                navigation.navigate(route.name, route.params);
+            }}
+            onLongPress={() =>
+              navigation.emit({ type: 'tabLongPress', target: route.key })
+            }
+            style={({ pressed }) => [
+              styles.tab,
+              {
+                minHeight: sizes.touch,
+                paddingHorizontal: space[4],
+                paddingVertical: space[8],
+                gap: space[4],
+                opacity: pressed ? motion.pressedOpacity : 1,
+              },
+            ]}
+          >
+            {Icon ? (
+              <Icon
+                size={sizes.icon}
+                color={selected ? colors.primary : colors.muted}
+                accessible={false}
+              />
+            ) : null}
+            <AppText
+              variant="label"
+              color={selected ? 'primary' : 'muted'}
+              style={styles.label}
+            >
+              {label}
+            </AppText>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+function ShellScreen({ route }: { route: { name: keyof typeof copy.shells } }) {
+  const text = copy.shells[route.name];
+  return (
+    <Screen topInset={false} bottomInset={false}>
+      <AppHeader title={text.title} />
+      <AppText color="muted">{text.body}</AppText>
+      <UnavailableState
+        title={copy.shellUnavailable.title}
+        message={copy.shellUnavailable.body}
+      />
+    </Screen>
+  );
+}
+
+// React Navigation calls this render callback directly; hooks belong to TabBar.
+const renderTabBar = (props: BottomTabBarProps) => <TabBar {...props} />;
+
+// Not mounted in the public app before P05's authenticated access gate exists.
+// P02 mounts these only beneath the explicitly labelled development gallery.
+export function CustomerNavigator() {
+  return (
+    <Customer.Navigator
+      tabBar={renderTabBar}
+      screenOptions={{ headerShown: false }}
+    >
+      <Customer.Screen name="Explore" component={ShellScreen} />
+      <Customer.Screen name="Inquiries" component={ShellScreen} />
+      <Customer.Screen name="Account" component={ShellScreen} />
+    </Customer.Navigator>
+  );
+}
+
+export function CompanyNavigator({ role }: { role: CompanyRole }) {
+  return (
+    <Company.Navigator
+      key={role}
+      tabBar={renderTabBar}
+      screenOptions={{ headerShown: false }}
+    >
+      <Company.Screen name="Overview" component={ShellScreen} />
+      {role === 'OWNER' ? (
+        <Company.Screen name="Workspace" component={ShellScreen} />
+      ) : role === 'MANAGER' ? (
+        <Company.Screen name="Assigned" component={ShellScreen} />
+      ) : (
+        <Company.Screen name="Verification" component={ShellScreen} />
+      )}
+      {role === 'ADMIN' ? (
+        <Company.Screen name="Reports" component={ShellScreen} />
+      ) : (
+        <Company.Screen name="Inquiries" component={ShellScreen} />
+      )}
+      {role === 'ADMIN' ? (
+        <Company.Screen name="More" component={ShellScreen} />
+      ) : (
+        <Company.Screen name="Account" component={ShellScreen} />
+      )}
+    </Company.Navigator>
+  );
+}
+const styles = StyleSheet.create({
+  tabs: { flexDirection: 'row', alignItems: 'stretch', borderTopWidth: 1 },
+  tab: { flex: 1, alignItems: 'center' },
+  label: { textAlign: 'center' },
+});

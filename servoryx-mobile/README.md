@@ -1,4 +1,4 @@
-# Servoryx mobile — existing React Native CLI scaffold
+# Servoryx mobile — React Native CLI foundation
 
 React Native **0.89.0**, React **19.3.0**, New Architecture and Hermes. Keep both
 native projects. Use **Node 26.15.0 / npm 11.21.3** and the existing npm lockfile.
@@ -15,8 +15,16 @@ npm test -- --runInBand
 npm start
 ```
 
-The Jest suite contains one starter render test. These checks verify source and
-tooling only. The screen has no API integration; public API configuration and
+P02 replaces the starter with the Servoryx theme, shared accessible controls,
+component gallery and typed navigation shells. Development builds open the gallery;
+release builds expose the public welcome screen. Role previews are development
+fixtures with no session or access grants. See the
+[mobile foundation guide](../documentation/implementation/07-mobile-foundation.md)
+for component usage, dependency decisions and native validation requirements.
+
+The Jest suite now contains 17 interaction/accessibility checks. These verify JS
+behavior only; native layout/keyboard/gesture/screen-reader behavior still needs
+devices. There is no API integration yet; public API configuration and real
 session/client integration belong to P05.
 
 ## Android
