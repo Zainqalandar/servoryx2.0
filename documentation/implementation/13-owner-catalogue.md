@@ -78,11 +78,10 @@ snapshot. [MongoDB transaction write conflicts](https://www.mongodb.com/docs/man
 
 ## Authorization and verification
 
-The P08 policy receives the server-resolved company and target scope. P09 can
-use the business-scoped `CATALOGUE_MANAGE` action and branch-scoped
-`BRANCH_READ`, `BRANCH_UPDATE` and `BRANCH_SERVICE_MANAGE` actions for Manager
-grant evaluation. Business/profile setup and branch creation/deactivation
-remain Owner actions. P08 routes require an Owner session.
+These routes require an Owner session. The separate P09 Manager routes use
+business-scoped `CATALOGUE_MANAGE` and branch-scoped `BRANCH_READ`,
+`BRANCH_UPDATE` and `BRANCH_SERVICE_MANAGE`. Business profile setup and branch
+creation/deactivation are Owner actions. See the [Manager access contract](14-manager-access.md).
 
 The [Postman collection](../../servoryx-api/postman/servoryx-foundation.postman_collection.json)
 contains an Owner catalogue folder. Use a verified test Owner, and select a

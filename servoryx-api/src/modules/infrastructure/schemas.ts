@@ -229,6 +229,9 @@ export const mediaAsset = defineRecord(
 export const auditActions = [
   'COMPANY_SUBMITTED',
   'COMPANY_DECIDED',
+  'INVITATION_ISSUED',
+  'INVITATION_REVOKED',
+  'INVITATION_ACCEPTED',
   'GRANT_CHANGED',
   'MEMBERSHIP_REVOKED',
   'ACCOUNT_STATUS_CHANGED',

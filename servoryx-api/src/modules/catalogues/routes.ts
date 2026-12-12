@@ -2,7 +2,7 @@ import { Router, type Request, type RequestHandler } from 'express';
 import { z } from 'zod';
 import { success } from '../../shared/contracts';
 import { parsePagination } from '../../shared/pagination';
-import type { Actor } from '../media/access';
+import { accessDenied, type Actor } from '../access/policy';
 import {
   branchInput,
   branchParams,
@@ -18,22 +18,24 @@ import {
 } from './contracts';
 import type { createCatalogueService } from './service';
 
-const businesses = '/owner/businesses';
-const business = businesses + '/:businessId';
-const branches = business + '/branches';
-const branch = branches + '/:branchId';
-const services = business + '/services';
-const service = services + '/:serviceId';
-const offerings = branch + '/services';
-const offering = offerings + '/:serviceId';
-const categories = business + '/service-categories';
 const empty = z.strictObject({});
 
 export function catalogueRoutes(
   catalogue: ReturnType<typeof createCatalogueService>,
   authenticate: (header: string | undefined) => Promise<Actor>,
+  role: 'OWNER' | 'MANAGER' = 'OWNER',
 ) {
   const router = Router();
+  const businesses = '/' + role.toLowerCase() + '/businesses';
+  const business = businesses + '/:businessId';
+  const branches = business + '/branches';
+  const branch = branches + '/:branchId';
+  const services = business + '/services';
+  const service = services + '/:serviceId';
+  const offerings = branch + '/services';
+  const offering = offerings + '/:serviceId';
+  const categories = business + '/service-categories';
+
   function endpoint(
     work: (actor: Actor, req: Request) => Promise<unknown>,
     status = 200,
@@ -41,6 +43,7 @@ export function catalogueRoutes(
   ): RequestHandler {
     return async (req, res) => {
       const actor = await authenticate(req.get('authorization'));
+      if (actor.role !== role) throw accessDenied();
       if (!paged) empty.parse(req.query);
       if (
         ['GET', 'HEAD', 'DELETE'].includes(req.method) &&
@@ -53,39 +56,41 @@ export function catalogueRoutes(
     };
   }
 
-  router.get(
-    businesses,
-    endpoint(
-      (actor, req) =>
-        catalogue.listBusinesses(actor, parsePagination(req.query)),
-      200,
-      true,
-    ),
-  );
-  router.post(
-    businesses,
-    endpoint(
-      (actor, req) =>
-        catalogue.createBusiness(actor, businessInput.parse(req.body)),
-      201,
-    ),
-  );
-  router.get(
-    business,
-    endpoint((actor, req) =>
-      catalogue.getBusiness(actor, businessParams.parse(req.params)),
-    ),
-  );
-  router.patch(
-    business,
-    endpoint((actor, req) =>
-      catalogue.updateBusiness(
-        actor,
-        businessParams.parse(req.params),
-        businessPatch.parse(req.body),
+  if (role === 'OWNER') {
+    router.get(
+      businesses,
+      endpoint(
+        (actor, req) =>
+          catalogue.listBusinesses(actor, parsePagination(req.query)),
+        200,
+        true,
       ),
-    ),
-  );
+    );
+    router.post(
+      businesses,
+      endpoint(
+        (actor, req) =>
+          catalogue.createBusiness(actor, businessInput.parse(req.body)),
+        201,
+      ),
+    );
+    router.get(
+      business,
+      endpoint((actor, req) =>
+        catalogue.getBusiness(actor, businessParams.parse(req.params)),
+      ),
+    );
+    router.patch(
+      business,
+      endpoint((actor, req) =>
+        catalogue.updateBusiness(
+          actor,
+          businessParams.parse(req.params),
+          businessPatch.parse(req.body),
+        ),
+      ),
+    );
+  }
 
   router.get(
     branches,
@@ -100,18 +105,19 @@ export function catalogueRoutes(
       true,
     ),
   );
-  router.post(
-    branches,
-    endpoint(
-      (actor, req) =>
-        catalogue.createBranch(
-          actor,
-          businessParams.parse(req.params),
-          branchInput.parse(req.body),
-        ),
-      201,
-    ),
-  );
+  if (role === 'OWNER')
+    router.post(
+      branches,
+      endpoint(
+        (actor, req) =>
+          catalogue.createBranch(
+            actor,
+            businessParams.parse(req.params),
+            branchInput.parse(req.body),
+          ),
+        201,
+      ),
+    );
   router.get(
     branch,
     endpoint((actor, req) =>
@@ -128,14 +134,15 @@ export function catalogueRoutes(
       ),
     ),
   );
-  router.delete(
-    branch,
-    endpoint(
-      (actor, req) =>
-        catalogue.deactivateBranch(actor, branchParams.parse(req.params)),
-      204,
-    ),
-  );
+  if (role === 'OWNER')
+    router.delete(
+      branch,
+      endpoint(
+        (actor, req) =>
+          catalogue.deactivateBranch(actor, branchParams.parse(req.params)),
+        204,
+      ),
+    );
 
   router.get(
     services,
@@ -223,6 +230,7 @@ export function catalogueRoutes(
   );
   router.put(offering, async (req, res) => {
     const actor = await authenticate(req.get('authorization'));
+    if (actor.role !== role) throw accessDenied();
     empty.parse(req.query);
     const result = await catalogue.saveOffering(
       actor,

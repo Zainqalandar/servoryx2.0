@@ -394,3 +394,48 @@ export const cataloguePaths = {
     ),
   },
 };
+
+const managerScopes = [
+  [branches, ['get'], 'BRANCH_READ'],
+  [branchPath, ['get'], 'BRANCH_READ'],
+  [branchPath, ['patch'], 'BRANCH_UPDATE'],
+  [services, ['get', 'post'], 'CATALOGUE_MANAGE'],
+  [servicePath, ['get', 'patch', 'delete'], 'CATALOGUE_MANAGE'],
+  [business + '/service-categories', ['get'], 'CATALOGUE_MANAGE'],
+  [offerings, ['get'], 'BRANCH_READ'],
+  [offerings + '/{serviceId}', ['get'], 'BRANCH_READ'],
+  [offerings + '/{serviceId}', ['put'], 'BRANCH_SERVICE_MANAGE'],
+] as const;
+type CatalogueOperation = ReturnType<typeof operation>;
+export const managerCataloguePaths: Record<
+  string,
+  Record<string, CatalogueOperation>
+> = {};
+for (const [ownerPath, methods, action] of managerScopes) {
+  const path = ownerPath.replace('/owner/', '/manager/');
+  const ownerOperations = cataloguePaths[ownerPath] as Record<
+    string,
+    CatalogueOperation
+  >;
+  const managerOperations = (managerCataloguePaths[path] ??= {});
+  for (const method of methods) {
+    const definition = ownerOperations[method]!;
+    managerOperations[method] = {
+      ...definition,
+      tags: ['Manager access'],
+      operationId:
+        'manager' +
+        definition.operationId[0]!.toUpperCase() +
+        definition.operationId.slice(1),
+      description:
+        `Active Manager membership, active verified company and current ${action} grant required. ` +
+        (action === 'CATALOGUE_MANAGE'
+          ? 'Only a matching business grant authorizes shared catalogue access. '
+          : 'A matching branch or its parent business grant authorizes the branch. Lists include only authorized branches. ') +
+        definition.description.replace(
+          'Active Owner of an active verified company required. ',
+          '',
+        ),
+    };
+  }
+}

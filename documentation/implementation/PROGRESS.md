@@ -1,6 +1,6 @@
 # Servoryx — implementation progress
 
-Last updated **12 December 2026**. P08 Owner business, branch and catalogue APIs are complete. P06 live Cloudinary checks and the earlier native platform checks remain open. The next prompt is **P09** in the [phase prompts](05-step-by-step-prompts.md).
+Last updated **12 December 2026**. P09 Manager invitation and scoped access APIs are complete. P06 live Cloudinary checks and earlier native platform checks remain open. The next prompt is **P10** in the [phase prompts](05-step-by-step-prompts.md).
 
 ## Planning completed
 
@@ -26,7 +26,7 @@ Statuses: `PENDING`, `IN_PROGRESS`, `IMPLEMENTED_AWAITING_VERIFICATION`, `COMPLE
 | P06      | Public/restricted media                         | IMPLEMENTED_AWAITING_VERIFICATION | Managed uploads, scoped access and preview, editable Pen.dev states, Android debug build. Live Cloudinary and iOS checks remain. |
 | P07      | Company verification APIs                       | COMPLETE | Owner draft/history, Admin decisions, scoped evidence, fixtures, 7 P07 tests and 63 passing API tests overall. |
 | P08      | Business/branch/catalogue APIs                  | COMPLETE | Verified-Owner profiles, scoped branches and catalogue, safe pricing, history-preserving deactivation. 7 P08 cases and 70 passing API tests. |
-| P09      | Manager invitation/access APIs                  | PENDING  |                                            |
+| P09      | Manager invitation/access APIs                  | COMPLETE | Single-use invitations, atomic enrollment, tenant grants, scoped catalogue/media; 8 P09 cases and 78 passing API tests. |
 | P10      | Discovery/profile APIs                          | PENDING  |                                            |
 | P11      | Customer exploration mobile                     | PENDING  |                                            |
 | P12      | Owner operations mobile                         | PENDING  |                                            |
@@ -622,3 +622,42 @@ Tests used a mock image provider against disposable databases. Live Cloudinary
 checks remain a P06 follow-up. P08 adds no mobile or native platform changes.
 
 **Next prompt: P09 — Manager invitation and access APIs.**
+
+## 12 December 2026 — P09 Manager invitations and scoped access
+
+- Added Owner invitation issue/list/revoke and Manager enrollment or acceptance.
+  A 32-byte random token is returned once and stored only as a SHA-256 digest.
+  The service matches the normalized intended email, rejects incompatible
+  account roles and expires stale pending invitations before reissuing.
+  Acceptance commits the invitation, account when needed, membership, grants,
+  audit and outbox event together.
+- Added membership listing/revocation, scoped grant replacement/revocation,
+  and Manager views of their own memberships and grants. Revocation is scoped
+  to that membership or grant and affects the next authorization check on an
+  existing session. Re-invitation reactivates only the newly proposed grants.
+- Centralized account, Owner, membership and scoped Manager authorization.
+  Manager branch lists filter before pagination. Explicit business actions
+  apply to child branches, and branch grants cannot reach shared catalogue
+  or full-business analytics. Applied the policy to private catalogue and
+  media routes. Manager catalogue writes serialize with membership/grant
+  changes. Added reusable target, action and filtered-query checks for later
+  modules.
+- Updated OpenAPI, Postman's Manager access folder, and the
+  [Manager access runbook](14-manager-access.md). No dependencies or mobile
+  sources changed. Link handling and Manager screens remain part of P13.
+
+### Verification
+
+| Command or check | Result |
+| --- | --- |
+| API `npm run build` and `npm run test:types` | Pass. |
+| API `npm run openapi:validate` | Pass. OpenAPI 3.0.3, 45 documented paths. |
+| API `npm test` | Pass. 78 tests across 6 suites, zero failures or skips. Includes 8 P09 tests on isolated MongoMemoryReplSet covering multiple companies/businesses/branches, dependent actions, expiry, normalized email and role conflicts, concurrent enrollment/acceptance, scoped lists and revocation on an existing session. |
+| Postman v2.1 schema and route comparison | Pass. All 15 P09 examples match OpenAPI; JSON bodies and sandbox scripts parse. |
+| `git diff --check` and index comparison | Pass. Original index preserved. |
+
+P09's provider-facing tests reuse the isolated P06 media test path. Live media
+provider verification and native invite link handling remain in their
+respective phases.
+
+**Next prompt: P10 — Public discovery and profiles APIs.**

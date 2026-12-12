@@ -40,6 +40,7 @@ const targetCollections: Record<string, string> = {
   PORTFOLIO: 'portfolioPosts',
   VERIFICATION: 'verificationSubmissions',
   MEMBERSHIP: 'companyMemberships',
+  INVITATION: 'managerInvitations',
   GRANT: 'accessGrants',
   MEDIA: 'mediaAssets',
   SESSION: 'authSessions',

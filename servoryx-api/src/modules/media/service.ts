@@ -238,6 +238,7 @@ export function createMediaService(
       uploaderId: actor._id,
     });
     if (!asset?.providerPublicId) throw missing();
+    await access.liveUploader(actor, asset);
     if (asset.status === 'ATTACHED' || asset.targetId)
       throw new AppError(
         409,

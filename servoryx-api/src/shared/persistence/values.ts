@@ -32,6 +32,7 @@ export const targetTypes = [
   'PORTFOLIO',
   'VERIFICATION',
   'MEMBERSHIP',
+  'INVITATION',
   'GRANT',
   'MEDIA',
   'SESSION',
@@ -255,5 +256,5 @@ export const grantMongoSchema = new Schema(
       default: undefined,
     },
   },
-  { _id: false, strict: 'throw' },
+  { _id: false, strict: 'throw', versionKey: false },
 );

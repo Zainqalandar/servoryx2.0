@@ -143,6 +143,9 @@ Allowed Manager actions: `BRANCH_READ`, `BRANCH_UPDATE`, `BRANCH_SERVICE_MANAGE`
 - Account must be active, company active, membership active and grant active at operation time. Operational writes also enforce the verification requirements of the operation. Existing-history access is distinct from new-offering eligibility.
 - Owner is proven from `companies.ownerId`, not from a client-selected company ID or role claim alone. Manager membership is proven for the requested company. Admin status never creates a global private-chat read permission.
 
+The [P09 access contract](14-manager-access.md) records the implemented invitation
+and membership endpoints and how private catalogue and media routes apply these rules.
+
 ### Invitation acceptance
 
 Owner issues an expiring cryptographically random token and receives the shareable link once. Store its hash, normalized intended email and validated proposed grants. New Managers enroll through the invite-specific flow; an existing account must have matching normalized email and a compatible role. Reject role conflicts; do not automatically change account roles. Invite possession and intended-email enrollment are part of the acceptance proof; no public endpoint lists raw invite links/tokens.

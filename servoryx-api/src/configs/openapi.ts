@@ -1,6 +1,8 @@
+import { accessSchemas, managerAccessPaths } from '../modules/access/openapi';
 import {
   cataloguePaths,
   catalogueSchemas,
+  managerCataloguePaths,
 } from '../modules/catalogues/openapi';
 import { companyPaths, companySchemas } from '../modules/companies/openapi';
 import { mediaPaths, mediaSchemas } from '../modules/media/openapi';
@@ -46,6 +48,7 @@ export const openApiDocument = {
     { name: 'Media' },
     { name: 'Company verification' },
     { name: 'Owner catalogue' },
+    { name: 'Manager access' },
     { name: 'Test', description: 'Preserved legacy smoke contract' },
     { name: 'Documentation' },
   ],
@@ -54,6 +57,8 @@ export const openApiDocument = {
     ...mediaPaths,
     ...companyPaths,
     ...cataloguePaths,
+    ...managerCataloguePaths,
+    ...managerAccessPaths,
     '/api/test': {
       get: {
         tags: ['Test'],
@@ -213,6 +218,7 @@ export const openApiDocument = {
       ...mediaSchemas,
       ...companySchemas,
       ...catalogueSchemas,
+      ...accessSchemas,
       MediaRef: {
         type: 'object',
         additionalProperties: false,

@@ -18,11 +18,13 @@ export const membership = defineRecord(
     companyId: objectId,
     accountId: objectId,
     status: z.enum(['ACTIVE', 'REVOKED']),
+    accessRevision: z.number().int().nonnegative().optional(),
   }),
   {
     companyId: idField('companies'),
     accountId: idField('accounts'),
     status: enumField(['ACTIVE', 'REVOKED'], 'ACTIVE'),
+    accessRevision: Number,
   },
   [
     [
@@ -30,6 +32,8 @@ export const membership = defineRecord(
       { unique: true, name: 'membership_unique' },
     ],
     [{ accountId: 1, status: 1 }],
+    [{ companyId: 1, createdAt: -1, _id: -1 }],
+    [{ accountId: 1, status: 1, createdAt: -1, _id: -1 }],
   ],
 );
 export const grant = defineRecord(
@@ -68,6 +72,7 @@ export const grant = defineRecord(
       { unique: true, name: 'grant_target_unique' },
     ],
     [{ companyId: 1, active: 1 }],
+    [{ membershipId: 1, createdAt: -1, _id: -1 }],
   ],
 );
 export const invitation = defineRecord(
@@ -124,5 +129,6 @@ export const invitation = defineRecord(
       },
     ],
     [{ status: 1, expiresAt: 1 }],
+    [{ companyId: 1, createdAt: -1, _id: -1 }],
   ],
 );

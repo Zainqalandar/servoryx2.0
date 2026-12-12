@@ -1,3 +1,4 @@
+import { createAccessPolicy } from '../access/policy';
 import { createHash } from 'node:crypto';
 import mongoose, {
   type ClientSession,
@@ -133,28 +134,22 @@ export function createCompanyService(
   models: Models,
   media: Pick<ReturnType<typeof createMediaService>, 'attach'>,
 ) {
-  function requireRole(actor: Actor, role: Role) {
-    if (actor.status !== 'ACTIVE' || actor.role !== role) throw denied();
+  const policy = createAccessPolicy(models);
+  async function recheckRole(
+    actor: Actor,
+    role: Role,
+    session: ClientSession | null = null,
+  ) {
+    if (!(await policy.currentRole(actor, role, session))) throw denied();
   }
-
-  async function recheckRole(actor: Actor, role: Role, session: ClientSession) {
-    requireRole(actor, role);
-    if (
-      !(await models.accounts
-        .exists({ _id: actor._id, role, status: 'ACTIVE' })
-        .session(session))
-    )
-      throw denied();
-  }
-
   async function ownCompany(
     actor: Actor,
     session: ClientSession | null = null,
   ) {
-    requireRole(actor, 'OWNER');
-    const company = await models.companies
-      .findOne({ ownerId: actor._id })
-      .session(session);
+    const company = await policy.ownedCompany(actor, {
+      session,
+      includeInactive: true,
+    });
     if (!company) throw notFound();
     return company;
   }
@@ -271,12 +266,12 @@ export function createCompanyService(
     actor: Actor,
     input: ReturnType<typeof parsePagination>,
   ) {
-    requireRole(actor, 'ADMIN');
+    await recheckRole(actor, 'ADMIN');
     return page({ status: pending, revision: { $exists: true } }, input);
   }
 
   async function submission(actor: Actor, id: string, admin: boolean) {
-    if (admin) requireRole(actor, 'ADMIN');
+    if (admin) await recheckRole(actor, 'ADMIN');
     const company = admin ? null : await ownCompany(actor);
     const row = await models.verificationSubmissions.findOne({
       _id: id,

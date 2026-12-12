@@ -2,7 +2,7 @@ import type { Types } from 'mongoose';
 import type { z } from 'zod';
 import { grantValue, type actions } from '../../shared/persistence/values';
 
-/** Structural matching only. P09 must also check current actor/company/membership/grant status. */
+/** Structural matching. The access policy checks live actor, company, membership and grant state. */
 export function matchesGrantScope(
   grant: z.output<typeof grantValue>,
   action: (typeof actions)[number],

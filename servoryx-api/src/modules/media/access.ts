@@ -2,17 +2,11 @@ import type { Types, ClientSession } from 'mongoose';
 import type { Models, Records } from '../../shared/persistence/models';
 import { mediaTargets } from '../../shared/persistence/integrity';
 import { AppError } from '../../shared/errors';
-import { matchesGrantScope } from '../access/scope';
-import type { actions } from '../../shared/persistence/values';
-import {
-  discoverableCompany,
-  isCompanyDiscoverable,
-} from '../companies/eligibility';
+import { createAccessPolicy, type Actor } from '../access/policy';
+import { discoverableCompany } from '../companies/eligibility';
 import type { UploadInput } from './contracts';
 
-export type Actor = Pick<Records['accounts'], 'role' | 'status'> & {
-  _id: Types.ObjectId;
-};
+export type { Actor } from '../access/policy';
 type Inquiry = Records['inquiries'] & { _id: Types.ObjectId };
 export type Asset = Records['mediaAssets'] & { _id: Types.ObjectId };
 export const forbidden = () =>
@@ -33,35 +27,7 @@ export function containsRef(value: unknown, assetId: string): boolean {
 }
 
 export function mediaAccess(models: Models) {
-  async function manager(
-    actor: Actor,
-    companyId: Types.ObjectId,
-    target: Parameters<typeof matchesGrantScope>[2],
-    required: readonly (typeof actions)[number][],
-    session: ClientSession | null,
-  ) {
-    if (actor.role !== 'MANAGER') return false;
-    const member = await models.companyMemberships
-      .findOne({ accountId: actor._id, companyId, status: 'ACTIVE' })
-      .session(session);
-    if (!member) return false;
-    const grants = await models.accessGrants
-      .find({
-        membershipId: member._id,
-        companyId,
-        active: true,
-        targetId: {
-          $in: [
-            target.targetId,
-            ...(target.businessId ? [target.businessId] : []),
-          ],
-        },
-      })
-      .session(session);
-    return required.every(action =>
-      grants.some(grant => matchesGrantScope(grant, action, target)),
-    );
-  }
+  const policy = createAccessPolicy(models);
 
   async function conversation(
     actor: Actor,
@@ -69,25 +35,13 @@ export function mediaAccess(models: Models) {
     write: boolean,
     session: ClientSession | null = null,
   ) {
-    if (actor.status !== 'ACTIVE') return false;
     if (actor.role === 'CUSTOMER' && sameId(actor._id, inquiry.customerId))
-      return true;
-    const company = await models.companies
-      .findById(inquiry.companyId)
-      .session(session);
-    if (!company?.active) return false;
-    if (actor.role === 'OWNER' && sameId(company.ownerId, actor._id))
-      return true;
-    return manager(
+      return policy.currentRole(actor, 'CUSTOMER', session);
+    return policy.allows(
       actor,
-      inquiry.companyId,
-      {
-        scope: 'BRANCH',
-        targetId: inquiry.branchId,
-        businessId: inquiry.businessId,
-      },
+      { scope: 'BRANCH', targetId: inquiry.branchId },
       write ? ['INQUIRY_READ', 'INQUIRY_REPLY'] : ['INQUIRY_READ'],
-      session,
+      { session, verified: write },
     );
   }
 
@@ -96,7 +50,8 @@ export function mediaAccess(models: Models) {
     input: Omit<UploadInput, 'requestKey'>,
     session: ClientSession | null = null,
   ) {
-    if (actor.status !== 'ACTIVE') throw forbidden();
+    if (!(await policy.currentRole(actor, actor.role, session)))
+      throw forbidden();
     if (input.purpose === 'CHAT_IMAGE') {
       if (input.inquiryId) {
         const inquiry = await models.inquiries
@@ -148,10 +103,6 @@ export function mediaAccess(models: Models) {
         .findById(input.businessId)
         .session(session);
       if (!business?.active) throw forbidden();
-      const company = await models.companies
-        .findById(business.companyId)
-        .session(session);
-      if (!company || !isCompanyDiscoverable(company)) throw forbidden();
       const required =
         input.purpose === 'SERVICE_IMAGE'
           ? 'CATALOGUE_MANAGE'
@@ -159,23 +110,18 @@ export function mediaAccess(models: Models) {
           ? 'PRODUCT_MANAGE'
           : 'POST_MANAGE';
       if (
-        !(actor.role === 'OWNER' && sameId(company.ownerId, actor._id)) &&
-        !(await manager(
+        !(await policy.allows(
           actor,
-          company._id,
           { scope: 'BUSINESS', targetId: business._id },
           [required],
-          session,
+          { session, verified: true, activeTarget: true },
         ))
       )
         throw forbidden();
-      return { companyId: company._id, businessId: business._id };
+      return { companyId: business.companyId, businessId: business._id };
     }
     if (actor.role !== 'OWNER') throw forbidden();
-    const company = await models.companies
-      .findOne({ ownerId: actor._id })
-      .session(session);
-    if (company && !company.active) throw forbidden();
+    const company = await policy.ownedCompany(actor, { session });
     return company ? { companyId: company._id } : {};
   }
 
@@ -312,9 +258,16 @@ export function mediaAccess(models: Models) {
       });
       if (!submission || !containsRef(submission.documents, asset.assetId))
         throw missing();
-      if (actor.role === 'ADMIN') return;
-      const company = await models.companies.findById(submission.companyId);
-      if (actor.role === 'OWNER' && sameId(company?.ownerId, actor._id)) return;
+      if (actor.role === 'ADMIN' && (await policy.currentRole(actor, 'ADMIN')))
+        return;
+      if (
+        actor.role === 'OWNER' &&
+        sameId(
+          (await policy.ownedCompany(actor, { includeInactive: true }))?._id,
+          submission.companyId,
+        )
+      )
+        return;
       throw missing();
     }
     try {
@@ -354,5 +307,5 @@ export function mediaAccess(models: Models) {
     };
   }
 
-  return { upload, deliver, attach };
+  return { upload, deliver, attach, liveUploader };
 }

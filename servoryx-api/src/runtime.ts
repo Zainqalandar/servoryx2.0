@@ -2,6 +2,8 @@ import { Router } from 'express';
 import { createModels } from './shared/persistence/models';
 import { createAuthService } from './modules/auth/service';
 import { createCloudinaryProvider } from './integrations/cloudinary';
+import { managerAccessRoutes } from './modules/access/routes';
+import { createManagerAccessService } from './modules/access/service';
 import { catalogueRoutes } from './modules/catalogues/routes';
 import { createCatalogueService } from './modules/catalogues/service';
 import { companyRoutes } from './modules/companies/routes';
@@ -125,6 +127,10 @@ export async function startServer(
         models.services,
         models.branchServices,
         models.serviceCategories,
+        models.managerInvitations,
+        models.companyMemberships,
+        models.accessGrants,
+        models.pendingEvents,
       ]) {
         await model.createCollection();
         await model.createIndexes();
@@ -143,10 +149,18 @@ export async function startServer(
           auth.authenticate,
         ),
       );
+      const catalogue = createCatalogueService(
+        database.connection,
+        models,
+        media,
+      );
+      routes.use(catalogueRoutes(catalogue, auth.authenticate));
+      routes.use(catalogueRoutes(catalogue, auth.authenticate, 'MANAGER'));
       routes.use(
-        catalogueRoutes(
-          createCatalogueService(database.connection, models, media),
+        managerAccessRoutes(
+          createManagerAccessService(database.connection, models),
           auth.authenticate,
+          logger,
         ),
       );
     } else if (database.connection) {
@@ -157,6 +171,10 @@ export async function startServer(
           '/media',
           '/owner/company',
           '/owner/businesses',
+          '/owner/invitations',
+          '/owner/memberships',
+          '/manager',
+          '/invitations',
           '/admin/verification-submissions',
         ],
         (_req, _res, next) =>

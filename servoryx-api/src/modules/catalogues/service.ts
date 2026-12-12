@@ -5,7 +5,7 @@ import {
   type HydratedDocument,
 } from 'mongoose';
 import type { z } from 'zod';
-import type { Actor } from '../media/access';
+import { accessDenied, createAccessPolicy, type Actor } from '../access/policy';
 import type { createMediaService } from '../media/service';
 import { AppError } from '../../shared/errors';
 import { cursorPage, type parsePagination } from '../../shared/pagination';
@@ -16,11 +16,6 @@ import {
 } from '../../shared/persistence/models';
 import { integrity } from '../../shared/persistence/states';
 import { moneyValue } from '../../shared/persistence/values';
-import {
-  authorizeCatalogue,
-  catalogueDenied,
-  type CatalogueScope,
-} from './policy';
 import {
   branchDto,
   businessDto,
@@ -41,8 +36,12 @@ import type {
 
 type Page = ReturnType<typeof parsePagination>;
 type Business = HydratedDocument<Records['businesses']>;
-type BusinessTarget = Extract<CatalogueScope, { scope: 'BUSINESS' }>;
-type BranchTarget = Extract<CatalogueScope, { scope: 'BRANCH' }>;
+type BusinessAction = 'OWNER_ONLY' | 'CATALOGUE_MANAGE';
+type BranchAction =
+  | 'OWNER_ONLY'
+  | 'BRANCH_READ'
+  | 'BRANCH_UPDATE'
+  | 'BRANCH_SERVICE_MANAGE';
 type BusinessParams = { businessId: string };
 type BranchParams = BusinessParams & { branchId: string };
 type ServiceParams = BusinessParams & { serviceId: string };
@@ -81,30 +80,29 @@ export function createCatalogueService(
   models: Models,
   media: Pick<ReturnType<typeof createMediaService>, 'attach'>,
 ) {
+  const policy = createAccessPolicy(models);
+
   async function companyFor(actor: Actor, session: ClientSession | null) {
-    if (actor.role !== 'OWNER' || actor.status !== 'ACTIVE')
-      throw catalogueDenied();
-    if (
-      session &&
-      !(await models.accounts
-        .exists({ _id: actor._id, role: 'OWNER', status: 'ACTIVE' })
-        .session(session))
-    )
-      throw catalogueDenied();
-    const company = await models.companies
-      .findOne({ ownerId: actor._id })
-      .session(session);
-    if (!company) throw catalogueDenied();
+    const company = await policy.ownedCompany(actor, {
+      session,
+      verified: true,
+    });
+    if (!company) throw accessDenied();
     return company;
   }
 
-  async function loadBusiness(
-    companyId: Types.ObjectId,
+  async function resolveBusiness(
+    actor: Actor,
     params: BusinessParams,
     session: ClientSession | null,
   ) {
+    const owner =
+      actor.role === 'OWNER' ? await companyFor(actor, session) : null;
     const business = await models.businesses
-      .findOne({ _id: params.businessId, companyId })
+      .findOne({
+        _id: params.businessId,
+        ...(owner ? { companyId: owner._id } : {}),
+      })
       .session(session);
     if (!business) throw missing();
     return business;
@@ -113,43 +111,58 @@ export function createCatalogueService(
   async function businessFor(
     actor: Actor,
     params: BusinessParams,
-    action: BusinessTarget['action'],
+    action: BusinessAction,
     session: ClientSession | null = null,
+    write = false,
   ) {
-    const company = await companyFor(actor, session);
-    const business = await loadBusiness(company._id, params, session);
-    authorizeCatalogue(actor, company, {
-      scope: 'BUSINESS',
-      targetId: business._id,
-      companyId: business.companyId,
-      action,
-    });
-    return { company, business };
+    const business = await resolveBusiness(actor, params, session);
+    if (
+      !(await policy.allows(
+        actor,
+        { scope: 'BUSINESS', targetId: business._id },
+        action === 'OWNER_ONLY' ? action : [action],
+        {
+          session,
+          verified: true,
+          activeTarget: actor.role !== 'OWNER',
+          write,
+        },
+      ))
+    )
+      throw missing();
+    return { business };
   }
 
   async function branchFor(
     actor: Actor,
     params: BranchParams,
-    action: BranchTarget['action'],
+    action: BranchAction,
     session: ClientSession | null = null,
   ) {
-    const company = await companyFor(actor, session);
-    const business = await loadBusiness(company._id, params, session);
+    const business = await resolveBusiness(actor, params, session);
     const branch = await models.branches
       .findOne({
         _id: params.branchId,
         businessId: business._id,
-        companyId: company._id,
+        companyId: business.companyId,
       })
       .session(session);
-    if (!branch) throw missing();
-    authorizeCatalogue(actor, company, {
-      scope: 'BRANCH',
-      targetId: branch._id,
-      businessId: branch.businessId,
-      companyId: branch.companyId,
-      action,
-    });
+    if (
+      !branch ||
+      !(await policy.allows(
+        actor,
+        { scope: 'BRANCH', targetId: branch._id },
+        action === 'OWNER_ONLY' ? action : [action],
+        {
+          session,
+          verified: true,
+          activeTarget: actor.role !== 'OWNER',
+          write:
+            action === 'BRANCH_UPDATE' || action === 'BRANCH_SERVICE_MANAGE',
+        },
+      ))
+    )
+      throw missing();
     return { business, branch };
   }
 
@@ -178,11 +191,6 @@ export function createCatalogueService(
 
   async function listBusinesses(actor: Actor, page: Page) {
     const company = await companyFor(actor, null);
-    authorizeCatalogue(actor, company, {
-      scope: 'COMPANY',
-      companyId: company._id,
-      action: 'OWNER_ONLY',
-    });
     const rows = await models.businesses
       .find({ companyId: company._id, ...after(page) })
       .sort(newest)
@@ -196,11 +204,6 @@ export function createCatalogueService(
   ) {
     return inTransaction(connection, async session => {
       const company = await companyFor(actor, session);
-      authorizeCatalogue(actor, company, {
-        scope: 'COMPANY',
-        companyId: company._id,
-        action: 'OWNER_ONLY',
-      });
       return businessDto(
         await new models.businesses({ ...input, companyId: company._id }).save({
           session,
@@ -237,16 +240,25 @@ export function createCatalogueService(
     params: BusinessParams,
     page: Page,
   ) {
-    const { business } = await businessFor(actor, params, 'OWNER_ONLY');
-    const rows = await models.branches
-      .find({
-        companyId: business.companyId,
-        businessId: business._id,
-        ...after(page),
-      })
-      .sort(newest)
-      .limit(page.limit + 1);
-    return pageResult(rows, page, branchDto);
+    return inTransaction(connection, async session => {
+      const business = await resolveBusiness(actor, params, session);
+      const filter = await policy.branchFilter(
+        actor,
+        business._id,
+        'BRANCH_READ',
+        {
+          session,
+          verified: true,
+          activeTarget: actor.role === 'MANAGER',
+        },
+      );
+      const rows = await models.branches
+        .find({ ...filter, ...after(page) })
+        .sort(newest)
+        .limit(page.limit + 1)
+        .session(session);
+      return pageResult(rows, page, branchDto);
+    });
   }
 
   async function createBranch(
@@ -355,6 +367,7 @@ export function createCatalogueService(
         params,
         'CATALOGUE_MANAGE',
         session,
+        true,
       );
       const { categoryId, imageAssetId, basePrice, ...fields } = input;
       const row = id
@@ -437,6 +450,7 @@ export function createCatalogueService(
         params,
         'CATALOGUE_MANAGE',
         session,
+        true,
       );
       const service = await findService(business, params.serviceId, session);
       if (!service.active) return;
