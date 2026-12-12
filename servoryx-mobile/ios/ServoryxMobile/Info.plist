@@ -34,6 +34,8 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Center the branch map on your location when you ask.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Choose photos for company verification, listings, or conversations.</string>
 	<key>RCTNewArchEnabled</key>

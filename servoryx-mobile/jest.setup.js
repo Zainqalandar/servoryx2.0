@@ -36,3 +36,23 @@ jest.mock('@react-native-documents/picker', () => ({
   errorCodes: { OPERATION_CANCELED: 'OPERATION_CANCELED' },
   isErrorWithCode: error => typeof error?.code === 'string',
 }));
+
+jest.mock('react-native-maps', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+  const Map = React.forwardRef(function MockMap(props, ref) {
+    React.useImperativeHandle(ref, () => ({
+      animateToRegion: jest.fn(),
+      fitToCoordinates: jest.fn(),
+    }));
+    return React.createElement(View, { ...props, testID: 'native-map' });
+  });
+  const Marker = props =>
+    React.createElement(View, { ...props, testID: 'saved-marker' });
+  return { __esModule: true, default: Map, Marker };
+});
+
+jest.mock('@react-native-community/geolocation', () => ({
+  setRNConfiguration: jest.fn(),
+  getCurrentPosition: jest.fn(),
+}));

@@ -1,0 +1,70 @@
+# Customer discovery on mobile
+
+The signed-in Customer shell opens **Explore**. The editable Pen.dev page
+**Customer discovery and profiles** contains Explore, filters, list and map
+results, company, business, branch and service screens, plus request states.
+The development role preview remains separate from this API-backed flow.
+
+## Search and profiles
+
+- Explore defaults to Plumbing and country code `PK`. Customers can change
+  the two-letter country code, optional city and service area names, and
+  Plumbing or Electrical. Filters are kept in the current Explore stack.
+- Search sends the saved-location filters described in
+  [the P10 contract](15-public-discovery.md). Results show the number loaded
+  so far. **Load more** follows the server cursor. Editing and applying
+  filters starts a fresh search. Back from a profile returns to the prior
+  list or map with the selected filters.
+- Results and profiles show currency codes with the original decimal strings,
+  including zero prices. Profiles show public rating summaries and counts,
+  verified company status, employee count, contact details, coverage and
+  branch-local hours, including overnight intervals. Media uses P06 public
+  delivery where a listing has an image.
+- Branch service detail retains the selected branch and service. Products and
+  portfolio have empty states until P19. Public rating summaries are live,
+  with individual review content deferred to P18. Inquiries show an
+  availability notice until P15 connects the action to the P14 API.
+
+## Maps and permissions
+
+The existing RN CLI projects autolink `react-native-maps@1.29.11` and
+`@react-native-community/geolocation@3.4.0`. The maps release supports Fabric
+with React Native 0.81.1 and newer. Geolocation supports TurboModules. See
+[maps installation](https://github.com/react-native-maps/react-native-maps/blob/master/docs/installation.md)
+and the [geolocation configuration guide](https://github.com/michalchudziak/react-native-geolocation).
+On Android, the package's generated JNI calls an overload that RN 0.89 still
+implements for older bindings and marks deprecated. The app CMake file keeps
+deprecation warnings nonfatal for the generated `react_codegen_RNMapsSpecs`
+target. React Native's standard application CMake setup handles autolinking.
+
+- Android uses Maps SDK for Android. Set `ANDROID_MAPS_API_KEY` in the ignored
+  mobile `.env` and rebuild the APK. In Google Cloud, restrict the key to Maps
+  SDK for Android and to the application ID and signing certificate SHA-1 of
+  the installed build. The development application ID is `com.servoryxmobile`.
+  Leaving the key blank gives a usable list and an explicit map-unavailable
+  state. Keep provider credentials outside tracked files.
+- iOS uses Apple Maps through the existing CocoaPods project. On macOS,
+  follow the [native setup guide](06-local-setup.md) for `bundle exec pod install`
+  and build the CocoaPods workspace. Apple Maps needs no Google key.
+- Map pins use server-saved coordinates from the same loaded result pages as
+  the list. Tapping a pin selects its branch card. **Use my location** requests
+  approximate Android location or iOS When In Use location on demand and
+  recenters the camera. This action does not change the search filters or send
+  device coordinates to the API. List, filters and links remain usable when
+  location is denied, the app is offline with cached results, or map startup
+  times out.
+
+With a configured Android build or a Mac running an iOS build, verify the
+following on a device or simulator against a replica-backed API with a visible
+listing in its database. Use the [local API networking instructions](06-local-setup.md)
+for the target device.
+
+1. Sign in to a Customer build. Search a known saved city and area, load
+   another page, then switch to Map. Check the displayed pins and their branch
+   cards against the list.
+2. Confirm location permission is first requested from **Use my location**.
+   Deny it and return to List. Grant it on a subsequent run to check camera
+   recentering. Test map fallback on Android with a keyless build.
+3. Open a branch, service and linked profiles. Check back gestures, large text,
+   screen reader labels, keyboard behavior and safe areas against the Pen.dev
+   frames. The [progress tracker](PROGRESS.md) records completed checks.

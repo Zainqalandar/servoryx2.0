@@ -27,3 +27,8 @@ export { default as ZapIcon } from 'lucide-react-native/icons/zap';
 export type { LucideIcon } from 'lucide-react-native';
 export { default as FileIcon } from 'lucide-react-native/icons/file';
 export { default as ImageIcon } from 'lucide-react-native/icons/image';
+export { default as ArrowLeftIcon } from 'lucide-react-native/icons/arrow-left';
+export { default as MapPinIcon } from 'lucide-react-native/icons/map-pin';
+export { default as LocateFixedIcon } from 'lucide-react-native/icons/locate-fixed';
+export { default as ListIcon } from 'lucide-react-native/icons/list';
+export { default as SlidersHorizontalIcon } from 'lucide-react-native/icons/sliders-horizontal';

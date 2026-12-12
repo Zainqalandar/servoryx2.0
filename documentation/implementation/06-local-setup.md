@@ -283,3 +283,6 @@ above remain their original evidence and are not changed by this API phase.
 ## P06 media
 
 See the [media setup and access guide](11-media.md) for provider configuration, native picker setup and live verification. SDK Platform 35 is required by the image picker alongside the existing SDK 37 platform.
+
+For P11 provider setup, the optional Android map key and platform location
+permissions, see [Customer discovery on mobile](16-customer-discovery-mobile.md).

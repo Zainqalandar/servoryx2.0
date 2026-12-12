@@ -1,6 +1,6 @@
 # Servoryx — implementation progress
 
-Last updated **12 December 2026**. P10 public discovery and profiles APIs are complete. P06 live Cloudinary checks and earlier native platform checks remain open. The next prompt is **P11** in the [phase prompts](05-step-by-step-prompts.md).
+Last updated **12 December 2026**. P11 Customer discovery and profiles are implemented. Platform checks are recorded below. The next prompt is **P12** in the [phase prompts](05-step-by-step-prompts.md).
 
 ## Planning completed
 
@@ -28,7 +28,7 @@ Statuses: `PENDING`, `IN_PROGRESS`, `IMPLEMENTED_AWAITING_VERIFICATION`, `COMPLE
 | P08      | Business/branch/catalogue APIs                  | COMPLETE | Verified-Owner profiles, scoped branches and catalogue, safe pricing, history-preserving deactivation. 7 P08 cases and 70 passing API tests. |
 | P09      | Manager invitation/access APIs                  | COMPLETE | Single-use invitations, atomic enrollment, tenant grants, scoped catalogue/media; 8 P09 cases and 78 passing API tests. |
 | P10      | Discovery/profile APIs                          | COMPLETE | Anonymous public DTOs, indexed saved-location search, scoped cursors, visibility and effective pricing. 7 P10 cases and 85 passing API tests. |
-| P11      | Customer exploration mobile                     | PENDING  |                                            |
+| P11      | Customer exploration mobile                     | IMPLEMENTED_AWAITING_VERIFICATION | Pen.dev flow, Android ARM64 build and USB discovery/profile checks pass. Live Google tiles, native location prompting and iOS runtime remain open. |
 | P12      | Owner operations mobile                         | PENDING  |                                            |
 | P13      | Manager access/workspace mobile                 | PENDING  |                                            |
 | P14      | Atomic inquiries/messages REST                  | PENDING  |                                            |
@@ -71,7 +71,7 @@ for this documentation-only change.
 | Account roles           | Single role/account; conflicting-role invite acceptance rejected                                           |
 | Manager inheritance     | Explicit action on business can cover child branches; branch grant never grants shared business operations |
 | Currency                | Explicit branch currency; override required when base currency differs; no implicit conversion             |
-| Maps                    | Proposed Google Android / Apple iOS display adapter; saved branch data drives search                       |
+| Maps                    | Google Android / Apple iOS display; saved branch data drives search; location is opt-in                    |
 | Design                  | Editable Pen.dev canvases before React Native UI changes; shared navy/teal/warm-neutral tokens and native typography |
 | Database                | Preserve existing data; transaction-capable replica set before atomic workflows                            |
 
@@ -695,3 +695,52 @@ respective phases.
 | `git diff --check` and index comparison | Pass. |
 
 **Next prompt: P11 — Customer discovery and profile mobile screens.**
+
+## 12 December 2026 — P11 Customer discovery and profiles on mobile
+
+- Designed and saved 11 editable Pen.dev frames on **Customer discovery and
+  profiles** before implementing the React Native screens. Reviewed the
+  rendered Explore, map, branch and service detail frames.
+- Signed-in Customers land on Explore. Added keyboard-safe country/city/area/type
+  filters, cursor-paged results, saved branch markers and typed stack navigation
+  across company, business, branch and service screens. The API-backed profiles
+  show public contact, employee count, ratings, coverage, local hours and
+  decimal-string prices with explicit currency. The initial filter is Plumbing
+  in `PK`, and filters are scoped to the current Explore stack.
+- Installed and autolinked `react-native-maps@1.29.11` and
+  `@react-native-community/geolocation@3.4.0` on RN 0.89.0. Android uses
+  Google Maps with a restricted build key and action-triggered approximate location.
+  iOS uses Apple Maps and requests When In Use access from the same action.
+  Missing map setup, map timeouts, denied permission and offline state preserve
+  manual filters and access to already-loaded results.
+- Products and portfolio have empty states until P19. Review summaries reflect
+  P10 data. Individual reviews are deferred to P18. Service detail has an
+  availability notice, with the actual inquiry action pending P15 after P14.
+- Added [Customer discovery setup and device checks](16-customer-discovery-mobile.md).
+  The mobile consumer uses the existing P10 OpenAPI/Postman contracts.
+
+### Verification
+
+| Command or check | Result |
+| --- | --- |
+| Mobile `npm run lint` and `npm run typecheck` | Pass. |
+| Mobile `npm test -- --runInBand --silent --testTimeout=25000` | Pass. 33 tests across 8 suites. Six discovery cases exercise filters, cursor pagination, profile navigation, zero prices, permission denial, map timeout, retry and unavailable states. The mobile tests mock transport and map/geolocation natives. |
+| API `tsx --test tests/discovery.test.ts` | Pass. Seven P10 cases against an isolated MongoMemoryReplSet, including scoped cursors, saved markers, visibility and decimal pricing. |
+| Mobile `npm ls --depth=0` and RN CLI `react-native config` | Pass. Compatible versions resolve from the lockfile. Both packages autolink on Android and declare podspecs on iOS. |
+| Native manifest and plist checks | Pass. Android declares approximate location only and wires the Maps SDK manifest key. iOS declares When In Use access only. |
+| Metro development bundles | Pass. Both `platform=android` and `platform=ios` bundled successfully. |
+| Android `ENVFILE=.env.example ./gradlew --offline :app:assembleDebug -PreactNativeArchitectures=arm64-v8a --max-workers=2` | Pass after the CMake fix. The regular ARM64 APK was built. A separate test APK was installed and launched on V2409 running Android 14. Its merged manifest declares approximate location. |
+| Android USB discovery against an isolated replica-backed API | Pass. Customer sign-in opened Explore. Manual Karachi/Clifton filters loaded 20 saved branches and cursor pagination loaded the final two. A keyless map switched back to the same list with location permission still ungranted. Reviewed the running results against the Pen.dev design. |
+| Android USB public profiles against the isolated API | Pass. Opened branch and service details, verified the P15 notice and Android Back, and followed the branch-to-company-to-business links. The debug test build used a separate application ID and USB port forwarding. |
+| `git diff --check` and staged index comparison | Pass. The original index was preserved. |
+
+The first Android native build failed when the map package's generated JNI
+called an RN 0.89 deprecated compatibility overload under `-Werror`.
+Added an Android CMake setting to keep those warnings nonfatal only on
+`react_codegen_RNMapsSpecs`.
+
+Live Google tiles and native location prompting from a working map still need
+an Android Maps SDK key restricted to the installed app. Apple Maps and iOS
+runtime permission checks require macOS/Xcode and a simulator or device.
+
+**Next prompt: P12 — Owner company and operations mobile screens.**

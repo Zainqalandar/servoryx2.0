@@ -21,6 +21,7 @@ import { AppText } from '../../components/AppText';
 import { AppHeader } from '../../components/Surfaces';
 import { Screen } from '../../components/Screen';
 import { UnavailableState } from '../../components/States';
+import { ExploreNavigator } from '../../features/discovery/ExploreNavigator';
 import { useAppTheme } from '../../theme/ThemeProvider';
 import type { CompanyRole, CompanyTabs, CustomerTabs } from './types';
 
@@ -193,13 +194,12 @@ export function CustomerNavigator({
 }: { profile?: React.ComponentType } = {}) {
   return (
     <Customer.Navigator
-      initialRouteName={Profile ? 'Account' : undefined}
       tabBar={renderTabBar}
       screenOptions={{ headerShown: false }}
     >
       <Customer.Screen
         name="Explore"
-        component={Profile ? SignedInShell : ShellScreen}
+        component={Profile ? ExploreNavigator : ShellScreen}
       />
       <Customer.Screen
         name="Inquiries"

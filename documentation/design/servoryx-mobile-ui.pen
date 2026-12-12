@@ -11477,7 +11477,8 @@
                   "content": "Choose a PDF or image from your device.",
                   "lineHeight": 1.35,
                   "fontFamily": "Roboto",
-                  "fontSize": 15
+                  "fontSize": 15,
+                  "fontWeight": "normal"
                 },
                 {
                   "id": "ecn19",
@@ -11550,7 +11551,8 @@
                   "content": "Review the file before uploading.",
                   "lineHeight": 1.35,
                   "fontFamily": "Roboto",
-                  "fontSize": 15
+                  "fontSize": 15,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "frame",
@@ -11586,7 +11588,8 @@
                       "content": "PDF · 2.1 MB",
                       "lineHeight": 1.35,
                       "fontFamily": "Roboto",
-                      "fontSize": 14
+                      "fontSize": 14,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -11697,7 +11700,8 @@
                       "content": "PDF · 2.1 MB",
                       "lineHeight": 1.35,
                       "fontFamily": "Roboto",
-                      "fontSize": 14
+                      "fontSize": 14,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -11735,7 +11739,8 @@
                       "content": "45% uploaded",
                       "lineHeight": 1.35,
                       "fontFamily": "Roboto",
-                      "fontSize": 14
+                      "fontSize": 14,
+                      "fontWeight": "normal"
                     },
                     {
                       "type": "frame",
@@ -11854,7 +11859,8 @@
                       "content": "PDF · 2.1 MB",
                       "lineHeight": 1.35,
                       "fontFamily": "Roboto",
-                      "fontSize": 14
+                      "fontSize": 14,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -11892,7 +11898,8 @@
                       "content": "You can retry with the same file.",
                       "lineHeight": 1.35,
                       "fontFamily": "Roboto",
-                      "fontSize": 14
+                      "fontSize": 14,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -12003,7 +12010,8 @@
                       "content": "PDF · 2.1 MB",
                       "lineHeight": 1.35,
                       "fontFamily": "Roboto",
-                      "fontSize": 14
+                      "fontSize": 14,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -12041,7 +12049,8 @@
                       "content": "Check your connection and retry.",
                       "lineHeight": 1.35,
                       "fontFamily": "Roboto",
-                      "fontSize": 14
+                      "fontSize": 14,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -12152,7 +12161,8 @@
                       "content": "PDF · 2.1 MB",
                       "lineHeight": 1.35,
                       "fontFamily": "Roboto",
-                      "fontSize": 14
+                      "fontSize": 14,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -12190,7 +12200,8 @@
                       "content": "This document requires authorized access.",
                       "lineHeight": 1.35,
                       "fontFamily": "Roboto",
-                      "fontSize": 14
+                      "fontSize": 14,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -12277,7 +12288,8 @@
                   "content": "Choose a photo that clearly shows the service.",
                   "lineHeight": 1.35,
                   "fontFamily": "Roboto",
-                  "fontSize": 15
+                  "fontSize": 15,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "frame",
@@ -12313,7 +12325,8 @@
                       "content": "JPEG · 780 KB",
                       "lineHeight": 1.35,
                       "fontFamily": "Roboto",
-                      "fontSize": 14
+                      "fontSize": 14,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -12340,6 +12353,2282 @@
                       "content": "Choose another image"
                     }
                   }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "page",
+      "id": "iLuDK",
+      "name": "Customer discovery and profiles",
+      "children": [
+        {
+          "type": "frame",
+          "id": "v0hETK",
+          "x": 0,
+          "y": 0,
+          "name": "Explore",
+          "width": 390,
+          "height": 892,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "gap": 16,
+          "padding": 20,
+          "children": [
+            {
+              "type": "text",
+              "id": "T6B7eE",
+              "name": "9:41",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "9:41",
+              "fontFamily": "Inter",
+              "fontSize": 13,
+              "fontWeight": "600"
+            },
+            {
+              "type": "text",
+              "id": "qgyK6",
+              "name": "Explore",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Explore",
+              "fontFamily": "Inter",
+              "fontSize": 28,
+              "fontWeight": "700"
+            },
+            {
+              "type": "frame",
+              "id": "cVlJv",
+              "name": "Discovery introduction",
+              "width": "fill_container",
+              "fill": "$feature",
+              "cornerRadius": 24,
+              "layout": "vertical",
+              "gap": 12,
+              "padding": 24,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "I6wBuk",
+                  "name": "Find local services",
+                  "fill": "$onFeature",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Find local services",
+                  "fontFamily": "Inter",
+                  "fontSize": 32,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "text",
+                  "id": "EsWwa",
+                  "name": "Search by city or service area.",
+                  "fill": "$featureMuted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Search by city or service area.",
+                  "fontFamily": "Inter",
+                  "fontSize": 16
+                }
+              ]
+            },
+            {
+              "id": "jp3Ni",
+              "type": "ref",
+              "ref": "sv0006",
+              "name": "Choose search location",
+              "width": "fill_container",
+              "descendants": {
+                "sv0007": {
+                  "content": "Choose search location"
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "id": "gBLJG",
+              "name": "Service types",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "rshEk",
+                  "name": "Service type",
+                  "fill": "$primary",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Service type",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "600"
+                },
+                {
+                  "id": "t9kvE2",
+                  "type": "ref",
+                  "ref": "sv0004",
+                  "name": "Plumbing",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0005": {
+                      "content": "Plumbing"
+                    }
+                  }
+                },
+                {
+                  "id": "UMgtm",
+                  "type": "ref",
+                  "ref": "sv0006",
+                  "name": "Electrical",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0007": {
+                      "content": "Electrical"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "Imad9",
+              "name": "Branches serving your area",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Branches serving your area",
+              "fontFamily": "Inter",
+              "fontSize": 18,
+              "fontWeight": "600"
+            },
+            {
+              "type": "frame",
+              "id": "Ito9u",
+              "name": "Garden Branch",
+              "width": "fill_container",
+              "fill": "$surface",
+              "cornerRadius": 16,
+              "layout": "vertical",
+              "gap": 12,
+              "padding": 16,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "v4wZJT",
+                  "name": "Verified company",
+                  "fill": "$primary",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Verified company",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "jvPo4",
+                  "name": "Garden Branch",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Garden Branch",
+                  "fontFamily": "Inter",
+                  "fontSize": 18,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "Mrd2B",
+                  "name": "Harbor Services · Karachi, PK",
+                  "fill": "$muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Harbor Services · Karachi, PK",
+                  "fontFamily": "Inter",
+                  "fontSize": 14
+                },
+                {
+                  "type": "text",
+                  "id": "sVrX9",
+                  "name": "Unrated · 0 reviews",
+                  "fill": "$primary",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Unrated · 0 reviews",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "wOv60",
+                  "name": "Leak inspection · PKR 1,200.00",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Leak inspection · PKR 1,200.00",
+                  "fontFamily": "Inter",
+                  "fontSize": 14,
+                  "fontWeight": "600"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "dOU46",
+              "name": "Explore     Inquiries     Account",
+              "fill": "$muted",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Explore     Inquiries     Account",
+              "fontFamily": "Inter",
+              "fontSize": 14
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "rz9nb",
+          "x": 436,
+          "y": 0,
+          "name": "Location filters",
+          "width": 390,
+          "height": 892,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "gap": 16,
+          "padding": 20,
+          "children": [
+            {
+              "type": "text",
+              "id": "TmPWf",
+              "name": "9:41",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "9:41",
+              "fontFamily": "Inter",
+              "fontSize": 13,
+              "fontWeight": "600"
+            },
+            {
+              "type": "text",
+              "id": "MKYbQ",
+              "name": "‹ Back",
+              "fill": "$muted",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "‹ Back",
+              "fontFamily": "Inter",
+              "fontSize": 14
+            },
+            {
+              "type": "text",
+              "id": "B8EYY7",
+              "name": "Search filters",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Search filters",
+              "fontFamily": "Inter",
+              "fontSize": 28,
+              "fontWeight": "700"
+            },
+            {
+              "type": "frame",
+              "id": "io1Db",
+              "name": "Country code",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 4,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "FZtNT",
+                  "name": "Country code",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Country code",
+                  "fontFamily": "Inter",
+                  "fontSize": 14,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "frame",
+                  "id": "HMXNB",
+                  "name": "Input",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "gap": 12,
+                  "padding": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "zsjOT",
+                      "name": "PK",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "PK",
+                      "fontFamily": "Inter",
+                      "fontSize": 16
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "RU496",
+              "name": "City",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 4,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "SeOIm",
+                  "name": "City",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "City",
+                  "fontFamily": "Inter",
+                  "fontSize": 14,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "frame",
+                  "id": "mkE6r",
+                  "name": "Input",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "gap": 12,
+                  "padding": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "l1T6XQ",
+                      "name": "Karachi",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Karachi",
+                      "fontFamily": "Inter",
+                      "fontSize": 16
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "iz4pc",
+              "name": "Service area",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 4,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "l71KWi",
+                  "name": "Service area",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Service area",
+                  "fontFamily": "Inter",
+                  "fontSize": 14,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "frame",
+                  "id": "XvdP2",
+                  "name": "Input",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "gap": 12,
+                  "padding": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "tRcwU",
+                      "name": "Clifton",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Clifton",
+                      "fontFamily": "Inter",
+                      "fontSize": 16
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "jq1AE",
+              "name": "Service type",
+              "fill": "$primary",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Service type",
+              "fontFamily": "Inter",
+              "fontSize": 13,
+              "fontWeight": "600"
+            },
+            {
+              "id": "bCoSm",
+              "type": "ref",
+              "ref": "sv0004",
+              "name": "Plumbing",
+              "width": "fill_container",
+              "descendants": {
+                "sv0005": {
+                  "content": "Plumbing"
+                }
+              }
+            },
+            {
+              "id": "mW0jq",
+              "type": "ref",
+              "ref": "sv0006",
+              "name": "Electrical",
+              "width": "fill_container",
+              "descendants": {
+                "sv0007": {
+                  "content": "Electrical"
+                }
+              }
+            },
+            {
+              "id": "XzSM1",
+              "type": "ref",
+              "ref": "sv0004",
+              "name": "Show branches",
+              "width": "fill_container",
+              "descendants": {
+                "sv0005": {
+                  "content": "Show branches"
+                }
+              }
+            },
+            {
+              "type": "text",
+              "id": "fDIfq",
+              "name": "City and service area are optional.",
+              "fill": "$muted",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "City and service area are optional.",
+              "fontFamily": "Inter",
+              "fontSize": 14
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "Dg1zd",
+          "x": 872,
+          "y": 0,
+          "name": "Branch list",
+          "width": 390,
+          "height": 892,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "gap": 16,
+          "padding": 20,
+          "children": [
+            {
+              "type": "text",
+              "id": "ryYph",
+              "name": "9:41",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "9:41",
+              "fontFamily": "Inter",
+              "fontSize": 13,
+              "fontWeight": "600"
+            },
+            {
+              "type": "text",
+              "id": "t9uiX",
+              "name": "‹ Back",
+              "fill": "$muted",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "‹ Back",
+              "fontFamily": "Inter",
+              "fontSize": 14
+            },
+            {
+              "type": "text",
+              "id": "H3wdL",
+              "name": "Search results",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Search results",
+              "fontFamily": "Inter",
+              "fontSize": 28,
+              "fontWeight": "700"
+            },
+            {
+              "type": "text",
+              "id": "W9kBhT",
+              "name": "Plumbing · Karachi · Clifton",
+              "fill": "$muted",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Plumbing · Karachi · Clifton",
+              "fontFamily": "Inter",
+              "fontSize": 14
+            },
+            {
+              "id": "e1SPP",
+              "type": "ref",
+              "ref": "sv0006",
+              "name": "Edit filters",
+              "width": "fill_container",
+              "descendants": {
+                "sv0007": {
+                  "content": "Edit filters"
+                }
+              }
+            },
+            {
+              "type": "text",
+              "id": "tVHA1",
+              "name": "List     Map",
+              "fill": "$primary",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "List     Map",
+              "fontFamily": "Inter",
+              "fontSize": 13,
+              "fontWeight": "600"
+            },
+            {
+              "type": "text",
+              "id": "rpGdU",
+              "name": "2 branches shown",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "2 branches shown",
+              "fontFamily": "Inter",
+              "fontSize": 18,
+              "fontWeight": "600"
+            },
+            {
+              "type": "frame",
+              "id": "ncpco",
+              "name": "Garden Branch",
+              "width": "fill_container",
+              "fill": "$surface",
+              "cornerRadius": 16,
+              "layout": "vertical",
+              "gap": 12,
+              "padding": 16,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "xmdnU",
+                  "name": "Verified company",
+                  "fill": "$primary",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Verified company",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "JFKdD",
+                  "name": "Garden Branch",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Garden Branch",
+                  "fontFamily": "Inter",
+                  "fontSize": 18,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "tOzjk",
+                  "name": "Harbor Services · Karachi, PK",
+                  "fill": "$muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Harbor Services · Karachi, PK",
+                  "fontFamily": "Inter",
+                  "fontSize": 14
+                },
+                {
+                  "type": "text",
+                  "id": "viCQJ",
+                  "name": "Unrated · 0 reviews",
+                  "fill": "$primary",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Unrated · 0 reviews",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "rtkxq",
+                  "name": "Leak inspection · PKR 1,200.00",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Leak inspection · PKR 1,200.00",
+                  "fontFamily": "Inter",
+                  "fontSize": 14,
+                  "fontWeight": "600"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "W6dLB",
+              "name": "Clifton Branch",
+              "width": "fill_container",
+              "fill": "$surface",
+              "cornerRadius": 16,
+              "layout": "vertical",
+              "gap": 12,
+              "padding": 16,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "ELxey",
+                  "name": "Verified company",
+                  "fill": "$primary",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Verified company",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "u8heK",
+                  "name": "Clifton Branch",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Clifton Branch",
+                  "fontFamily": "Inter",
+                  "fontSize": 18,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "a30dX",
+                  "name": "Harbor Services · Karachi, PK",
+                  "fill": "$muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Harbor Services · Karachi, PK",
+                  "fontFamily": "Inter",
+                  "fontSize": 14
+                },
+                {
+                  "type": "text",
+                  "id": "oFBFR",
+                  "name": "Unrated · 0 reviews",
+                  "fill": "$primary",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Unrated · 0 reviews",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "uBBKZ",
+                  "name": "Pipe repair · PKR 950.00",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Pipe repair · PKR 950.00",
+                  "fontFamily": "Inter",
+                  "fontSize": 14,
+                  "fontWeight": "600"
+                }
+              ]
+            },
+            {
+              "id": "kS8hh",
+              "type": "ref",
+              "ref": "sv0006",
+              "name": "Load more",
+              "width": "fill_container",
+              "descendants": {
+                "sv0007": {
+                  "content": "Load more"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "yhasX",
+          "x": 1308,
+          "y": 0,
+          "name": "Saved branch map",
+          "width": 390,
+          "height": 892,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "gap": 16,
+          "padding": 20,
+          "children": [
+            {
+              "type": "text",
+              "id": "BPP8R",
+              "name": "9:41",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "9:41",
+              "fontFamily": "Inter",
+              "fontSize": 13,
+              "fontWeight": "600"
+            },
+            {
+              "type": "text",
+              "id": "S1aAw4",
+              "name": "‹ Back",
+              "fill": "$muted",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "‹ Back",
+              "fontFamily": "Inter",
+              "fontSize": 14
+            },
+            {
+              "type": "text",
+              "id": "zrQho",
+              "name": "Search results",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Search results",
+              "fontFamily": "Inter",
+              "fontSize": 28,
+              "fontWeight": "700"
+            },
+            {
+              "type": "text",
+              "id": "Tk3xW",
+              "name": "Plumbing · Karachi · Clifton",
+              "fill": "$muted",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Plumbing · Karachi · Clifton",
+              "fontFamily": "Inter",
+              "fontSize": 14
+            },
+            {
+              "id": "p1s7oC",
+              "type": "ref",
+              "ref": "sv0006",
+              "name": "Edit filters",
+              "width": "fill_container",
+              "descendants": {
+                "sv0007": {
+                  "content": "Edit filters"
+                }
+              }
+            },
+            {
+              "type": "text",
+              "id": "bqbWu",
+              "name": "List     Map",
+              "fill": "$primary",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "List     Map",
+              "fontFamily": "Inter",
+              "fontSize": 13,
+              "fontWeight": "600"
+            },
+            {
+              "type": "frame",
+              "id": "jLzFI",
+              "name": "Native map container",
+              "width": "fill_container",
+              "fill": "$surface",
+              "cornerRadius": 16,
+              "layout": "vertical",
+              "gap": 12,
+              "padding": 16,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "dQa6P",
+                  "name": "Saved branch locations",
+                  "fill": "$primary",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Saved branch locations",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "frame",
+                  "id": "vfiXn",
+                  "name": "Map position and pins",
+                  "width": "fill_container",
+                  "height": 230,
+                  "fill": "$primarySoft",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "gap": 42,
+                  "padding": [
+                    72,
+                    52,
+                    30,
+                    76
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "g5Cyw",
+                      "name": "●",
+                      "fill": "$primary",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "●",
+                      "fontFamily": "Inter",
+                      "fontSize": 24,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "JDkxI",
+                      "name": "●",
+                      "fill": "$primary",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "●",
+                      "fontFamily": "Inter",
+                      "fontSize": 24,
+                      "fontWeight": "600"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "kZUvN",
+              "type": "ref",
+              "ref": "sv0006",
+              "name": "Use my location",
+              "width": "fill_container",
+              "descendants": {
+                "sv0007": {
+                  "content": "Use my location"
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "id": "RZ2OG",
+              "name": "Garden Branch",
+              "width": "fill_container",
+              "fill": "$surface",
+              "cornerRadius": 16,
+              "layout": "vertical",
+              "gap": 12,
+              "padding": 16,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "C1Kk5f",
+                  "name": "Verified company",
+                  "fill": "$primary",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Verified company",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "bSI2u",
+                  "name": "Garden Branch",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Garden Branch",
+                  "fontFamily": "Inter",
+                  "fontSize": 18,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "PVxwv",
+                  "name": "Harbor Services · Karachi, PK",
+                  "fill": "$muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Harbor Services · Karachi, PK",
+                  "fontFamily": "Inter",
+                  "fontSize": 14
+                },
+                {
+                  "type": "text",
+                  "id": "m25sxc",
+                  "name": "Unrated · 0 reviews",
+                  "fill": "$primary",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Unrated · 0 reviews",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "fvc6U",
+                  "name": "Leak inspection · PKR 1,200.00",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Leak inspection · PKR 1,200.00",
+                  "fontFamily": "Inter",
+                  "fontSize": 14,
+                  "fontWeight": "600"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "xMszm",
+          "x": 0,
+          "y": 940,
+          "name": "Company profile",
+          "width": 390,
+          "height": 892,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "gap": 16,
+          "padding": 20,
+          "children": [
+            {
+              "type": "text",
+              "id": "mviYK",
+              "name": "9:41",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "9:41",
+              "fontFamily": "Inter",
+              "fontSize": 13,
+              "fontWeight": "600"
+            },
+            {
+              "type": "text",
+              "id": "Qol9x",
+              "name": "‹ Back",
+              "fill": "$muted",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "‹ Back",
+              "fontFamily": "Inter",
+              "fontSize": 14
+            },
+            {
+              "type": "text",
+              "id": "u4iyPb",
+              "name": "Harbor Services",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Harbor Services",
+              "fontFamily": "Inter",
+              "fontSize": 28,
+              "fontWeight": "700"
+            },
+            {
+              "type": "frame",
+              "id": "neBNm",
+              "name": "Company cover",
+              "width": "fill_container",
+              "height": 132,
+              "fill": "$feature",
+              "cornerRadius": 24,
+              "layout": "vertical",
+              "gap": 12,
+              "padding": 20,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "E5oOd",
+                  "name": "Harbor Services",
+                  "fill": "$onFeature",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Harbor Services",
+                  "fontFamily": "Inter",
+                  "fontSize": 24,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "text",
+                  "id": "cTaiV",
+                  "name": "Verified company",
+                  "fill": "$featureMuted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Verified company",
+                  "fontFamily": "Inter",
+                  "fontSize": 14,
+                  "fontWeight": "600"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "u0haPi",
+              "name": "Unrated · 0 reviews",
+              "fill": "$primary",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Unrated · 0 reviews",
+              "fontFamily": "Inter",
+              "fontSize": 13,
+              "fontWeight": "600"
+            },
+            {
+              "type": "text",
+              "id": "j9GOR",
+              "name": "23 employees",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "23 employees",
+              "fontFamily": "Inter",
+              "fontSize": 14,
+              "fontWeight": "600"
+            },
+            {
+              "type": "text",
+              "id": "b08236",
+              "name": "About",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "About",
+              "fontFamily": "Inter",
+              "fontSize": 18,
+              "fontWeight": "600"
+            },
+            {
+              "type": "text",
+              "id": "Tk1vB",
+              "name": "Plumbing and electrical service across Karachi.",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Plumbing and electrical service across Karachi.",
+              "fontFamily": "Inter",
+              "fontSize": 16
+            },
+            {
+              "type": "text",
+              "id": "iNfRU",
+              "name": "Contact",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Contact",
+              "fontFamily": "Inter",
+              "fontSize": 18,
+              "fontWeight": "600"
+            },
+            {
+              "type": "text",
+              "id": "EIhLX",
+              "name": "Garden Road, Karachi · +92 21 1234 567",
+              "fill": "$muted",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Garden Road, Karachi · +92 21 1234 567",
+              "fontFamily": "Inter",
+              "fontSize": 14
+            },
+            {
+              "type": "text",
+              "id": "M1sD9g",
+              "name": "Businesses",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Businesses",
+              "fontFamily": "Inter",
+              "fontSize": 18,
+              "fontWeight": "600"
+            },
+            {
+              "id": "z5RaZ",
+              "type": "ref",
+              "ref": "sv0006",
+              "name": "Plumbing",
+              "width": "fill_container",
+              "descendants": {
+                "sv0007": {
+                  "content": "Plumbing"
+                }
+              }
+            },
+            {
+              "id": "apO5S",
+              "type": "ref",
+              "ref": "sv0006",
+              "name": "Electrical",
+              "width": "fill_container",
+              "descendants": {
+                "sv0007": {
+                  "content": "Electrical"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "WA3u8",
+          "x": 436,
+          "y": 940,
+          "name": "Business profile",
+          "width": 390,
+          "height": 892,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "gap": 16,
+          "padding": 20,
+          "children": [
+            {
+              "type": "text",
+              "id": "elvEr",
+              "name": "9:41",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "9:41",
+              "fontFamily": "Inter",
+              "fontSize": 13,
+              "fontWeight": "600"
+            },
+            {
+              "type": "text",
+              "id": "I4KQs",
+              "name": "‹ Back",
+              "fill": "$muted",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "‹ Back",
+              "fontFamily": "Inter",
+              "fontSize": 14
+            },
+            {
+              "type": "text",
+              "id": "Q9lqq",
+              "name": "Plumbing",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Plumbing",
+              "fontFamily": "Inter",
+              "fontSize": 28,
+              "fontWeight": "700"
+            },
+            {
+              "type": "text",
+              "id": "vmAtF",
+              "name": "Harbor Services",
+              "fill": "$primary",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Harbor Services",
+              "fontFamily": "Inter",
+              "fontSize": 13,
+              "fontWeight": "600"
+            },
+            {
+              "type": "text",
+              "id": "h4rln",
+              "name": "Unrated · 0 reviews",
+              "fill": "$primary",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Unrated · 0 reviews",
+              "fontFamily": "Inter",
+              "fontSize": 13,
+              "fontWeight": "600"
+            },
+            {
+              "type": "text",
+              "id": "ZvQd5",
+              "name": "Plumbing repairs and installation.",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Plumbing repairs and installation.",
+              "fontFamily": "Inter",
+              "fontSize": 16
+            },
+            {
+              "id": "Q2iOWa",
+              "type": "ref",
+              "ref": "sv0006",
+              "name": "View company profile",
+              "width": "fill_container",
+              "descendants": {
+                "sv0007": {
+                  "content": "View company profile"
+                }
+              }
+            },
+            {
+              "type": "text",
+              "id": "KTCEw",
+              "name": "Available branches",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Available branches",
+              "fontFamily": "Inter",
+              "fontSize": 18,
+              "fontWeight": "600"
+            },
+            {
+              "type": "frame",
+              "id": "ffXm7",
+              "name": "Garden Branch",
+              "width": "fill_container",
+              "fill": "$surface",
+              "cornerRadius": 16,
+              "layout": "vertical",
+              "gap": 12,
+              "padding": 16,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "mKj6m",
+                  "name": "Verified company",
+                  "fill": "$primary",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Verified company",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "P0R9U2",
+                  "name": "Garden Branch",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Garden Branch",
+                  "fontFamily": "Inter",
+                  "fontSize": 18,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "KFobW",
+                  "name": "Harbor Services · Karachi, PK",
+                  "fill": "$muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Harbor Services · Karachi, PK",
+                  "fontFamily": "Inter",
+                  "fontSize": 14
+                },
+                {
+                  "type": "text",
+                  "id": "FMO9h",
+                  "name": "Unrated · 0 reviews",
+                  "fill": "$primary",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Unrated · 0 reviews",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "DrB3S",
+                  "name": "Leak inspection · PKR 1,200.00",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Leak inspection · PKR 1,200.00",
+                  "fontFamily": "Inter",
+                  "fontSize": 14,
+                  "fontWeight": "600"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "cBiQ9",
+              "name": "Products",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Products",
+              "fontFamily": "Inter",
+              "fontSize": 18,
+              "fontWeight": "600"
+            },
+            {
+              "type": "text",
+              "id": "baZRb",
+              "name": "No product listings to show.",
+              "fill": "$muted",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "No product listings to show.",
+              "fontFamily": "Inter",
+              "fontSize": 14
+            },
+            {
+              "type": "text",
+              "id": "UwFQA",
+              "name": "Portfolio",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Portfolio",
+              "fontFamily": "Inter",
+              "fontSize": 18,
+              "fontWeight": "600"
+            },
+            {
+              "type": "text",
+              "id": "EcFRc",
+              "name": "No portfolio posts to show.",
+              "fill": "$muted",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "No portfolio posts to show.",
+              "fontFamily": "Inter",
+              "fontSize": 14
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "NKsid",
+          "x": 872,
+          "y": 940,
+          "name": "Branch profile",
+          "width": 390,
+          "height": 892,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "gap": 16,
+          "padding": 20,
+          "children": [
+            {
+              "type": "text",
+              "id": "Z3WpO0",
+              "name": "9:41",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "9:41",
+              "fontFamily": "Inter",
+              "fontSize": 13,
+              "fontWeight": "600"
+            },
+            {
+              "type": "text",
+              "id": "Oyrlu",
+              "name": "‹ Back",
+              "fill": "$muted",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "‹ Back",
+              "fontFamily": "Inter",
+              "fontSize": 14
+            },
+            {
+              "type": "text",
+              "id": "EDCaE",
+              "name": "Garden Branch",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Garden Branch",
+              "fontFamily": "Inter",
+              "fontSize": 28,
+              "fontWeight": "700"
+            },
+            {
+              "type": "text",
+              "id": "P0V4RV",
+              "name": "Harbor Services · Verified",
+              "fill": "$primary",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Harbor Services · Verified",
+              "fontFamily": "Inter",
+              "fontSize": 13,
+              "fontWeight": "600"
+            },
+            {
+              "type": "text",
+              "id": "tQ0CS",
+              "name": "Garden Road, Karachi, PK",
+              "fill": "$muted",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Garden Road, Karachi, PK",
+              "fontFamily": "Inter",
+              "fontSize": 14
+            },
+            {
+              "type": "text",
+              "id": "deHnw",
+              "name": "Unrated · 0 reviews",
+              "fill": "$primary",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Unrated · 0 reviews",
+              "fontFamily": "Inter",
+              "fontSize": 13,
+              "fontWeight": "600"
+            },
+            {
+              "id": "wRtIq",
+              "type": "ref",
+              "ref": "sv0006",
+              "name": "View company profile",
+              "width": "fill_container",
+              "descendants": {
+                "sv0007": {
+                  "content": "View company profile"
+                }
+              }
+            },
+            {
+              "type": "text",
+              "id": "G55Z1",
+              "name": "Available services",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Available services",
+              "fontFamily": "Inter",
+              "fontSize": 18,
+              "fontWeight": "600"
+            },
+            {
+              "type": "frame",
+              "id": "xbRqL",
+              "name": "Leak inspection",
+              "width": "fill_container",
+              "fill": "$surface",
+              "cornerRadius": 16,
+              "layout": "vertical",
+              "gap": 12,
+              "padding": 16,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "XUKmH",
+                  "name": "Leak inspection",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Leak inspection",
+                  "fontFamily": "Inter",
+                  "fontSize": 18,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "QQj5x",
+                  "name": "PKR 1,200.00",
+                  "fill": "$primary",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "PKR 1,200.00",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "zRSG0",
+                  "name": "View service details",
+                  "fill": "$muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "View service details",
+                  "fontFamily": "Inter",
+                  "fontSize": 14
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "ZmuF2",
+              "name": "Coverage",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Coverage",
+              "fontFamily": "Inter",
+              "fontSize": 18,
+              "fontWeight": "600"
+            },
+            {
+              "type": "text",
+              "id": "cg3C9",
+              "name": "Clifton, Garden",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Clifton, Garden",
+              "fontFamily": "Inter",
+              "fontSize": 16
+            },
+            {
+              "type": "text",
+              "id": "J4HLK",
+              "name": "Working hours",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Working hours",
+              "fontFamily": "Inter",
+              "fontSize": 18,
+              "fontWeight": "600"
+            },
+            {
+              "type": "text",
+              "id": "r9o5j3",
+              "name": "Asia/Karachi · Local time",
+              "fill": "$muted",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Asia/Karachi · Local time",
+              "fontFamily": "Inter",
+              "fontSize": 14
+            },
+            {
+              "type": "text",
+              "id": "fuJfL",
+              "name": "Monday    09:00–17:00",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Monday    09:00–17:00",
+              "fontFamily": "Inter",
+              "fontSize": 14,
+              "fontWeight": "600"
+            },
+            {
+              "type": "text",
+              "id": "sgAeM",
+              "name": "Sunday    Closed",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Sunday    Closed",
+              "fontFamily": "Inter",
+              "fontSize": 14,
+              "fontWeight": "600"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "QeziH",
+          "x": 1308,
+          "y": 940,
+          "name": "Service detail",
+          "width": 390,
+          "height": 892,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "gap": 16,
+          "padding": 20,
+          "children": [
+            {
+              "type": "text",
+              "id": "BOkFk",
+              "name": "9:41",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "9:41",
+              "fontFamily": "Inter",
+              "fontSize": 13,
+              "fontWeight": "600"
+            },
+            {
+              "type": "text",
+              "id": "KG9C0",
+              "name": "‹ Back",
+              "fill": "$muted",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "‹ Back",
+              "fontFamily": "Inter",
+              "fontSize": 14
+            },
+            {
+              "type": "text",
+              "id": "Cvh7N",
+              "name": "Leak inspection",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Leak inspection",
+              "fontFamily": "Inter",
+              "fontSize": 28,
+              "fontWeight": "700"
+            },
+            {
+              "type": "frame",
+              "id": "q5RSP",
+              "name": "Service image placeholder",
+              "width": "fill_container",
+              "height": 168,
+              "fill": "$feature",
+              "cornerRadius": 24,
+              "layout": "vertical",
+              "gap": 12,
+              "padding": 20,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "uUrjn",
+                  "name": "Leak inspection",
+                  "fill": "$onFeature",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Leak inspection",
+                  "fontFamily": "Inter",
+                  "fontSize": 24,
+                  "fontWeight": "700"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "tJrgJ",
+              "name": "Selected offering",
+              "width": "fill_container",
+              "fill": "$surface",
+              "cornerRadius": 16,
+              "layout": "vertical",
+              "gap": 12,
+              "padding": 16,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "IOlkx",
+                  "name": "Effective price",
+                  "fill": "$primary",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Effective price",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "Ck6Tv",
+                  "name": "PKR 1,200.00",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "PKR 1,200.00",
+                  "fontFamily": "Inter",
+                  "fontSize": 28,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "text",
+                  "id": "t35Ph",
+                  "name": "Garden Branch · Harbor Services",
+                  "fill": "$muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Garden Branch · Harbor Services",
+                  "fontFamily": "Inter",
+                  "fontSize": 14
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "PIfrb",
+              "name": "About this service",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "About this service",
+              "fontFamily": "Inter",
+              "fontSize": 18,
+              "fontWeight": "600"
+            },
+            {
+              "type": "text",
+              "id": "E9pQ1U",
+              "name": "Identify leaks and assess the affected water lines.",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Identify leaks and assess the affected water lines.",
+              "fontFamily": "Inter",
+              "fontSize": 16
+            },
+            {
+              "type": "frame",
+              "id": "dCkk8",
+              "name": "Inquiry availability",
+              "width": "fill_container",
+              "fill": "$surface",
+              "cornerRadius": 16,
+              "layout": "vertical",
+              "gap": 12,
+              "padding": 16,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "gbbsn",
+                  "name": "Inquiries coming in a later update",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Inquiries coming in a later update",
+                  "fontFamily": "Inter",
+                  "fontSize": 18,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "t6orJ",
+                  "name": "This service and branch are available to browse.",
+                  "fill": "$muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "This service and branch are available to browse.",
+                  "fontFamily": "Inter",
+                  "fontSize": 14
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "Qhzbp",
+          "x": 0,
+          "y": 1880,
+          "name": "Loading and empty discovery",
+          "width": 390,
+          "height": 892,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "gap": 16,
+          "padding": 20,
+          "children": [
+            {
+              "type": "text",
+              "id": "ZcgrT",
+              "name": "9:41",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "9:41",
+              "fontFamily": "Inter",
+              "fontSize": 13,
+              "fontWeight": "600"
+            },
+            {
+              "type": "text",
+              "id": "X23o4y",
+              "name": "‹ Back",
+              "fill": "$muted",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "‹ Back",
+              "fontFamily": "Inter",
+              "fontSize": 14
+            },
+            {
+              "type": "text",
+              "id": "LX3fp",
+              "name": "Search results",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Search results",
+              "fontFamily": "Inter",
+              "fontSize": 28,
+              "fontWeight": "700"
+            },
+            {
+              "type": "text",
+              "id": "bk6yE",
+              "name": "Plumbing · Karachi · Clifton",
+              "fill": "$muted",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Plumbing · Karachi · Clifton",
+              "fontFamily": "Inter",
+              "fontSize": 14
+            },
+            {
+              "type": "frame",
+              "id": "XTuoi",
+              "name": "Loading",
+              "width": "fill_container",
+              "fill": "$surface",
+              "cornerRadius": 16,
+              "layout": "vertical",
+              "gap": 12,
+              "padding": 16,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "xLjPY",
+                  "name": "Finding branches…",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Finding branches…",
+                  "fontFamily": "Inter",
+                  "fontSize": 18,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "tpNgf",
+                  "name": "Loading saved branch listings.",
+                  "fill": "$muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Loading saved branch listings.",
+                  "fontFamily": "Inter",
+                  "fontSize": 14
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "FofVX",
+              "name": "No matches",
+              "width": "fill_container",
+              "fill": "$surface",
+              "cornerRadius": 16,
+              "layout": "vertical",
+              "gap": 12,
+              "padding": 16,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "mchvA",
+                  "name": "No matching branches",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "No matching branches",
+                  "fontFamily": "Inter",
+                  "fontSize": 18,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "I3Fy0Y",
+                  "name": "Try another city or clear the service area.",
+                  "fill": "$muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Try another city or clear the service area.",
+                  "fontFamily": "Inter",
+                  "fontSize": 14
+                },
+                {
+                  "id": "z6fPXi",
+                  "type": "ref",
+                  "ref": "sv0006",
+                  "name": "Edit filters",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0007": {
+                      "content": "Edit filters"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "fASNp",
+          "x": 436,
+          "y": 1880,
+          "name": "Errors and unavailable map",
+          "width": 390,
+          "height": 892,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "gap": 16,
+          "padding": 20,
+          "children": [
+            {
+              "type": "text",
+              "id": "ys10E",
+              "name": "9:41",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "9:41",
+              "fontFamily": "Inter",
+              "fontSize": 13,
+              "fontWeight": "600"
+            },
+            {
+              "type": "text",
+              "id": "TkkJl",
+              "name": "‹ Back",
+              "fill": "$muted",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "‹ Back",
+              "fontFamily": "Inter",
+              "fontSize": 14
+            },
+            {
+              "type": "text",
+              "id": "n9SPNL",
+              "name": "Search results",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Search results",
+              "fontFamily": "Inter",
+              "fontSize": 28,
+              "fontWeight": "700"
+            },
+            {
+              "type": "frame",
+              "id": "X1hZM",
+              "name": "Request failed",
+              "width": "fill_container",
+              "fill": "$surface",
+              "cornerRadius": 16,
+              "layout": "vertical",
+              "gap": 12,
+              "padding": 16,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "okW6w",
+                  "name": "Could not load branches",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Could not load branches",
+                  "fontFamily": "Inter",
+                  "fontSize": 18,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "mLpPw",
+                  "name": "Check your connection and try again.",
+                  "fill": "$muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Check your connection and try again.",
+                  "fontFamily": "Inter",
+                  "fontSize": 14
+                },
+                {
+                  "id": "nH9CS",
+                  "type": "ref",
+                  "ref": "sv0004",
+                  "name": "Try again",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0005": {
+                      "content": "Try again"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "C1r54s",
+              "name": "Map unavailable",
+              "width": "fill_container",
+              "fill": "$surface",
+              "cornerRadius": 16,
+              "layout": "vertical",
+              "gap": 12,
+              "padding": 16,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "cbALM",
+                  "name": "Map is unavailable",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Map is unavailable",
+                  "fontFamily": "Inter",
+                  "fontSize": 18,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "i2ldg",
+                  "name": "You can still open branches from the list.",
+                  "fill": "$muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "You can still open branches from the list.",
+                  "fontFamily": "Inter",
+                  "fontSize": 14
+                },
+                {
+                  "id": "OwDw4",
+                  "type": "ref",
+                  "ref": "sv0006",
+                  "name": "Show branch list",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0007": {
+                      "content": "Show branch list"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "HLnJn",
+              "name": "Location denied",
+              "width": "fill_container",
+              "fill": "$surface",
+              "cornerRadius": 16,
+              "layout": "vertical",
+              "gap": 12,
+              "padding": 16,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "xrwtv",
+                  "name": "Location access unavailable",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Location access unavailable",
+                  "fontFamily": "Inter",
+                  "fontSize": 18,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "Dm5Ib",
+                  "name": "Choose a country, city or area manually.",
+                  "fill": "$muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Choose a country, city or area manually.",
+                  "fontFamily": "Inter",
+                  "fontSize": 14
+                },
+                {
+                  "id": "gqwXG",
+                  "type": "ref",
+                  "ref": "sv0006",
+                  "name": "Edit filters",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0007": {
+                      "content": "Edit filters"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "gnrxB",
+          "x": 872,
+          "y": 1880,
+          "name": "Public listing unavailable",
+          "width": 390,
+          "height": 892,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "gap": 16,
+          "padding": 20,
+          "children": [
+            {
+              "type": "text",
+              "id": "T0PHUe",
+              "name": "9:41",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "9:41",
+              "fontFamily": "Inter",
+              "fontSize": 13,
+              "fontWeight": "600"
+            },
+            {
+              "type": "text",
+              "id": "UPbfm",
+              "name": "‹ Back",
+              "fill": "$muted",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "‹ Back",
+              "fontFamily": "Inter",
+              "fontSize": 14
+            },
+            {
+              "type": "text",
+              "id": "cpxuN",
+              "name": "Service details",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Service details",
+              "fontFamily": "Inter",
+              "fontSize": 28,
+              "fontWeight": "700"
+            },
+            {
+              "type": "frame",
+              "id": "WahDL",
+              "name": "Unavailable",
+              "width": "fill_container",
+              "fill": "$surface",
+              "cornerRadius": 16,
+              "layout": "vertical",
+              "gap": 12,
+              "padding": 16,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "KDoZ3",
+                  "name": "This listing is unavailable",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "This listing is unavailable",
+                  "fontFamily": "Inter",
+                  "fontSize": 18,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "W6DV4A",
+                  "name": "Return to the branch to see other available services.",
+                  "fill": "$muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Return to the branch to see other available services.",
+                  "fontFamily": "Inter",
+                  "fontSize": 14
+                },
+                {
+                  "id": "fHBF5",
+                  "type": "ref",
+                  "ref": "sv0006",
+                  "name": "Go back",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0007": {
+                      "content": "Go back"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "Y83jy",
+              "name": "Reviews",
+              "width": "fill_container",
+              "fill": "$surface",
+              "cornerRadius": 16,
+              "layout": "vertical",
+              "gap": 12,
+              "padding": 16,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "WKP5e",
+                  "name": "Reviews",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Reviews",
+                  "fontFamily": "Inter",
+                  "fontSize": 18,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "JAAKC",
+                  "name": "No review entries to show.",
+                  "fill": "$muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "No review entries to show.",
+                  "fontFamily": "Inter",
+                  "fontSize": 14
                 }
               ]
             }

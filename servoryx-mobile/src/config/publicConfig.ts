@@ -19,6 +19,9 @@ const validOrigin =
 export const publicConfig = {
   audience: (validAudience ? audience : 'CUSTOMER') as Audience,
   apiOrigin: validOrigin ? origin : '',
+  mapsAvailable:
+    Platform.OS === 'ios' ||
+    (Platform.OS === 'android' && Boolean(Config.ANDROID_MAPS_API_KEY?.trim())),
   error:
     validAudience && validOrigin
       ? null
