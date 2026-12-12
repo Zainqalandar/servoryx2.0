@@ -85,6 +85,11 @@ Branch has `priceCurrencyCode`. Base price is inherited only when its currency m
 
 **Location** retains latitude/longitude from Chapter 3 with numeric range validation. Normalize country/city/area separately from display strings. Maps use these saved coordinates. If distance/radius search is later selected, store and index GeoJSON `[longitude,latitude]` explicitly; do not label country/city matching as a radius search.
 
+P10 uses four additive active-branch indexes for country, country/city,
+country/area, and country/city/area searches. Branches are joined to their
+verified active company, active business and compatible enabled offerings
+before pagination. See the [public discovery contract](15-public-discovery.md).
+
 **Working hours** use weekday plus validated local open/close intervals and branch timezone; support closed days and overnight intervals explicitly. No appointment slots or scheduling model.
 
 ## State machines

@@ -1,5 +1,6 @@
 import { Schema } from 'mongoose';
 import { z } from 'zod';
+import { discoveryIndexes } from '../discovery/indexes';
 import { defineRecord } from '../../shared/persistence/definition';
 import {
   objectId,
@@ -89,6 +90,7 @@ export const branch = defineRecord(
     active: boolField,
   },
   [
+    ...discoveryIndexes,
     [{ countryCode: 1, cityKey: 1, active: 1, businessId: 1 }],
     [{ countryCode: 1, serviceAreaKeys: 1, active: 1 }],
     [{ businessId: 1, active: 1, _id: 1 }],
@@ -144,6 +146,7 @@ export const branchService = defineRecord(
       { unique: true, name: 'branch_service_unique' },
     ],
     [{ branchId: 1, enabled: 1 }],
+    [{ branchId: 1, enabled: 1, createdAt: -1, _id: -1 }],
     [{ branchId: 1, createdAt: -1, _id: -1 }],
     [{ serviceId: 1, enabled: 1 }],
   ],

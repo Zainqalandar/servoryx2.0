@@ -1,0 +1,405 @@
+import { Types, type PipelineStage } from 'mongoose';
+import { discoverableCompany } from '../companies/eligibility';
+import { businessTypes, currencies } from '../../shared/persistence/values';
+import type { Cursor } from '../../shared/pagination';
+import type { LocationFilters, PublicPage } from './contracts';
+import { discoveryIndex } from './indexes';
+
+const newest = { createdAt: -1, _id: -1 } as const;
+const companySummary = { _id: 1, name: 1, logo: 1 } as const;
+const businessSummary = { _id: 1, name: 1, type: 1 } as const;
+const validBranch = { active: true, priceCurrencyCode: { $in: currencies } };
+const amountPattern = /^(0|[1-9]\d{0,11})\.\d{2}$/;
+
+function after(cursor?: Cursor) {
+  if (!cursor) return {};
+  const createdAt = new Date(cursor.createdAt);
+  return {
+    $or: [
+      { createdAt: { $lt: createdAt } },
+      { createdAt, _id: { $lt: new Types.ObjectId(cursor.id) } },
+    ],
+  };
+}
+const sameScope = {
+  $and: [
+    { $eq: ['$companyId', '$$companyId'] },
+    { $eq: ['$businessId', '$$businessId'] },
+  ],
+};
+
+function publicCompanyLookup(): PipelineStage[] {
+  return [
+    {
+      $lookup: {
+        from: 'companies',
+        localField: 'companyId',
+        foreignField: '_id',
+        as: 'company',
+        pipeline: [
+          { $match: discoverableCompany },
+          { $project: companySummary },
+        ],
+      },
+    },
+    { $unwind: '$company' },
+  ];
+}
+function publicBusinessLookup(
+  type?: LocationFilters['businessType'],
+): PipelineStage[] {
+  return [
+    {
+      $lookup: {
+        from: 'businesses',
+        localField: 'businessId',
+        foreignField: '_id',
+        as: 'business',
+        let: { companyId: '$companyId' },
+        pipeline: [
+          {
+            $match: {
+              active: true,
+              type: type ?? { $in: businessTypes },
+              $expr: { $eq: ['$companyId', '$$companyId'] },
+            },
+          },
+          { $project: businessSummary },
+        ],
+      },
+    },
+    { $unwind: '$business' },
+  ];
+}
+
+/** Every discovery and profile query uses the same tenant and price predicate. */
+function availableOfferings(
+  as: 'offerings' | 'preview',
+  limit: number,
+  options: { cursor?: Cursor; serviceId?: Types.ObjectId } = {},
+): PipelineStage.Lookup {
+  return {
+    $lookup: {
+      from: 'branchServices',
+      localField: '_id',
+      foreignField: 'branchId',
+      as,
+      let: {
+        companyId: '$companyId',
+        businessId: '$businessId',
+        currency: '$priceCurrencyCode',
+      },
+      pipeline: [
+        {
+          $match: {
+            enabled: true,
+            ...(options.serviceId ? { serviceId: options.serviceId } : {}),
+            ...after(options.cursor),
+          },
+        },
+        { $match: { $expr: sameScope } },
+        { $sort: newest },
+        {
+          $lookup: {
+            from: 'services',
+            localField: 'serviceId',
+            foreignField: '_id',
+            as: 'service',
+            let: { companyId: '$companyId', businessId: '$businessId' },
+            pipeline: [
+              { $match: { active: true, $expr: sameScope } },
+              {
+                $project: {
+                  _id: 1,
+                  name: 1,
+                  description: 1,
+                  image: 1,
+                  basePrice: 1,
+                },
+              },
+            ],
+          },
+        },
+        { $unwind: '$service' },
+        {
+          $set: {
+            effectivePrice: {
+              $ifNull: ['$overridePrice', '$service.basePrice'],
+            },
+            priceSource: {
+              $cond: [
+                { $ne: [{ $ifNull: ['$overridePrice', null] }, null] },
+                'OVERRIDE',
+                'BASE',
+              ],
+            },
+          },
+        },
+        {
+          $match: {
+            $expr: {
+              $and: [
+                { $eq: ['$effectivePrice.currencyCode', '$$currency'] },
+                { $eq: [{ $type: '$effectivePrice.amount' }, 'decimal'] },
+                {
+                  $regexMatch: {
+                    input: {
+                      $convert: {
+                        input: '$effectivePrice.amount',
+                        to: 'string',
+                        onError: '',
+                        onNull: '',
+                      },
+                    },
+                    regex: amountPattern,
+                  },
+                },
+              ],
+            },
+          },
+        },
+        { $limit: limit },
+        {
+          $project: {
+            _id: 1,
+            createdAt: 1,
+            serviceId: 1,
+            service: 1,
+            effectivePrice: 1,
+            priceSource: 1,
+          },
+        },
+      ],
+    },
+  };
+}
+
+function ratingFor(
+  scope: 'companyId' | 'businessId' | 'branchId',
+): PipelineStage.Lookup {
+  const ownerScope =
+    scope === 'companyId'
+      ? []
+      : [
+          { $eq: ['$companyId', '$$companyId'] },
+          ...(scope === 'branchId'
+            ? [{ $eq: ['$businessId', '$$businessId'] }]
+            : []),
+        ];
+  return {
+    $lookup: {
+      from: 'reviews',
+      localField: '_id',
+      foreignField: scope,
+      as: 'rating',
+      let: { companyId: '$companyId', businessId: '$businessId' },
+      pipeline: [
+        {
+          $match: {
+            moderationStatus: 'VISIBLE',
+            stars: { $in: [1, 2, 3, 4, 5] },
+            ...(ownerScope.length ? { $expr: { $and: ownerScope } } : {}),
+          },
+        },
+        {
+          $group: {
+            _id: null,
+            count: { $sum: 1 },
+            average: { $avg: '$stars' },
+          },
+        },
+      ],
+    },
+  };
+}
+
+const publicBranchFields = {
+  _id: 1,
+  companyId: 1,
+  businessId: 1,
+  createdAt: 1,
+  name: 1,
+  address: 1,
+  contactPhone: 1,
+  countryCode: 1,
+  city: 1,
+  serviceAreas: 1,
+  location: 1,
+  timezone: 1,
+  workingHours: 1,
+  priceCurrencyCode: 1,
+  company: 1,
+  business: 1,
+  preview: 1,
+  rating: 1,
+} as const;
+
+export function discoveryQuery(filters: LocationFilters, page: PublicPage) {
+  const hint = filters.city
+    ? filters.serviceArea
+      ? discoveryIndex.cityArea
+      : discoveryIndex.city
+    : filters.serviceArea
+    ? discoveryIndex.area
+    : discoveryIndex.country;
+  const pipeline: PipelineStage[] = [
+    {
+      $match: {
+        ...validBranch,
+        countryCode: filters.countryCode,
+        ...(filters.city ? { cityKey: filters.city } : {}),
+        ...(filters.serviceArea
+          ? { serviceAreaKeys: filters.serviceArea }
+          : {}),
+        ...after(page.cursor),
+      },
+    },
+    { $sort: newest },
+    ...publicBusinessLookup(filters.businessType),
+    ...publicCompanyLookup(),
+    availableOfferings('preview', 1),
+    { $match: { 'preview.0': { $exists: true } } },
+    { $limit: page.limit + 1 },
+    ratingFor('branchId'),
+    { $project: publicBranchFields },
+  ];
+  return { hint, pipeline };
+}
+
+export function companyProfile(id: Types.ObjectId): PipelineStage[] {
+  return [
+    { $match: { _id: id, ...discoverableCompany } },
+    {
+      $lookup: {
+        from: 'businesses',
+        localField: '_id',
+        foreignField: 'companyId',
+        as: 'businesses',
+        pipeline: [
+          { $match: { active: true, type: { $in: businessTypes } } },
+          { $sort: { type: 1 } },
+          ...businessAvailability(),
+          { $project: businessSummary },
+        ],
+      },
+    },
+    { $match: { 'businesses.0': { $exists: true } } },
+    ratingFor('companyId'),
+    {
+      $project: {
+        ...companySummary,
+        cover: 1,
+        description: 1,
+        address: 1,
+        contactPhone: 1,
+        contactEmail: 1,
+        employeeCount: 1,
+        businesses: 1,
+        rating: 1,
+      },
+    },
+  ];
+}
+
+function businessAvailability(): (
+  | PipelineStage.Lookup
+  | PipelineStage.Match
+)[] {
+  return [
+    {
+      $lookup: {
+        from: 'branches',
+        localField: '_id',
+        foreignField: 'businessId',
+        as: 'availableBranches',
+        let: { companyId: '$companyId' },
+        pipeline: [
+          {
+            $match: {
+              ...validBranch,
+              $expr: { $eq: ['$companyId', '$$companyId'] },
+            },
+          },
+          availableOfferings('preview', 1),
+          { $match: { 'preview.0': { $exists: true } } },
+          { $limit: 1 },
+          { $project: { _id: 1 } },
+        ],
+      },
+    },
+    { $match: { 'availableBranches.0': { $exists: true } } },
+  ];
+}
+
+export function businessProfile(
+  id: Types.ObjectId,
+  page?: PublicPage,
+): PipelineStage[] {
+  const pipeline: PipelineStage[] = [
+    { $match: { _id: id, active: true, type: { $in: businessTypes } } },
+    ...publicCompanyLookup(),
+    ...businessAvailability(),
+  ];
+  if (page)
+    return [
+      ...pipeline,
+      {
+        $lookup: {
+          from: 'branches',
+          localField: '_id',
+          foreignField: 'businessId',
+          as: 'branches',
+          let: { companyId: '$companyId' },
+          pipeline: [
+            {
+              $match: {
+                ...validBranch,
+                ...after(page.cursor),
+                $expr: { $eq: ['$companyId', '$$companyId'] },
+              },
+            },
+            { $sort: newest },
+            availableOfferings('preview', 1),
+            { $match: { 'preview.0': { $exists: true } } },
+            { $limit: page.limit + 1 },
+            ratingFor('branchId'),
+            { $project: publicBranchFields },
+          ],
+        },
+      },
+      { $project: { ...businessSummary, company: 1, branches: 1 } },
+    ];
+  return [
+    ...pipeline,
+    ratingFor('businessId'),
+    { $project: { ...businessSummary, company: 1, description: 1, rating: 1 } },
+  ];
+}
+
+export function branchProfile(
+  id: Types.ObjectId,
+  page?: PublicPage,
+  serviceId?: Types.ObjectId,
+): PipelineStage[] {
+  const pipeline: PipelineStage[] = [
+    { $match: { _id: id, ...validBranch } },
+    ...publicBusinessLookup(),
+    ...publicCompanyLookup(),
+    availableOfferings('preview', 1, serviceId ? { serviceId } : {}),
+    { $match: { 'preview.0': { $exists: true } } },
+  ];
+  if (page)
+    return [
+      ...pipeline,
+      availableOfferings('offerings', page.limit + 1, {
+        ...(page.cursor ? { cursor: page.cursor } : {}),
+      }),
+      { $project: { _id: 1, businessId: 1, companyId: 1, offerings: 1 } },
+    ];
+  if (serviceId)
+    return [
+      ...pipeline,
+      { $project: { _id: 1, businessId: 1, companyId: 1, preview: 1 } },
+    ];
+  return [...pipeline, ratingFor('branchId'), { $project: publicBranchFields }];
+}

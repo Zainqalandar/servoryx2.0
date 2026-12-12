@@ -1,6 +1,6 @@
 # Servoryx — implementation progress
 
-Last updated **12 December 2026**. P09 Manager invitation and scoped access APIs are complete. P06 live Cloudinary checks and earlier native platform checks remain open. The next prompt is **P10** in the [phase prompts](05-step-by-step-prompts.md).
+Last updated **12 December 2026**. P10 public discovery and profiles APIs are complete. P06 live Cloudinary checks and earlier native platform checks remain open. The next prompt is **P11** in the [phase prompts](05-step-by-step-prompts.md).
 
 ## Planning completed
 
@@ -27,7 +27,7 @@ Statuses: `PENDING`, `IN_PROGRESS`, `IMPLEMENTED_AWAITING_VERIFICATION`, `COMPLE
 | P07      | Company verification APIs                       | COMPLETE | Owner draft/history, Admin decisions, scoped evidence, fixtures, 7 P07 tests and 63 passing API tests overall. |
 | P08      | Business/branch/catalogue APIs                  | COMPLETE | Verified-Owner profiles, scoped branches and catalogue, safe pricing, history-preserving deactivation. 7 P08 cases and 70 passing API tests. |
 | P09      | Manager invitation/access APIs                  | COMPLETE | Single-use invitations, atomic enrollment, tenant grants, scoped catalogue/media; 8 P09 cases and 78 passing API tests. |
-| P10      | Discovery/profile APIs                          | PENDING  |                                            |
+| P10      | Discovery/profile APIs                          | COMPLETE | Anonymous public DTOs, indexed saved-location search, scoped cursors, visibility and effective pricing. 7 P10 cases and 85 passing API tests. |
 | P11      | Customer exploration mobile                     | PENDING  |                                            |
 | P12      | Owner operations mobile                         | PENDING  |                                            |
 | P13      | Manager access/workspace mobile                 | PENDING  |                                            |
@@ -661,3 +661,37 @@ provider verification and native invite link handling remain in their
 respective phases.
 
 **Next prompt: P10 — Public discovery and profiles APIs.**
+
+## 12 December 2026 — P10 public discovery and profile APIs
+
+- Added anonymous branch search by business type and country with optional city
+  and service area. Exact normalized matches use stored coverage and branch
+  coordinates. Map rendering and device location permission are independent.
+  Keyset pages sort by creation time and ID, newest first, and bind their
+  cursor to the normalized filters or parent. A search with no matches returns
+  an empty page.
+- Added public company, business, branch and branch-service projections. Every
+  profile path checks active verified company, active descendants, same-tenant
+  relationships and the presence of a compatible enabled offering. DTOs expose
+  approved public company data, safe contacts, working hours, coverage, map
+  coordinates and effective two-decimal prices, including zero. Public ratings
+  use visible individual reviews with a null average for unrated profiles.
+- Added active branch indexes for the four location filter shapes, and
+  supporting branch-service and rating indexes. Startup creates them
+  additively. Queries use a consistent snapshot and no external service.
+- Updated OpenAPI, the Postman Public discovery folder, and the
+  [public discovery runbook](15-public-discovery.md). P10 changes API source
+  and contracts. Customer mobile exploration starts in P11.
+
+### Verification
+
+| Command or check | Result |
+| --- | --- |
+| API `npm run build` and `npm run test:types` | Pass. |
+| API `npm run openapi:validate` | Pass. OpenAPI 3.0.3, 52 documented paths. |
+| API `npm test` | Pass. 85 tests across 7 suites, zero failures or skips. Includes 7 P10 cases on an isolated MongoMemoryReplSet 8.2.11. |
+| P10 query-plan test | Pass. All four location filter shapes used their branch indexes on 1,600 seeded branches, examined at most 40 branch documents and showed no collection scan or blocking sort. Foreign offering lookup used a branch-service index. |
+| Postman v2.1 schema and route comparison | Pass. All 9 P10 examples match the OpenAPI methods and paths, and their sandbox scripts parse. Runtime responses were tested with Supertest. |
+| `git diff --check` and index comparison | Pass. |
+
+**Next prompt: P11 — Customer discovery and profile mobile screens.**

@@ -1,0 +1,86 @@
+import { Router, type Request, type RequestHandler } from 'express';
+import { z } from 'zod';
+import { success } from '../../shared/contracts';
+import { paginationSchema } from '../../shared/pagination';
+import {
+  branchParams,
+  businessParams,
+  companyParams,
+  parseSearch,
+  scopedPage,
+  serviceParams,
+} from './contracts';
+import type { createDiscoveryService } from './service';
+
+const empty = z.strictObject({});
+const branches = '/public/branches';
+const businesses = '/public/businesses';
+
+export function discoveryRoutes(
+  service: ReturnType<typeof createDiscoveryService>,
+) {
+  const router = Router();
+  function endpoint(
+    work: (req: Request) => Promise<unknown>,
+    query = false,
+  ): RequestHandler {
+    return async (req, res) => {
+      if (!query) empty.parse(req.query);
+      if (req.body !== undefined) empty.parse(req.body);
+      res.json(success(req, await work(req)));
+    };
+  }
+
+  router.get(
+    branches,
+    endpoint(req => service.search(parseSearch(req.query)), true),
+  );
+  router.get(
+    '/public/companies/:companyId',
+    endpoint(req => service.company(companyParams.parse(req.params).companyId)),
+  );
+  router.get(
+    businesses + '/:businessId',
+    endpoint(req =>
+      service.business(businessParams.parse(req.params).businessId),
+    ),
+  );
+  router.get(
+    businesses + '/:businessId/branches',
+    endpoint(req => {
+      const { businessId } = businessParams.parse(req.params);
+      return service.branches(
+        businessId,
+        scopedPage(paginationSchema.parse(req.query), [
+          'business branches',
+          businessId,
+        ]),
+      );
+    }, true),
+  );
+  router.get(
+    branches + '/:branchId',
+    endpoint(req => service.branch(branchParams.parse(req.params).branchId)),
+  );
+  router.get(
+    branches + '/:branchId/services',
+    endpoint(req => {
+      const { branchId } = branchParams.parse(req.params);
+      return service.services(
+        branchId,
+        scopedPage(paginationSchema.parse(req.query), [
+          'branch services',
+          branchId,
+        ]),
+      );
+    }, true),
+  );
+  router.get(
+    branches + '/:branchId/services/:serviceId',
+    endpoint(req => {
+      const { branchId, serviceId } = serviceParams.parse(req.params);
+      return service.service(branchId, serviceId);
+    }),
+  );
+  return router;
+}

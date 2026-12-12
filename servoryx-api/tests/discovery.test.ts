@@ -1,0 +1,515 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { after, before, describe, test } from 'node:test';
+import { Router } from 'express';
+import { Types } from 'mongoose';
+import request from 'supertest';
+import { parseSearch } from '../src/modules/discovery/contracts';
+import { discoveryQuery } from '../src/modules/discovery/pipelines';
+import { discoveryRoutes } from '../src/modules/discovery/routes';
+import { createDiscoveryService } from '../src/modules/discovery/service';
+import { moneyValue, normalizedKey } from '../src/shared/persistence/values';
+import { databaseFixture } from './database/fixture';
+import { fingerprint, graph } from './database/records';
+import { fixture } from './helpers';
+
+const root = '/api/v1/public';
+const branches = root + '/branches';
+const money = (amount: string, currencyCode = 'PKR') => ({
+  amount,
+  currencyCode,
+});
+const filters = { businessType: 'PLUMBING', countryCode: 'PK' };
+type Graph = Awaited<ReturnType<typeof graph>>;
+
+describe('public discovery and profiles on isolated MongoDB', () => {
+  let db: Awaited<ReturnType<typeof databaseFixture>>;
+  let app: ReturnType<typeof fixture>['app'];
+
+  before(async () => {
+    db = await databaseFixture();
+    const routes = Router().use(
+      discoveryRoutes(createDiscoveryService(db.models)),
+    );
+    app = fixture(routes, { RATE_LIMIT_MAX: 1000 }).app;
+  });
+  after(async () => db?.close());
+
+  const search = (query: object) =>
+    request(app)
+      .get(branches)
+      .query({ ...filters, ...query });
+  const company = (g: Graph) =>
+    request(app).get(root + '/companies/' + g.company.id);
+  const business = (g: Graph) =>
+    request(app).get(root + '/businesses/' + g.business.id);
+  const branch = (g: Graph) => request(app).get(branches + '/' + g.branch.id);
+  const list = (g: Graph) =>
+    request(app).get(branches + '/' + g.branch.id + '/services');
+  const service = (g: Graph) =>
+    request(app).get(
+      branches + '/' + g.branch.id + '/services/' + g.service.id,
+    );
+  async function anotherBranch(g: Graph, overrides: object = {}) {
+    const branch = await db.models.branches.create({
+      ...g.branchInput,
+      ...overrides,
+    });
+    await db.models.branchServices.create({
+      branchId: branch._id,
+      serviceId: g.service._id,
+    });
+    return branch;
+  }
+  async function place(g: Graph, city: string) {
+    g.branch.city = city;
+    await g.branch.save();
+  }
+
+  test('returns normalized location matches, saved markers, public profiles and a zero effective override', async () => {
+    const g = await graph(db.models);
+    g.company.employeeCount = 23;
+    g.company.contactPhone = '+92 (21) 1234-567';
+    await g.company.save();
+    await place(g, 'City One');
+    g.branch.serviceAreas = ['North  Side', 'Center'];
+    await g.branch.save();
+    g.offering.overridePrice = {
+      amount: Types.Decimal128.fromString('0.00'),
+      currencyCode: 'PKR',
+    };
+    await g.offering.save();
+    const found = await search({
+      countryCode: ' pk ',
+      city: ' CITY   ONE ',
+      serviceArea: ' north SIDE ',
+    }).expect(200);
+    assert.deepEqual(
+      found.body.data.items.map((item: { id: string }) => item.id),
+      [g.branch.id],
+    );
+    const branchDto = found.body.data.items[0];
+    assert.deepEqual(branchDto.location, { latitude: 24.86, longitude: 67.01 });
+    assert.deepEqual(branchDto.serviceAreas, ['North  Side', 'Center']);
+    assert.equal(branchDto.timezone, 'Asia/Karachi');
+    assert.equal(branchDto.workingHours.length, 7);
+    assert.deepEqual(branchDto.rating, { count: 0, average: null });
+    assert.equal(branchDto.servicePreview.branchServiceId, g.offering.id);
+    assert.deepEqual(branchDto.servicePreview.effectivePrice, money('0.00'));
+    assert.equal(branchDto.servicePreview.priceSource, 'OVERRIDE');
+    const companyDto = (await company(g).expect(200)).body.data;
+    assert.equal(companyDto.employeeCount, 23);
+    assert.equal(companyDto.contactPhone, '+92211234567');
+    assert.equal(companyDto.verified, true);
+    assert.deepEqual(
+      companyDto.businesses.map((item: { id: string }) => item.id),
+      [g.business.id],
+    );
+    assert.equal(
+      (await business(g).expect(200)).body.data.company.id,
+      g.company.id,
+    );
+    assert.equal(
+      (await branch(g).expect(200)).body.data.business.id,
+      g.business.id,
+    );
+    assert.equal(
+      (await list(g).expect(200)).body.data.items[0].serviceId,
+      g.service.id,
+    );
+    const detail = (await service(g).expect(200)).body.data;
+    assert.equal(detail.branchId, g.branch.id);
+    assert.deepEqual(detail.effectivePrice, money('0.00'));
+    assert.deepEqual(Object.keys(detail.image).sort(), [
+      'assetId',
+      'resourceType',
+      'visibility',
+    ]);
+    for (const value of [branchDto, companyDto, detail]) {
+      const json = JSON.stringify(value);
+      for (const privateKey of [
+        'ownerId',
+        'credentialHash',
+        'verificationStatus',
+        'submissions',
+        'grants',
+        'sessions',
+        'providerPublicId',
+        'cityKey',
+        'serviceAreaKeys',
+        'basePrice',
+        'overridePrice',
+        '__v',
+      ])
+        assert.ok(!json.includes('"' + privateKey + '"'), privateKey);
+    }
+  });
+
+  test('filters business type and coverage independently from rendering and validates exact query shape', async () => {
+    const plumbing = await graph(db.models);
+    await place(plumbing, 'Filter city');
+    const electrical = await db.models.businesses.create({
+      companyId: plumbing.company._id,
+      type: 'ELECTRICAL',
+      name: 'Electrical',
+      description: 'Fixture',
+    });
+    const electricBranch = await db.models.branches.create({
+      ...plumbing.branchInput,
+      businessId: electrical._id,
+      city: 'Filter city',
+      serviceAreas: ['West'],
+    });
+    const img = await db.models.mediaAssets.create({
+      assetId: randomUUID(),
+      uploaderId: plumbing.owner._id,
+      companyId: plumbing.company._id,
+      purpose: 'SERVICE_IMAGE',
+      resourceType: 'image',
+      visibility: 'PUBLIC',
+      mimeType: 'image/jpeg',
+      bytes: 50,
+    });
+    const electricService = await db.models.services.create({
+      businessId: electrical._id,
+      name: 'Lighting',
+      description: 'Fixture',
+      basePrice: moneyValue.parse(money('75.00')),
+      image: {
+        assetId: img.assetId,
+        resourceType: 'image',
+        visibility: 'PUBLIC',
+      },
+    });
+    await db.models.branchServices.create({
+      branchId: electricBranch._id,
+      serviceId: electricService._id,
+    });
+    const supported = await search({
+      businessType: 'ELECTRICAL',
+      city: 'filter city',
+      serviceArea: 'west',
+    }).expect(200);
+    assert.deepEqual(
+      supported.body.data.items.map((item: { id: string }) => item.id),
+      [electricBranch.id],
+    );
+    const no = await search({
+      city: 'Filter city',
+      serviceArea: 'west',
+    }).expect(200);
+    assert.deepEqual(no.body.data, {
+      items: [],
+      page: { limit: 20, hasMore: false, nextCursor: null },
+    });
+    const wrongCountry = await search({
+      countryCode: 'GB',
+      city: 'Filter city',
+    }).expect(200);
+    assert.deepEqual(wrongCountry.body.data.items, []);
+    await request(app).get(branches).query({ countryCode: 'PK' }).expect(400);
+    for (const bad of [
+      { businessType: 'ALL' },
+      { countryCode: ['PK', 'GB'] },
+      { city: ' ' },
+      { limit: 101 },
+      { lat: 24.86 },
+    ])
+      await search(bad).expect(400);
+  });
+
+  test('uses stable keyset pages and binds cursors to the normalized filters or parent', async () => {
+    const g = await graph(db.models);
+    await place(g, 'Cursor Place');
+    const a = await anotherBranch(g, { city: 'Cursor Place' });
+    const b = await anotherBranch(g, { city: 'Cursor Place' });
+    await db.connection.collection('branches').updateMany(
+      {
+        _id: { $in: [g.branch._id, a._id, b._id] },
+      },
+      { $set: { createdAt: new Date('2025-02-02T12:00:00.000Z') } },
+    );
+    const top = await search({ city: 'Cursor Place', limit: 1 }).expect(200);
+    assert.deepEqual(
+      top.body.data.items.map((item: { id: string }) => item.id),
+      [b.id],
+    );
+    const next = await search({
+      city: ' CURSOR   PLACE ',
+      limit: 1,
+      cursor: top.body.data.page.nextCursor,
+    }).expect(200);
+    assert.deepEqual(
+      next.body.data.items.map((item: { id: string }) => item.id),
+      [a.id],
+    );
+    const end = await search({
+      city: 'Cursor Place',
+      limit: 1,
+      cursor: next.body.data.page.nextCursor,
+    }).expect(200);
+    assert.deepEqual(
+      end.body.data.items.map((item: { id: string }) => item.id),
+      [g.branch.id],
+    );
+    assert.equal(end.body.data.page.nextCursor, null);
+    await search({
+      city: 'Other city',
+      cursor: top.body.data.page.nextCursor,
+    }).expect(400);
+    await search({
+      city: 'Cursor Place',
+      cursor: top.body.data.page.nextCursor.slice(0, -4),
+    }).expect(400);
+    const bp = root + '/businesses/' + g.business.id + '/branches';
+    await request(app)
+      .get(bp)
+      .query({ cursor: top.body.data.page.nextCursor })
+      .expect(400);
+    const scoped = await request(app).get(bp).query({ limit: 2 }).expect(200);
+    assert.deepEqual(
+      scoped.body.data.items.map((item: { id: string }) => item.id),
+      [b.id, a.id],
+    );
+    const remaining = await request(app)
+      .get(bp)
+      .query({ limit: 2, cursor: scoped.body.data.page.nextCursor })
+      .expect(200);
+    assert.deepEqual(
+      remaining.body.data.items.map((item: { id: string }) => item.id),
+      [g.branch.id],
+    );
+    assert.equal(remaining.body.data.page.hasMore, false);
+  });
+
+  test('requires an available offering at every public entry point', async () => {
+    const conditions: (
+      | 'company'
+      | 'business'
+      | 'branch'
+      | 'service'
+      | 'offering'
+      | 'unverified'
+    )[] = [
+      'company',
+      'business',
+      'branch',
+      'service',
+      'offering',
+      'unverified',
+    ];
+    for (const entry of conditions) {
+      const g = await graph(db.models);
+      const city = 'Hidden ' + entry;
+      await place(g, city);
+      if (entry === 'unverified') {
+        // Only a disposable historical/corrupt fixture can now contain these descendants.
+        await db.connection
+          .collection('companies')
+          .updateOne(
+            { _id: g.company._id },
+            { $set: { verificationStatus: 'PENDING_REVIEW' } },
+          );
+      } else if (entry === 'offering') {
+        g.offering.enabled = false;
+        await g.offering.save();
+      } else {
+        const parent = g[entry];
+        parent.active = false;
+        await parent.save();
+      }
+      assert.deepEqual(
+        (await search({ city }).expect(200)).body.data.items,
+        [],
+      );
+      await company(g).expect(404);
+      await business(g).expect(404);
+      await branch(g).expect(404);
+      await list(g).expect(404);
+      await service(g).expect(404);
+    }
+  });
+
+  test('ignores cross-tenant references and refuses incompatible currency instead of relabelling price', async () => {
+    const g = await graph(db.models);
+    const other = await graph(db.models);
+    await place(g, 'Integrity city');
+    await service({ ...g, service: other.service }).expect(404);
+    await db.connection
+      .collection('branchServices')
+      .updateOne(
+        { _id: g.offering._id },
+        { $set: { serviceId: other.service._id } },
+      );
+    assert.deepEqual(
+      (await search({ city: 'Integrity city' }).expect(200)).body.data.items,
+      [],
+    );
+    await company(g).expect(404);
+    await db.connection.collection('branchServices').updateOne(
+      { _id: g.offering._id },
+      {
+        $set: {
+          serviceId: g.service._id,
+          overridePrice: {
+            amount: Types.Decimal128.fromString('0.00'),
+            currencyCode: 'USD',
+          },
+        },
+      },
+    );
+    await service(g).expect(404);
+    await db.connection
+      .collection('branches')
+      .updateOne({ _id: g.branch._id }, { $set: { priceCurrencyCode: 'USD' } });
+    const valid = await service(g).expect(200);
+    assert.deepEqual(valid.body.data.effectivePrice, money('0.00', 'USD'));
+    await db.connection
+      .collection('branchServices')
+      .updateOne(
+        { _id: g.offering._id },
+        { $set: { companyId: other.company._id } },
+      );
+    await branch(g).expect(404);
+    await db.connection
+      .collection('branches')
+      .updateOne(
+        { _id: g.branch._id },
+        { $set: { companyId: other.company._id } },
+      );
+    await branch(g).expect(404);
+  });
+
+  test('excludes unavailable services before service pagination and reads truthful visible-rating summaries', async () => {
+    const g = await graph(db.models);
+    const another = await db.models.services.create({
+      businessId: g.business._id,
+      name: 'Second option',
+      description: 'Fixture',
+      basePrice: moneyValue.parse(money('55.00')),
+      image: g.image,
+    });
+    const unavailable = await db.models.services.create({
+      businessId: g.business._id,
+      name: 'Unavailable newest',
+      description: 'Fixture',
+      basePrice: moneyValue.parse(money('99.00')),
+      image: g.image,
+    });
+    await db.models.branchServices.create({
+      branchId: g.branch._id,
+      serviceId: another._id,
+    });
+    await db.models.branchServices.create({
+      branchId: g.branch._id,
+      serviceId: unavailable._id,
+      enabled: false,
+    });
+    const first = await list(g).query({ limit: 1 }).expect(200);
+    assert.equal(first.body.data.items[0].serviceId, another.id);
+    const second = await list(g)
+      .query({ limit: 1, cursor: first.body.data.page.nextCursor })
+      .expect(200);
+    assert.equal(second.body.data.items[0].serviceId, g.service.id);
+    assert.equal(second.body.data.page.hasMore, false);
+    for (const [stars, visible] of [
+      [1, true],
+      [5, true],
+      [2, false],
+    ] as const) {
+      const inquiry = await db.models.inquiries.create({
+        ...g.inquiryInput(),
+        requestFingerprint: fingerprint,
+      });
+      const review = await db.models.reviews.create({
+        inquiryId: inquiry._id,
+        customerId: g.customer._id,
+        stars,
+        text: 'Private test source',
+      });
+      if (!visible) {
+        review.moderationStatus = 'HIDDEN';
+        await review.save();
+      }
+    }
+    for (const endpoint of [company(g), business(g), branch(g)]) {
+      const response = await endpoint.expect(200);
+      assert.deepEqual(response.body.data.rating, { average: 3, count: 2 });
+      assert.ok(!JSON.stringify(response.body).includes('Private test source'));
+    }
+  });
+
+  test('uses bounded location and foreign lookup index plans on a representative saved dataset', async () => {
+    const g = await graph(db.models);
+    const now = new Date();
+    const branchSource = g.branch.toObject();
+    const data = Array.from({ length: 1600 }, (_, i) => {
+      const location =
+        i < 40
+          ? { country: 'QA', city: i < 20 ? 'Plan city' : 'Other plan city' }
+          : { country: 'GB', city: 'Baseline city ' + (i % 60) };
+      const area = i % 4 === 0 ? 'Plan area' : 'Other area';
+      return {
+        ...branchSource,
+        _id: new Types.ObjectId(),
+        countryCode: location.country,
+        city: location.city,
+        cityKey: normalizedKey(location.city),
+        serviceAreas: [area],
+        serviceAreaKeys: [normalizedKey(area)],
+        createdAt: new Date(now.getTime() - i * 1000),
+        updatedAt: now,
+      };
+    });
+    // Bulk insertion is confined to the database owned by this test fixture.
+    await db.connection.collection('branches').insertMany(data);
+    const offeringSource = g.offering.toObject();
+    await db.connection.collection('branchServices').insertMany(
+      data.slice(0, 40).map(row => ({
+        ...offeringSource,
+        _id: new Types.ObjectId(),
+        branchId: row._id,
+      })),
+    );
+    assert.equal(
+      await db.models.branches.countDocuments({ countryCode: 'QA' }),
+      40,
+    );
+    for (const geo of [
+      {},
+      { city: 'Plan city' },
+      { serviceArea: 'Plan area' },
+      { city: 'Plan city', serviceArea: 'Plan area' },
+    ]) {
+      const parsed = parseSearch({
+        ...filters,
+        countryCode: 'QA',
+        limit: '3',
+        ...geo,
+      });
+      const query = discoveryQuery(parsed.filters, parsed.page);
+      const explanation = await db.models.branches
+        .aggregate(query.pipeline)
+        .hint(query.hint)
+        .explain('executionStats');
+      const asText = JSON.stringify(explanation);
+      assert.ok(asText.includes('"indexName":"' + query.hint + '"'));
+      assert.ok(!asText.includes('"stage":"COLLSCAN"'));
+      assert.ok(!asText.includes('"stage":"SORT"'));
+      assert.ok(!/"collectionScans":[1-9]/.test(asText));
+      const cursor = explanation.stages?.find(
+        (stage: Record<string, unknown>) => stage.$cursor,
+      )?.$cursor;
+      assert.ok(cursor && cursor.executionStats.totalDocsExamined <= 40);
+      assert.ok(asText.includes('branchId_1_enabled_1'));
+    }
+    const found = await search({
+      countryCode: 'QA',
+      city: 'Plan city',
+      serviceArea: 'Plan area',
+      limit: 3,
+    }).expect(200);
+    assert.equal(found.body.data.items.length, 3);
+    assert.equal(found.body.data.page.hasMore, true);
+  });
+});

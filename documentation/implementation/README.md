@@ -5,7 +5,7 @@ Planning baseline: **11 December 2026**. Yeh pack Chapters 1–3, database diagr
 ## Kaise use karna hai
 
 1. Pehle [project review](00-project-review.md) aur [master plan](01-master-plan.md) parh lein.
-2. Current phase [progress](PROGRESS.md) se dekhein; agla prompt **P10** hai. P01/P02 native requirements alag recorded hain.
+2. Current phase [progress](PROGRESS.md) se dekhein; agla prompt **P11** hai. P01/P02 native requirements alag recorded hain.
 3. AI us phase ka code, required dependency installation, configuration aur checks karega aur [progress tracker](PROGRESS.md) update karega.
    Mobile UI change ho to AI pehle [Pen.dev canvas](../design/servoryx-mobile-ui.pen) par editable design aur states banayega, phir React Native mein apply karega.
 4. Result dekhne ke baad agla prompt dein. Har prompt ke liye context dobara likhne ki zaroorat nahi; rules aur progress files continuity rakhein gi.
@@ -33,6 +33,7 @@ Aap seedha `Prompt 01 implement karo` bhi keh sakte hain. Sirf yeh planning pack
 | [Company profile and verification](12-company-verification.md) | P07 Owner draft, verification revisions, Admin decisions aur test fixtures. |
 | [Owner business, branches and catalogue](13-owner-catalogue.md) | P08 catalogue management, branch hours, availability aur price rules. |
 | [Manager invitations and access](14-manager-access.md) | P09 invitation lifecycle, membership, scoped grants aur Manager catalogue routes. |
+| [Public discovery and profiles](15-public-discovery.md) | P10 location filters, saved map data, public visibility, pricing aur paging. |
 | [Root AI rules](../../AGENTS.md)                       | Har AI contributor ke liye automatically discoverable working instructions.                   |
 | [API rules](../../servoryx-api/AGENTS.md)              | Backend aur database implementation rules.                                                    |
 | [Mobile rules](../../servoryx-mobile/AGENTS.md)        | React Native aur UI implementation rules.                                                     |

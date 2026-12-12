@@ -1,3 +1,4 @@
+import { discoveryPaths, discoverySchemas } from '../modules/discovery/openapi';
 import { accessSchemas, managerAccessPaths } from '../modules/access/openapi';
 import {
   cataloguePaths,
@@ -49,6 +50,7 @@ export const openApiDocument = {
     { name: 'Company verification' },
     { name: 'Owner catalogue' },
     { name: 'Manager access' },
+    { name: 'Public discovery' },
     { name: 'Test', description: 'Preserved legacy smoke contract' },
     { name: 'Documentation' },
   ],
@@ -59,6 +61,7 @@ export const openApiDocument = {
     ...cataloguePaths,
     ...managerCataloguePaths,
     ...managerAccessPaths,
+    ...discoveryPaths,
     '/api/test': {
       get: {
         tags: ['Test'],
@@ -177,7 +180,7 @@ export const openApiDocument = {
         in: 'query',
         required: false,
         description:
-          'Opaque base64url v1 position. Use unchanged with the same filters; never grants access. Sort createdAt DESC, _id DESC. No list endpoints exist in P03.',
+          'Opaque position. Use unchanged with the same filters and parent resource. Sort createdAt DESC, _id DESC.',
         schema: { type: 'string', maxLength: 256, pattern: '^[A-Za-z0-9_-]+$' },
       },
     },
@@ -219,6 +222,7 @@ export const openApiDocument = {
       ...companySchemas,
       ...catalogueSchemas,
       ...accessSchemas,
+      ...discoverySchemas,
       MediaRef: {
         type: 'object',
         additionalProperties: false,

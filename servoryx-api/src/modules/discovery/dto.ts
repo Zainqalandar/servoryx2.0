@@ -1,0 +1,161 @@
+import type { Types } from 'mongoose';
+import type { Records } from '../../shared/persistence/models';
+import { phoneNumber } from '../../shared/contracts';
+import { email } from '../auth/contracts';
+import {
+  moneyDto,
+  publicImage,
+  type MediaRef,
+  type Money,
+} from '../../shared/persistence/values';
+
+type Identified = { _id: Types.ObjectId };
+export type CompanySummary = Identified &
+  Pick<Records['companies'], 'name' | 'logo'>;
+export type BusinessSummary = Identified &
+  Pick<Records['businesses'], 'name' | 'type'>;
+type Rating = { count: number; average: number }[];
+type Rated = { rating: Rating };
+export type CompanyProfile = CompanySummary &
+  Rated &
+  Pick<
+    Records['companies'],
+    | 'description'
+    | 'cover'
+    | 'address'
+    | 'contactPhone'
+    | 'contactEmail'
+    | 'employeeCount'
+  > & { businesses: BusinessSummary[] };
+export type BusinessProfile = BusinessSummary &
+  Rated &
+  Pick<Records['businesses'], 'description'> & { company: CompanySummary };
+export type PublicOffering = Identified & {
+  createdAt: Date;
+  serviceId: Types.ObjectId;
+  effectivePrice: Money;
+  priceSource: 'BASE' | 'OVERRIDE';
+  service: Pick<Records['services'], 'name' | 'description' | 'image'>;
+};
+export type BranchContext = Identified &
+  Pick<Records['branches'], 'companyId' | 'businessId'>;
+export type BranchProfile = BranchContext &
+  Rated &
+  Pick<
+    Records['branches'],
+    | 'createdAt'
+    | 'name'
+    | 'address'
+    | 'contactPhone'
+    | 'countryCode'
+    | 'city'
+    | 'serviceAreas'
+    | 'location'
+    | 'timezone'
+    | 'workingHours'
+    | 'priceCurrencyCode'
+  > & {
+    company: CompanySummary;
+    business: BusinessSummary;
+    preview: PublicOffering[];
+  };
+
+function publicMedia(value: MediaRef | undefined) {
+  if (!value) return null;
+  return (
+    publicImage.safeParse({
+      assetId: value.assetId,
+      resourceType: value.resourceType,
+      visibility: value.visibility,
+    }).data ?? null
+  );
+}
+function publicRating(row: Rated) {
+  const rating = row.rating[0];
+  return rating
+    ? { average: Math.round(rating.average * 10) / 10, count: rating.count }
+    : { average: null, count: 0 };
+}
+function companySummary(row: CompanySummary) {
+  return {
+    id: String(row._id),
+    name: row.name,
+    verified: true as const,
+    logo: publicMedia(row.logo),
+  };
+}
+function businessSummary(row: BusinessSummary) {
+  return { id: String(row._id), name: row.name, type: row.type };
+}
+export function companyDto(row: CompanyProfile) {
+  return {
+    ...companySummary(row),
+    description: row.description,
+    cover: publicMedia(row.cover),
+    address: row.address,
+    contactPhone: phoneNumber.safeParse(row.contactPhone).data ?? null,
+    contactEmail: email.safeParse(row.contactEmail).data ?? null,
+    employeeCount: row.employeeCount,
+    businesses: row.businesses.map(businessSummary),
+    rating: publicRating(row),
+  };
+}
+export function businessDto(row: BusinessProfile) {
+  return {
+    ...businessSummary(row),
+    company: companySummary(row.company),
+    description: row.description,
+    rating: publicRating(row),
+  };
+}
+function priceSummary(link: PublicOffering) {
+  return {
+    serviceId: String(link.serviceId),
+    branchServiceId: String(link._id),
+    name: link.service.name,
+    effectivePrice: moneyDto(link.effectivePrice),
+    priceSource: link.priceSource,
+  };
+}
+export function branchDto(
+  row: BranchProfile,
+  parents: { company: CompanySummary; business: BusinessSummary } = row,
+) {
+  return {
+    id: String(row._id),
+    name: row.name,
+    address: row.address,
+    contactPhone: phoneNumber.safeParse(row.contactPhone).data ?? null,
+    countryCode: row.countryCode,
+    city: row.city,
+    serviceAreas: row.serviceAreas,
+    location: {
+      latitude: row.location.latitude,
+      longitude: row.location.longitude,
+    },
+    timezone: row.timezone,
+    priceCurrencyCode: row.priceCurrencyCode,
+    workingHours: row.workingHours.map(day => ({
+      weekday: day.weekday,
+      intervals: day.intervals.map(period => ({
+        open: period.open,
+        close: period.close,
+        overnight: period.overnight,
+      })),
+    })),
+    company: companySummary(parents.company),
+    business: businessSummary(parents.business),
+    rating: publicRating(row),
+    servicePreview: priceSummary(row.preview[0]!),
+  };
+}
+export function serviceDto(branch: BranchContext, link: PublicOffering) {
+  return {
+    ...priceSummary(link),
+    companyId: String(branch.companyId),
+    businessId: String(branch.businessId),
+    branchId: String(branch._id),
+    description: link.service.description,
+    image: publicMedia(link.service.image),
+  };
+}

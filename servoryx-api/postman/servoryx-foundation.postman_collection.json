@@ -1,8 +1,8 @@
 {
   "info": {
-    "name": "Servoryx API, catalogue and Manager access",
+    "name": "Servoryx API, catalogue, Manager access and discovery",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "P05 accounts and operational routes. Run against the P04 development replica set. Supply test credentials in local Postman variables. Token variables are local to the collection run; never export populated credentials. P06 uses an Owner session and a small synthetic verification file. Select the file locally and run the Media folder. Do not export populated credentials or signed URLs. P07 examples use separate Owner and provisioned Admin sessions. Run the verification requests in the order appropriate to the selected decision. P08 examples require a verified Owner and use synthetic branches and prices. P09 Manager access examples use separate Owner and Manager sessions and local one-time credentials."
+    "description": "P05 accounts and operational routes. Run against the P04 development replica set. Supply test credentials in local Postman variables. Token variables are local to the collection run; never export populated credentials. P06 uses an Owner session and a small synthetic verification file. Select the file locally and run the Media folder. Do not export populated credentials or signed URLs. P07 examples use separate Owner and provisioned Admin sessions. Run the verification requests in the order appropriate to the selected decision. P08 examples require a verified Owner and use synthetic branches and prices. P09 Manager access examples use separate Owner and Manager sessions and local one-time credentials. P10 discovery requests are anonymous and search saved branch coverage."
   },
   "variable": [
     {
@@ -122,6 +122,51 @@
     },
     {
       "key": "managerGrantId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "publicBusinessType",
+      "value": "PLUMBING",
+      "type": "string"
+    },
+    {
+      "key": "publicCountryCode",
+      "value": "PK",
+      "type": "string"
+    },
+    {
+      "key": "publicCity",
+      "value": "Karachi",
+      "type": "string"
+    },
+    {
+      "key": "publicServiceArea",
+      "value": "Clifton",
+      "type": "string"
+    },
+    {
+      "key": "publicCompanyId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "publicBusinessId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "publicBranchId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "publicServiceId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "publicCursor",
       "value": "",
       "type": "string"
     }
@@ -2948,6 +2993,415 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Expected HTTP status\", () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Public discovery",
+      "description": "Use saved coverage values from the development catalogue. Run search first and capture IDs locally for the detail requests.",
+      "item": [
+        {
+          "name": "Discover branches by country, city and area",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/public/branches?businessType={{publicBusinessType}}&countryCode={{publicCountryCode}}&city={{publicCity}}&serviceArea={{publicServiceArea}}&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "public",
+                "branches"
+              ],
+              "query": [
+                {
+                  "key": "businessType",
+                  "value": "{{publicBusinessType}}"
+                },
+                {
+                  "key": "countryCode",
+                  "value": "{{publicCountryCode}}"
+                },
+                {
+                  "key": "city",
+                  "value": "{{publicCity}}"
+                },
+                {
+                  "key": "serviceArea",
+                  "value": "{{publicServiceArea}}"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Public route returns 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "  const page = pm.response.json().data;",
+                  "  const first = page.items[0];",
+                  "  if (page.page.nextCursor) pm.variables.set(\"publicCursor\", page.page.nextCursor);",
+                  "  else pm.variables.unset(\"publicCursor\");",
+                  "  if (first) {",
+                  "    pm.variables.set(\"publicBranchId\", first.id);",
+                  "    pm.variables.set(\"publicBusinessId\", first.business.id);",
+                  "    pm.variables.set(\"publicCompanyId\", first.company.id);",
+                  "    pm.variables.set(\"publicServiceId\", first.servicePreview.serviceId);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Continue matching branches",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/public/branches?businessType={{publicBusinessType}}&countryCode={{publicCountryCode}}&city={{publicCity}}&serviceArea={{publicServiceArea}}&limit=10&cursor={{publicCursor}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "public",
+                "branches"
+              ],
+              "query": [
+                {
+                  "key": "businessType",
+                  "value": "{{publicBusinessType}}"
+                },
+                {
+                  "key": "countryCode",
+                  "value": "{{publicCountryCode}}"
+                },
+                {
+                  "key": "city",
+                  "value": "{{publicCity}}"
+                },
+                {
+                  "key": "serviceArea",
+                  "value": "{{publicServiceArea}}"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "cursor",
+                  "value": "{{publicCursor}}"
+                }
+              ]
+            },
+            "description": "Run when the previous page returned a nextCursor. Keep the same filters."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Public route returns 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Empty area search",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/public/branches?businessType={{publicBusinessType}}&countryCode={{publicCountryCode}}&city={{publicCity}}&limit=10&serviceArea=Fixture%20area%20without%20matching%20branches",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "public",
+                "branches"
+              ],
+              "query": [
+                {
+                  "key": "businessType",
+                  "value": "{{publicBusinessType}}"
+                },
+                {
+                  "key": "countryCode",
+                  "value": "{{publicCountryCode}}"
+                },
+                {
+                  "key": "city",
+                  "value": "{{publicCity}}"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "serviceArea",
+                  "value": "Fixture%20area%20without%20matching%20branches"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Public route returns 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.expect(pm.response.json().data.items).to.be.empty;"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read public company profile",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/public/companies/{{publicCompanyId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "public",
+                "companies",
+                "{{publicCompanyId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Public route returns 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read public business profile",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/public/businesses/{{publicBusinessId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "public",
+                "businesses",
+                "{{publicBusinessId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Public route returns 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List branches at this business",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/public/businesses/{{publicBusinessId}}/branches?limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "public",
+                "businesses",
+                "{{publicBusinessId}}",
+                "branches"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Public route returns 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read public branch profile",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/public/branches/{{publicBranchId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "public",
+                "branches",
+                "{{publicBranchId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Public route returns 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List available services at this branch",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/public/branches/{{publicBranchId}}/services?limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "public",
+                "branches",
+                "{{publicBranchId}}",
+                "services"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Public route returns 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read available service and effective price",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/public/branches/{{publicBranchId}}/services/{{publicServiceId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "public",
+                "branches",
+                "{{publicBranchId}}",
+                "services",
+                "{{publicServiceId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Public route returns 200\", () => pm.response.to.have.status(200));"
                 ]
               }
             }

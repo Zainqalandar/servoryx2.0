@@ -1,4 +1,6 @@
 import { Router } from 'express';
+import { discoveryRoutes } from './modules/discovery/routes';
+import { createDiscoveryService } from './modules/discovery/service';
 import { createModels } from './shared/persistence/models';
 import { createAuthService } from './modules/auth/service';
 import { createCloudinaryProvider } from './integrations/cloudinary';
@@ -127,6 +129,7 @@ export async function startServer(
         models.services,
         models.branchServices,
         models.serviceCategories,
+        models.reviews,
         models.managerInvitations,
         models.companyMemberships,
         models.accessGrants,
@@ -141,6 +144,7 @@ export async function startServer(
         createCloudinaryProvider(config),
         logger,
       );
+      routes.use(discoveryRoutes(createDiscoveryService(models)));
       routes.use(authRoutes(auth, logger));
       routes.use(mediaRoutes(media, auth.authenticate, logger));
       routes.use(
@@ -175,6 +179,7 @@ export async function startServer(
           '/owner/memberships',
           '/manager',
           '/invitations',
+          '/public',
           '/admin/verification-submissions',
         ],
         (_req, _res, next) =>
@@ -182,7 +187,7 @@ export async function startServer(
             new AppError(
               503,
               'NOT_READY',
-              'A transaction-capable database is required for account, media, company and catalogue operations.',
+              'A transaction-capable database is required for application data operations.',
             ),
           ),
       );

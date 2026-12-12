@@ -1,0 +1,79 @@
+# P10 public discovery and profiles APIs
+
+These read-only routes start with `/api/v1/public` and accept anonymous
+requests. Search and profile responses use the saved catalogue, coverage
+and coordinates. Map rendering and device location permission are independent
+of these API requests.
+
+| Method and suffix | Result |
+| --- | --- |
+| `GET /branches` | Search available branches using business type and location filters. |
+| `GET /companies/{companyId}` | Company name, description, public logo and cover refs, safe public contacts, employee count, rating and eligible business summaries. |
+| `GET /businesses/{businessId}` | Business description, type, company summary and rating. |
+| `GET /businesses/{businessId}/branches` | Paginated available branches for the business. |
+| `GET /branches/{branchId}` | Address, safe phone, coordinates, timezone, local hours, service areas, rating and newest available service preview. |
+| `GET /branches/{branchId}/services` | Paginated enabled services with compatible effective prices at this branch. |
+| `GET /branches/{branchId}/services/{serviceId}` | Service detail, public image ref, effective price and the branch-service ID for a later inquiry. |
+
+## Filters and paging
+
+Supply `businessType` (`PLUMBING` or `ELECTRICAL`) and `countryCode`.
+`city` and `serviceArea` are optional and can be combined. They are exact
+matches after NFKC normalization, trimming, collapsing whitespace and
+lowercasing. The country code is trimmed and uppercased. A matching area is a
+stored coverage label. Results use the saved marker coordinates on each branch.
+
+For example:
+
+```text
+GET /api/v1/public/branches?businessType=PLUMBING&countryCode=PK&city=Karachi&serviceArea=Clifton&limit=20
+```
+
+Lists sort by creation time descending, then ID descending. The default page
+size is 20 and the maximum is 100. Fetch the next page with `page.nextCursor`
+and the same normalized filters or parent resource. Cursors bind to that
+query and can be used with a new page size. Invalid filters, a malformed
+cursor or a cursor from a different query return 400. An unmatched search
+returns 200 with an empty page. Public detail and nested lists return 404
+when the requested entity is unavailable. A valid continuation past the
+last row returns an empty page. Each request reads one snapshot. Changes
+between page requests can remove records from subsequent pages.
+
+## Visibility and public fields
+
+Public results require an active verified company, active business, active
+branch and at least one enabled link to an active service of that same
+company and business. Exact branch, company, business and service references
+are checked at their joins. The same availability checks are applied to
+direct profiles and service details. The effective price uses a compatible
+override or the base price if no override is stored. Invalid or mismatched
+prices make the offering unavailable. Prices use two-decimal strings in the
+branch currency. `priceSource` is `BASE` or `OVERRIDE`. Zero is valid.
+
+Phone and email fields use the published company or branch contact, with
+invalid legacy values returned as null. Responses whitelist the public image
+reference fields. P06 resolves actual media delivery. Verification files,
+ownership and membership records, grants, credentials and sessions stay out
+of public DTOs. The rating summary counts visible individual reviews in the
+returned company, business or branch scope and rounds their average to one
+decimal. A scope without visible reviews returns
+`{"average":null,"count":0}`. Review publication and moderation remain in
+later phases. Product listings and portfolio content remain in P19.
+
+## Indexes and verification
+
+The search starts from the active branch index for the supplied country,
+city and/or area combination, reads candidates in cursor order, and joins
+business and company by ID. Availability uses the branch-service index and
+the service ID. It determines visibility before the page limit, and computes
+ratings for the resulting page. Explain tests exercise the same search
+pipeline and index hint on a disposable replica dataset with 1,600 seeded
+branches across country, city and area combinations. The checks inspect all
+four search shapes for an indexed cursor, bounded documents examined,
+and absence of blocking sort or collection scans.
+[MongoDB aggregation lookup guidance](https://www.mongodb.com/docs/manual/reference/operator/aggregation/lookup/#performance-considerations).
+
+Use the Public discovery folder in the
+[Postman collection](../../servoryx-api/postman/servoryx-foundation.postman_collection.json).
+On a test replica with active offerings, set the saved country/city/area.
+Search and branch detail examples capture public IDs for the related requests.
