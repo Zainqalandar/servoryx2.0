@@ -160,7 +160,7 @@ Servoryx ka vision customers ko reliable company aur relevant branch ki informat
 | Android Studio, Android SDK aur emulator | React Native build ke saath compatible versions | Android builds aur device testing |
 | Postman aur Swagger/OpenAPI tooling | Selected tool versions aur API specification version | API testing aur documentation |
 | Git aur GitHub | Selected Git client version aur GitHub repository | Version control aur team collaboration |
-| Google Stitch | Hosted tool | Android screen prototypes |
+| Pen.dev | VS Code extension | Editable mobile screen prototypes |
 | React Native aur JavaScript | Compatible stable React Native release aur supported JavaScript runtime | Mobile interfaces |
 | Node.js aur Express.js | Supported Node.js LTS release aur compatible Express version | Backend aur REST APIs |
 | MongoDB Atlas aur Mongoose | Selected database engine aur compatible Mongoose version | Data storage, validation aur database operations |
@@ -194,7 +194,7 @@ Filled cells us week range mein planned activity show karti hain.
 | Requirements analysis | ■ 1–2 | | | | Project team aur supervisor feedback. Scope aur initial SRS agreed. |
 | Related systems review | ■ 3–4 | | | | Project team aur public sources. Related systems analysis complete. |
 | System design | | ■ 5–6 | | | Design aur backend resources. Data model, permissions aur architecture drafted. |
-| UI/UX design | | ■ 7 | | | UI/UX resources aur Google Stitch. Core screen prototypes ready. |
+| UI/UX design | | ■ 7 | | | UI/UX resources aur Pen.dev. Core screen prototypes ready. |
 | Backend development | | ■ 8 | ■ 9–10 | | Backend resources, MongoDB Atlas aur API tools. Core APIs ready. |
 | Mobile development | | | ■ 11–12 | ■ 13 | Mobile resources, React Native aur Android SDK. Customer aur Company workflows ready. |
 | Admin module | | | | ■ 14 | Mobile aur backend resources. Verification aur moderation workflows ready. |

@@ -87,6 +87,8 @@ servoryx-mobile/src/
 
 Each phase has its full execution prompt in [05-step-by-step-prompts.md](05-step-by-step-prompts.md). A future prompt authorizes that phase's required installs and configuration.
 
+Phases that change mobile UI start with editable [Pen.dev frames](../design/servoryx-mobile-ui.pen). Review the frames and their states before React Native implementation, then compare the available native preview against the canvas. Follow the [mobile design workflow](03-mobile-design.md#pen-dev-design-workflow).
+
 | Prompt | Deliverable                                                                              | Depends on         | Completion evidence                                                                   |
 | ------ | ---------------------------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------- |
 | P01    | Preserve scaffold; validate runtime/native toolchain; working development instructions   | Planning pack      | Baseline commands/results and platform gaps recorded; no invented checks              |

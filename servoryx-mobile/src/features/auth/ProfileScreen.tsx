@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { z } from 'zod';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
+import { MoonIcon, SunIcon, UserRoundIcon } from '../../components/icons';
 import { KeyboardForm } from '../../components/Screen';
-import { AppHeader, Card } from '../../components/Surfaces';
+import { AppHeader, Card, StatusBadge } from '../../components/Surfaces';
 import {
   ErrorState,
   LoadingState,
@@ -115,6 +117,8 @@ function ProfileEditor({
 export function ProfileScreen() {
   const { session, online } = useSession();
   const { theme, setMode } = useThemeMode();
+  const { colors, radius, sizes, space } = theme;
+  const ThemeIcon = theme.mode === 'dark' ? SunIcon : MoonIcon;
   const [preferenceError, setPreferenceError] = useState(false);
   const id = session.state === 'active' ? session.accountId : '';
   const query = useQuery({
@@ -150,14 +154,31 @@ export function ProfileScreen() {
       ) : null}
       {query.data ? (
         <>
-          <Card feature>
-            <AppText variant="label" color="featureMuted">
-              {roles[query.data.role]}
+          <Card>
+            <View style={[styles.identity, { gap: space[12] }]}>
+              <View
+                style={[
+                  styles.avatar,
+                  {
+                    backgroundColor: colors.primarySoft,
+                    borderRadius: radius.control,
+                    height: sizes.touch,
+                    width: sizes.touch,
+                  },
+                ]}
+              >
+                <UserRoundIcon
+                  size={sizes.smallIcon}
+                  color={colors.primary}
+                  accessible={false}
+                />
+              </View>
+              <StatusBadge label={roles[query.data.role]} />
+            </View>
+            <AppText variant="section">{query.data.name}</AppText>
+            <AppText variant="meta" color="muted">
+              {query.data.email}
             </AppText>
-            <AppText variant="title" color="onFeature">
-              {query.data.name}
-            </AppText>
-            <AppText color="featureMuted">{query.data.email}</AppText>
           </Card>
           <ProfileEditor
             key={query.data.id}
@@ -167,7 +188,14 @@ export function ProfileScreen() {
         </>
       ) : null}
       <Card>
-        <AppText variant="subtitle">Appearance</AppText>
+        <View style={[styles.row, { gap: space[12] }]}>
+          <ThemeIcon
+            size={sizes.smallIcon}
+            color={colors.primary}
+            accessible={false}
+          />
+          <AppText variant="subtitle">Appearance</AppText>
+        </View>
         <Button
           label={theme.mode === 'dark' ? 'Use light theme' : 'Use dark theme'}
           variant="secondary"
@@ -183,7 +211,7 @@ export function ProfileScreen() {
       </Card>
       <Button
         label="Sign out"
-        variant="destructive"
+        variant="secondary"
         onPress={() => {
           signOut();
         }}
@@ -191,3 +219,14 @@ export function ProfileScreen() {
     </KeyboardForm>
   );
 }
+
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center' },
+  identity: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+  },
+  avatar: { justifyContent: 'center', alignItems: 'center' },
+});

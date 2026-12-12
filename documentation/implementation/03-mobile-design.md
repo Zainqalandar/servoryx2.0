@@ -6,6 +6,15 @@ Servoryx should feel calm, trustworthy and carefully made: deep navy typography,
 
 This is the proposed direction, not an existing final brand. Chapter 3 wireframes define actions/context; final screens will use this system. App interface starts in English. Keep copy centralized and layout ready for future Urdu/RTL; translation is not silently added to this release.
 
+## Pen.dev design workflow
+
+Open the editable [Servoryx mobile canvas](../design/servoryx-mobile-ui.pen) in the Pen.dev VS Code extension. It contains the P02 shared controls, development gallery and role navigation, plus the P05 account screens and session states. Additional canvases and their assets belong in `documentation/design/`. See the [Pen.dev design-to-code guide](https://docs.pen.dev/design-and-code/design-to-code) for editor and Codex integration.
+
+1. Inspect the existing React Native screens, components and tokens. Define the user action and the visible data for each changed screen.
+2. Build or update the editable Pen.dev frames first. Reuse variables, component instances and light/dark semantics. Show the relevant loading, empty, validation, offline, error, unavailable and permission states.
+3. Review the frames at phone widths and settle hierarchy, typography, spacing, controls and accessible contrast. Use the platform status and navigation areas for reference while the app keeps native safe-area behavior.
+4. Implement the reviewed frames with shared React Native components and real data. Compare the available native preview against the canvas, including narrow widths and keyboard use. Record the frame names and what was verified in [PROGRESS.md](PROGRESS.md).
+
 ## Design tokens
 
 | Semantic token        | Proposed value | Usage                                              |

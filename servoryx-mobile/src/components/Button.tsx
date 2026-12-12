@@ -45,7 +45,7 @@ export function Button({
     : variant === 'destructive'
     ? colors.danger
     : variant === 'secondary'
-    ? colors.primarySoft
+    ? colors.surface
     : colors.transparent;
   return (
     <Pressable
@@ -66,6 +66,8 @@ export function Button({
           paddingHorizontal: space[16],
           gap: space[8],
           borderRadius: radius.control,
+          borderWidth: variant === 'secondary' && !disabled ? 1 : 0,
+          borderColor: colors.border,
           backgroundColor: background,
           opacity: pressed ? motion.pressedOpacity : 1,
         },

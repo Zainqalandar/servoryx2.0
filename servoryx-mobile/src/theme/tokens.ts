@@ -20,8 +20,9 @@ export const sizes = {
   touch: 48,
   icon: 24,
   smallIcon: 20,
-  heroIcon: 40,
   avatar: 56,
+  brandMark: 44,
+  tabIndicatorHeight: 28,
   content: 720,
   widePhone: 400,
 } as const;

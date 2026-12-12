@@ -1,6 +1,6 @@
 # Servoryx — implementation progress
 
-Last updated **12 December 2026**. P05 account and mobile session source is implemented. API integration, mobile interaction tests and Android ARM64 debug compilation passed. P05 is **IMPLEMENTED_AWAITING_VERIFICATION** for device and iOS checks. The next requested prompt is **P06** in the [phase prompts](05-step-by-step-prompts.md).
+Last updated **12 December 2026**. P05 account and mobile session source is implemented. The P01–P05 UI catch-up now has an editable [Pen.dev canvas](../design/servoryx-mobile-ui.pen) and matching React Native updates. P02 and P05 are **IMPLEMENTED_AWAITING_VERIFICATION** for remaining device and iOS checks. The next prompt is **P06** in the [phase prompts](05-step-by-step-prompts.md).
 
 ## Planning completed
 
@@ -19,10 +19,10 @@ Statuses: `PENDING`, `IN_PROGRESS`, `IMPLEMENTED_AWAITING_VERIFICATION`, `COMPLE
 | -------- | ----------------------------------------------- | -------- | ------------------------------------------ |
 | Planning | Review, rules, full plan and sequential prompts | COMPLETE | This pack; docs/link checks recorded below |
 | P01      | Existing project/development foundation         | IN_PROGRESS | Android toolchain/build/device preview now pass (12 December evidence below); API/device and Mac/iOS requirements remain |
-| P02      | Design system and mobile navigation shells      | IMPLEMENTED_AWAITING_VERIFICATION | Theme/gallery/shells and 17 JS checks; Android gallery runs on device; full accessibility/keyboard and iOS checks remain |
+| P02      | Design system and mobile navigation shells      | IMPLEMENTED_AWAITING_VERIFICATION | Pen.dev gallery, controls and role shells translated into the app. Remaining native accessibility/keyboard and iOS checks are open. |
 | P03      | API foundation and contracts                    | COMPLETE | Validated config, HTTP/error/DTO boundaries, health/readiness and shutdown; 25 tests, build/types and OpenAPI pass; local standalone readiness correctly 503 |
 | P04      | Replica set, schemas/indexes and DB tests       | COMPLETE | Persistent 8.2.11 replica on 27018; 24 typed validated collections; 16 DB + 25 API tests, real rollback/commit, preserved legacy data |
-| P05      | Auth and mobile secure sessions                 | IMPLEMENTED_AWAITING_VERIFICATION | Auth and secure mobile sessions, 50 API and 23 mobile tests, Android ARM64 debug APK. Device checks and iOS build pending. |
+| P05      | Auth and mobile secure sessions                 | IMPLEMENTED_AWAITING_VERIFICATION | Pen.dev account flows translated into the app. Prior 50 API tests and ARM64 debug build plus 23 current mobile tests passed. Full device auth and iOS build checks remain. |
 | P06      | Public/restricted media                         | PENDING  |                                            |
 | P07      | Company verification APIs                       | PENDING  |                                            |
 | P08      | Business/branch/catalogue APIs                  | PENDING  |                                            |
@@ -72,7 +72,7 @@ for this documentation-only change.
 | Manager inheritance     | Explicit action on business can cover child branches; branch grant never grants shared business operations |
 | Currency                | Explicit branch currency; override required when base currency differs; no implicit conversion             |
 | Maps                    | Proposed Google Android / Apple iOS display adapter; saved branch data drives search                       |
-| Design                  | Proposed navy/teal/warm-neutral system; native system typography                                           |
+| Design                  | Editable Pen.dev canvases before React Native UI changes; shared navy/teal/warm-neutral tokens and native typography |
 | Database                | Preserve existing data; transaction-capable replica set before atomic workflows                            |
 
 ## P01 — 11 December 2026
@@ -467,6 +467,21 @@ commit can require sign-in again because the server rejects token reuse. The
 planned single app identity uses build configuration to select audience until
 P23. Manager invite enrollment remains P09. Seed scripts remain unavailable
 and were not run. **Next prompt P06 — images, documents and restricted delivery.**
+
+## P01–P05 Pen.dev UI catch-up — 12 December 2026
+
+- Replaced the two Chapter 1 design-tool references with Pen.dev. Updated the reusable prompts and the mobile design instructions so future mobile changes start with editable canvas frames and end with a comparison against the running app.
+- Saved [Servoryx mobile UI](../design/servoryx-mobile-ui.pen) with three Pen.dev pages. `Account access` covers both audiences, Customer/Owner registration, profile, form feedback and session states. `Role navigation` covers Customer, Owner, Manager and Admin shells and selected tabs. `Gallery and components` covers reusable controls, role entry points, light/dark examples, feedback and sheets.
+- Applied the canvas to the existing mobile entry points. Sign-in now has a compact audience header and separate form, signup starts with the form, profile groups account details and appearance, and the development gallery surfaces role entry points. Shared buttons and tabs carry the same visual treatment. Existing session, route, validation and permission flows continue to drive UI behavior.
+
+| Check | Result |
+| --- | --- |
+| Pen.dev in VS Code (`highagency.pencildev` 0.6.87) | Opened and rendered editable canvas frames using the connected Pen.dev MCP server. Reviewed Customer sign-in in light and dark, Customer registration/profile, Owner shell and the gallery. The saved canvas has 3 pages, 35 top-level frames/components and 67 valid component references. Seven foreground/background pairs met their contrast targets in both themes. |
+| Mobile `npm run typecheck`, `npm run lint`, `npm test -- --runInBand` | PASS. 23 tests across 6 suites. Existing React Native Gesture Handler Jest deprecation warning. |
+| Metro Android development bundle and iOS release JavaScript bundle | PASS. Android preview serves the updated UI bundle. iOS native Xcode compilation and simulator/device checks require macOS. |
+| Android USB preview | On the V2409 device, compared the dark Customer sign-in with the canvas. Verified Customer registration and blank-form validation, the development gallery and the Customer, Owner, Manager and Admin layout previews. Live account workflows and the full native accessibility matrix remain open. |
+
+Full device authentication and iOS checks remain open. **Next prompt P06 — images, documents and restricted delivery.**
 
 ## Update format for every implementation phase
 

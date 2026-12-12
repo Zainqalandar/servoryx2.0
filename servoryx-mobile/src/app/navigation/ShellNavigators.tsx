@@ -39,7 +39,7 @@ const icons: Record<string, LucideIcon> = {
 };
 
 function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
-  const { colors, space, sizes, motion } = useAppTheme();
+  const { colors, space, sizes, motion, radius } = useAppTheme();
   const insets = useSafeAreaInsets();
   return (
     <View
@@ -48,10 +48,10 @@ function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
         {
           backgroundColor: colors.surface,
           borderTopColor: colors.border,
-          paddingTop: space[8],
+          paddingTop: space[4],
           paddingBottom: Math.max(insets.bottom, space[8]),
-          paddingLeft: insets.left,
-          paddingRight: insets.right,
+          paddingLeft: insets.left + space[4],
+          paddingRight: insets.right + space[4],
         },
       ]}
     >
@@ -90,11 +90,25 @@ function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
             ]}
           >
             {Icon ? (
-              <Icon
-                size={sizes.icon}
-                color={selected ? colors.primary : colors.muted}
-                accessible={false}
-              />
+              <View
+                style={[
+                  styles.tabIndicator,
+                  {
+                    width: sizes.brandMark,
+                    height: sizes.tabIndicatorHeight,
+                    borderRadius: radius.pill,
+                    backgroundColor: selected
+                      ? colors.primarySoft
+                      : colors.transparent,
+                  },
+                ]}
+              >
+                <Icon
+                  size={sizes.smallIcon}
+                  color={selected ? colors.primary : colors.muted}
+                  accessible={false}
+                />
+              </View>
             ) : null}
             <AppText
               variant="label"
@@ -113,15 +127,46 @@ function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
 function ShellScreen({
   route,
   authenticated = false,
+  role,
 }: {
   route: { name: keyof typeof copy.shells };
   authenticated?: boolean;
+  role?: CompanyRole;
 }) {
-  const text = copy.shells[route.name];
+  const { colors, radius, space, sizes } = useAppTheme();
+  const Icon = icons[route.name];
+  const text =
+    role && route.name === 'Overview'
+      ? copy.companyOverview[role]
+      : copy.shells[route.name];
   return (
-    <Screen topInset={false} bottomInset={false}>
-      <AppHeader title={text.title} />
-      <AppText color="muted">{text.body}</AppText>
+    <Screen topInset={authenticated} bottomInset={false}>
+      <View style={{ gap: space[12] }}>
+        <View style={[styles.sectionMarker, { gap: space[12] }]}>
+          <View
+            style={[
+              styles.tabIndicator,
+              {
+                width: space[40],
+                height: space[40],
+                borderRadius: radius.control,
+                backgroundColor: colors.primarySoft,
+              },
+            ]}
+          >
+            <Icon
+              size={sizes.smallIcon}
+              color={colors.primary}
+              accessible={false}
+            />
+          </View>
+          <AppText variant="label" color="primary">
+            {route.name}
+          </AppText>
+        </View>
+        <AppHeader title={text.title} />
+        <AppText color="muted">{text.body}</AppText>
+      </View>
       <UnavailableState
         title={
           authenticated ? 'Section unavailable' : copy.shellUnavailable.title
@@ -181,10 +226,11 @@ export function CompanyNavigator({
       tabBar={renderTabBar}
       screenOptions={{ headerShown: false }}
     >
-      <Company.Screen
-        name="Overview"
-        component={Profile ? SignedInShell : ShellScreen}
-      />
+      <Company.Screen name="Overview">
+        {props => (
+          <ShellScreen {...props} role={role} authenticated={!!Profile} />
+        )}
+      </Company.Screen>
       {role === 'OWNER' ? (
         <Company.Screen
           name="Workspace"
@@ -223,5 +269,7 @@ export function CompanyNavigator({
 const styles = StyleSheet.create({
   tabs: { flexDirection: 'row', alignItems: 'stretch', borderTopWidth: 1 },
   tab: { flex: 1, alignItems: 'center' },
+  tabIndicator: { alignItems: 'center', justifyContent: 'center' },
+  sectionMarker: { flexDirection: 'row', alignItems: 'center' },
   label: { textAlign: 'center' },
 });

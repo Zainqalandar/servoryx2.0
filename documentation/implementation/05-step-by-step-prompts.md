@@ -4,6 +4,8 @@ Har code block copy karke aik alag message mein dein. Sequence 01 se 24 hai. Aap
 
 Every prompt inherits the root and nearest `AGENTS.md`. Read `PROGRESS.md` and actual code before work. The planning pack is under `documentation/implementation/`. Install/configure required dependencies yourself in the correct project, preserve existing user work/data, finish the selected phase, run relevant checks and update progress. Resolve routine decisions without repeatedly asking permission. Record unavailable credentials/platform checks truthfully. Do not automatically start the next prompt.
 
+For every phase with new or changed mobile UI, start in [Pen.dev](03-mobile-design.md#pen-dev-design-workflow). Create or update editable `.pen` frames and shared components for the in-scope screens and states. Review the frames at phone sizes before implementing them in React Native. Use the frames and shared tokens to guide implementation, then compare the running app with the canvas. Include the canvas path and frame names in the progress entry. API/database-only changes do not need a canvas.
+
 ## Prompt 01 — Existing project and development foundation
 
 ```text
@@ -30,6 +32,10 @@ Do not implement product features yet.
 Follow AGENTS.md and read PROGRESS.md, 03-mobile-design.md and the P02 dependency
 choices in 04-dependencies-and-setup.md. Implement P02 only.
 
+Design the shared controls, component gallery and four role shells in Pen.dev
+first. Include light/dark tokens, selected navigation, accessible layouts and
+loading/empty/error/unavailable/permission-changed examples. Save the editable
+canvas in documentation/design and review it before writing the mobile UI.
 Replace the starter screen with the Servoryx theme, reusable accessible controls,
 component gallery and typed navigation foundations. Install compatible React
 Navigation/native screens, SVG/Lucide, gesture/sheet/motion dependencies and
@@ -93,6 +99,9 @@ Manager signup. Provide a controlled environment-driven Admin provisioning comma
 without committing credentials. Manager invite enrollment will be completed in P09.
 Install/configure Query, Axios, Zustand, form validation, secure storage, non-secret
 preferences, public environment config and connectivity integration as required.
+Update the Pen.dev canvas first with Customer and Company sign-in, Customer and
+Owner registration, profile and session states. Include form validation, loading,
+offline and retry. Review the frames and carry them into the existing controls.
 Build polished real signup/sign-in/profile screens, session restoration and typed
 role/audience navigation. Implement one refresh path with concurrent request handling,
 secure storage and cache/socket cleanup on logout. No fake dashboard statistics.
@@ -113,7 +122,8 @@ allow provisional owner document uploads before the company is created. Restrict
 originals and derivatives must not be publicly accessible. Authorize short-lived
 delivery or proxy access and prevent attaching another user's asset.
 Install/configure Cloudinary, image picker and document picker as required. Build
-reusable upload/preview controls with progress, cancellation, failure and retry.
+reusable upload/preview controls using Pen.dev frames for progress, cancellation,
+failure and retry.
 Add platform permission descriptions for actual actions. Keep secrets server-side.
 Test ownership, forbidden delivery, invalid uploads and failed provider behavior.
 Record mocked vs live provider checks separately, update contracts/progress; next P07.
@@ -198,6 +208,7 @@ Update OpenAPI/Postman and progress; next prompt P11.
 
 ```text
 Follow AGENTS.md. Read PROGRESS.md and 03-mobile-design.md. Implement P11 only.
+Design the discovery and public profile flows in Pen.dev before React Native work.
 
 Build the polished Customer Explore, country/city/area/type filter flow, search
 results, map/list view, company/business/branch profiles and service detail screens
@@ -217,6 +228,7 @@ Update progress and platform evidence; next prompt P12.
 
 ```text
 Follow AGENTS.md. Read PROGRESS.md, design screens and the P07/P08 API contracts.
+Design the Owner workspace flows and form states in Pen.dev before implementation.
 Implement P12 only.
 
 Build the Owner overview/setup checklist, company profile edit, document submission/
@@ -236,6 +248,7 @@ Update tests/contracts/progress as needed; next prompt P13.
 
 ```text
 Follow AGENTS.md. Read PROGRESS.md, authorization matrix and Manager designs.
+Design the grants editor and scoped Manager states in Pen.dev before implementation.
 Implement P13 only.
 
 Build Owner Manager list/detail, invite email, grouped business/branch/action
@@ -274,6 +287,7 @@ submissions. No socket or push before commit. Update contracts/progress; next P1
 
 ```text
 Follow AGENTS.md. Read PROGRESS.md, chat designs and P14 contracts. Implement P15 only.
+Design the composer, inbox, conversation and send/retry states in Pen.dev first.
 
 Wire Customer Contact Company -> branch/service chooser -> new inquiry composer,
 with persistent company/business/branch/service context and optional image upload.
@@ -317,7 +331,8 @@ inquiry/message/invitation/permission-change events with minimal safe payloads.
 Install/configure firebase-admin and React Native Firebase app/messaging. Implement
 account/session/audience-bound device registration, token refresh/logout cleanup,
 notification permissions, foreground/background handlers and protected deep links.
-Add notification history/read state UI; push denial or failure must preserve saved
+Design notification history and read states in Pen.dev, then implement the UI.
+Push denial or failure must preserve saved
 messages and applicable history. Configure Android native Firebase and iOS APNs
 capabilities where credentials/Mac are available, separating mocked/live checks.
 Test duplicate events, worker restart, revoked recipients and access on open.
@@ -335,7 +350,8 @@ branch/business/company review/rating queries and authorized company feedback vi
 Calculate ratings from individual eligible reviews, excluding hidden/removed ones;
 no reviews means average null/count zero. Test unequal branch counts: one 5-star
 review plus nine 1-star reviews must produce 1.4 at company level, not 3.0.
-Build polished mobile review form/submitted state, rating summaries and paginated
+Design the review form, submitted state and rating summaries in Pen.dev. Build
+the mobile review flow and paginated
 feedback lists. Verify ownership, concurrent duplicate submission, invalid stars,
 hidden source reviews and no-data states. Prepare report integration for P21 without
 a fake working action. Update contracts/progress; next prompt P19.
@@ -352,7 +368,8 @@ public image, description and optional explicit price. Implement portfolio posts
 at COMPANY/BUSINESS/BRANCH scopes with validated target/media and permitted actions.
 Owner controls company posts; Managers need exact scoped permissions, and branch
 grants never manage business-level products/shared catalogue.
-Build Owner/Manager editors, scoped lists and Customer product/portfolio galleries
+Design the editors, scoped lists and Customer galleries in Pen.dev. Build
+Owner/Manager editors, scoped lists and Customer product/portfolio galleries
 using real uploads and APIs. Handle missing media/upload failures, deactivation and
 moderation visibility; retain relevant report evidence policy. No cart/order/payment.
 Test cross-tenant/scope/required media and public projection behavior. Update existing
@@ -371,7 +388,8 @@ and-scope-filtered company/business/branch analytics with inquiry totals, enable
 services, feedback counts/ratings and supported engagement trends.
 Owner may access companywide data. Manager requires the exact branch or business
 analytics action; multiple branch grants never imply a businesswide aggregate.
-Build accessible labelled mobile charts/metric cards with existing SVG primitives,
+Design the dashboard, scope selection and no-data/error states in Pen.dev. Build
+accessible labelled mobile charts/metric cards with existing SVG primitives,
 scope/period selector and no-data/error states. No revenue/completed-job metrics.
 Test scope filtering before aggregation, period boundaries and source consistency.
 Update dashboard real metrics, contracts/progress; next prompt P21.
@@ -383,6 +401,7 @@ Update dashboard real metrics, contracts/progress; next prompt P21.
 Follow AGENTS.md. Read PROGRESS.md, FR-18 and private moderation boundaries.
 Implement P21 only across backend and Company-app Admin module.
 
+Design Admin queues, detail/decision screens and report forms in Pen.dev first.
 Complete verification queue/detail/document preview and decision UI, accounts,
 company/business/branch/listing inspection/moderation, supported-type display and
 service-category management. Plumbing/Electrical remain the only release types.
@@ -411,6 +430,7 @@ meaningful integration/E2E coverage. Measure PER-01–04 with recorded dataset,
 concurrency/network/device conditions; do not substitute estimates for results.
 Complete light/dark semantics, accessibility, large text, keyboard/safe-area/back,
 offline/denied permission/reduced-motion states on Android and iOS where available.
+Compare implemented screens with their Pen.dev frames and sync design refinements.
 Record USA task participant results only when actual users perform them. Fix defects
 within scope and publish a requirement/evidence matrix with remaining blockers.
 Update progress; next prompt P23.
@@ -446,6 +466,7 @@ Follow AGENTS.md. Read PROGRESS.md and all implementation evidence. Implement P2
 Finalize reproducible local Android/iOS/API/DB setup, actual dependency/version record,
 OpenAPI/Postman examples, index/seed commands, deployment/backup/restore runbook,
 Customer/Owner/Manager/Admin user guides and a realistic demo walkthrough.
+Include editable Pen.dev canvases and their screen coverage in the handover.
 Provide deterministic non-destructive development seeds with at least two companies,
 both business types, multiple locations/branches, mixed Manager grants and rating
 fixtures. Never commit real passwords/keys or overwrite non-seed existing records.
@@ -462,6 +483,18 @@ required outcomes are achieved; otherwise identify the precise remaining work.
 
 Inhein zaroorat par use karein; yeh new scope automatically add nahi karte.
 
+**P01–P05 Pen.dev catch-up:**
+
+```text
+Follow AGENTS.md and 03-mobile-design.md. Review the existing P01–P05 mobile
+source and progress. Build the editable Pen.dev design for existing P02 shared
+controls, gallery and Customer/Owner/Manager/Admin shells, and P05 sign-in,
+Customer/Owner registration, profile and session states. Review the canvas, then
+apply it to the existing React Native UI with real auth, routes and validation.
+Run mobile checks and compare with the available Android/iOS preview. Record the
+canvas path, coverage and verification in PROGRESS.md. Leave P06 for its own prompt.
+```
+
 **Phase status:**
 
 ```text
@@ -474,7 +507,8 @@ sirf progress note ki wajah se complete assume na karo. Next appropriate prompt 
 
 ```text
 Follow AGENTS.md and 03-mobile-design.md. Selected screen ka layout, typography,
-spacing, imagery, accessibility aur all response states improve karo. Existing real
+spacing, imagery, accessibility aur response states pehle Pen.dev mein update karo.
+Canvas review ke baad design ko existing React Native screen par apply karo. Existing real
 API behavior preserve karo. Required native checks run/record karo aur changed files
 aur remaining platform limitations summarize karo. Unrelated screens/features add na karo.
 ```

@@ -2,16 +2,10 @@ import type { AudiencePreview } from '../app/navigation/types';
 
 // Development-only UI examples. Never use these as API responses or session data.
 export const galleryCopy = {
-  eyebrow: 'SERVORYX / DESIGN STUDIO',
-  title: 'Made for good work.',
+  title: 'Development gallery',
   notice:
     'Development gallery · examples only. No account or live data is connected.',
-  heroEyebrow: 'A STRONG FOUNDATION',
-  heroTitle: 'Thoughtful details. Everyday confidence.',
-  heroBody: 'Clear controls, calm colors and room for every conversation.',
-  controlsTitle: 'Controls that feel familiar',
-  controlsBody:
-    'Try focus, validation, password visibility and keyboard behavior.',
+  controlsTitle: 'Form controls',
   fieldLabel: 'Company name',
   fieldHint: 'A local UI example; nothing is submitted.',
   fieldError: 'Enter a name to continue.',
@@ -29,16 +23,13 @@ export const galleryCopy = {
   confirmBody: 'Only these local example fields will be cleared.',
   confirmAction: 'Reset fields',
   validMessage: 'Example input is valid. Nothing was saved.',
-  detailsTitle: 'A little more clarity',
-  detailsBody: 'Labels carry meaning, even without color.',
+  detailsTitle: 'Labels and filters',
   verified: 'Verified example',
   pending: 'Pending example',
   rejected: 'Needs attention',
   longText:
     'A very long plumbing and electrical company name that should wrap comfortably at larger text sizes',
-  statesTitle: 'Every state, considered',
-  statesBody:
-    'Switch between component states. Retry is a local interaction example.',
+  statesTitle: 'Feedback states',
   stateLabel: 'Preview state',
   errorTitle: 'We couldn’t load this example',
   errorBody: 'Your entered details stay here while you try again.',
@@ -51,9 +42,7 @@ export const galleryCopy = {
   permissionBody: 'Refresh your access before continuing in this workspace.',
   retryTitle: 'Retry interaction received',
   retryBody: 'This is a local gallery example; no network request was sent.',
-  navigationTitle: 'One system. Every audience.',
-  navigationBody:
-    'Layout previews only. These routes do not sign in or grant access.',
+  navigationTitle: 'Role previews',
   previewNotice: 'Development layout preview · no authenticated session',
   dark: 'Preview dark theme',
   light: 'Return to light theme',

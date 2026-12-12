@@ -5,6 +5,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useAppTheme } from '../theme/ThemeProvider';
 import { useReducedMotion } from '../theme/useReducedMotion';
 import { AuthScreen } from '../features/auth/AuthScreen';
+import { AuthBrand } from '../features/auth/AuthBrand';
 import { ProfileScreen } from '../features/auth/ProfileScreen';
 import {
   CustomerNavigator,
@@ -19,6 +20,7 @@ import {
 } from '../services/session';
 import { Screen } from '../components/Screen';
 import { Button } from '../components/Button';
+import { Card } from '../components/Surfaces';
 import {
   ErrorState,
   LoadingState,
@@ -33,7 +35,7 @@ import type { AppStack } from './navigation/types';
 const Stack = createNativeStackNavigator<AppStack>();
 
 export function AppNavigator() {
-  const { colors, mode } = useAppTheme();
+  const { colors, mode, space } = useAppTheme();
   const reduced = useReducedMotion();
   const { session, online } = useSession();
   const accountId = session.state === 'active' ? session.accountId : '';
@@ -67,19 +69,23 @@ export function AppNavigator() {
   if (session.state === 'restoring' || session.state === 'signingOut')
     return (
       <Screen>
-        <LoadingState
-          label={
-            session.state === 'restoring'
-              ? 'Restoring your session'
-              : 'Signing out'
-          }
-        />
+        <AuthBrand company={publicConfig.audience === 'COMPANY'} />
+        <Card style={{ padding: space[0] }}>
+          <LoadingState
+            label={
+              session.state === 'restoring'
+                ? 'Restoring your session'
+                : 'Signing out'
+            }
+          />
+        </Card>
       </Screen>
     );
   if (session.state === 'restoreError' || session.state === 'clearError') {
     const clearing = session.state === 'clearError';
     return (
       <Screen>
+        <AuthBrand company={publicConfig.audience === 'COMPANY'} />
         {!online ? <OfflineBanner /> : null}
         <ErrorState
           title={

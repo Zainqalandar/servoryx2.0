@@ -1,5 +1,24 @@
 export const copy = {
   brand: 'Servoryx',
+  auth: {
+    company: 'Company',
+    customer: 'Customer',
+    companyCategory: 'Company workspace',
+    customerCategory: 'Plumbing & electrical',
+    companyHeadline: 'Run your\nservice business.',
+    customerHeadline: 'Local service\nstarts here.',
+    signIn: 'Sign in',
+    signInDescription: 'Use your email and password to continue.',
+    signUp: 'Create your account',
+    ownerSignUp: 'Create an Owner account',
+    signUpDescription: 'Use your email address to get started.',
+    ownerSignUpDescription: 'Create your Owner login to get started.',
+    newCustomer: 'New to Servoryx?',
+    registered: 'Already registered?',
+    createLink: 'Create an account',
+    namePlaceholder: 'Your full name',
+    emailPlaceholder: 'you@example.com',
+  },
   common: {
     close: 'Close',
     retry: 'Try again',
@@ -57,6 +76,20 @@ export const copy = {
       title: 'Administration',
       body: 'Authorized account, category and moderation tools.',
       icon: 'more',
+    },
+  },
+  companyOverview: {
+    OWNER: {
+      title: 'Company overview',
+      body: 'Keep your company, branches and services organized.',
+    },
+    MANAGER: {
+      title: 'Manager overview',
+      body: 'Open the businesses and branches assigned to you.',
+    },
+    ADMIN: {
+      title: 'Admin overview',
+      body: 'Review company verification and reported concerns.',
     },
   },
   shellUnavailable: {

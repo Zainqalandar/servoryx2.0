@@ -1,15 +1,16 @@
 import React, { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
+import { Pressable, StyleSheet, View } from 'react-native';
 import {
   ArrowRightIcon,
+  LayoutDashboardIcon,
   MoonIcon,
   RotateCcwIcon,
+  ShieldCheckIcon,
   SunIcon,
+  UserRoundIcon,
 } from '../components/icons';
 import { AppText } from '../components/AppText';
 import { Button, IconButton } from '../components/Button';
-import { ExpertiseMark } from '../components/ExpertiseMark';
 import { KeyboardForm } from '../components/Screen';
 import { SelectField } from '../components/SelectField';
 import { ConfirmSheet } from '../components/Sheet';
@@ -38,7 +39,6 @@ import {
   TextField,
 } from '../components/TextField';
 import { useThemeMode } from '../theme/ThemeProvider';
-import { useReducedMotion } from '../theme/useReducedMotion';
 import type { AudiencePreview } from '../app/navigation/types';
 import {
   galleryCopy as text,
@@ -48,14 +48,20 @@ import {
   type GalleryState,
 } from './fixtures';
 
+const roleIcons = {
+  CUSTOMER: UserRoundIcon,
+  OWNER: LayoutDashboardIcon,
+  MANAGER: LayoutDashboardIcon,
+  ADMIN: ShieldCheckIcon,
+};
+
 export function GalleryScreen({
   onPreview,
 }: {
   onPreview: (target: AudiencePreview) => void;
 }) {
   const { theme, setMode } = useThemeMode();
-  const { space, motion } = theme;
-  const reduced = useReducedMotion();
+  const { colors, space, motion, radius, sizes } = theme;
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
   const [notes, setNotes] = useState('');
@@ -86,7 +92,6 @@ export function GalleryScreen({
     <KeyboardForm>
       <AppHeader
         title={text.title}
-        eyebrow={text.eyebrow}
         action={
           <IconButton
             label={theme.mode === 'light' ? text.dark : text.light}
@@ -98,32 +103,64 @@ export function GalleryScreen({
       <AppText variant="meta" color="muted">
         {text.notice}
       </AppText>
-      <Animated.View
-        entering={
-          reduced
-            ? undefined
-            : FadeIn.duration(motion.normal).reduceMotion(ReduceMotion.System)
-        }
-      >
-        <Card feature>
-          <AppText variant="label" color="featureMuted">
-            {text.heroEyebrow}
-          </AppText>
-          <AppText
-            variant="display"
-            color="onFeature"
-            accessibilityRole="header"
-          >
-            {text.heroTitle}
-          </AppText>
-          <AppText color="featureMuted">{text.heroBody}</AppText>
-          <ExpertiseMark />
+      <View style={{ gap: space[12] }}>
+        <SectionHeader title={text.navigationTitle} />
+        <Card style={{ gap: space[0] }}>
+          {rolePreviews.map((preview, index) => {
+            const Icon = roleIcons[preview.target.role];
+            return (
+              <React.Fragment key={preview.target.role}>
+                {index > 0 ? <Divider /> : null}
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Preview ${preview.label}`}
+                  accessibilityHint={preview.description}
+                  onPress={() => onPreview(preview.target)}
+                  style={({ pressed }) => [
+                    styles.row,
+                    {
+                      gap: space[12],
+                      minHeight: sizes.touch,
+                      paddingVertical: space[12],
+                      opacity: pressed ? motion.pressedOpacity : 1,
+                    },
+                  ]}
+                >
+                  <View
+                    style={[
+                      styles.iconTile,
+                      {
+                        width: space[40],
+                        height: space[40],
+                        borderRadius: radius.control,
+                        backgroundColor: colors.primarySoft,
+                      },
+                    ]}
+                  >
+                    <Icon
+                      size={sizes.smallIcon}
+                      color={colors.primary}
+                      accessible={false}
+                    />
+                  </View>
+                  <View style={styles.rowText}>
+                    <AppText variant="subtitle">{preview.label}</AppText>
+                    <AppText variant="meta" color="muted">
+                      {preview.description}
+                    </AppText>
+                  </View>
+                  <ArrowRightIcon
+                    size={sizes.smallIcon}
+                    color={colors.primary}
+                    accessible={false}
+                  />
+                </Pressable>
+              </React.Fragment>
+            );
+          })}
         </Card>
-      </Animated.View>
-      <SectionHeader
-        title={text.controlsTitle}
-        description={text.controlsBody}
-      />
+      </View>
+      <SectionHeader title={text.controlsTitle} />
       <Card>
         <TextField
           label={text.fieldLabel}
@@ -174,7 +211,7 @@ export function GalleryScreen({
       {notice ? (
         <Toast message={text.validMessage} onDismiss={() => setNotice(false)} />
       ) : null}
-      <SectionHeader title={text.detailsTitle} description={text.detailsBody} />
+      <SectionHeader title={text.detailsTitle} />
       <Card>
         <AppText variant="subtitle">{text.longText}</AppText>
         <Divider />
@@ -194,7 +231,7 @@ export function GalleryScreen({
           ))}
         </View>
       </Card>
-      <SectionHeader title={text.statesTitle} description={text.statesBody} />
+      <SectionHeader title={text.statesTitle} />
       <SelectField
         label={text.stateLabel}
         value={state}
@@ -242,24 +279,6 @@ export function GalleryScreen({
           />
         )
       ) : null}
-      <SectionHeader
-        title={text.navigationTitle}
-        description={text.navigationBody}
-      />
-      {rolePreviews.map(preview => (
-        <Card key={preview.target.role}>
-          <AppText variant="subtitle">{preview.label}</AppText>
-          <AppText variant="meta" color="muted">
-            {preview.description}
-          </AppText>
-          <Button
-            label={`Preview ${preview.label}`}
-            variant="ghost"
-            icon={ArrowRightIcon}
-            onPress={() => onPreview(preview.target)}
-          />
-        </Card>
-      ))}
       <ConfirmSheet
         visible={confirm}
         title={text.confirmTitle}
@@ -273,4 +292,7 @@ export function GalleryScreen({
 }
 const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap' },
+  row: { flexDirection: 'row', alignItems: 'center' },
+  rowText: { flex: 1 },
+  iconTile: { alignItems: 'center', justifyContent: 'center' },
 });
