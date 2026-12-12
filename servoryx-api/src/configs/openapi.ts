@@ -162,7 +162,7 @@ export const openApiDocument = {
         400: 'Invalid request/JSON, aborted body or validation error.',
         403: 'Origin denied (future authorization also uses 403).',
         404: 'Route or resource not found.',
-        409: 'Unique constraint conflict.',
+        409: 'Unique constraint or stale document version conflict.',
         413: 'Body exceeds configured limit.',
         414: 'URL exceeds 4096 bytes.',
         415: 'Body media type, encoding or charset unsupported.',
@@ -189,6 +189,18 @@ export const openApiDocument = {
       ]),
     ),
     schemas: {
+      MediaRef: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['assetId', 'resourceType', 'visibility'],
+        description:
+          'Registered provider asset_id, never a delivery URL or arbitrary client URL. P06 implements authorized upload/delivery; no upload endpoint exists yet.',
+        properties: {
+          assetId: { type: 'string', pattern: '^[A-Za-z0-9_-]{1,200}$' },
+          resourceType: { type: 'string', enum: ['image', 'raw'] },
+          visibility: { type: 'string', enum: ['PUBLIC', 'RESTRICTED'] },
+        },
+      },
       UtcDate: {
         type: 'string',
         format: 'date-time',

@@ -9,7 +9,8 @@ rules, dependency setup aur [24 step-by-step prompts](documentation/implementati
 hain. P01 ke setup commands [local development runbook](documentation/implementation/06-local-setup.md)
 mein hain. [P02 mobile foundation aur gallery](documentation/implementation/07-mobile-foundation.md)
 source mein implement hain. [P03 API foundation aur contracts](documentation/implementation/08-api-foundation.md)
-verify ho gaye hain; agla prompt **P04** hai.
+verify ho gaye hain. [P04 database foundation](documentation/implementation/09-database-foundation.md)
+mein separate replica set aur 24 validated schemas hain; agla prompt **P05** hai.
 
 - [Original project report — Chapters 1–3](documentation/README.md)
 - [Implementation progress](documentation/implementation/PROGRESS.md)

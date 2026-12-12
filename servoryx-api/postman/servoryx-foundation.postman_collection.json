@@ -1,8 +1,8 @@
 {
   "info": {
-    "name": "Servoryx P03 foundation",
+    "name": "Servoryx API foundation",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Foundation only; no auth, seeds or domain fixtures. Standalone development MongoDB intentionally yields 503 readiness. Start the API before running. No credentials stored."
+    "description": "Existing operational contracts only; no auth, seeds or domain fixtures. P04 dev:replica uses the separate 27018 replica set and readiness 200; preserved 27017 standalone intentionally yields readiness 503. Start the API before running. No credentials stored."
   },
   "variable": [
     {

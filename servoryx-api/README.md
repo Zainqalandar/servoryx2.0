@@ -10,23 +10,30 @@ From this directory:
 ```bash
 MONGOMS_DISABLE_POSTINSTALL=1 SCARF_ANALYTICS=false npm ci --no-audit --no-fund
 if [ ! -f .env ]; then cp .env.example .env; fi
-npm run setup:check-db
+npm run db:dev
+npm run db:indexes
+npm run db:verify
 npm run typecheck
 npm run test:types
 npm test
 npm run openapi:validate
 npm run build
-npm start
+npm run dev:replica
 ```
 
-`npm run dev` uses the existing tsx watcher. Installation variables skip the optional
+`npm run dev:replica` uses the existing tsx watcher with the separate development
+replica URI. `npm start` runs the compiled API with the selected environment;
+ordinary `npm run dev` still honors the existing ignored `.env`. Installation variables skip the optional
 MongoMemoryServer binary download and Scarf analytics; tests are not disabled.
-P03's Node/Supertest tests use injected dependency states and ephemeral HTTP ports,
-never the local development database. P04 will add isolated replica-set DB tests.
+Node/Supertest tests use injected states/ephemeral HTTP ports; P04 adds a fresh
+isolated MongoMemoryReplSet and disposable DB. Tests never use either development
+database. See the [P04 runbook](../documentation/implementation/09-database-foundation.md)
+for local OpenSSL requirements, ownership, indexes, stop/start and schema contracts.
 Both `seed:*` scripts still reference absent files; **neither seed is usable**.
 
-Preserve an existing `.env`. Defaults: `0.0.0.0:3000`, local MongoDB on 27017,
-64 KiB JSON, 120 API requests/IP/minute, no trusted proxies or browser origins.
+Preserve an existing `.env`. Listener defaults to `0.0.0.0:3000`. The new example
+and `dev:replica` select 27018; the no-env compatibility fallback remains 27017.
+Other defaults: 64 KiB JSON, 120 API requests/IP/minute, no trusted proxies or browser origins.
 Use exact `CORS_ORIGINS` for browser access; native clients normally send no Origin.
 The app factory imports without dotenv, database connections or listeners.
 `server.ts` validates configuration, connects/checks the DB, then starts HTTP.
@@ -57,9 +64,11 @@ Android emulator: `http://10.0.2.2:3000`; USB device after
 `adb reverse tcp:3000 tcp:3000`: `http://127.0.0.1:3000`; Wi-Fi: reachable host LAN
 address. Metro 8081 is separate. CORS does not configure native device networking.
 
-The current local server is MongoDB **9.0.8 standalone**, with 3 existing `items`.
-It supports smoke/health/docs but **not readiness or transaction workflows**.
-P04 owns replica-set setup. Compose declares `mongo:8`; Docker socket permission
+The preserved server on 27017 is MongoDB **9.0.8 standalone**, with 3 existing
+`items`; its readiness intentionally remains 503. P04 supplies a separate persistent
+**MongoDB 8.2.11 / servoryx-rs** on loopback 27018; readiness is 200 there and real
+commit/rollback was verified. `db:stop` stops only that owned instance, retaining
+data. `db:dev` restarts it; `db:status` checks it. Compose declares `mongo:8`; Docker socket permission
 was denied, so container ownership is unverified. Reuse reachable MongoDB and
 preserve data/volume; do not replace it to make readiness green.
 `setup:check-db` only reads metadata/count/index names and never prints data or URI.

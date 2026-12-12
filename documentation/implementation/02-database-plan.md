@@ -2,11 +2,11 @@
 
 ## Baseline and topology
 
-Chapter 3 §3.4 is the conceptual source. Its dictionary defines **20 collections and two embedded values** (`Money`, `MediaRef`); Figure 3-4 shows key relationships, not every collection. Current source contains no domain schemas. The reachable local DB has only the existing `items` collection with 3 records; preserve it.
+Chapter 3 §3.4 is the conceptual source. Its dictionary defines **20 collections and two embedded values** (`Money`, `MediaRef`); Figure 3-4 shows key relationships, not every collection. P04 implements these schemas and four infrastructure collections; see the [database foundation runbook](09-database-foundation.md). The reachable local DB has only the existing `items` collection with 3 records; preserve it.
 
 Use explicit Mongoose collection names, TypeScript types, runtime input schemas and selected DTO projections. Common persisted fields: `_id`, `createdAt`, `updatedAt`; state changes use expected state/version where concurrent edits matter. UTC timestamps; branch working hours use an explicit IANA timezone.
 
-Current MongoDB is standalone. Before transactional workflows, configure a development replica set without deleting the existing volume/data. Prefer an additional local replica-set service/port and a documented, checked migration of required development data if altering the existing instance would risk it. Record the selected URI in ignored environment configuration, not committed credentials. MongoDB [transaction requirements](https://www.mongodb.com/docs/manual/core/transactions-production-consideration/) exclude standalone servers. Production should use an appropriately configured Atlas replica set; tests use an isolated `MongoMemoryReplSet`.
+The preserved MongoDB on 27017 is standalone; P04 now provides a separate persistent transaction-capable development instance on 27018. Before transactional workflows, configure a development replica set without deleting the existing volume/data. Prefer an additional local replica-set service/port and a documented, checked migration of required development data if altering the existing instance would risk it. Record the selected URI in ignored environment configuration, not committed credentials. MongoDB [transaction requirements](https://www.mongodb.com/docs/manual/core/transactions-production-consideration/) exclude standalone servers. Production should use an appropriately configured Atlas replica set; tests use an isolated `MongoMemoryReplSet`.
 
 Readiness must identify a missing transaction capability early. No fallback to several independent writes for a workflow that promises atomic acceptance.
 
@@ -191,3 +191,13 @@ Soft-deactivate branches/services and preserve reference/context for accepted hi
 - Current grants, account blocks, private media and scoped aggregates behave correctly after revocation.
 - Rating arithmetic uses individual source reviews; hidden and no-review cases correct.
 - Existing `items` collection remains intact; schema/index operations never require a data reset.
+
+## P04 resolved contracts
+
+One company per Owner is enforced by the database; parents/history are immutable.
+Grant action/read dependencies and business-to-branch inheritance, two-decimal
+currency policy/overrides, timezone/overnight hours, state graphs and session-only
+30-day post-expiry retention are implemented and specified in the
+[P04 runbook](09-database-foundation.md). No automatic history cleanup is enabled.
+The broader workflow verification gate above remains owned by its feature phases;
+P04 does not claim authentication, retry-result recovery, provider delivery or rating APIs.

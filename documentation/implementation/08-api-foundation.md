@@ -254,3 +254,12 @@ Official sources checked before adding dependencies/configuring middleware:
 [Node HTTP shutdown](https://nodejs.org/api/http.html#serverclosecallback).
 Native dependencies/builds are outside this API phase; P01/P02 platform gaps
 remain recorded. Next requested phase: **P04**, never started automatically.
+
+## P04 follow-up
+
+The [database foundation](09-database-foundation.md) now provides a separate
+persistent replica set on 27018, real transaction/index tests and 24 validated
+collections. Legacy 27017 readiness still returns the documented 503. P04 replaces
+the installed driver's no-op `timeoutMS` probe option with an abort signal, maps
+strict-schema failures to 400 and stale document versions to 409, and documents
+MediaRef in OpenAPI. The operational endpoint DTOs/URLs remain unchanged.

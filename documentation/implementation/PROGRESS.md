@@ -1,6 +1,6 @@
 # Servoryx — implementation progress
 
-Last updated: **11 December 2026**. Current state: **P03 COMPLETE — API foundation and contracts verified**. P01 remains **IN_PROGRESS** and P02 **IMPLEMENTED_AWAITING_VERIFICATION** for their recorded Android/iOS requirements. Next requested prompt: **P04** from [step-by-step prompts](05-step-by-step-prompts.md); it has not been started.
+Last updated: **12 December 2026**. Current state: **P04 COMPLETE — separate persistent replica set, validated schemas/indexes and isolated transaction tests verified**. P01/P02 retain their recorded remaining verification requirements; the Android physical-device evidence below is preserved. Next requested prompt: **P05** from [step-by-step prompts](05-step-by-step-prompts.md); it has not been started.
 
 ## Planning completed
 
@@ -18,10 +18,10 @@ Statuses: `PENDING`, `IN_PROGRESS`, `IMPLEMENTED_AWAITING_VERIFICATION`, `COMPLE
 | Phase    | Description                                     | Status   | Evidence / remaining work                  |
 | -------- | ----------------------------------------------- | -------- | ------------------------------------------ |
 | Planning | Review, rules, full plan and sequential prompts | COMPLETE | This pack; docs/link checks recorded below |
-| P01      | Existing project/development foundation         | IN_PROGRESS | Lock installs/source checks done; adb installed; remaining Android tooling/build and Mac/iOS resolution pending |
-| P02      | Design system and mobile navigation shells      | IMPLEMENTED_AWAITING_VERIFICATION | Theme, gallery, controls, typed shells; 17 JS checks and platform JS bundles pass; native build/device checks pending |
+| P01      | Existing project/development foundation         | IN_PROGRESS | Android toolchain/build/device preview now pass (12 December evidence below); API/device and Mac/iOS requirements remain |
+| P02      | Design system and mobile navigation shells      | IMPLEMENTED_AWAITING_VERIFICATION | Theme/gallery/shells and 17 JS checks; Android gallery runs on device; full accessibility/keyboard and iOS checks remain |
 | P03      | API foundation and contracts                    | COMPLETE | Validated config, HTTP/error/DTO boundaries, health/readiness and shutdown; 25 tests, build/types and OpenAPI pass; local standalone readiness correctly 503 |
-| P04      | Replica set, schemas/indexes and DB tests       | PENDING  |                                            |
+| P04      | Replica set, schemas/indexes and DB tests       | COMPLETE | Persistent 8.2.11 replica on 27018; 24 typed validated collections; 16 DB + 25 API tests, real rollback/commit, preserved legacy data |
 | P05      | Auth and mobile secure sessions                 | PENDING  |                                            |
 | P06      | Public/restricted media                         | PENDING  |                                            |
 | P07      | Company verification APIs                       | PENDING  |                                            |
@@ -312,6 +312,130 @@ Next requested prompt: **P04 — replica set, schemas, indexes and DB tests**.
 Do not start it automatically. Preserve the existing items collection/local volume;
 resolve transaction-capable development/test infrastructure safely before atomic
 product workflows.
+
+## Android device preview repair — 11 December 2026
+
+Status: **IN_PROGRESS**. This is the user's requested local Android setup and
+physical-device preview repair, not authorization to start P04. Initial working
+tree was clean. No dependency manifests, lockfiles, API/database data or release
+settings have been changed.
+
+- Reused system OpenJDK/javac **17.0.21.1** and the existing Gradle **9.4.1**
+  wrapper; `./gradlew --version` passes with that JDK.
+- Installed command-line tools **24.0** under `~/Android/Sdk/cmdline-tools/24.0`
+  from the official archive, checking its full size and Google repository SHA-1.
+  `avdmanager --help` passes. Its `sdkmanager` wrapper now bootstraps Android CLI;
+  Android CLI **1.1.17123800** bootstrapped successfully. `--licenses` is a no-op
+  in this version and must not be counted as acceptance.
+- Recorded and checked the necessary `android-sdk-license` using the bundled
+  Android repository library's `License.setAccepted` / `checkAccepted` methods
+  against the license in Google's live repository metadata. No guessed license
+  hashes or unrelated license acceptance were used.
+- Created ignored, machine-specific `servoryx-mobile/android/local.properties`
+  containing the SDK location. Preserved the existing Metro process and USB port
+  forwarding. The authorized physical device reports Android **14 / API 34** and
+  **arm64-v8a**. No device serial or credentials are stored here.
+- Metro `/status` responds `packager-status:running`; its Android development
+  bundle request succeeds and produces **9,090,118 bytes**. This is JavaScript
+  evidence, not native compilation or a rendered screen.
+- Installed NDK **28.2.13676358**, platform **37.0** (revision 2), Build Tools
+  **37.0.0** and CMake **3.30.5** in the existing user SDK. Every complete archive
+  matched the size/SHA-1 from Google's live repository before extraction;
+  resumed Tencent mirror downloads were used when Google throughput stalled.
+  CMake's actual `--version` check passes. No emulator/system image is needed
+  for this physical-device preview, and none was installed.
+- Started `npm run android -- --active-arch-only --no-packager --extra-params
+  '--max-workers=2 --console=plain'`; CLI detects **arm64-v8a**, reuses Metro and
+  starts Gradle. The connected-device result is recorded below.
+
+### Physical-device run — 12 December 2026
+
+- Connected Android device: **V2409**, Android **14 / API 34**, `arm64-v8a`;
+  ADB state `device` (authorized). No serial is stored here.
+- From `servoryx-mobile`, ran `source ../scripts/android-env.sh`, forwarded Metro
+  with `adb -s <device> reverse tcp:8081 tcp:8081`, then ran
+  `npm run android -- --active-arch-only --no-packager --extra-params
+  '--max-workers=2 --console=plain'`.
+- **PASS:** Gradle **BUILD SUCCESSFUL** in 8m 47s (208 actionable tasks; 47
+  executed, 161 up-to-date). `app-debug.apk` installed on the connected device,
+  and `com.servoryxmobile/.MainActivity` became the resumed activity. The app
+  process remained running and a device screenshot showed the P02 design gallery.
+- Gradle installed SDK **CMake 3.22.1** during this build for a native dependency;
+  CMake 3.30.5 remains the RN Android default. The setup guide now lists both.
+- The existing Metro server returned `packager-status:running`. This preview is
+  the development gallery and explicitly has no account or live data connected;
+  it does not verify API/device networking or product flows. iOS verification
+  still requires macOS/Xcode.
+
+P01/P02 retain their existing statuses; iOS Pods/build/device verification still
+requires a Mac/Xcode. Next implementation prompt remains **P04**.
+
+## P04 — 12 December 2026
+
+### Outcomes and preserved work
+
+- Starting tree contained unstaged user changes in this progress file and `06-local-setup.md`; index was empty. Captured both files, full working diff and index before implementation. User-added Android/toolchain/device evidence is preserved verbatim; setup file's initial content remains an exact prefix with a P04 section appended. No staging, commit, reset, native change or academic Chapter 3 edit.
+- Inspected existing MongoDB read-only: **9.0.8 standalone**, writable, **3 items**, `_id_` index; only the existing namespace/data remained. Docker socket permission denied and `/var/lib/docker` inaccessible; actual image/mount/volume ownership could not be inspected. Existing Compose, named-volume declaration, read-only diagnostic and 27017 listener are unchanged. No migration, conversion, reset, document write or volume cleanup on that server. Read-only data/index fingerprints remained equal across final verification; no document values/URI/credentials were printed.
+- Installed verified **MongoDB 8.2.11** as a separate user-owned persistent single-member WiredTiger replica set, **servoryx-rs**, loopback **27018**, database **servoryx_dev**. Data stays under `~/.local/share/servoryx/mongo-rs/data`; it is not the ephemeral test DB. Ownership/version/PID/config checks and startup lock prevent adoption/reconfiguration of unknown listeners/data. Scripts support safe start/status/stop and additive index creation; repeated start and stop/restart retain the same storage.
+- Host had OpenSSL 4 only. Extracted Ubuntu **libssl3t64 3.5.5-1ubuntu6 amd64** to `~/.local/share/servoryx/mongo-libs`, supplying libraries only to MongoDB children. No sudo, system package/linker/profile changes or global environment overrides. Exact package hash, size, binary hash and setup commands are in [P04 runbook](09-database-foundation.md).
+- Added all **20 Chapter 3 collections + authSessions/deviceRegistrations/mediaAssets/auditLogs** as typed, explicitly named Mongoose models with strict Zod record validation, bounded values/enums, required fields, timestamps, private field defaults, explicit indexes and optimistic concurrency. Definitions are grouped under `src/modules/`; shared values, reference/state guards and transaction/index helpers under `src/shared/persistence/`.
+- Scope IDs/snapshots derive from referenced parents; inconsistent supplied IDs, dangling references, wrong roles, incompatible business/category/branch-service/media and unrelated report evidence fail. Document saves enforce immutable parents/evidence/message history, initial/transition graphs and append-only audit/activity access. Query/bulk/replacement/hard-delete bypasses are blocked at model middleware. Administrative raw Mongo access is not a foreign-key or authorization guarantee.
+- Resolved one company per Owner; exact Manager business-to-child-branch inheritance/read dependencies; explicit branch currency/zero overrides and validation on currency edits; normalized city/area/category keys; timezone/overnight weekly hours; private media purpose/attachment/context binding; session rotation lineage, device audience/session binding and session-only TTL **at least 30 days after expiry**. No history/invitation/media cleanup enabled. Detailed contracts and limits are in the runbook.
+- Existing ignored `.env` is unchanged. `.env.example` now selects the separate replica URI; `dev:replica` supplies it only to the existing API watcher's environment. Compatibility fallback remains 27017. API port 3000/IDE process is preserved; temporary smoke listeners used other ports. Device clients still reach the API, never MongoDB.
+- Added isolated MongoMemoryReplSet fixtures/tests and an owned disposable development transaction probe. Updated OpenAPI MediaRef and 400/409 mapping for strict/version failures; corrected installed driver's deprecated/no-op `timeoutMS` probe to a supported abort signal. Preserved all operational URLs/DTOs; updated API/root/setup/dependency/database documentation and existing Postman description. No product routes or unrelated workflows added.
+
+### Versions, commands and actual results
+
+Commands run from `servoryx-api` unless marked root:
+
+| Command/check | Actual result |
+| --- | --- |
+| Node/npm and installed metadata; official MongoDB/Mongoose/MongoMemoryServer/driver/Ubuntu documentation | **26.15.0 / 11.21.3**, Mongoose **9.13.4**, driver **7.9.1**, MongoMemoryServer **11.5.0**, TS **5.9.3**. Existing dependencies reused; npm lockfile byte-identical to initial HEAD, no package/version upgrades. |
+| Downloader `MongoBinary.getPath({version:'8.2.11'})`, runtime `mongod --version`, MD5 | PASS; official 122.7 MiB archive download/MD5 check completed; binary reports **8.2.11**, executable MD5 `8f20a69afd078f0c5040752031796c05`. User cache retained. |
+| `apt-get download libssl3t64=3.5.5-1ubuntu6`; `dpkg-deb --extract` into user-local directory; SHA-256 | PASS; 2,367,396-byte amd64 compatibility package, hash recorded in runbook. System remains unchanged. |
+| `npm run db:dev`, `npm run db:indexes`, `npm run db:status` | PASS; primary **servoryx-rs / 27018**; all **24** collections and additive indexes created/verified without dropping existing indexes/data. |
+| `npm run db:stop`; `npm run db:dev` twice; status/index commands | PASS; clean SIGTERM, retained persistent data/indexes, same replica configuration; repeated start is idempotent. Final development MongoDB remains running for use. |
+| `npm run db:verify` | PASS; real two-collection abort leaves zero records, commit saves both, then only the owned random `servoryx_probe_*` DB is removed. No writes/cleanup in servoryx_dev or servoryx_local. |
+| `npm run typecheck`, `npm run test:types`, `npm run build` | PASS with existing strict settings. Models expose typed stored values/timestamps; scripts and test fixtures typecheck. |
+| `npm run test:db` | PASS in focused runs; **16 DB cases** after added content/media coverage. Fixtures own random process/path/port/database and clean only their disposable DB. No ignored/local/production URI is accepted. |
+| Final `npm test` | PASS, **41 tests / 41 passes / 1 DB suite / 0 failures / 0 skipped**: 25 preserved API checks + 16 DB cases. Covers actual unique/partial indexes, 20 concurrent key collisions, cross-scope references, money/currency/hours, grants, state/immutability/CAS, session/device/media/report integrity, rollback/commit and bypass rejection. |
+| `npm run openapi:validate` | PASS, OpenAPI **3.0.3 / 5 existing paths**; registered MediaRef component and correct strict/version error mapping. No new domain REST endpoint was fabricated. |
+| `node /tmp/servoryx-p04-api-smoke.cjs` (spawned compiled `dist/server.js` on ephemeral ports) | PASS: readiness **200** against the separate replica and **503 TRANSACTIONS_REQUIRED** against preserved standalone; smoke/health/Swagger/OpenAPI 200 in both; SIGTERM exit 0, temporary listeners closed, no deprecated timeout warning. Existing API 3000 not stopped. |
+| `node /tmp/servoryx-p04-watcher-smoke.cjs` (spawned `npm run dev:replica` on temporary port) | PASS: watcher selects owned replica without editing .env; readiness 200; temporary process group/listener closed. |
+| `npm run setup:check-db` on existing selection; same with explicit 27018 replica URI | PASS: legacy 9.0.8 / 3 items / `_id_`; new 8.2.11 replica writable, `itemsCount:null` and no items indexes (collection intentionally absent there). No starter data was copied or replaced. |
+| Read-only `/tmp/servoryx-p04-preservation.cjs` digest capture/comparison | PASS: original collection contents and indexes unchanged; no values printed. Digest comparison plus isolated/fixed URI checks verifies preservation; initial collection/count/index evidence also agrees. |
+| `npm ls --depth=0`; root lock/index/user-change comparisons | PASS; no direct dependency issues, package/lock dependency metadata agree, entire API lock unchanged, captured index preserved, mobile/Compose/original DB diagnostic unchanged, original user documentation evidence retained. |
+| Existing mobile Prettier on changed API files, root `git diff --check`, Markdown/local links/fences, Postman JSON | PASS; 14 Markdown files / 65 local links / balanced fences; changed API files pass Prettier. Five-request Postman JSON updated/parsed; no Postman GUI/runner execution claimed. |
+
+Initial runtime attempts correctly failed for missing OpenSSL 3 and were repaired
+with the compatibility extraction. Strict TypeScript declarations/negative enum
+fixtures and Mongoose subdocument-to-Zod projections were corrected. A redundant
+systemBinary version probe did not inherit the child-only library path; fixtures
+now precheck the pinned cache executable and let the normal downloader/cache path
+supply it. Those failed attempts are not passing evidence; final tests above pass.
+
+### Limits and next prompt
+
+P04 is **COMPLETE** for this development/schema phase. Docker image/actual volume
+mapping remains unverified due permission; safe separation makes changing that
+legacy instance unnecessary. Linux binary/lib runtime was checked; Windows/Mac
+DB tooling variants, production multi-node/Atlas/failover/performance and native
+mobile/API networking were not claimed. Prior Android device evidence remains
+intact; full P01/P02 verification and iOS still have their own recorded requirements.
+
+No auth/login, invite acceptance, registration/provisioning, retry-winner recovery,
+private media delivery, pending-event worker, review aggregates or product flow
+was implemented. Storage checks are not a substitute for current authentication/
+grants and workflow transactions. Seed targets remain absent/unusable and were
+not run. P05 must integrate sessions/auth and provision controlled accounts using
+these models/indexes; P06/P09/P14/P17 retain their actual feature work.
+
+Next requested prompt: **P05 — real authentication and mobile secure sessions**.
+It has not started. For local work, use the [P04 runbook](09-database-foundation.md);
+keep existing 27017 data/volume intact and run API against 27018 through the
+provided launcher. No background test/probe/API process was left running; only
+the intentionally persistent owned development DB remains alongside preexisting
+processes.
 
 ## Update format for every implementation phase
 

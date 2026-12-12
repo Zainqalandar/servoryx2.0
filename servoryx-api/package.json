@@ -13,7 +13,14 @@
     "test:types": "tsc -p tsconfig.test.json --noEmit",
     "seed:auth": "tsx src/scripts/seed-auth-demo.ts",
     "seed:dashboard": "tsx src/scripts/seed-dashboard-demo.ts",
-    "openapi:validate": "tsx scripts/validate-openapi.ts"
+    "openapi:validate": "tsx scripts/validate-openapi.ts",
+    "db:dev": "tsx scripts/development-database.ts start",
+    "db:status": "tsx scripts/development-database.ts status",
+    "db:stop": "tsx scripts/development-database.ts stop",
+    "db:indexes": "tsx scripts/create-indexes.ts",
+    "dev:replica": "tsx scripts/development-database.ts api",
+    "test:db": "tsx --test tests/database.test.ts",
+    "db:verify": "tsx scripts/verify-development-database.ts"
   },
   "author": "Mr Syed Zain Qalandar",
   "license": "ISC",

@@ -85,7 +85,7 @@ These are the existing project's required versions, not an installed-tool claim:
 | Android platform | API 37.0; compile/target 37, minimum 24 in source |
 | SDK Build Tools | 37.0.0 |
 | NDK | 28.2.13676358 (r28c) |
-| CMake | 3.30.5, locked RN Android default |
+| CMake | 3.30.5, locked RN Android default; the first device build also installed 3.22.1 for a native dependency |
 | Architecture/engine | New Architecture and Hermes enabled |
 
 Official [AGP 9.2 compatibility](https://developer.android.com/build/releases/agp-9-2-0-release-notes)
@@ -116,8 +116,20 @@ currently supplies command-line tools **24.0**, archive
 `004febf4fc1c08a429c3a8bb9811ce5b48c69652`. Download it from
 `https://dl.google.com/android/repository/`, verify the complete archive, and put
 its `cmdline-tools` contents in `$HOME/Android/Sdk/cmdline-tools/24.0/`.
-`bin/sdkmanager` must be directly inside that directory. Actual SDK-manager/JDK
-execution remains unverified until the downloads finish; see progress.
+`bin/sdkmanager` must be directly inside that directory. The device-preview repair
+has now installed and checksum-verified these tools; system OpenJDK 17.0.21.1 and
+the Gradle wrapper execute successfully. See [progress](PROGRESS.md) for current
+package downloads and native build/device evidence.
+
+Command-line tools **24.0** changed this flow: `sdkmanager` is a compatibility
+wrapper for [Android CLI](https://developer.android.com/tools/agents/android-cli),
+which downloads on first use. Its `sdkmanager --licenses` prints that the option
+is no longer needed and exits without recording acceptance. Do not treat that
+exit code as a license check. Use the supported
+[Android CLI SDK installer](https://developer.android.com/tools/agents/android-cli/commands/sdk_install)
+for package management, and verify the subsequent Gradle build. In this repair,
+the necessary license from Google's repository was recorded and verified with
+the bundled official Android repository library; details are in progress.
 
 After installing JDK/command-line tools, from the repository root:
 
@@ -126,15 +138,18 @@ source scripts/android-env.sh
 java -version
 javac -version
 sdkmanager --version
-sdkmanager --sdk_root="$ANDROID_HOME" --licenses
-sdkmanager --sdk_root="$ANDROID_HOME" \
-  'platform-tools' 'platforms;android-37.0' 'build-tools;37.0.0' \
-  'ndk;28.2.13676358' 'cmake;3.30.5' 'emulator'
-sdkmanager --sdk_root="$ANDROID_HOME" --list_installed
+android --no-metrics --sdk="$ANDROID_HOME" sdk install --no-downgrade \
+  'platform-tools' 'platforms/android-37.0' 'build-tools/37.0.0' \
+  'ndk/28.2.13676358' 'cmake/3.22.1' 'cmake/3.30.5'
+android --no-metrics --sdk="$ANDROID_HOME" sdk list
 cd servoryx-mobile/android
 ./gradlew --version
 ./gradlew :app:assembleDebug --no-daemon
 ```
+
+Install `emulator` separately when an emulator is needed; a USB physical-device
+preview does not need an emulator or system image. Older command-line tool
+versions with the Java SDK Manager still need their `sdkmanager --licenses` flow.
 
 The repository lists `platforms;android-37.0`, not `platforms;android-37`.
 Do not rename SDK directories or downgrade project SDK values to hide a build
@@ -253,3 +268,14 @@ foundation Postman collection; `npm run openapi:validate` validates the contract
 See [P03 guide](08-api-foundation.md) and [progress](PROGRESS.md). The table above
 is historical P01 evidence. Seed targets remain absent until their owning phases;
 no fake seed or empty passing test was added.
+
+## P04 database setup — 12 December 2026
+
+For current transaction-capable API development, follow the
+[P04 database runbook](09-database-foundation.md): `npm run db:dev`,
+`npm run db:indexes`, `npm run db:verify`, then `npm run dev:replica` from the API.
+The new persistent user-owned replica set uses loopback 27018 and its own data
+directory. The existing standalone/3 items on 27017 and the original volume remain
+untouched; existing ignored `.env` is preserved. Local OpenSSL 3 compatibility
+libraries were extracted only for MongoDB children. Native/device observations
+above remain their original evidence and are not changed by this API phase.

@@ -1,0 +1,238 @@
+import { Schema } from 'mongoose';
+import { z } from 'zod';
+import { defineRecord } from '../../shared/persistence/definition';
+import {
+  objectId,
+  text,
+  assetIdentifier,
+  hash,
+  date,
+  integer,
+  targetTypes,
+  idField,
+  optionalId,
+  stringField,
+  enumField,
+} from '../../shared/persistence/values';
+export const sessionRetentionMs = 30 * 86400000;
+export const authSession = defineRecord(
+  z
+    .strictObject({
+      accountId: objectId,
+      familyId: objectId,
+      installationId: z.uuid(),
+      tokenHash: hash,
+      status: z.enum(['ACTIVE', 'ROTATED', 'REVOKED']),
+      expiresAt: date,
+      purgeAt: date,
+      replacedBySessionId: objectId.optional(),
+      rotatedAt: date.optional(),
+      revokedAt: date.optional(),
+    })
+    .refine(
+      value =>
+        value.purgeAt.getTime() >=
+          value.expiresAt.getTime() + sessionRetentionMs &&
+        (value.status === 'ROTATED'
+          ? !!value.replacedBySessionId && !!value.rotatedAt
+          : value.status === 'ACTIVE'
+          ? !value.replacedBySessionId && !value.rotatedAt
+          : !!value.replacedBySessionId === !!value.rotatedAt) &&
+        (value.status === 'REVOKED' ? !!value.revokedAt : !value.revokedAt),
+    ),
+  {
+    accountId: idField('accounts'),
+    familyId: { type: Schema.Types.ObjectId, required: true },
+    installationId: stringField(36),
+    tokenHash: { ...stringField(64), select: false },
+    status: enumField(['ACTIVE', 'ROTATED', 'REVOKED'], 'ACTIVE'),
+    expiresAt: { type: Date, required: true },
+    purgeAt: { type: Date, required: true },
+    replacedBySessionId: optionalId('authSessions'),
+    rotatedAt: Date,
+    revokedAt: Date,
+  },
+  [
+    [{ tokenHash: 1 }, { unique: true, name: 'session_token_unique' }],
+    [{ accountId: 1, status: 1 }],
+    [{ familyId: 1, status: 1 }],
+    [{ purgeAt: 1 }, { expireAfterSeconds: 0, name: 'session_retention_ttl' }],
+  ],
+);
+export const device = defineRecord(
+  z.strictObject({
+    accountId: objectId,
+    sessionId: objectId,
+    installationId: z.uuid(),
+    audience: z.enum(['CUSTOMER', 'COMPANY']),
+    platform: z.enum(['ANDROID', 'IOS']),
+    pushToken: text(4096),
+    lastSeenAt: date,
+    revokedAt: date.optional(),
+  }),
+  {
+    accountId: idField('accounts'),
+    sessionId: idField('authSessions'),
+    installationId: stringField(36),
+    audience: enumField(['CUSTOMER', 'COMPANY']),
+    platform: enumField(['ANDROID', 'IOS']),
+    pushToken: { ...stringField(4096), select: false },
+    lastSeenAt: { type: Date, required: true, default: Date.now },
+    revokedAt: Date,
+  },
+  [
+    [
+      { installationId: 1, audience: 1 },
+      { unique: true, name: 'device_installation_unique' },
+    ],
+    [{ pushToken: 1 }, { unique: true, name: 'device_push_token_unique' }],
+    [{ accountId: 1, revokedAt: 1 }],
+  ],
+);
+export const mediaPurposes = [
+  'COMPANY_LOGO',
+  'COMPANY_COVER',
+  'SERVICE_IMAGE',
+  'PRODUCT_IMAGE',
+  'PORTFOLIO_MEDIA',
+  'VERIFICATION_DOCUMENT',
+  'CHAT_IMAGE',
+] as const;
+export const mediaAsset = defineRecord(
+  z
+    .strictObject({
+      provider: z.literal('CLOUDINARY'),
+      assetId: assetIdentifier,
+      resourceType: z.enum(['image', 'raw']),
+      visibility: z.enum(['PUBLIC', 'RESTRICTED']),
+      uploaderId: objectId,
+      companyId: objectId.optional(),
+      purpose: z.enum(mediaPurposes),
+      mimeType: z.enum([
+        'image/jpeg',
+        'image/png',
+        'image/webp',
+        'application/pdf',
+      ]),
+      bytes: integer(1, 20971520),
+      status: z.enum(['UPLOADED', 'ATTACHED', 'REVOKED']),
+      targetType: z.enum(targetTypes).optional(),
+      targetId: objectId.optional(),
+    })
+    .refine(
+      value =>
+        (['VERIFICATION_DOCUMENT', 'CHAT_IMAGE'].includes(value.purpose)
+          ? value.visibility === 'RESTRICTED'
+          : value.visibility === 'PUBLIC') &&
+        (value.resourceType === 'raw'
+          ? value.mimeType === 'application/pdf' &&
+            value.purpose === 'VERIFICATION_DOCUMENT'
+          : value.mimeType.startsWith('image/')) &&
+        (value.status === 'ATTACHED'
+          ? !!value.targetType && !!value.targetId
+          : value.status === 'REVOKED'
+          ? !!value.targetType === !!value.targetId
+          : !value.targetType && !value.targetId),
+    ),
+  {
+    provider: enumField(['CLOUDINARY'], 'CLOUDINARY'),
+    assetId: stringField(200),
+    resourceType: enumField(['image', 'raw']),
+    visibility: enumField(['PUBLIC', 'RESTRICTED']),
+    uploaderId: idField('accounts'),
+    companyId: optionalId('companies'),
+    purpose: enumField(mediaPurposes),
+    mimeType: stringField(80),
+    bytes: {
+      type: Number,
+      required: true,
+      min: 1,
+      max: 20971520,
+      validate: Number.isInteger,
+    },
+    status: enumField(['UPLOADED', 'ATTACHED', 'REVOKED'], 'UPLOADED'),
+    targetType: { type: String, enum: [...targetTypes] },
+    targetId: { type: Schema.Types.ObjectId },
+  },
+  [
+    [
+      { provider: 1, assetId: 1 },
+      { unique: true, name: 'media_provider_unique' },
+    ],
+    [{ uploaderId: 1, status: 1 }],
+    [{ companyId: 1, status: 1 }],
+  ],
+);
+export const auditActions = [
+  'COMPANY_SUBMITTED',
+  'COMPANY_DECIDED',
+  'GRANT_CHANGED',
+  'MEMBERSHIP_REVOKED',
+  'ACCOUNT_STATUS_CHANGED',
+  'CONTENT_MODERATED',
+  'ADMIN_PROVISIONED',
+  'SESSION_REVOKED',
+  'MEDIA_REVOKED',
+] as const;
+const auditStates = [
+  'ACTIVE',
+  'BLOCKED',
+  'DRAFT',
+  'PENDING_REVIEW',
+  'VERIFIED',
+  'CORRECTION_REQUIRED',
+  'REJECTED',
+  'APPROVED',
+  'REVOKED',
+  'PENDING',
+  'ACCEPTED',
+  'EXPIRED',
+  'PROCESSING',
+  'PROCESSED',
+  'FAILED',
+  'VISIBLE',
+  'HIDDEN',
+  'REMOVED',
+  'OPEN',
+  'UNDER_REVIEW',
+  'RESOLVED',
+  'DISMISSED',
+  'ROTATED',
+  'UPLOADED',
+  'ATTACHED',
+  'ENABLED',
+  'DISABLED',
+  'REVIEWED',
+] as const;
+const state = z.enum(auditStates);
+export const audit = defineRecord(
+  z.strictObject({
+    actorId: objectId,
+    action: z.enum(auditActions),
+    targetType: z.enum(targetTypes),
+    targetId: objectId,
+    companyId: objectId.optional(),
+    businessId: objectId.optional(),
+    branchId: objectId.optional(),
+    previousState: state.optional(),
+    newState: state.optional(),
+    requestId: z.uuid(),
+  }),
+  {
+    actorId: idField('accounts'),
+    action: enumField(auditActions),
+    targetType: enumField(targetTypes),
+    targetId: { type: Schema.Types.ObjectId, required: true },
+    companyId: optionalId('companies'),
+    businessId: optionalId('businesses'),
+    branchId: optionalId('branches'),
+    previousState: { type: String, enum: [...auditStates] },
+    newState: { type: String, enum: [...auditStates] },
+    requestId: stringField(36),
+  },
+  [
+    [{ actorId: 1, createdAt: -1 }],
+    [{ targetType: 1, targetId: 1, createdAt: -1 }],
+    [{ companyId: 1, createdAt: -1 }],
+  ],
+);

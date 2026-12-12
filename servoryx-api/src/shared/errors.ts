@@ -72,9 +72,16 @@ export function mapError(error: unknown): AppError {
   }
   if (
     error instanceof mongoose.Error.ValidationError ||
-    error instanceof mongoose.Error.CastError
+    error instanceof mongoose.Error.CastError ||
+    error instanceof mongoose.Error.StrictModeError
   )
     return new AppError(400, 'VALIDATION_ERROR', 'Request validation failed.');
+  if (error instanceof mongoose.Error.VersionError)
+    return new AppError(
+      409,
+      'CONFLICT',
+      'The record changed; reload before retrying.',
+    );
   if (error instanceof mongoose.mongo.MongoServerError && error.code === 11000)
     return new AppError(
       409,

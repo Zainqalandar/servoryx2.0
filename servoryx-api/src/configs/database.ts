@@ -41,7 +41,7 @@ export function createDatabase(uri: string): Database {
       try {
         const hello = await mongoose.connection.db
           .admin()
-          .command({ hello: 1 }, { timeoutMS: 2000 });
+          .command({ hello: 1 }, { signal: AbortSignal.timeout(2000) });
         return databaseStatusFromHello(hello);
       } catch {
         return { connected: false, transactions: false };

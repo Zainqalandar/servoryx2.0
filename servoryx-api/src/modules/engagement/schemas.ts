@@ -1,0 +1,203 @@
+import { Schema } from 'mongoose';
+import { z } from 'zod';
+import { defineRecord } from '../../shared/persistence/definition';
+import { scopeFields } from '../inquiries/schemas';
+import {
+  objectId,
+  text,
+  integer,
+  date,
+  moneyValue,
+  publicImage,
+  idField,
+  optionalId,
+  enumField,
+  stringField,
+  mediaSchema,
+  moneyMongoSchema,
+  contentStates,
+} from '../../shared/persistence/values';
+export const review = defineRecord(
+  z.strictObject({
+    inquiryId: objectId,
+    customerId: objectId,
+    companyId: objectId,
+    businessId: objectId,
+    branchId: objectId,
+    serviceId: objectId,
+    stars: integer(1, 5),
+    text: text(3000),
+    moderationStatus: z.enum(['VISIBLE', 'HIDDEN', 'REMOVED']),
+  }),
+  {
+    ...scopeFields,
+    inquiryId: idField('inquiries'),
+    customerId: idField('accounts'),
+    stars: {
+      type: Number,
+      required: true,
+      min: 1,
+      max: 5,
+      validate: Number.isInteger,
+    },
+    text: stringField(3000),
+    moderationStatus: enumField(['VISIBLE', 'HIDDEN', 'REMOVED'], 'VISIBLE'),
+  },
+  [
+    [{ inquiryId: 1 }, { unique: true, name: 'one_review_per_inquiry' }],
+    [
+      {
+        companyId: 1,
+        businessId: 1,
+        branchId: 1,
+        moderationStatus: 1,
+        createdAt: -1,
+      },
+    ],
+  ],
+);
+export const product = defineRecord(
+  z.strictObject({
+    companyId: objectId,
+    businessId: objectId,
+    name: text(160),
+    description: text(4000),
+    image: publicImage,
+    price: moneyValue.optional(),
+    status: z.enum(contentStates),
+  }),
+  {
+    companyId: idField('companies'),
+    businessId: idField('businesses'),
+    name: stringField(160),
+    description: stringField(4000),
+    image: { type: mediaSchema, required: true },
+    price: moneyMongoSchema,
+    status: enumField(contentStates, 'ACTIVE'),
+  },
+  [[{ companyId: 1, businessId: 1, status: 1, _id: 1 }]],
+);
+export const portfolio = defineRecord(
+  z.strictObject({
+    companyId: objectId,
+    scope: z.enum(['COMPANY', 'BUSINESS', 'BRANCH']),
+    targetId: objectId,
+    caption: text(4000),
+    media: z.array(publicImage).min(1).max(10),
+    status: z.enum(contentStates),
+  }),
+  {
+    companyId: idField('companies'),
+    scope: enumField(['COMPANY', 'BUSINESS', 'BRANCH']),
+    targetId: { type: Schema.Types.ObjectId, required: true },
+    caption: stringField(4000),
+    media: { type: [mediaSchema], required: true, default: undefined },
+    status: enumField(contentStates, 'ACTIVE'),
+  },
+  [[{ companyId: 1, scope: 1, targetId: 1, status: 1, createdAt: -1 }]],
+);
+export const activity = defineRecord(
+  z
+    .strictObject({
+      companyId: objectId,
+      businessId: objectId.optional(),
+      branchId: objectId.optional(),
+      subjectId: objectId,
+      type: z.enum([
+        'COMPANY_VIEW',
+        'BRANCH_VIEW',
+        'SERVICE_VIEW',
+        'PRODUCT_VIEW',
+        'PORTFOLIO_VIEW',
+        'INQUIRY_CREATED',
+        'REVIEW_CREATED',
+      ]),
+      occurredAt: date,
+      sourceEventId: objectId.optional(),
+    })
+    .refine(
+      value =>
+        !['INQUIRY_CREATED', 'REVIEW_CREATED'].includes(value.type) ||
+        !!value.sourceEventId,
+    ),
+  {
+    companyId: idField('companies'),
+    businessId: optionalId('businesses'),
+    branchId: optionalId('branches'),
+    subjectId: { type: Schema.Types.ObjectId, required: true },
+    type: enumField([
+      'COMPANY_VIEW',
+      'BRANCH_VIEW',
+      'SERVICE_VIEW',
+      'PRODUCT_VIEW',
+      'PORTFOLIO_VIEW',
+      'INQUIRY_CREATED',
+      'REVIEW_CREATED',
+    ]),
+    occurredAt: { type: Date, required: true, default: Date.now },
+    sourceEventId: optionalId('pendingEvents'),
+  },
+  [
+    [{ companyId: 1, businessId: 1, branchId: 1, type: 1, occurredAt: -1 }],
+    [
+      { type: 1, sourceEventId: 1 },
+      {
+        unique: true,
+        name: 'activity_source_unique',
+        partialFilterExpression: { sourceEventId: { $type: 'objectId' } },
+      },
+    ],
+  ],
+);
+export const reportTargets = [
+  'COMPANY',
+  'SERVICE',
+  'PRODUCT',
+  'PORTFOLIO',
+  'REVIEW',
+  'MESSAGE',
+  'ACCOUNT',
+] as const;
+export const report = defineRecord(
+  z
+    .strictObject({
+      reporterId: objectId,
+      targetType: z.enum(reportTargets),
+      targetId: objectId,
+      reason: text(2000),
+      status: z.enum(['OPEN', 'UNDER_REVIEW', 'RESOLVED', 'DISMISSED']),
+      reviewerId: objectId.optional(),
+      decision: text(2000).optional(),
+      decidedAt: date.optional(),
+      evidenceMessageIds: z.array(objectId).max(20),
+    })
+    .refine(value =>
+      ['RESOLVED', 'DISMISSED'].includes(value.status)
+        ? !!value.reviewerId && !!value.decision && !!value.decidedAt
+        : !value.decision && !value.decidedAt,
+    ),
+  {
+    reporterId: idField('accounts'),
+    targetType: enumField(reportTargets),
+    targetId: { type: Schema.Types.ObjectId, required: true },
+    reason: stringField(2000),
+    status: enumField(
+      ['OPEN', 'UNDER_REVIEW', 'RESOLVED', 'DISMISSED'],
+      'OPEN',
+    ),
+    reviewerId: optionalId('accounts'),
+    decision: { type: String, maxlength: 2000 },
+    decidedAt: Date,
+    evidenceMessageIds: {
+      type: [Schema.Types.ObjectId],
+      ref: 'messages',
+      required: true,
+      default: [],
+    },
+  },
+  [
+    [{ status: 1, createdAt: 1 }],
+    [{ targetType: 1, targetId: 1 }],
+    [{ reporterId: 1, createdAt: -1 }],
+  ],
+);

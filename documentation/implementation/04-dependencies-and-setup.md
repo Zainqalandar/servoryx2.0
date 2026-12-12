@@ -156,7 +156,7 @@ For development HTTP use narrow debug-only platform exceptions where required. P
 | API types               | `npm run typecheck` from API directory                   | PASS in P03                                                            |
 | Mobile types            | `npm run typecheck` from mobile directory                | PASS in P02                                                            |
 | API build               | `npm run build`                                          | PASS in P03                                                            |
-| API tests               | `npm test`                                               | P03: PASS, **25 meaningful Node/Supertest tests**; isolated DB tests P04                  |
+| API tests               | `npm test`                                               | P04: PASS, **41 tests** (25 API + 16 isolated replica-set cases)                  |
 | API OpenAPI            | `npm run openapi:validate`                               | P03: PASS, OpenAPI 3.0.3 / 5 paths                                   |
 | API test types          | `npm run test:types`                                     | P03: PASS, `tsconfig.test.json` includes source/tests/validation script          |
 | Mobile lint/tests       | `npm run lint`, `npm test -- --runInBand`                | P02: PASS, 17 interaction/source tests; native evidence pending                                   |
@@ -167,3 +167,14 @@ For development HTTP use narrow debug-only platform exceptions where required. P
 Do not state that proposed scripts already work. Add sample-data commands only when the corresponding deterministic, non-destructive seed exists.
 
 Provider setup references: [React Native Firebase messaging](https://rnfirebase.io/messaging/usage), [react-native-maps](https://github.com/react-native-maps/react-native-maps), [React Native document picker](https://react-native-documents.github.io/), [Cloudinary access control](https://cloudinary.com/documentation/control_access_to_media). Recheck these when implementing the integration.
+
+## P04 database runtime — implemented 12 December 2026
+
+Reused Mongoose 9.13.4, MongoMemoryServer 11.5.0 and existing Zod/Node/Supertest;
+no npm package or lockfile version changes. Downloaded/verified MongoDB **8.2.11**
+and extracted Ubuntu **libssl3t64 3.5.5-1ubuntu6 amd64** into a user-local directory
+for its Linux runtime. No system/shell/linker changes. Persistent development uses
+27018 / servoryx-rs; tests always create their own temporary replica process/DB.
+The installed driver is **7.9.1**; its no-op timeoutMS is replaced by an abort
+signal in readiness. See [P04 runbook](09-database-foundation.md) for exact commands,
+checks, retention, indexes, source contracts and remaining deployment boundaries.
