@@ -218,6 +218,8 @@ export function createApp(
       return;
     }
     if (mapped.status === 503) response.setHeader('Retry-After', '5');
+    if (mapped.status === 429 && !response.hasHeader('Retry-After'))
+      response.setHeader('Retry-After', '1');
     response.status(mapped.status).json({
       success: false,
       error: {

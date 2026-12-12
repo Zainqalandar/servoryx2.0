@@ -1,13 +1,43 @@
 {
   "info": {
-    "name": "Servoryx API foundation",
+    "name": "Servoryx API and accounts",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Existing operational contracts only; no auth, seeds or domain fixtures. P04 dev:replica uses the separate 27018 replica set and readiness 200; preserved 27017 standalone intentionally yields readiness 503. Start the API before running. No credentials stored."
+    "description": "P05 accounts and operational routes. Run against the P04 development replica set. Supply test credentials in local Postman variables. Token variables are local to the collection run; never export populated credentials."
   },
   "variable": [
     {
       "key": "baseUrl",
       "value": "http://127.0.0.1:3000",
+      "type": "string"
+    },
+    {
+      "key": "authEmail",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "authPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "authName",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "authAudience",
+      "value": "CUSTOMER",
+      "type": "string"
+    },
+    {
+      "key": "authRole",
+      "value": "CUSTOMER",
+      "type": "string"
+    },
+    {
+      "key": "profileName",
+      "value": "",
       "type": "string"
     }
   ],
@@ -156,6 +186,320 @@
               "pm.test(\"HTTP contract\", () => { pm.response.to.have.status(404); pm.expect(pm.response.json().error.code).to.eql(\"NOT_FOUND\"); });"
             ]
           }
+        }
+      ]
+    },
+    {
+      "name": "Accounts",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{authEmail}}\",\n  \"password\": \"{{authPassword}}\",\n  \"audience\": \"{{authAudience}}\",\n  \"role\": \"{{authRole}}\",\n  \"name\": \"{{authName}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const values = JSON.parse(pm.request.body.raw);",
+                  "Object.keys(values).forEach(key => { values[key] = pm.variables.replaceIn(values[key]); });",
+                  "pm.request.body.update(JSON.stringify(values));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json().data;",
+                  "  pm.variables.set(\"accessToken\", data.accessToken);",
+                  "  pm.variables.set(\"refreshToken\", data.refreshToken);",
+                  "  pm.variables.set(\"installationId\", data.installationId);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sign in",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{authEmail}}\",\n  \"password\": \"{{authPassword}}\",\n  \"audience\": \"{{authAudience}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const values = JSON.parse(pm.request.body.raw);",
+                  "Object.keys(values).forEach(key => { values[key] = pm.variables.replaceIn(values[key]); });",
+                  "pm.request.body.update(JSON.stringify(values));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json().data;",
+                  "  pm.variables.set(\"accessToken\", data.accessToken);",
+                  "  pm.variables.set(\"refreshToken\", data.refreshToken);",
+                  "  pm.variables.set(\"installationId\", data.installationId);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refresh",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "refresh"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\",\n  \"installationId\": \"{{installationId}}\",\n  \"audience\": \"{{authAudience}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json().data;",
+                  "  pm.variables.set(\"accessToken\", data.accessToken);",
+                  "  pm.variables.set(\"refreshToken\", data.refreshToken);",
+                  "  pm.variables.set(\"installationId\", data.installationId);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Current account",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "me"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "me"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{profileName}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const values = JSON.parse(pm.request.body.raw);",
+                  "Object.keys(values).forEach(key => { values[key] = pm.variables.replaceIn(values[key]); });",
+                  "pm.request.body.update(JSON.stringify(values));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sign out",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "logout"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\",\n  \"installationId\": \"{{installationId}}\",\n  \"audience\": \"{{authAudience}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));",
+                  "if (pm.response.code === 204) { [\"accessToken\", \"refreshToken\", \"installationId\"].forEach(key => pm.variables.unset(key)); }"
+                ]
+              }
+            }
+          ]
         }
       ]
     }

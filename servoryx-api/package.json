@@ -20,7 +20,8 @@
     "db:indexes": "tsx scripts/create-indexes.ts",
     "dev:replica": "tsx scripts/development-database.ts api",
     "test:db": "tsx --test tests/database.test.ts",
-    "db:verify": "tsx scripts/verify-development-database.ts"
+    "db:verify": "tsx scripts/verify-development-database.ts",
+    "admin:provision": "tsx scripts/provision-admin.ts"
   },
   "author": "Mr Syed Zain Qalandar",
   "license": "ISC",

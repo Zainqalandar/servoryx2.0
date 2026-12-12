@@ -10,7 +10,9 @@ hain. P01 ke setup commands [local development runbook](documentation/implementa
 mein hain. [P02 mobile foundation aur gallery](documentation/implementation/07-mobile-foundation.md)
 source mein implement hain. [P03 API foundation aur contracts](documentation/implementation/08-api-foundation.md)
 verify ho gaye hain. [P04 database foundation](documentation/implementation/09-database-foundation.md)
-mein separate replica set aur 24 validated schemas hain; agla prompt **P05** hai.
+mein separate replica set aur 24 validated schemas hain. P05 mein real accounts
+aur secure mobile sessions add hain. Agla prompt **P06** hai.
+[P05 setup](documentation/implementation/10-auth-and-sessions.md)
 
 - [Original project report — Chapters 1–3](documentation/README.md)
 - [Implementation progress](documentation/implementation/PROGRESS.md)
@@ -19,6 +21,6 @@ mein separate replica set aur 24 validated schemas hain; agla prompt **P05** hai
 - [Mobile scaffold setup](servoryx-mobile/README.md)
 
 P02 mein theme, shared controls, development gallery aur typed audience shells
-implement huay hain. Real account/API features baqi phases mein aayenge. Native
+implement huay hain. API auth aur mobile profile P05 mein available hain. Native
 tooling aur Android/iOS verification ki baqi requirements
 [progress](documentation/implementation/PROGRESS.md) mein recorded hain.

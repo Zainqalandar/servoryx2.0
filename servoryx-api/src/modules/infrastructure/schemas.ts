@@ -20,6 +20,7 @@ export const authSession = defineRecord(
     .strictObject({
       accountId: objectId,
       familyId: objectId,
+      authVersion: integer(0, Number.MAX_SAFE_INTEGER),
       installationId: z.uuid(),
       tokenHash: hash,
       status: z.enum(['ACTIVE', 'ROTATED', 'REVOKED']),
@@ -42,6 +43,7 @@ export const authSession = defineRecord(
     ),
   {
     accountId: idField('accounts'),
+    authVersion: { type: Number, default: 0, required: true },
     familyId: { type: Schema.Types.ObjectId, required: true },
     installationId: stringField(36),
     tokenHash: { ...stringField(64), select: false },

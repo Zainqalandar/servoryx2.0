@@ -519,6 +519,7 @@ export async function validateReferences(
           !same(replacement.accountId, value('accountId')) ||
           !same(replacement.familyId, value('familyId')) ||
           replacement.installationId !== value('installationId') ||
+          (replacement.authVersion ?? 0) !== value('authVersion') ||
           same(replacement._id, document._id)
         )
           integrity('replacedBySessionId', 'session_family_mismatch');

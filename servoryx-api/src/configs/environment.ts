@@ -71,9 +71,23 @@ const environmentSchema = z
     JSON_BODY_LIMIT_BYTES: integer(65536, 1024, 1048576),
     RATE_LIMIT_WINDOW_MS: integer(60000, 1000, 3600000),
     RATE_LIMIT_MAX: integer(120, 1, 100000),
+    AUTH_JWT_SECRET: z
+      .string()
+      .regex(/^[a-f0-9]{64}$/i)
+      .optional(),
+    AUTH_JWT_ISSUER: z.string().min(1).max(120).default('servoryx-api'),
+    AUTH_JWT_AUDIENCE: z.string().min(1).max(120).default('servoryx-mobile'),
+    AUTH_ACCESS_TTL_SECONDS: integer(300, 1, 900),
+    AUTH_REFRESH_TTL_SECONDS: integer(2592000, 1, 7776000),
     SHUTDOWN_TIMEOUT_MS: integer(10000, 100, 60000),
   })
   .superRefine((value, context) => {
+    if (value.NODE_ENV === 'production' && !value.AUTH_JWT_SECRET)
+      context.addIssue({
+        code: 'custom',
+        path: ['AUTH_JWT_SECRET'],
+        message: 'Production signing secret required.',
+      });
     if (value.NODE_ENV === 'production' && value.MONGODB_URI === localMongoUri)
       context.addIssue({
         code: 'custom',

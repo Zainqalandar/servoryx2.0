@@ -10,3 +10,20 @@ require('react-native-reanimated').setUpTests();
 jest.mock('@gorhom/bottom-sheet', () =>
   require('./__tests__/support/BottomSheetMock'),
 );
+
+jest.mock('react-native-config', () => ({
+  APP_AUDIENCE: 'CUSTOMER',
+  API_ORIGIN: 'https://api.example.test',
+}));
+jest.mock('@react-native-community/netinfo', () => ({
+  addEventListener: () => () => undefined,
+}));
+jest.mock('@react-native-async-storage/async-storage', () =>
+  require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+);
+jest.mock('react-native-keychain', () => ({
+  ACCESSIBLE: { WHEN_UNLOCKED_THIS_DEVICE_ONLY: 'deviceOnly' },
+  getGenericPassword: jest.fn().mockResolvedValue(false),
+  setGenericPassword: jest.fn().mockResolvedValue({}),
+  resetGenericPassword: jest.fn().mockResolvedValue(true),
+}));

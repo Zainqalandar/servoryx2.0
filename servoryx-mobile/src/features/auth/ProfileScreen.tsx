@@ -1,0 +1,193 @@
+import React, { useState } from 'react';
+import { z } from 'zod';
+import { Controller, useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { AppText } from '../../components/AppText';
+import { Button } from '../../components/Button';
+import { KeyboardForm } from '../../components/Screen';
+import { AppHeader, Card } from '../../components/Surfaces';
+import {
+  ErrorState,
+  LoadingState,
+  OfflineBanner,
+} from '../../components/States';
+import { TextField } from '../../components/TextField';
+import { useThemeMode } from '../../theme/ThemeProvider';
+import { preferences } from '../../services/storage';
+import {
+  accountKey,
+  currentAccount,
+  signOut,
+  updateProfile,
+  useSession,
+} from '../../services/session';
+import type { Account } from '../../services/authContracts';
+import { authMessage } from './messages';
+import { ApiError } from '../../services/http';
+
+const profile = z.object({
+  name: z.string().trim().min(2, 'Enter at least two characters.').max(120),
+});
+const roles = {
+  CUSTOMER: 'Customer',
+  OWNER: 'Owner',
+  MANAGER: 'Manager',
+  ADMIN: 'Administrator',
+};
+
+function ProfileEditor({
+  account,
+  online,
+}: {
+  account: Account;
+  online: boolean;
+}) {
+  const client = useQueryClient();
+  const { control, handleSubmit, formState, reset } = useForm({
+    resolver: zodResolver(profile),
+    defaultValues: { name: account.name },
+  });
+  const mutation = useMutation({ mutationFn: updateProfile });
+  const [saved, setSaved] = useState(false);
+  const submit = handleSubmit(async ({ name }) => {
+    setSaved(false);
+    try {
+      // A slow profile read must not replace the result of this save.
+      await client.cancelQueries({ queryKey: accountKey(account.id) });
+      const updated = await mutation.mutateAsync(name);
+      const { session } = useSession.getState();
+      if (session.state !== 'active' || session.accountId !== account.id)
+        return;
+      client.setQueryData(accountKey(updated.id), updated);
+      reset({ name: updated.name });
+      setSaved(true);
+    } catch {
+      /* The mutation's typed error drives the form feedback. */
+    }
+  });
+  const error =
+    mutation.error instanceof ApiError && mutation.error.code === 'CONFLICT'
+      ? 'Your profile changed. Refresh and try again.'
+      : mutation.error && authMessage(mutation.error);
+  return (
+    <Card>
+      <AppText variant="subtitle">Personal details</AppText>
+      <Controller
+        control={control}
+        name="name"
+        render={({ field, fieldState }) => (
+          <TextField
+            label="Full name"
+            value={field.value}
+            onChangeText={value => {
+              setSaved(false);
+              field.onChange(value);
+            }}
+            onBlur={field.onBlur}
+            error={fieldState.error?.message}
+            editable={!formState.isSubmitting}
+          />
+        )}
+      />
+      {error ? (
+        <AppText accessibilityRole="alert" color="danger">
+          {error}
+        </AppText>
+      ) : null}
+      {saved ? (
+        <AppText accessibilityLiveRegion="polite" color="primary">
+          Profile saved.
+        </AppText>
+      ) : null}
+      <Button
+        label="Save profile"
+        disabled={!online || !formState.isDirty}
+        loading={formState.isSubmitting}
+        onPress={() => {
+          submit();
+        }}
+      />
+    </Card>
+  );
+}
+
+export function ProfileScreen() {
+  const { session, online } = useSession();
+  const { theme, setMode } = useThemeMode();
+  const [preferenceError, setPreferenceError] = useState(false);
+  const id = session.state === 'active' ? session.accountId : '';
+  const query = useQuery({
+    queryKey: accountKey(id),
+    enabled: !!id,
+    queryFn: ({ signal }) => currentAccount(signal),
+  });
+  const toggleTheme = async () => {
+    const next = theme.mode === 'dark' ? 'light' : 'dark';
+    try {
+      await preferences.saveTheme(next);
+      setMode(next);
+      setPreferenceError(false);
+    } catch {
+      setPreferenceError(true);
+    }
+  };
+  return (
+    <KeyboardForm topInset bottomInset={false}>
+      <AppHeader title="Your profile" />
+      {!online ? <OfflineBanner /> : null}
+      {query.isError ? (
+        <ErrorState
+          title="Could not refresh your profile"
+          message={authMessage(query.error)}
+          onRetry={() => {
+            query.refetch();
+          }}
+        />
+      ) : null}
+      {query.isPending && online ? (
+        <LoadingState label="Loading your profile" />
+      ) : null}
+      {query.data ? (
+        <>
+          <Card feature>
+            <AppText variant="label" color="featureMuted">
+              {roles[query.data.role]}
+            </AppText>
+            <AppText variant="title" color="onFeature">
+              {query.data.name}
+            </AppText>
+            <AppText color="featureMuted">{query.data.email}</AppText>
+          </Card>
+          <ProfileEditor
+            key={query.data.id}
+            account={query.data}
+            online={online}
+          />
+        </>
+      ) : null}
+      <Card>
+        <AppText variant="subtitle">Appearance</AppText>
+        <Button
+          label={theme.mode === 'dark' ? 'Use light theme' : 'Use dark theme'}
+          variant="secondary"
+          onPress={() => {
+            toggleTheme();
+          }}
+        />
+        {preferenceError ? (
+          <AppText accessibilityRole="alert" color="danger">
+            Could not save your preference.
+          </AppText>
+        ) : null}
+      </Card>
+      <Button
+        label="Sign out"
+        variant="destructive"
+        onPress={() => {
+          signOut();
+        }}
+      />
+    </KeyboardForm>
+  );
+}

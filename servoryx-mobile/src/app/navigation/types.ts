@@ -18,4 +18,9 @@ export type CompanyRole = 'OWNER' | 'MANAGER' | 'ADMIN';
 export type AudiencePreview =
   | { audience: 'CUSTOMER'; role: 'CUSTOMER' }
   | { audience: 'COMPANY'; role: CompanyRole };
-export type AppStack = { Welcome: undefined; Development: undefined };
+export type AppStack = {
+  SignIn: undefined;
+  SignUp: undefined;
+  Session: undefined;
+  Development: undefined;
+};

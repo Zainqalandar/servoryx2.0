@@ -118,7 +118,11 @@ export function createModels(connection: Connection): Models {
         integrity(machine.field, 'initial_state_invalid');
     });
     schema.pre('save', async function (this: Document) {
-      if (this.isNew) return;
+      if (this.isNew) {
+        if (name === 'accounts' && this.get('authVersion') !== 0)
+          integrity('authVersion', 'initial_version_invalid');
+        return;
+      }
       if (['auditLogs', 'activityEvents'].includes(name))
         integrity('_id', 'append_only');
       const stored = await models[name]!.findById(this._id)
@@ -126,6 +130,13 @@ export function createModels(connection: Connection): Models {
         .session(this.$session())
         .lean<Row>();
       if (!stored) integrity('_id', 'record_not_found');
+      if (name === 'accounts') {
+        const version = Number(stored.authVersion ?? 0);
+        if (this.get('authVersion') !== version)
+          integrity('authVersion', 'server_managed_field');
+        if (stored.status !== 'BLOCKED' && this.get('status') === 'BLOCKED')
+          this.set('authVersion', version + 1);
+      }
       for (const field of immutableFields[name] ?? []) {
         // A provisional upload may bind its company once, through its real attachment.
         if (

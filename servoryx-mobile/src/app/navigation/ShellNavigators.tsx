@@ -110,62 +110,112 @@ function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   );
 }
 
-function ShellScreen({ route }: { route: { name: keyof typeof copy.shells } }) {
+function ShellScreen({
+  route,
+  authenticated = false,
+}: {
+  route: { name: keyof typeof copy.shells };
+  authenticated?: boolean;
+}) {
   const text = copy.shells[route.name];
   return (
     <Screen topInset={false} bottomInset={false}>
       <AppHeader title={text.title} />
       <AppText color="muted">{text.body}</AppText>
       <UnavailableState
-        title={copy.shellUnavailable.title}
-        message={copy.shellUnavailable.body}
+        title={
+          authenticated ? 'Section unavailable' : copy.shellUnavailable.title
+        }
+        message={
+          authenticated
+            ? 'Your profile and preferences are available in your account tab.'
+            : copy.shellUnavailable.body
+        }
       />
     </Screen>
   );
 }
 
+function SignedInShell(props: { route: { name: keyof typeof copy.shells } }) {
+  return <ShellScreen {...props} authenticated />;
+}
+
 // React Navigation calls this render callback directly; hooks belong to TabBar.
 const renderTabBar = (props: BottomTabBarProps) => <TabBar {...props} />;
 
-// Not mounted in the public app before P05's authenticated access gate exists.
-// P02 mounts these only beneath the explicitly labelled development gallery.
-export function CustomerNavigator() {
+export function CustomerNavigator({
+  profile: Profile,
+}: { profile?: React.ComponentType } = {}) {
   return (
     <Customer.Navigator
+      initialRouteName={Profile ? 'Account' : undefined}
       tabBar={renderTabBar}
       screenOptions={{ headerShown: false }}
     >
-      <Customer.Screen name="Explore" component={ShellScreen} />
-      <Customer.Screen name="Inquiries" component={ShellScreen} />
-      <Customer.Screen name="Account" component={ShellScreen} />
+      <Customer.Screen
+        name="Explore"
+        component={Profile ? SignedInShell : ShellScreen}
+      />
+      <Customer.Screen
+        name="Inquiries"
+        component={Profile ? SignedInShell : ShellScreen}
+      />
+      <Customer.Screen name="Account" component={Profile ?? ShellScreen} />
     </Customer.Navigator>
   );
 }
 
-export function CompanyNavigator({ role }: { role: CompanyRole }) {
+export function CompanyNavigator({
+  role,
+  profile: Profile,
+}: {
+  role: CompanyRole;
+  profile?: React.ComponentType;
+}) {
   return (
     <Company.Navigator
       key={role}
+      initialRouteName={
+        Profile ? (role === 'ADMIN' ? 'More' : 'Account') : undefined
+      }
       tabBar={renderTabBar}
       screenOptions={{ headerShown: false }}
     >
-      <Company.Screen name="Overview" component={ShellScreen} />
+      <Company.Screen
+        name="Overview"
+        component={Profile ? SignedInShell : ShellScreen}
+      />
       {role === 'OWNER' ? (
-        <Company.Screen name="Workspace" component={ShellScreen} />
+        <Company.Screen
+          name="Workspace"
+          component={Profile ? SignedInShell : ShellScreen}
+        />
       ) : role === 'MANAGER' ? (
-        <Company.Screen name="Assigned" component={ShellScreen} />
+        <Company.Screen
+          name="Assigned"
+          component={Profile ? SignedInShell : ShellScreen}
+        />
       ) : (
-        <Company.Screen name="Verification" component={ShellScreen} />
+        <Company.Screen
+          name="Verification"
+          component={Profile ? SignedInShell : ShellScreen}
+        />
       )}
       {role === 'ADMIN' ? (
-        <Company.Screen name="Reports" component={ShellScreen} />
+        <Company.Screen
+          name="Reports"
+          component={Profile ? SignedInShell : ShellScreen}
+        />
       ) : (
-        <Company.Screen name="Inquiries" component={ShellScreen} />
+        <Company.Screen
+          name="Inquiries"
+          component={Profile ? SignedInShell : ShellScreen}
+        />
       )}
       {role === 'ADMIN' ? (
-        <Company.Screen name="More" component={ShellScreen} />
+        <Company.Screen name="More" component={Profile ?? ShellScreen} />
       ) : (
-        <Company.Screen name="Account" component={ShellScreen} />
+        <Company.Screen name="Account" component={Profile ?? ShellScreen} />
       )}
     </Company.Navigator>
   );

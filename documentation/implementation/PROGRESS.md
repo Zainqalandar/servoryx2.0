@@ -1,6 +1,6 @@
 # Servoryx — implementation progress
 
-Last updated: **12 December 2026**. Current state: **P04 COMPLETE — separate persistent replica set, validated schemas/indexes and isolated transaction tests verified**. P01/P02 retain their recorded remaining verification requirements; the Android physical-device evidence below is preserved. Next requested prompt: **P05** from [step-by-step prompts](05-step-by-step-prompts.md); it has not been started.
+Last updated **12 December 2026**. P05 account and mobile session source is implemented. API integration, mobile interaction tests and Android ARM64 debug compilation passed. P05 is **IMPLEMENTED_AWAITING_VERIFICATION** for device and iOS checks. The next requested prompt is **P06** in the [phase prompts](05-step-by-step-prompts.md).
 
 ## Planning completed
 
@@ -22,7 +22,7 @@ Statuses: `PENDING`, `IN_PROGRESS`, `IMPLEMENTED_AWAITING_VERIFICATION`, `COMPLE
 | P02      | Design system and mobile navigation shells      | IMPLEMENTED_AWAITING_VERIFICATION | Theme/gallery/shells and 17 JS checks; Android gallery runs on device; full accessibility/keyboard and iOS checks remain |
 | P03      | API foundation and contracts                    | COMPLETE | Validated config, HTTP/error/DTO boundaries, health/readiness and shutdown; 25 tests, build/types and OpenAPI pass; local standalone readiness correctly 503 |
 | P04      | Replica set, schemas/indexes and DB tests       | COMPLETE | Persistent 8.2.11 replica on 27018; 24 typed validated collections; 16 DB + 25 API tests, real rollback/commit, preserved legacy data |
-| P05      | Auth and mobile secure sessions                 | PENDING  |                                            |
+| P05      | Auth and mobile secure sessions                 | IMPLEMENTED_AWAITING_VERIFICATION | Auth and secure mobile sessions, 50 API and 23 mobile tests, Android ARM64 debug APK. Device checks and iOS build pending. |
 | P06      | Public/restricted media                         | PENDING  |                                            |
 | P07      | Company verification APIs                       | PENDING  |                                            |
 | P08      | Business/branch/catalogue APIs                  | PENDING  |                                            |
@@ -436,6 +436,37 @@ keep existing 27017 data/volume intact and run API against 27018 through the
 provided launcher. No background test/probe/API process was left running; only
 the intentionally persistent owned development DB remains alongside preexisting
 processes.
+
+## P05 — 12 December 2026
+
+- Added strict Customer/Owner registration, normalized email uniqueness, salted Node scrypt, login, short-lived HS256 access tokens, opaque SHA-256-digested refresh credentials, real logout and protected current-account/name editing. Login binds audience to the stored role. Admin and Manager roles cannot self-register.
+- Refresh rotation and replay revocation run in P04 MongoDB transactions. Existing access JWTs also require a live family and current account. Blocking increments a stored session version, so unblocking cannot restore old sessions. Session lifetime is absolute from issuance. P04's post-expiry TTL preserves replay evidence.
+- Added environment-only `npm run admin:provision` with an explicit database and operation flag. It creates an Admin and an audit record atomically. Duplicate emails never promote an account. Tests and CLI smoke used disposable replica sets. No actual Admin credentials were created or stored for the operator.
+- Added themed signup, sign-in, restoration and profile screens with real field errors, password visibility, keyboard-safe forms, loading, offline and retry feedback. Real account role and configured audience select the typed shell. Production profile data comes from the API. Development previews remain isolated.
+- TanStack Query owns profile data, Axios uses one refresh coordinator, Zustand tracks session metadata, and React Hook Form/Zod validates forms. Keychain/Keystore stores refresh credentials by audience and origin. AsyncStorage stores theme and installation ID. NetInfo/AppState integrate connectivity and foreground refetch. Logout and session invalidation clear the cache, abort session work and dispose registered scoped subscriptions. P16 owns live socket attachment.
+- Added mobile public environment example, Gradle dotenv integration, retained CocoaPods autolinking, Babel export-namespace transform for Zod and the [auth runbook](10-auth-and-sessions.md). Updated OpenAPI Bearer scheme, DTOs and all six auth/profile operations, plus Postman variables/requests.
+- Preserved the initial working tree/index, legacy 27017 database and existing ignored environment files. Node **26.15.0**, npm **11.21.3**, RN **0.89.0**, React **19.3.0**. No API dependency changes. Mobile adds 20 lock nodes with no existing package version changes. Exact direct packages, native assumptions and commands are in the runbook.
+
+| Check | Result |
+| --- | --- |
+| API `npm run typecheck`, `npm run test:types`, `npm run build` | PASS. |
+| API `npm test` | **50 passed**, including 9 P05 cases on an isolated MongoMemoryReplSet. Covers role escalation, concurrent normalized duplicate signup, wrong credentials/audience, profile isolation, hashed refresh rotation, concurrent replay, logout, blocked/unblocked accounts, JWT/session expiration and audited Admin provisioning. |
+| API `npm run openapi:validate` | PASS, OpenAPI 3.0.3 and **10 paths**. Postman JSON verified. |
+| `node /tmp/servoryx-p05-runtime.cjs` from API | PASS. Disposable replica and temporary compiled server verified readiness, actual Admin CLI/login, Customer registration, refresh/profile/logout and denied access after logout. No secrets in captured logs. SIGTERM shutdown closed the listener. |
+| Mobile `npm run typecheck`, `npm run lint`, `npm test -- --runInBand` | TypeScript/lint PASS. **23 tests across 6 suites**. Covers signup/prevalidation and profile save/signout, wrong-password UI, concurrent refresh/late responses, restore retry and cleanup on logout/revocation. |
+| Existing API on 3000, read-only `curl` | Readiness 200 and unauthenticated `/api/v1/me` 401. Legacy diagnostic still reports **3 items** and **_id_**. |
+| Root `git diff --check`, npm tree/lock, Postman JSON and Markdown | PASS. Full mobile dependency tree clean, 20 new lock nodes, API lock/index/Compose preserved. Checked 16 Markdown files and 76 local links. |
+| React Native CLI `config` | Android/iOS autolinking entries present for Keychain, AsyncStorage, NetInfo and React Native Config. |
+| Metro Android dev and iOS release JS bundles with `--max-workers 2` | PASS after adding the Zod export namespace transform. The iOS release bundle excludes development fixture markers. |
+| Android `ENVFILE=.env.example ./gradlew :app:assembleDebug -PreactNativeArchitectures=arm64-v8a --max-workers=2` | **PASS**, BUILD SUCCESSFUL in 6m 46s (289 tasks, 123 executed). APK 77,465,833 bytes, com.servoryxmobile, min SDK 24, target 37, ARM64 verified using aapt. First offline attempt found uncached AGP 8.12 Keychain dependencies. Online retry resolved them and packaged the app. Existing Gradle Kotlin/DSL deprecation warnings remain. |
+| `adb devices -l`, iOS | No device/emulator connected during P05. Linux has no Xcode. Native secure storage, rendering and logout still need platform runtime checks. |
+
+Mobile stores access JWTs only in memory. Offline logout clears this device and
+reports inability to revoke the server family. A refresh response lost after
+commit can require sign-in again because the server rejects token reuse. The
+planned single app identity uses build configuration to select audience until
+P23. Manager invite enrollment remains P09. Seed scripts remain unavailable
+and were not run. **Next prompt P06 — images, documents and restricted delivery.**
 
 ## Update format for every implementation phase
 

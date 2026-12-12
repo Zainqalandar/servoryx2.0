@@ -1,0 +1,26 @@
+import Config from 'react-native-config';
+import { Platform } from 'react-native';
+
+export type Audience = 'CUSTOMER' | 'COMPANY';
+const audience = Config.APP_AUDIENCE || 'CUSTOMER';
+const origin =
+  Config.API_ORIGIN ||
+  (__DEV__
+    ? Platform.OS === 'android'
+      ? 'http://10.0.2.2:3000'
+      : 'http://localhost:3000'
+    : '');
+const validAudience = audience === 'CUSTOMER' || audience === 'COMPANY';
+const validOrigin =
+  /^https?:\/\/(?:[a-z\d](?:[a-z\d.-]*[a-z\d])?|\[[a-f\d:]+\])(?::\d{1,5})?$/i.test(
+    origin,
+  ) &&
+  (__DEV__ || origin.startsWith('https://'));
+export const publicConfig = {
+  audience: (validAudience ? audience : 'CUSTOMER') as Audience,
+  apiOrigin: validOrigin ? origin : '',
+  error:
+    validAudience && validOrigin
+      ? null
+      : 'This build needs a valid API origin and app audience.',
+};

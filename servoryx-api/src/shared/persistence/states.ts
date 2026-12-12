@@ -185,6 +185,7 @@ export const immutableFields: Record<string, readonly string[]> = {
   authSessions: [
     'accountId',
     'familyId',
+    'authVersion',
     'installationId',
     'tokenHash',
     'expiresAt',

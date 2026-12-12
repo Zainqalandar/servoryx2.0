@@ -1,3 +1,5 @@
+import { authPaths, authSchemas } from '../modules/auth/openapi';
+
 const ref = (name: string) => ({ $ref: `#/components/schemas/${name}` });
 const json = (schema: object, example?: object) => ({
   'application/json': { schema, ...(example ? { example } : {}) },
@@ -29,15 +31,17 @@ export const openApiDocument = {
     title: 'Servoryx API',
     version: '1.0.0',
     description:
-      'P03 foundation. New application routes use /api/v1. Success: {success,data,meta}; errors: {success:false,error,meta}. Dates are UTC ISO 8601 with milliseconds. No authentication/domain endpoints exist yet. Native clients may omit Origin; browsers need an exact configured origin. JSON only, 64 KiB default, no compressed bodies. See the API foundation guide for bounded pagination, money, proxy and shutdown conventions.',
+      'Servoryx API. Application routes use /api/v1. Success: {success,data,meta}; errors: {success:false,error,meta}. Dates are UTC ISO 8601 with milliseconds. Native clients may omit Origin; browsers need an exact configured origin. JSON only, 64 KiB default, no compressed bodies. See the API foundation guide for bounded pagination, money, proxy and shutdown conventions.',
   },
   servers: [{ url: '/', description: 'Current server' }],
   tags: [
     { name: 'Operations' },
+    { name: 'Accounts' },
     { name: 'Test', description: 'Preserved legacy smoke contract' },
     { name: 'Documentation' },
   ],
   paths: {
+    ...authPaths,
     '/api/test': {
       get: {
         tags: ['Test'],
@@ -131,6 +135,9 @@ export const openApiDocument = {
     },
   },
   components: {
+    securitySchemes: {
+      bearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
+    },
     parameters: {
       RequestId: {
         name: 'X-Request-ID',
@@ -160,7 +167,8 @@ export const openApiDocument = {
     responses: Object.fromEntries(
       Object.entries({
         400: 'Invalid request/JSON, aborted body or validation error.',
-        403: 'Origin denied (future authorization also uses 403).',
+        401: 'Invalid credentials, expired access, invalid session or refresh replay.',
+        403: 'Origin denied, blocked account or mismatched app audience.',
         404: 'Route or resource not found.',
         409: 'Unique constraint or stale document version conflict.',
         413: 'Body exceeds configured limit.',
@@ -189,6 +197,7 @@ export const openApiDocument = {
       ]),
     ),
     schemas: {
+      ...authSchemas,
       MediaRef: {
         type: 'object',
         additionalProperties: false,
@@ -297,6 +306,12 @@ export const openApiDocument = {
                   'DATABASE_UNAVAILABLE',
                   'NOT_READY',
                   'SHUTTING_DOWN',
+                  'INVALID_CREDENTIALS',
+                  'ACCESS_EXPIRED',
+                  'SESSION_INVALID',
+                  'REFRESH_REPLAY',
+                  'ACCOUNT_BLOCKED',
+                  'AUDIENCE_MISMATCH',
                   'INTERNAL_ERROR',
                 ],
               },

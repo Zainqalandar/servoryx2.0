@@ -1,3 +1,7 @@
+import { Router } from 'express';
+import { createModels } from './shared/persistence/models';
+import { createAuthService } from './modules/auth/service';
+import { authRoutes } from './modules/auth/routes';
 import { createServer, type RequestListener } from 'node:http';
 import type { Logger } from 'pino';
 import type { Environment } from './configs/environment';
@@ -92,11 +96,46 @@ export async function startServer(
         'DATABASE_UNAVAILABLE',
         'Database is temporarily unavailable.',
       );
-    const app = createApp(config, {
-      logger,
-      databaseStatus: () => database.status(),
-      isDraining: () => draining,
-    });
+    if (config.NODE_ENV === 'production' && !status.transactions)
+      throw new AppError(
+        503,
+        'NOT_READY',
+        'A transaction-capable database is required.',
+      );
+    const routes = Router();
+    if (database.connection && status.transactions) {
+      const models = createModels(database.connection);
+      // Ensure auth's uniqueness and TTL constraints exist before accepting requests.
+      for (const model of [models.accounts, models.authSessions]) {
+        await model.createCollection();
+        await model.createIndexes();
+      }
+      routes.use(
+        authRoutes(
+          createAuthService(database.connection, models, config),
+          logger,
+        ),
+      );
+    } else if (database.connection) {
+      routes.use(['/auth', '/me'], (_req, _res, next) =>
+        next(
+          new AppError(
+            503,
+            'NOT_READY',
+            'A transaction-capable database is required for accounts.',
+          ),
+        ),
+      );
+    }
+    const app = createApp(
+      config,
+      {
+        logger,
+        databaseStatus: () => database.status(),
+        isDraining: () => draining,
+      },
+      routes,
+    );
     const runtime = await listenHttp(
       app,
       config,

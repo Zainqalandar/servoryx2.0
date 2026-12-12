@@ -1,0 +1,49 @@
+import axios, { type AxiosRequestConfig } from 'axios';
+import { z } from 'zod';
+import { publicConfig } from '../config/publicConfig';
+
+export class ApiError extends Error {
+  constructor(readonly code: string, readonly status?: number) {
+    super(code);
+    this.name = 'ApiError';
+  }
+}
+
+const http = axios.create({
+  baseURL: publicConfig.apiOrigin + '/api/v1',
+  timeout: 12000,
+  adapter: 'xhr',
+});
+const meta = z.object({
+  requestId: z.uuid(),
+  timestamp: z.iso.datetime({ precision: 3 }),
+});
+const errorEnvelope = z.object({ error: z.object({ code: z.string() }) });
+export async function send<T>(
+  schema: z.ZodType<T>,
+  config: AxiosRequestConfig,
+  token?: string,
+): Promise<T> {
+  if (publicConfig.error) throw new ApiError('CONFIGURATION');
+  try {
+    const response = await http.request<unknown>({
+      ...config,
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    });
+    if (response.status === 204) return schema.parse(undefined);
+    return z
+      .object({ success: z.literal(true), data: schema, meta })
+      .parse(response.data).data as T;
+  } catch (error) {
+    if (axios.isCancel(error)) throw new ApiError('CANCELLED');
+    if (axios.isAxiosError(error)) {
+      if (!error.response) throw new ApiError('NETWORK');
+      const result = errorEnvelope.safeParse(error.response.data);
+      throw new ApiError(
+        result.success ? result.data.error.code : 'UNAVAILABLE',
+        error.response.status,
+      );
+    }
+    throw new ApiError('INVALID_RESPONSE');
+  }
+}

@@ -6,6 +6,7 @@ export interface DatabaseStatus {
   transactions: boolean;
 }
 export interface Database {
+  connection?: mongoose.Connection;
   connect(): Promise<void>;
   status(): Promise<DatabaseStatus>;
   disconnect(): Promise<void>;
@@ -27,6 +28,7 @@ export function databaseStatusFromHello(
 /** No connection or environment access at import; no indexes/collections created in P03. */
 export function createDatabase(uri: string): Database {
   return {
+    connection: mongoose.connection,
     async connect() {
       await mongoose.connect(uri, {
         serverSelectionTimeoutMS: 5000,

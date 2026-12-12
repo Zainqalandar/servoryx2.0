@@ -1,15 +1,5 @@
 export const copy = {
   brand: 'Servoryx',
-  welcome: {
-    eyebrow: 'GOOD WORK. STRONG CONNECTIONS.',
-    title: 'Better spaces start with the right people.',
-    body: 'A place for plumbing and electrical expertise, and the people who need it.',
-    plumbing: 'Plumbing',
-    electrical: 'Electrical',
-    waitingTitle: 'Good things are taking shape',
-    waitingBody:
-      'Service discovery and company workspaces will be available when Servoryx opens.',
-  },
   common: {
     close: 'Close',
     retry: 'Try again',

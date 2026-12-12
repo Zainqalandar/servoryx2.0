@@ -15,17 +15,13 @@ npm test -- --runInBand
 npm start
 ```
 
-P02 replaces the starter with the Servoryx theme, shared accessible controls,
-component gallery and typed navigation shells. Development builds open the gallery;
-release builds expose the public welcome screen. Role previews are development
-fixtures with no session or access grants. See the
-[mobile foundation guide](../documentation/implementation/07-mobile-foundation.md)
-for component usage, dependency decisions and native validation requirements.
-
-The Jest suite now contains 17 interaction/accessibility checks. These verify JS
-behavior only; native layout/keyboard/gesture/screen-reader behavior still needs
-devices. There is no API integration yet; public API configuration and real
-session/client integration belong to P05.
+P05 opens sign-in and restores real sessions with Keychain/Keystore. Copy
+`.env.example` to the mobile `.env` if absent and set `API_ORIGIN` and
+`APP_AUDIENCE=CUSTOMER|COMPANY`. Run the API against the development replica.
+Rebuild Android or iOS after public config changes. The sign-in screen links
+to the component gallery in development. See the
+[accounts and sessions guide](../documentation/implementation/10-auth-and-sessions.md)
+for configuration, logout behavior, device networking and verification.
 
 ## Android
 

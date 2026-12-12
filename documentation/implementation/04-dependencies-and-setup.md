@@ -15,7 +15,7 @@ Do not guess future exact versions. Current versions below come from the existin
 | express, cors, helmet            | 5.3.0 / 2.8.6 / 8.3.1     | REST and baseline middleware; P03 hardens configuration                      |
 | dotenv, zod                      | 18.0.10 / 4.6.7           | Validated environment and request DTOs, P03                                  |
 | mongoose                         | 9.13.4                    | Schemas, indexes, transactions, P04 onward                                   |
-| bcryptjs, jsonwebtoken           | 3.0.3 / 9.0.3             | Password hashes and short-lived signed access tokens, P05                    |
+| bcryptjs, jsonwebtoken           | 3.0.3 / 9.0.3             | JWT signs P05 access tokens. Node scrypt hashes passwords. Existing bcryptjs is unused.                    |
 | express-rate-limit               | 8.7.6                     | Auth/write endpoint abuse limits, P03/P05                                    |
 | multer                           | 2.5.0                     | Bounded validated uploads, P06                                               |
 | swagger-ui-express               | 5.0.1                     | Existing docs endpoints, continued through all API phases                    |
@@ -178,3 +178,11 @@ for its Linux runtime. No system/shell/linker changes. Persistent development us
 The installed driver is **7.9.1**; its no-op timeoutMS is replaced by an abort
 signal in readiness. See [P04 runbook](09-database-foundation.md) for exact commands,
 checks, retention, indexes, source contracts and remaining deployment boundaries.
+
+
+## P05 installed dependencies
+
+The [accounts and sessions guide](10-auth-and-sessions.md) lists all exact npm
+versions, native setup and public configuration. P05 uses existing Node crypto
+and jsonwebtoken in the API. The mobile lockfile adds the planned packages
+and the Babel export-namespace transform for Zod's Metro build.

@@ -12,6 +12,9 @@ test.each([
   async (role, tabs, excluded) => {
     const user = userEvent.setup();
     await renderAsync(<App />);
+    await user.press(
+      await screen.findByRole('button', { name: 'Development gallery' }),
+    );
     await user.press(screen.getByRole('button', { name: `Preview ${role}` }));
     expect(
       screen.getByText('Development layout preview · no authenticated session'),
@@ -33,7 +36,7 @@ test('production entry exposes no gallery or role-switching routes', async () =>
   try {
     await renderAsync(<App />);
     expect(
-      screen.getByText('Better spaces start with the right people.'),
+      await screen.findByRole('header', { name: 'Sign in' }),
     ).toBeOnTheScreen();
     expect(screen.queryByText(/Development gallery/)).toBeNull();
     expect(screen.queryByRole('button', { name: /Preview/ })).toBeNull();

@@ -28,6 +28,7 @@ test('configuration defaults, explicit origins/proxies and production URI valida
   assert.deepEqual(defaults.TRUST_PROXY, []);
   const config = parseEnvironment({
     NODE_ENV: 'production',
+    AUTH_JWT_SECRET: 'ab'.repeat(32),
     MONGODB_URI: 'mongodb://127.0.0.1:27018/isolated',
     CORS_ORIGINS: 'https://example.org,http://localhost:5173',
     TRUST_PROXY: '127.0.0.1/32,::1/128',

@@ -57,8 +57,8 @@ curl -i http://127.0.0.1:3000/api/v1/not-a-route
 Every handled response has `X-Request-ID`. New JSON contracts use `meta.requestId`
 and an ISO UTC timestamp. Legacy smoke and raw documentation keep their shapes.
 The [Postman collection](postman/servoryx-foundation.postman_collection.json)
-contains only existing operational/smoke/docs requests and a 404 example, no auth
-or fictitious domain endpoints. A standalone DB's readiness 503 is expected.
+covers operational routes and P05 account operations. A standalone database's
+readiness 503 is expected.
 
 Android emulator: `http://10.0.2.2:3000`; USB device after
 `adb reverse tcp:3000 tcp:3000`: `http://127.0.0.1:3000`; Wi-Fi: reachable host LAN
@@ -72,3 +72,13 @@ data. `db:dev` restarts it; `db:status` checks it. Compose declares `mongo:8`; D
 was denied, so container ownership is unverified. Reuse reachable MongoDB and
 preserve data/volume; do not replace it to make readiness green.
 `setup:check-db` only reads metadata/count/index names and never prints data or URI.
+
+
+## Accounts and sessions
+
+P05 adds Customer/Owner signup, login, refresh rotation and replay revocation,
+logout and a protected current account/profile. It needs the transaction-capable
+development replica. Production requires a signing secret. The
+[accounts and sessions guide](../documentation/implementation/10-auth-and-sessions.md)
+documents DTOs, configuration, the environment-driven `npm run admin:provision`
+command and mobile setup. Swagger and the Postman collection include these routes.

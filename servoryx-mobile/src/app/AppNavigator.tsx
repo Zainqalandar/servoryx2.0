@@ -1,9 +1,33 @@
 import React from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useAppTheme } from '../theme/ThemeProvider';
 import { useReducedMotion } from '../theme/useReducedMotion';
-import { WelcomeScreen } from './WelcomeScreen';
+import { AuthScreen } from '../features/auth/AuthScreen';
+import { ProfileScreen } from '../features/auth/ProfileScreen';
+import {
+  CustomerNavigator,
+  CompanyNavigator,
+} from './navigation/ShellNavigators';
+import {
+  accountKey,
+  currentAccount,
+  restoreSession,
+  signOut,
+  useSession,
+} from '../services/session';
+import { Screen } from '../components/Screen';
+import { Button } from '../components/Button';
+import {
+  ErrorState,
+  LoadingState,
+  OfflineBanner,
+  UnavailableState,
+} from '../components/States';
+import { publicConfig } from '../config/publicConfig';
+import { authMessage } from '../features/auth/messages';
+import { ApiError } from '../services/http';
 import type { AppStack } from './navigation/types';
 
 const Stack = createNativeStackNavigator<AppStack>();
@@ -11,6 +35,13 @@ const Stack = createNativeStackNavigator<AppStack>();
 export function AppNavigator() {
   const { colors, mode } = useAppTheme();
   const reduced = useReducedMotion();
+  const { session, online } = useSession();
+  const accountId = session.state === 'active' ? session.accountId : '';
+  useQuery({
+    queryKey: accountKey(accountId),
+    enabled: !!accountId,
+    queryFn: ({ signal }) => currentAccount(signal),
+  });
   const theme = {
     ...DefaultTheme,
     dark: mode === 'dark',
@@ -24,25 +55,95 @@ export function AppNavigator() {
       notification: colors.danger,
     },
   };
+  if (publicConfig.error)
+    return (
+      <Screen>
+        <UnavailableState
+          title="App setup required"
+          message={publicConfig.error}
+        />
+      </Screen>
+    );
+  if (session.state === 'restoring' || session.state === 'signingOut')
+    return (
+      <Screen>
+        <LoadingState
+          label={
+            session.state === 'restoring'
+              ? 'Restoring your session'
+              : 'Signing out'
+          }
+        />
+      </Screen>
+    );
+  if (session.state === 'restoreError' || session.state === 'clearError') {
+    const clearing = session.state === 'clearError';
+    return (
+      <Screen>
+        {!online ? <OfflineBanner /> : null}
+        <ErrorState
+          title={
+            clearing
+              ? 'Could not clear secure storage'
+              : 'Could not restore your session'
+          }
+          message={
+            clearing
+              ? 'Unlock your device and retry sign out.'
+              : authMessage(new ApiError(session.code))
+          }
+          onRetry={() => {
+            clearing ? signOut() : restoreSession();
+          }}
+        />
+        {!clearing ? (
+          <Button
+            label="Sign out"
+            variant="secondary"
+            onPress={() => {
+              signOut();
+            }}
+          />
+        ) : null}
+      </Screen>
+    );
+  }
   return (
     <NavigationContainer theme={theme}>
       <Stack.Navigator
-        initialRouteName={__DEV__ ? 'Development' : 'Welcome'}
         screenOptions={{
           headerShown: false,
           animation: reduced ? 'none' : 'default',
         }}
       >
-        <Stack.Screen name="Welcome" component={WelcomeScreen} />
-        {__DEV__ ? (
+        {session.state === 'active' ? (
           <Stack.Screen
-            name="Development"
-            getComponent={() =>
-              require('../development/DevelopmentNavigator')
-                .DevelopmentNavigator
+            name="Session"
+            navigationKey={session.accountId + session.role}
+          >
+            {() =>
+              session.role === 'CUSTOMER' ? (
+                <CustomerNavigator profile={ProfileScreen} />
+              ) : (
+                <CompanyNavigator role={session.role} profile={ProfileScreen} />
+              )
             }
-          />
-        ) : null}
+          </Stack.Screen>
+        ) : (
+          <>
+            <Stack.Screen name="SignIn" component={AuthScreen} />
+            <Stack.Screen name="SignUp" component={AuthScreen} />
+            {__DEV__ ? (
+              <Stack.Screen
+                name="Development"
+                getComponent={() =>
+                  require('../development/DevelopmentNavigator')
+                    .DevelopmentNavigator
+                }
+              />
+            ) : null}
+          </>
+        )}
       </Stack.Navigator>
     </NavigationContainer>
   );

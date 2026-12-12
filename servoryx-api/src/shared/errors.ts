@@ -17,6 +17,12 @@ export type ErrorCode =
   | 'DATABASE_UNAVAILABLE'
   | 'NOT_READY'
   | 'SHUTTING_DOWN'
+  | 'INVALID_CREDENTIALS'
+  | 'ACCESS_EXPIRED'
+  | 'SESSION_INVALID'
+  | 'REFRESH_REPLAY'
+  | 'ACCOUNT_BLOCKED'
+  | 'AUDIENCE_MISMATCH'
   | 'INTERNAL_ERROR';
 export interface ErrorDetail {
   path: string;
