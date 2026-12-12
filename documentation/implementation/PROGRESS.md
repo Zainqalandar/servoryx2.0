@@ -1,6 +1,6 @@
 # Servoryx — implementation progress
 
-Last updated **12 December 2026**. P13 Owner access management and the scoped Manager workspace are implemented. Platform evidence is recorded below. The next prompt is **P14** in the [phase prompts](05-step-by-step-prompts.md).
+Last updated **12 December 2026**. P14 inquiry and message REST workflows are complete, with 96 API tests passing. The next prompt is **P15** in the [phase prompts](05-step-by-step-prompts.md).
 
 ## Planning completed
 
@@ -31,7 +31,7 @@ Statuses: `PENDING`, `IN_PROGRESS`, `IMPLEMENTED_AWAITING_VERIFICATION`, `COMPLE
 | P11      | Customer exploration mobile                     | IMPLEMENTED_AWAITING_VERIFICATION | Pen.dev flow, Android ARM64 build and USB discovery/profile checks pass. Live Google tiles, native location prompting and iOS runtime remain open. |
 | P12      | Owner operations mobile                         | IMPLEMENTED_AWAITING_VERIFICATION | P07/P08 integration, Android build and USB workflow pass. Live Cloudinary, configured map pin and iOS runtime checks remain open. |
 | P13      | Manager access/workspace mobile                 | IMPLEMENTED_AWAITING_VERIFICATION | Android build, enrollment, scoped pricing and revocation/Back smoke pass. Native iOS verification remains open. |
-| P14      | Atomic inquiries/messages REST                  | PENDING  |                                            |
+| P14      | Atomic inquiries/messages REST                  | COMPLETE | Scoped inbox/history, atomic writes and retry recovery. Nine P14 tests and 96 passing API tests overall. |
 | P15      | Inquiry/chat mobile                             | PENDING  |                                            |
 | P16      | Secure real-time/reconnect                      | PENDING  |                                            |
 | P17      | Durable notifications/push                      | PENDING  |                                            |
@@ -827,3 +827,40 @@ app links require a controlled domain and release associations. No dependencies
 were added for sharing or link handling.
 
 **Next prompt: P14 — Atomic inquiry and message REST workflows.**
+
+## 12 December 2026 — P14 Atomic inquiry and message REST workflows
+
+- Mounted authenticated inquiry create, scoped inbox/detail and message
+  history/send routes under `/api/v1/inquiries`. Inquiry creation resolves
+  the enabled branch-service and the verified active offering. The stored
+  snapshot preserves the original names and effective Decimal128 price.
+- Inquiry, first message, restricted media associations and one pending
+  event commit together. A later text, image or company quotation commits
+  with its own event. P09 checks live access and fences Manager writes
+  against concurrent grant or membership changes. P06 chat upload and
+  delivery use the same conversation rules.
+- Canonical UUID request keys and fingerprints return identical saved
+  data after replay. An operation-specific duplicate-key conflict rereads
+  the committed winner after the aborted transaction. Changed content
+  returns `409 IDEMPOTENCY_CONFLICT`. Inbox and history are bounded at 50
+  with `createdAt` and `_id` cursors.
+- An embedded Mongoose version setting initially masked write errors
+  during transaction rollback. The snapshot and quotation now use the
+  enclosing document's version, preserving the actual database error and
+  the existing top-level optimistic concurrency.
+- Added OpenAPI DTOs, Postman examples and the
+  [inquiry and message REST guide](19-inquiries-and-messages.md).
+
+### Verification
+
+| Command or check | Result |
+| --- | --- |
+| `./node_modules/.bin/tsx --test --test-concurrency=1 tests/inquiries.test.ts` | Pass, nine P14 tests on an isolated `MongoMemoryReplSet`. Covers 20 concurrent creates, 20 concurrent sends, changed-key conflict, forced event insert rollback, restricted images with a mocked provider, historical offerings, scope revocation, cursor ties and actual runtime route registration. |
+| `./node_modules/.bin/tsx --test --test-concurrency=1 tests/*.test.ts` | Pass. All 96 API tests, including the existing chat media and Owner workspace regressions. The suite used isolated databases. |
+| API `npm run test:types`, `npm run build` and `npm run openapi:validate` | Pass. OpenAPI 3.0.3 with 57 paths. |
+| Postman contract comparison, Markdown links and `git diff --check` | Pass. Ten request examples match OpenAPI methods/paths and their bodies and scripts parse. Postman GUI/runner and live Cloudinary were not used. |
+
+Socket delivery and pending-event processing belong to P16 and P17. The
+mobile consumer belongs to P15.
+
+**Next prompt: P15 — Inquiry composer, inbox and chat mobile UI.**

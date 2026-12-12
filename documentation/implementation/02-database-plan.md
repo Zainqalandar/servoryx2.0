@@ -49,7 +49,7 @@ References are not foreign-key enforcement in MongoDB. Application services must
 | `companyMemberships`      | companyId/accountId, status ACTIVE/REVOKED; Manager accounts only; support company switching when multiple memberships exist                                          | Unique `(companyId,accountId)`; accountId + status                                                                 |
 | `accessGrants`            | membershipId/companyId, scope BUSINESS/BRANCH, targetId, nonempty deduplicated allowed actions, active                                                                | Unique `(membershipId,scope,targetId)`; companyId + active                                                         |
 | `managerInvitations`      | companyId/invitedBy, normalized invitedEmail, tokenHash, proposedGrants, expiresAt, status and acceptedAt/by; atomic one-time consumption                             | Unique tokenHash; pending invite uniqueness per company/email via partial index; expiry lookup                     |
-| `inquiries`               | customerId plus derived companyId/businessId/branchId/serviceId/branchServiceId, requestKey, requestFingerprint; preserve original offering context                   | Unique `(customerId,requestKey)`; customerId/company/branch + updatedAt + `_id`                                    |
+| `inquiries`               | customerId plus derived companyId/businessId/branchId/serviceId/branchServiceId, requestKey, requestFingerprint, firstMessageId for REST creates; preserve original offering context | Unique `(customerId,requestKey)`; inbox indexes by customer/company/company+business/branch with `createdAt` and `_id` |
 | `messages`                | inquiryId/senderId, requestKey/fingerprint, kind TEXT/IMAGE/QUOTATION, validated body/attachments/quotation, server createdAt                                         | Unique `(inquiryId,senderId,requestKey)`; `(inquiryId,createdAt,_id)`                                              |
 | `pendingEvents`           | subjectId/companyId/type, status, attempts, availableAt, lockedUntil, lockedBy, lastErrorCode, processedAt; content-safe payload references                           | status + availableAt + lockedUntil                                                                                 |
 | `notifications`           | recipientId/eventId/type/targetId, createdAt/readAt, delivery state fields as needed; sanitize preview                                                                | Unique `(recipientId,eventId)`; `(recipientId,createdAt,_id)`                                                      |
@@ -172,7 +172,10 @@ Save membership/grant state first; next protected request reads current authoriz
 
 Later message writes use `(inquiryId,senderId,requestKey)` and the same fingerprint/race rules. Message + pending event + media association commit together. For TEXT require body; IMAGE requires validated image and appropriate caption policy; QUOTATION requires company-side permission and validated structured estimate.
 
-Use stable cursor pagination on `(createdAt,_id)` for messages and notification history. Max page size proposed 50. REST/message DTO IDs are strings, timestamps ISO UTC and amounts decimal strings.
+Use stable cursor pagination on `(createdAt,_id)` for the REST inbox and message
+history, with a maximum page size of 50. Notification history follows in P17.
+REST/message DTO IDs are strings, timestamps ISO UTC and amounts decimal
+strings. See the [P14 REST contract](19-inquiries-and-messages.md).
 
 ## Events, notifications and recovery
 

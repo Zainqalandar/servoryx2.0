@@ -44,6 +44,7 @@ export const inquiry = defineRecord(
     branchServiceId: objectId,
     requestKey: z.uuid(),
     requestFingerprint: hash,
+    firstMessageId: objectId.optional(),
     offeringSnapshot: z.strictObject({
       companyName: text(160),
       businessName: text(160),
@@ -58,6 +59,7 @@ export const inquiry = defineRecord(
     branchServiceId: idField('branchServices'),
     requestKey: stringField(36),
     requestFingerprint: stringField(64),
+    firstMessageId: { type: Schema.Types.ObjectId, ref: 'messages' },
     offeringSnapshot: {
       type: new Schema(
         {
@@ -67,7 +69,7 @@ export const inquiry = defineRecord(
           serviceName: stringField(160),
           price: { type: moneyMongoSchema, required: true },
         },
-        { _id: false, strict: 'throw' },
+        { _id: false, versionKey: false, strict: 'throw' },
       ),
       required: true,
     },
@@ -80,6 +82,10 @@ export const inquiry = defineRecord(
     [{ customerId: 1, updatedAt: -1, _id: -1 }],
     [{ companyId: 1, updatedAt: -1, _id: -1 }],
     [{ branchId: 1, updatedAt: -1, _id: -1 }],
+    [{ customerId: 1, createdAt: -1, _id: -1 }],
+    [{ companyId: 1, createdAt: -1, _id: -1 }],
+    [{ companyId: 1, businessId: 1, createdAt: -1, _id: -1 }],
+    [{ branchId: 1, createdAt: -1, _id: -1 }],
   ],
 );
 export const message = defineRecord(
@@ -122,7 +128,7 @@ export const message = defineRecord(
           estimateText: stringField(2000),
           validityNote: { type: String, maxlength: 500 },
         },
-        { _id: false, strict: 'throw' },
+        { _id: false, versionKey: false, strict: 'throw' },
       ),
     },
   },

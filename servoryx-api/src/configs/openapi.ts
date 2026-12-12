@@ -8,6 +8,7 @@ import {
 import { companyPaths, companySchemas } from '../modules/companies/openapi';
 import { mediaPaths, mediaSchemas } from '../modules/media/openapi';
 import { authPaths, authSchemas } from '../modules/auth/openapi';
+import { inquiryPaths, inquirySchemas } from '../modules/inquiries/openapi';
 
 const ref = (name: string) => ({ $ref: `#/components/schemas/${name}` });
 const json = (schema: object, example?: object) => ({
@@ -51,6 +52,7 @@ export const openApiDocument = {
     { name: 'Owner catalogue' },
     { name: 'Manager access' },
     { name: 'Public discovery' },
+    { name: 'Inquiries' },
     { name: 'Test', description: 'Preserved legacy smoke contract' },
     { name: 'Documentation' },
   ],
@@ -62,6 +64,7 @@ export const openApiDocument = {
     ...managerCataloguePaths,
     ...managerAccessPaths,
     ...discoveryPaths,
+    ...inquiryPaths,
     '/api/test': {
       get: {
         tags: ['Test'],
@@ -223,6 +226,7 @@ export const openApiDocument = {
       ...catalogueSchemas,
       ...accessSchemas,
       ...discoverySchemas,
+      ...inquirySchemas,
       MediaRef: {
         type: 'object',
         additionalProperties: false,
@@ -325,6 +329,7 @@ export const openApiDocument = {
                   'CORS_ORIGIN_DENIED',
                   'NOT_FOUND',
                   'CONFLICT',
+                  'IDEMPOTENCY_CONFLICT',
                   'UNAUTHENTICATED',
                   'FORBIDDEN',
                   'RATE_LIMITED',

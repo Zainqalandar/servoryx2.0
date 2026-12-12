@@ -11,6 +11,7 @@ export type ErrorCode =
   | 'CORS_ORIGIN_DENIED'
   | 'NOT_FOUND'
   | 'CONFLICT'
+  | 'IDEMPOTENCY_CONFLICT'
   | 'UNAUTHENTICATED'
   | 'FORBIDDEN'
   | 'RATE_LIMITED'

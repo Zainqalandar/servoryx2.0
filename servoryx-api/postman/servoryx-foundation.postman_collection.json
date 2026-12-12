@@ -1,8 +1,8 @@
 {
   "info": {
-    "name": "Servoryx API, catalogue, Manager access and discovery",
+    "name": "Servoryx API, catalogue, discovery and inquiries",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "P05 accounts and operational routes. Run against the P04 development replica set. Supply test credentials in local Postman variables. Token variables are local to the collection run; never export populated credentials. P06 uses an Owner session and a small synthetic verification file. Select the file locally and run the Media folder. Do not export populated credentials or signed URLs. P07 examples use separate Owner and provisioned Admin sessions. Run the verification requests in the order appropriate to the selected decision. P08 examples require a verified Owner and use synthetic branches and prices. P09 Manager access examples use separate Owner and Manager sessions and local one-time credentials. P10 discovery requests are anonymous and search saved branch coverage."
+    "description": "P05 accounts and operational routes. Run against the P04 development replica set. Supply test credentials in local Postman variables. Token variables are local to the collection run; never export populated credentials. P06 uses an Owner session and a small synthetic verification file. Select the file locally and run the Media folder. Do not export populated credentials or signed URLs. P07 examples use separate Owner and provisioned Admin sessions. Run the verification requests in the order appropriate to the selected decision. P08 examples require a verified Owner and use synthetic branches and prices. P09 Manager access examples use separate Owner and Manager sessions and local one-time credentials. P10 discovery requests are anonymous and search saved branch coverage. P14 inquiries use separate Customer and company sessions and stable local UUID request keys."
   },
   "variable": [
     {
@@ -167,6 +167,56 @@
     },
     {
       "key": "publicCursor",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "publicBranchServiceId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "inquiryId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "inquiryRequestKey",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "inquiryFirstMessageId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "inquiryReplyKey",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "inquiryImageKey",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "inquiryQuotationKey",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "inquiryChatImageId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "inquiryCustomerToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "inquiryCompanyToken",
       "value": "",
       "type": "string"
     }
@@ -3143,6 +3193,7 @@
                   "    pm.variables.set(\"publicBusinessId\", first.business.id);",
                   "    pm.variables.set(\"publicCompanyId\", first.company.id);",
                   "    pm.variables.set(\"publicServiceId\", first.servicePreview.serviceId);",
+                  "    pm.variables.set(\"publicBranchServiceId\", first.servicePreview.branchServiceId);",
                   "  }",
                   "}"
                 ]
@@ -3481,6 +3532,474 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Public route returns 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Inquiries",
+      "description": "Set separate local Customer and Owner tokens, an enabled public branch-service ID, and fresh UUIDs for the initial inquiry and each later message. Reuse each UUID and unchanged content to retry its saved write. Run the image example after uploading a CHAT_IMAGE against the inquiry. For Manager inbox select the granted business.",
+      "item": [
+        {
+          "name": "Create Customer inquiry",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{inquiryCustomerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requestKey\": \"{{inquiryRequestKey}}\",\n  \"branchServiceId\": \"{{publicBranchServiceId}}\",\n  \"body\": \"Could you estimate a visit for this service?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inquiries",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inquiries"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Submission accepted\", () => pm.expect([200, 201]).to.include(pm.response.code));",
+                  "if ([200, 201].includes(pm.response.code)) {",
+                  "  const data = pm.response.json().data;",
+                  "  pm.variables.set(\"inquiryId\", data.inquiry.id);",
+                  "  pm.variables.set(\"inquiryFirstMessageId\", data.firstMessage.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Retry the original inquiry",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{inquiryCustomerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requestKey\": \"{{inquiryRequestKey}}\",\n  \"branchServiceId\": \"{{publicBranchServiceId}}\",\n  \"body\": \"Could you estimate a visit for this service?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inquiries",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inquiries"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Retry returns the saved result\", () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().data.inquiry.id).to.eql(pm.variables.get(\"inquiryId\"));",
+                  "  pm.expect(pm.response.json().data.firstMessage.id).to.eql(pm.variables.get(\"inquiryFirstMessageId\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject changed content with the same key",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{inquiryCustomerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requestKey\": \"{{inquiryRequestKey}}\",\n  \"branchServiceId\": \"{{publicBranchServiceId}}\",\n  \"body\": \"A different submission.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inquiries",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inquiries"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Reused key conflicts\", () => {",
+                  "  pm.response.to.have.status(409);",
+                  "  pm.expect(pm.response.json().error.code).to.eql(\"IDEMPOTENCY_CONFLICT\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Customer inquiries",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{inquiryCustomerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inquiries?limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inquiries"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Authorized read\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Manager inquiries for the assigned business",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{managerAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inquiries?businessId={{publicBusinessId}}&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inquiries"
+              ],
+              "query": [
+                {
+                  "key": "businessId",
+                  "value": "{{publicBusinessId}}"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Authorized read\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read inquiry context",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{inquiryCustomerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inquiries/{{inquiryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inquiries",
+                "{{inquiryId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Authorized read\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read message history",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{inquiryCustomerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inquiries/{{inquiryId}}/messages?limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inquiries",
+                "{{inquiryId}}",
+                "messages"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Authorized read\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Send Customer text",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{inquiryCustomerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kind\": \"TEXT\",\n  \"requestKey\": \"{{inquiryReplyKey}}\",\n  \"body\": \"I can provide more details here.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inquiries/{{inquiryId}}/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inquiries",
+                "{{inquiryId}}",
+                "messages"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Submission accepted\", () => pm.expect([200, 201]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Send a company quotation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{inquiryCompanyToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kind\": \"QUOTATION\",\n  \"requestKey\": \"{{inquiryQuotationKey}}\",\n  \"quotation\": {\n    \"price\": {\n      \"amount\": \"1500.00\",\n      \"currencyCode\": \"PKR\"\n    },\n    \"estimateText\": \"Estimated inspection fee.\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inquiries/{{inquiryId}}/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inquiries",
+                "{{inquiryId}}",
+                "messages"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Submission accepted\", () => pm.expect([200, 201]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Send a restricted chat image",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{inquiryCustomerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kind\": \"IMAGE\",\n  \"requestKey\": \"{{inquiryImageKey}}\",\n  \"attachmentAssetIds\": [\n    \"{{inquiryChatImageId}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inquiries/{{inquiryId}}/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inquiries",
+                "{{inquiryId}}",
+                "messages"
+              ]
+            },
+            "description": "Stage the file through POST /api/v1/media with purpose CHAT_IMAGE and this inquiryId. Set the returned asset ID in inquiryChatImageId."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Submission accepted\", () => pm.expect([200, 201]).to.include(pm.response.code));"
                 ]
               }
             }

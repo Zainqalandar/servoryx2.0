@@ -1,0 +1,264 @@
+const ref = (name: string) => ({ $ref: `#/components/schemas/${name}` });
+const parameter = (name: string) => ({
+  $ref: `#/components/parameters/${name}`,
+});
+const object = (properties: object, optional: string[] = []) => ({
+  type: 'object',
+  additionalProperties: false,
+  required: Object.keys(properties).filter(name => !optional.includes(name)),
+  properties,
+});
+const id = { type: 'string', pattern: '^[a-f0-9]{24}$' };
+const date = { type: 'string', format: 'date-time' };
+const text = (maxLength: number) => ({
+  type: 'string',
+  minLength: 1,
+  maxLength,
+});
+const body = text(5000);
+const assetId = { type: 'string', pattern: '^[A-Za-z0-9_-]{1,200}$' };
+const requestKey = {
+  type: 'string',
+  format: 'uuid',
+  description: 'Reuse this key for a retry of the same logical submission.',
+};
+const attachmentAssetIds = {
+  type: 'array',
+  maxItems: 5,
+  uniqueItems: true,
+  items: assetId,
+};
+const kind = (value: string) => ({ type: 'string', enum: [value] });
+const quotation = {
+  price: ref('Money'),
+  estimateText: text(2000),
+  validityNote: text(500),
+};
+const page = (name: string) =>
+  object({
+    items: { type: 'array', maxItems: 50, items: ref(name) },
+    page: ref('Page'),
+  });
+const envelope = (name: string) =>
+  object({
+    success: { type: 'boolean', enum: [true] },
+    data: ref(name),
+    meta: ref('ResponseMeta'),
+  });
+
+export const inquirySchemas = {
+  InquiryCreate: object(
+    {
+      requestKey,
+      branchServiceId: id,
+      body,
+      attachmentAssetIds: { ...attachmentAssetIds, default: [] },
+    },
+    ['attachmentAssetIds'],
+  ),
+  InquiryTextSend: object({ kind: kind('TEXT'), requestKey, body }),
+  InquiryImageSend: object(
+    {
+      kind: kind('IMAGE'),
+      requestKey,
+      body,
+      attachmentAssetIds: { ...attachmentAssetIds, minItems: 1 },
+    },
+    ['body'],
+  ),
+  InquiryQuotationSend: object({
+    kind: kind('QUOTATION'),
+    requestKey,
+    quotation: object(quotation, ['validityNote']),
+  }),
+  InquiryMessageSend: {
+    oneOf: [
+      ref('InquiryTextSend'),
+      ref('InquiryImageSend'),
+      ref('InquiryQuotationSend'),
+    ],
+    discriminator: {
+      propertyName: 'kind',
+      mapping: {
+        TEXT: '#/components/schemas/InquiryTextSend',
+        IMAGE: '#/components/schemas/InquiryImageSend',
+        QUOTATION: '#/components/schemas/InquiryQuotationSend',
+      },
+    },
+  },
+  Inquiry: object({
+    id,
+    customerId: id,
+    companyId: id,
+    businessId: id,
+    branchId: id,
+    serviceId: id,
+    branchServiceId: id,
+    offering: object({
+      companyName: text(160),
+      businessName: text(160),
+      branchName: text(160),
+      serviceName: text(160),
+      price: ref('Money'),
+    }),
+    createdAt: date,
+  }),
+  InquiryMessage: object({
+    id,
+    inquiryId: id,
+    senderId: id,
+    senderSide: { type: 'string', enum: ['CUSTOMER', 'COMPANY'] },
+    kind: { type: 'string', enum: ['TEXT', 'IMAGE', 'QUOTATION'] },
+    body: { ...body, nullable: true },
+    attachments: {
+      type: 'array',
+      maxItems: 5,
+      items: object({
+        assetId,
+        resourceType: kind('image'),
+        visibility: kind('RESTRICTED'),
+      }),
+    },
+    quotation: {
+      ...object({
+        ...quotation,
+        validityNote: { ...text(500), nullable: true },
+      }),
+      nullable: true,
+    },
+    createdAt: date,
+  }),
+  InquiryAccepted: object({
+    inquiry: ref('Inquiry'),
+    firstMessage: ref('InquiryMessage'),
+  }),
+  InquiryPage: page('Inquiry'),
+  InquiryMessagePage: page('InquiryMessage'),
+  InquiryAcceptedResponse: envelope('InquiryAccepted'),
+  InquiryResponse: envelope('Inquiry'),
+  InquiryPageResponse: envelope('InquiryPage'),
+  InquiryMessageResponse: envelope('InquiryMessage'),
+  InquiryMessagePageResponse: envelope('InquiryMessagePage'),
+};
+
+const root = '/api/v1/inquiries';
+const detail = root + '/{inquiryId}';
+const messages = detail + '/messages';
+const pathId = { name: 'inquiryId', in: 'path', required: true, schema: id };
+const pageParams = [
+  {
+    name: 'limit',
+    in: 'query',
+    schema: { type: 'integer', minimum: 1, maximum: 50, default: 20 },
+  },
+  parameter('Cursor'),
+];
+const errors = Object.fromEntries(
+  [400, 401, 403, 404, 413, 415, 429, 500, 503].map(status => [
+    status,
+    { $ref: `#/components/responses/Error${status}` },
+  ]),
+);
+function operation(
+  operationId: string,
+  summary: string,
+  result: string,
+  parameters: object[],
+  description: string,
+  input?: string,
+) {
+  const response = (meaning: string) => ({
+    description: meaning,
+    headers: { 'X-Request-ID': { schema: { type: 'string', format: 'uuid' } } },
+    content: { 'application/json': { schema: ref(result) } },
+  });
+  return {
+    operationId,
+    summary,
+    description,
+    tags: ['Inquiries'],
+    security: [{ bearerAuth: [] }],
+    parameters: [parameter('RequestId'), ...parameters],
+    ...(input
+      ? {
+          requestBody: {
+            required: true,
+            content: { 'application/json': { schema: ref(input) } },
+          },
+        }
+      : {}),
+    responses: {
+      ...errors,
+      200: response(
+        input ? 'Same saved result for a matching retry.' : 'Success.',
+      ),
+      ...(input
+        ? {
+            201: response('Committed and accepted.'),
+            409: {
+              description:
+                'The request key is already associated with different content (IDEMPOTENCY_CONFLICT).',
+              content: { 'application/json': { schema: ref('ErrorResponse') } },
+            },
+          }
+        : {}),
+    },
+  };
+}
+
+export const inquiryPaths = {
+  [root]: {
+    get: operation(
+      'listInquiries',
+      'List authorized inquiries',
+      'InquiryPageResponse',
+      [
+        ...pageParams,
+        ...['businessId', 'branchId'].map(name => ({
+          name,
+          in: 'query',
+          schema: id,
+          description:
+            name === 'businessId'
+              ? 'Required for Managers.'
+              : 'Filter within the authorized scope.',
+        })),
+      ],
+      'Customers see their own records. Owners see their company. Managers select a business and see branches with a current INQUIRY_READ grant; an optional branch filter can narrow any inbox. Newest createdAt/_id first.',
+    ),
+    post: operation(
+      'createInquiry',
+      'Start a branch-service inquiry',
+      'InquiryAcceptedResponse',
+      [],
+      'Customer only. Requires a currently discoverable offering and nonempty first text. Optional CHAT_IMAGE assets must be staged by that Customer against this branch-service. With attachments the first message is IMAGE with required text; otherwise it is TEXT. Matching retries return the original inquiry and first message.',
+      'InquiryCreate',
+    ),
+  },
+  [detail]: {
+    get: operation(
+      'getInquiry',
+      'Read an authorized inquiry',
+      'InquiryResponse',
+      [pathId],
+      'Own Customer, Owner of the active company, or current Manager with INQUIRY_READ. Historical offering names and price are snapshots. Missing and inaccessible conversations both return 404.',
+    ),
+  },
+  [messages]: {
+    get: operation(
+      'listInquiryMessages',
+      'Read authorized message history',
+      'InquiryMessagePageResponse',
+      [pathId, ...pageParams],
+      'Uses the same participant policy as inquiry detail. Newest createdAt/_id first. Request authorized media delivery separately for each attachment.',
+    ),
+    post: operation(
+      'sendInquiryMessage',
+      'Send an inquiry message',
+      'InquiryMessageResponse',
+      [pathId],
+      'Customers send text and images to their own inquiries. Owners and Managers reply for active verified companies; Managers need both INQUIRY_READ and INQUIRY_REPLY. Only these company participants can send a quotation. Images must be staged by the sender against this inquiry. Keys are scoped per inquiry and sender.',
+      'InquiryMessageSend',
+    ),
+  },
+};

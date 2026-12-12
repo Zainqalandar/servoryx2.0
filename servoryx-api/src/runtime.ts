@@ -12,6 +12,8 @@ import { companyRoutes } from './modules/companies/routes';
 import { createCompanyService } from './modules/companies/service';
 import { createMediaService } from './modules/media/service';
 import { mediaRoutes } from './modules/media/routes';
+import { inquiryRoutes } from './modules/inquiries/routes';
+import { createInquiryService } from './modules/inquiries/service';
 import { authRoutes } from './modules/auth/routes';
 import { createServer, type RequestListener } from 'node:http';
 import type { Logger } from 'pino';
@@ -133,6 +135,8 @@ export async function startServer(
         models.managerInvitations,
         models.companyMemberships,
         models.accessGrants,
+        models.inquiries,
+        models.messages,
         models.pendingEvents,
       ]) {
         await model.createCollection();
@@ -147,6 +151,12 @@ export async function startServer(
       routes.use(discoveryRoutes(createDiscoveryService(models)));
       routes.use(authRoutes(auth, logger));
       routes.use(mediaRoutes(media, auth.authenticate, logger));
+      routes.use(
+        inquiryRoutes(
+          createInquiryService(database.connection, models, media),
+          auth.authenticate,
+        ),
+      );
       routes.use(
         companyRoutes(
           createCompanyService(database.connection, models, media),
@@ -179,6 +189,7 @@ export async function startServer(
           '/owner/memberships',
           '/manager',
           '/invitations',
+          '/inquiries',
           '/public',
           '/admin/verification-submissions',
         ],

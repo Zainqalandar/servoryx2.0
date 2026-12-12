@@ -21,6 +21,12 @@ type Options = {
   activeTarget?: boolean;
   write?: boolean;
 };
+type BranchFilter = {
+  companyId: Types.ObjectId;
+  businessId: Types.ObjectId;
+  active?: true;
+  _id?: { $in: Types.ObjectId[] };
+};
 
 export const accessDenied = () =>
   new AppError(403, 'FORBIDDEN', 'This operation is not permitted.');
@@ -178,7 +184,7 @@ export function createAccessPolicy(models: Models) {
     businessId: Types.ObjectId,
     action: Action,
     options: Options = {},
-  ) {
+  ): Promise<BranchFilter> {
     const session = options.session ?? null;
     if (!(await currentRole(actor, actor.role, session))) throw accessDenied();
     const business = await models.businesses

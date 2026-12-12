@@ -4,10 +4,10 @@ import { mediaTargets } from '../../shared/persistence/integrity';
 import { AppError } from '../../shared/errors';
 import { createAccessPolicy, type Actor } from '../access/policy';
 import { discoverableCompany } from '../companies/eligibility';
+import { availableOffering, conversationAccess } from '../inquiries/access';
 import type { UploadInput } from './contracts';
 
 export type { Actor } from '../access/policy';
-type Inquiry = Records['inquiries'] & { _id: Types.ObjectId };
 export type Asset = Records['mediaAssets'] & { _id: Types.ObjectId };
 export const forbidden = () =>
   new AppError(403, 'FORBIDDEN', 'This media operation is not permitted.');
@@ -28,22 +28,7 @@ export function containsRef(value: unknown, assetId: string): boolean {
 
 export function mediaAccess(models: Models) {
   const policy = createAccessPolicy(models);
-
-  async function conversation(
-    actor: Actor,
-    inquiry: Inquiry,
-    write: boolean,
-    session: ClientSession | null = null,
-  ) {
-    if (actor.role === 'CUSTOMER' && sameId(actor._id, inquiry.customerId))
-      return policy.currentRole(actor, 'CUSTOMER', session);
-    return policy.allows(
-      actor,
-      { scope: 'BRANCH', targetId: inquiry.branchId },
-      write ? ['INQUIRY_READ', 'INQUIRY_REPLY'] : ['INQUIRY_READ'],
-      { session, verified: write },
-    );
-  }
+  const conversation = conversationAccess(models);
 
   async function upload(
     actor: Actor,
@@ -57,45 +42,15 @@ export function mediaAccess(models: Models) {
         const inquiry = await models.inquiries
           .findById(input.inquiryId)
           .session(session);
-        if (!inquiry || !(await conversation(actor, inquiry, true, session)))
+        if (!inquiry || !(await conversation(actor, inquiry, 'reply', session)))
           throw forbidden();
         return { companyId: inquiry.companyId, inquiryId: inquiry._id };
       }
       if (actor.role !== 'CUSTOMER') throw forbidden();
-      const link = await models.branchServices
-        .findById(input.branchServiceId)
-        .session(session);
-      if (!link?.enabled) throw forbidden();
-      const company = await models.companies
-        .exists({
-          _id: link.companyId,
-          ...discoverableCompany,
-        })
-        .session(session);
-      const business = await models.businesses
-        .exists({
-          _id: link.businessId,
-          companyId: link.companyId,
-          active: true,
-        })
-        .session(session);
-      const branch = await models.branches
-        .exists({
-          _id: link.branchId,
-          companyId: link.companyId,
-          businessId: link.businessId,
-          active: true,
-        })
-        .session(session);
-      const service = await models.services
-        .exists({
-          _id: link.serviceId,
-          companyId: link.companyId,
-          businessId: link.businessId,
-          active: true,
-        })
-        .session(session);
-      if (!company || !business || !branch || !service) throw forbidden();
+      const link =
+        input.branchServiceId &&
+        (await availableOffering(models, input.branchServiceId, session));
+      if (!link) throw forbidden();
       return { companyId: link.companyId, branchServiceId: link._id };
     }
     if (input.businessId) {
@@ -241,7 +196,7 @@ export function mediaAccess(models: Models) {
         !message ||
         !inquiry ||
         !containsRef(message.attachments, asset.assetId) ||
-        !(await conversation(actor, inquiry, false))
+        !(await conversation(actor, inquiry, 'read'))
       )
         throw missing();
       return;

@@ -156,6 +156,7 @@ export const immutableFields: Record<string, readonly string[]> = {
     'branchServiceId',
     'requestKey',
     'requestFingerprint',
+    'firstMessageId',
     'offeringSnapshot',
   ],
   messages: [
