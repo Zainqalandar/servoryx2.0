@@ -26,7 +26,7 @@ const periodSchema = new Schema(
     close: stringField(5),
     overnight: { type: Boolean, required: true },
   },
-  { _id: false, strict: 'throw' },
+  { _id: false, strict: 'throw', versionKey: false },
 );
 const daySchema = new Schema(
   {
@@ -39,7 +39,7 @@ const daySchema = new Schema(
     },
     intervals: { type: [periodSchema], required: true, default: undefined },
   },
-  { _id: false, strict: 'throw' },
+  { _id: false, strict: 'throw', versionKey: false },
 );
 export const branch = defineRecord(
   z.strictObject({
@@ -79,7 +79,7 @@ export const branch = defineRecord(
           latitude: { type: Number, required: true, min: -90, max: 90 },
           longitude: { type: Number, required: true, min: -180, max: 180 },
         },
-        { _id: false, strict: 'throw' },
+        { _id: false, strict: 'throw', versionKey: false },
       ),
       required: true,
     },
@@ -92,6 +92,7 @@ export const branch = defineRecord(
     [{ countryCode: 1, cityKey: 1, active: 1, businessId: 1 }],
     [{ countryCode: 1, serviceAreaKeys: 1, active: 1 }],
     [{ businessId: 1, active: 1, _id: 1 }],
+    [{ companyId: 1, businessId: 1, createdAt: -1, _id: -1 }],
   ],
 );
 export const service = defineRecord(
@@ -115,7 +116,10 @@ export const service = defineRecord(
     basePrice: { type: moneyMongoSchema, required: true },
     active: boolField,
   },
-  [[{ companyId: 1, businessId: 1, active: 1, _id: 1 }]],
+  [
+    [{ companyId: 1, businessId: 1, active: 1, _id: 1 }],
+    [{ companyId: 1, businessId: 1, createdAt: -1, _id: -1 }],
+  ],
 );
 export const branchService = defineRecord(
   z.strictObject({
@@ -140,6 +144,8 @@ export const branchService = defineRecord(
       { unique: true, name: 'branch_service_unique' },
     ],
     [{ branchId: 1, enabled: 1 }],
+    [{ branchId: 1, createdAt: -1, _id: -1 }],
+    [{ serviceId: 1, enabled: 1 }],
   ],
 );
 export const category = defineRecord(
@@ -158,6 +164,7 @@ export const category = defineRecord(
     active: boolField,
   },
   [
+    [{ businessType: 1, active: 1, createdAt: -1, _id: -1 }],
     [
       { businessType: 1, normalizedName: 1 },
       { unique: true, name: 'category_name_unique' },

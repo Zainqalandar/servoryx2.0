@@ -133,6 +133,11 @@ export const immutableFields: Record<string, readonly string[]> = {
     'submittedBy',
     'documents',
     'submittedAt',
+    'profileSnapshot',
+    'revision',
+    'previousSubmissionId',
+    'requestKey',
+    'requestFingerprint',
   ],
   managerInvitations: [
     'companyId',

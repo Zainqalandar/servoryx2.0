@@ -167,6 +167,14 @@ export function createModels(connection: Connection): Models {
           this.get('targetType') !== stored.targetType)
       )
         integrity('targetId', 'media_attachment_immutable');
+      if (
+        name === 'verificationSubmissions' &&
+        stored.status !== 'PENDING_REVIEW' &&
+        ['reviewedBy', 'reviewedAt', 'decisionNote'].some(field =>
+          this.isModified(field),
+        )
+      )
+        integrity('status', 'verification_decision_immutable');
       const machine = transitions[name];
       if (
         machine &&

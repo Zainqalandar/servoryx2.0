@@ -1,3 +1,8 @@
+import {
+  cataloguePaths,
+  catalogueSchemas,
+} from '../modules/catalogues/openapi';
+import { companyPaths, companySchemas } from '../modules/companies/openapi';
 import { mediaPaths, mediaSchemas } from '../modules/media/openapi';
 import { authPaths, authSchemas } from '../modules/auth/openapi';
 
@@ -39,12 +44,16 @@ export const openApiDocument = {
     { name: 'Operations' },
     { name: 'Accounts' },
     { name: 'Media' },
+    { name: 'Company verification' },
+    { name: 'Owner catalogue' },
     { name: 'Test', description: 'Preserved legacy smoke contract' },
     { name: 'Documentation' },
   ],
   paths: {
     ...authPaths,
     ...mediaPaths,
+    ...companyPaths,
+    ...cataloguePaths,
     '/api/test': {
       get: {
         tags: ['Test'],
@@ -202,6 +211,8 @@ export const openApiDocument = {
     schemas: {
       ...authSchemas,
       ...mediaSchemas,
+      ...companySchemas,
+      ...catalogueSchemas,
       MediaRef: {
         type: 'object',
         additionalProperties: false,

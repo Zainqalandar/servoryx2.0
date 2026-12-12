@@ -1,6 +1,6 @@
 # Servoryx — implementation progress
 
-Last updated **12 December 2026**. P06 media source, contracts and mobile controls are implemented. Live provider and iOS build checks remain open. P02 and P05 are **IMPLEMENTED_AWAITING_VERIFICATION** for their remaining platform checks. The next prompt is **P07** in the [phase prompts](05-step-by-step-prompts.md).
+Last updated **12 December 2026**. P08 Owner business, branch and catalogue APIs are complete. P06 live Cloudinary checks and the earlier native platform checks remain open. The next prompt is **P09** in the [phase prompts](05-step-by-step-prompts.md).
 
 ## Planning completed
 
@@ -24,8 +24,8 @@ Statuses: `PENDING`, `IN_PROGRESS`, `IMPLEMENTED_AWAITING_VERIFICATION`, `COMPLE
 | P04      | Replica set, schemas/indexes and DB tests       | COMPLETE | Persistent 8.2.11 replica on 27018; 24 typed validated collections; 16 DB + 25 API tests, real rollback/commit, preserved legacy data |
 | P05      | Auth and mobile secure sessions                 | IMPLEMENTED_AWAITING_VERIFICATION | Pen.dev account flows translated into the app. Prior 50 API tests and ARM64 debug build plus 23 current mobile tests passed. Full device auth and iOS build checks remain. |
 | P06      | Public/restricted media                         | IMPLEMENTED_AWAITING_VERIFICATION | Managed uploads, scoped access and preview, editable Pen.dev states, Android debug build. Live Cloudinary and iOS checks remain. |
-| P07      | Company verification APIs                       | PENDING  |                                            |
-| P08      | Business/branch/catalogue APIs                  | PENDING  |                                            |
+| P07      | Company verification APIs                       | COMPLETE | Owner draft/history, Admin decisions, scoped evidence, fixtures, 7 P07 tests and 63 passing API tests overall. |
+| P08      | Business/branch/catalogue APIs                  | COMPLETE | Verified-Owner profiles, scoped branches and catalogue, safe pricing, history-preserving deactivation. 7 P08 cases and 70 passing API tests. |
 | P09      | Manager invitation/access APIs                  | PENDING  |                                            |
 | P10      | Discovery/profile APIs                          | PENDING  |                                            |
 | P11      | Customer exploration mobile                     | PENDING  |                                            |
@@ -545,3 +545,80 @@ derivative denial, or expired-URL rejection. The [runbook](11-media.md) records
 the live checks to run with a test provider.
 
 **Next prompt: P07 — Company verification APIs.**
+
+## 12 December 2026 — P07 company profile and verification APIs
+
+- Owners can create one company draft, edit permitted profile fields, attach
+  staged company images, submit verification evidence, read status and history,
+  and resubmit against the latest correction request. The submitted profile
+  and evidence stay with their original revision. Owners may reuse available
+  documents from the preceding correction.
+- Active Admins can list pending submissions, view a submitted revision and
+  approve, reject or request correction. Company state, submission state and
+  the append-only audit entry commit within one transaction. New submission
+  attachments commit with the revision. Decisions require an active pending
+  company and the expected pending submission state. Pending uniqueness,
+  revision constraints and request-key replay are enforced in MongoDB.
+- Document delivery uses the P06 access endpoint. The tests use real role
+  sessions and a provider mock to exercise Owner/Admin access and deny
+  anonymous, blocked or unrelated actors. The shared company eligibility check
+  requires verification and activation for public media, business setup and
+  new inquiries. Public discovery routes remain in P10.
+- Added deterministic verified and pending fixtures in
+  `servoryx-api/tests/database/companies.ts` for disposable replica-set tests.
+  The fixture takes no external database URI. Legacy revision records without
+  a profile snapshot remain readable. The managed queue and decisions require
+  a P07 revision.
+- Updated OpenAPI, the Postman Company verification folder and the
+  [company verification runbook](12-company-verification.md). P07 is API-only
+  and uses the existing dependencies. Existing staged changes were preserved.
+
+### Verification
+
+| Command or check | Result |
+| --- | --- |
+| API `npm run build` and `npm run test:types` | Pass on Node 26.15.0 and npm 11.21.3. |
+| API `npm run openapi:validate` | Pass. OpenAPI 3.0.3 with 19 documented paths. |
+| API `npm test` | Pass. 63 tests across 4 suites, with zero failures or skips. Includes 7 P07 cases on MongoMemoryReplSet 8.2.11 covering profile validation, partial-write rollback, correction lineage, concurrent submission and decision, tenant isolation, restricted access and eligibility. |
+| Mobile `npm run typecheck`, `npm run lint`, `npm test -- --runInBand --silent --testTimeout=15000` | Pass. 27 tests across 7 suites. |
+| Postman Collection v2.1 schema and OpenAPI comparison | Pass. All 12 Company verification examples match documented methods and paths. JSON bodies and sandbox scripts parse. Live Postman calls require test sessions and a configured Cloudinary provider. |
+| `git diff --check` and staged snapshot comparison | Pass. P06 staged changes were preserved. |
+
+Verification ran locally. This repository has no hosted CI workflow configured.
+The prior P06 live Cloudinary checks are listed in [the media runbook](11-media.md).
+
+**Next prompt: P08 — Business, branch and catalogue APIs.**
+
+## 12 December 2026 — P08 Owner business, branch and catalogue APIs
+
+- Verified Owners can create at most one Plumbing and one Electrical profile,
+  update business profiles, manage branches and edit the shared service catalogue.
+  Branch inputs validate normalized country, city and area data, phone, coordinates,
+  IANA timezone, seven days of working hours including overnight overlaps, and
+  branch currency. Services attach scoped staged P06 images and may reference an
+  active category of the parent business type.
+- Branch-service links expose availability, base/override price and effective price
+  with an explicit source. Money is stored as Decimal128 and sent as a decimal
+  string. Resetting or enabling a price requires a compatible currency. Business
+  revision writes serialize price, link and deactivation changes. Deactivation
+  retains branch/service records, links and previous inquiry snapshots.
+- Added server-resolved business/branch scope checks and action hooks for P09
+  Manager grants. P08 routes require an Owner session. No Manager routes,
+  discovery routes, mobile screens or dependencies were added in this phase.
+- Updated OpenAPI, the Postman Owner catalogue folder and
+  [the Owner catalogue runbook](13-owner-catalogue.md).
+
+### Verification
+
+| Command or check | Result |
+| --- | --- |
+| API `npm run build`, `npm run test:types` | Pass. |
+| API `npm run openapi:validate` | Pass. OpenAPI 3.0.3, 28 documented paths. |
+| API `npm test` | Pass. 70 tests across 5 suites, zero failures or skips. Includes 7 P08 tests on isolated MongoMemoryReplSet 8.2.11 covering uniqueness, scope, category and image references, hours and currency, zero prices, concurrent price writes, and preserved inquiry history. |
+| Postman v2.1 schema and route comparison | Pass. All 18 P08 examples match OpenAPI; JSON bodies and sandbox scripts parse. |
+| `git diff --check` and `git diff --cached --check` | Pass. |
+
+Tests used a mock image provider against disposable databases. Live Cloudinary
+checks remain a P06 follow-up. P08 adds no mobile or native platform changes.
+
+**Next prompt: P09 — Manager invitation and access APIs.**

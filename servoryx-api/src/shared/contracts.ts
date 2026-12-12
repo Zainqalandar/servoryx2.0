@@ -2,6 +2,17 @@ import { z } from 'zod';
 import type { Request } from 'express';
 import type { ErrorCode, ErrorDetail } from './errors';
 
+export const recordId = z.string().regex(/^[a-f0-9]{24}$/);
+
+export const phoneNumber = z
+  .string()
+  .trim()
+  .min(7)
+  .max(40)
+  .regex(/^\+?[0-9() .-]+$/)
+  .transform(value => value.replace(/[() .-]/g, ''))
+  .pipe(z.string().regex(/^\+?\d{7,15}$/));
+
 export const utcDateSchema = z.iso.datetime({ precision: 3 });
 export function toUtcDate(date: Date): string {
   return utcDateSchema.parse(date.toISOString());

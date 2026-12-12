@@ -104,6 +104,8 @@ Branch has `priceCurrencyCode`. Base price is inherited only when its currency m
 
 `active` remains separate from verification state. Blocking or deactivating a company immediately removes public discovery/new inquiries without erasing verification history. Rejected applications are terminal in the initial contract. Administrative unblocking does not automatically change verification decisions.
 
+P07 captures the submitted textual profile with each immutable evidence revision. The [company verification contract](12-company-verification.md) documents correction lineage, scoped evidence reuse, review preconditions and the pending-only index.
+
 ## Authorization matrix
 
 | Operation                                   | Customer                           | Owner                   | Manager                                              | Admin                                         |

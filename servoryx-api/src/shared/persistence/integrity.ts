@@ -7,6 +7,7 @@ import {
   type MediaRef,
 } from './values';
 import { integrity } from './states';
+import { isCompanyDiscoverable } from '../../modules/companies/eligibility';
 
 export type Row = Record<string, unknown>;
 export type IntegrityModels = Record<string, Model<Row>>;
@@ -112,8 +113,7 @@ export async function validateReferences(
   }
   function eligible(companyRow: Row, businessRow?: Row) {
     if (
-      !companyRow.active ||
-      companyRow.verificationStatus !== 'VERIFIED' ||
+      !isCompanyDiscoverable(companyRow) ||
       (businessRow && !businessRow.active)
     )
       integrity('companyId', 'offering_unavailable');
@@ -122,6 +122,7 @@ export async function validateReferences(
     ref: MediaRef,
     purpose: keyof typeof mediaTargets,
     uploader?: unknown,
+    retained = false,
   ) {
     ref = mediaRef.parse(
       ref && {
@@ -162,7 +163,10 @@ export async function validateReferences(
     if (asset.providerPublicId) {
       const [type, field] = mediaTargets[purpose];
       if (asset.status === 'ATTACHED') {
-        if (asset.targetType !== type || !same(asset.targetId, value('_id')))
+        if (
+          asset.targetType !== type ||
+          (!retained && !same(asset.targetId, value('_id')))
+        )
           integrity(field, 'media_attachment_mismatch');
       } else if (
         !session?.inTransaction() ||
@@ -253,6 +257,7 @@ export async function validateReferences(
           .cursor();
         for await (const link of links) {
           const service = await load('services', link.serviceId);
+          if (!service.active) continue;
           effectivePrice(
             service.basePrice as Money,
             String(value('priceCurrencyCode')),
@@ -287,6 +292,7 @@ export async function validateReferences(
           .cursor();
         for await (const link of links) {
           const branchRow = await load('branches', link.branchId);
+          if (!branchRow.active) continue;
           effectivePrice(
             value('basePrice') as Money,
             String(branchRow.priceCurrencyCode),
@@ -309,6 +315,9 @@ export async function validateReferences(
         integrity('serviceId', 'business_mismatch');
       if (
         value('overridePrice') &&
+        (value('enabled') ||
+          document.isNew ||
+          document.isModified('overridePrice')) &&
         (value('overridePrice') as Money).currencyCode !==
           branchRow.priceCurrencyCode
       )
@@ -371,8 +380,30 @@ export async function validateReferences(
     case 'verificationSubmissions': {
       const row = await company();
       await owner(value('submittedBy'), row);
-      for (const ref of (value('documents') as MediaRef[] | undefined) ?? [])
-        await media(ref, 'VERIFICATION_DOCUMENT', value('submittedBy'));
+      if (document.isNew || document.isModified('documents')) {
+        let retained: MediaRef[] = [];
+        if (value('previousSubmissionId')) {
+          const predecessor = await load(
+            'verificationSubmissions',
+            value('previousSubmissionId'),
+          );
+          if (
+            !same(predecessor.companyId, row._id) ||
+            !same(predecessor.submittedBy, value('submittedBy')) ||
+            predecessor.status !== 'CORRECTION_REQUIRED' ||
+            Number(predecessor.revision) + 1 !== value('revision')
+          )
+            integrity('previousSubmissionId', 'verification_revision_mismatch');
+          retained = predecessor.documents as MediaRef[];
+        }
+        for (const ref of (value('documents') as MediaRef[] | undefined) ?? [])
+          await media(
+            ref,
+            'VERIFICATION_DOCUMENT',
+            value('submittedBy'),
+            retained.some(prior => prior.assetId === ref.assetId),
+          );
+      }
       if (value('reviewedBy')) await actor(value('reviewedBy'), 'ADMIN');
       break;
     }

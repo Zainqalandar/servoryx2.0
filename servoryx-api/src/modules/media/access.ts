@@ -4,6 +4,10 @@ import { mediaTargets } from '../../shared/persistence/integrity';
 import { AppError } from '../../shared/errors';
 import { matchesGrantScope } from '../access/scope';
 import type { actions } from '../../shared/persistence/values';
+import {
+  discoverableCompany,
+  isCompanyDiscoverable,
+} from '../companies/eligibility';
 import type { UploadInput } from './contracts';
 
 export type Actor = Pick<Records['accounts'], 'role' | 'status'> & {
@@ -110,8 +114,7 @@ export function mediaAccess(models: Models) {
       const company = await models.companies
         .exists({
           _id: link.companyId,
-          active: true,
-          verificationStatus: 'VERIFIED',
+          ...discoverableCompany,
         })
         .session(session);
       const business = await models.businesses
@@ -148,8 +151,7 @@ export function mediaAccess(models: Models) {
       const company = await models.companies
         .findById(business.companyId)
         .session(session);
-      if (!company?.active || company.verificationStatus !== 'VERIFIED')
-        throw forbidden();
+      if (!company || !isCompanyDiscoverable(company)) throw forbidden();
       const required =
         input.purpose === 'SERVICE_IMAGE'
           ? 'CATALOGUE_MANAGE'
@@ -210,8 +212,7 @@ export function mediaAccess(models: Models) {
       return false;
     const company = await models.companies.findOne({
       _id: asset.companyId,
-      active: true,
-      verificationStatus: 'VERIFIED',
+      ...discoverableCompany,
     });
     if (!company) return false;
     switch (asset.purpose) {

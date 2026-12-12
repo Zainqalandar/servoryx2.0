@@ -2,6 +2,10 @@ import { Router } from 'express';
 import { createModels } from './shared/persistence/models';
 import { createAuthService } from './modules/auth/service';
 import { createCloudinaryProvider } from './integrations/cloudinary';
+import { catalogueRoutes } from './modules/catalogues/routes';
+import { createCatalogueService } from './modules/catalogues/service';
+import { companyRoutes } from './modules/companies/routes';
+import { createCompanyService } from './modules/companies/service';
 import { createMediaService } from './modules/media/service';
 import { mediaRoutes } from './modules/media/routes';
 import { authRoutes } from './modules/auth/routes';
@@ -108,33 +112,61 @@ export async function startServer(
     const routes = Router();
     if (database.connection && status.transactions) {
       const models = createModels(database.connection);
-      // Ensure auth and upload indexes exist before accepting requests.
+      // Prepare the collections and constraints used in account and company transactions.
       for (const model of [
         models.accounts,
         models.authSessions,
         models.mediaAssets,
+        models.companies,
+        models.verificationSubmissions,
+        models.auditLogs,
+        models.businesses,
+        models.branches,
+        models.services,
+        models.branchServices,
+        models.serviceCategories,
       ]) {
         await model.createCollection();
         await model.createIndexes();
       }
       const auth = createAuthService(database.connection, models, config);
+      const media = createMediaService(
+        models,
+        createCloudinaryProvider(config),
+        logger,
+      );
       routes.use(authRoutes(auth, logger));
+      routes.use(mediaRoutes(media, auth.authenticate, logger));
       routes.use(
-        mediaRoutes(
-          createMediaService(models, createCloudinaryProvider(config), logger),
+        companyRoutes(
+          createCompanyService(database.connection, models, media),
           auth.authenticate,
-          logger,
+        ),
+      );
+      routes.use(
+        catalogueRoutes(
+          createCatalogueService(database.connection, models, media),
+          auth.authenticate,
         ),
       );
     } else if (database.connection) {
-      routes.use(['/auth', '/me', '/media'], (_req, _res, next) =>
-        next(
-          new AppError(
-            503,
-            'NOT_READY',
-            'A transaction-capable database is required for account and media operations.',
+      routes.use(
+        [
+          '/auth',
+          '/me',
+          '/media',
+          '/owner/company',
+          '/owner/businesses',
+          '/admin/verification-submissions',
+        ],
+        (_req, _res, next) =>
+          next(
+            new AppError(
+              503,
+              'NOT_READY',
+              'A transaction-capable database is required for account, media, company and catalogue operations.',
+            ),
           ),
-        ),
       );
     }
     const app = createApp(
