@@ -5,7 +5,7 @@ Planning baseline: **11 December 2026**. Yeh pack Chapters 1–3, database diagr
 ## Kaise use karna hai
 
 1. Pehle [project review](00-project-review.md) aur [master plan](01-master-plan.md) parh lein.
-2. Current phase [progress](PROGRESS.md) se dekhein. Agla prompt **P13** hai. Outstanding native requirements progress mein recorded hain.
+2. Current phase [progress](PROGRESS.md) se dekhein. Agla prompt **P14** hai. Outstanding native requirements progress mein recorded hain.
 3. AI us phase ka code, required dependency installation, configuration aur checks karega aur [progress tracker](PROGRESS.md) update karega.
    Mobile UI change ho to AI pehle [Pen.dev canvas](../design/servoryx-mobile-ui.pen) par editable design aur states banayega, phir React Native mein apply karega.
 4. Result dekhne ke baad agla prompt dein. Har prompt ke liye context dobara likhne ki zaroorat nahi; rules aur progress files continuity rakhein gi.
@@ -20,7 +20,7 @@ Aap seedha `Prompt 01 implement karo` bhi keh sakte hain. Sirf yeh planning pack
 | [Master plan](01-master-plan.md)                       | Android/iOS architecture, complete feature scope, phase order, deliverables aur acceptance.   |
 | [Database plan](02-database-plan.md)                   | Collections, constraints, indexes, permissions, transactions aur retry behavior.              |
 | [Mobile design](03-mobile-design.md)                   | Professional visual direction, colors, typography, components, screens aur platform behavior. |
-| [Pen.dev mobile canvas](../design/servoryx-mobile-ui.pen)  | Mobile component gallery, account, media, Customer discovery aur Owner workspace ke editable designs. |
+| [Pen.dev mobile canvas](../design/servoryx-mobile-ui.pen)  | Mobile component gallery, account, media, Customer discovery, Owner workspace aur Manager access ke editable designs. |
 | [Dependencies and setup](04-dependencies-and-setup.md) | Existing packages, planned installs, compatibility checks aur Android/iOS setup.              |
 | [24 copy-paste prompts](05-step-by-step-prompts.md)    | Har implementation step ka scope, prerequisites aur completion criteria.                      |
 | [Progress tracker](PROGRESS.md)                        | Kya complete hua, kya verify hua aur agla prompt kya hai.                                     |
@@ -36,6 +36,7 @@ Aap seedha `Prompt 01 implement karo` bhi keh sakte hain. Sirf yeh planning pack
 | [Public discovery and profiles](15-public-discovery.md) | P10 location filters, saved map data, public visibility, pricing aur paging. |
 | [Customer discovery on mobile](16-customer-discovery-mobile.md) | P11 Explore, filters, public profiles, providers aur location permissions. |
 | [Owner workspace on mobile](17-owner-workspace-mobile.md) | P12 verification, company profile, branches, catalogue aur branch prices. |
+| [Manager access on mobile](18-manager-workspace-mobile.md) | P13 invitations, grants, native linking, Manager scope aur revocation. |
 | [Root AI rules](../../AGENTS.md)                       | Har AI contributor ke liye automatically discoverable working instructions.                   |
 | [API rules](../../servoryx-api/AGENTS.md)              | Backend aur database implementation rules.                                                    |
 | [Mobile rules](../../servoryx-mobile/AGENTS.md)        | React Native aur UI implementation rules.                                                     |

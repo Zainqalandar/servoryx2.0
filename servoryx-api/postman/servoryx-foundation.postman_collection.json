@@ -2997,6 +2997,85 @@
               }
             }
           ]
+        },
+        {
+          "name": "List assigned branch service options",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{managerAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/manager/businesses/{{catalogueBusinessId}}/branches/{{catalogueBranchId}}/service-options",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "businesses",
+                "{{catalogueBusinessId}}",
+                "branches",
+                "{{catalogueBranchId}}",
+                "service-options"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Branch service management grant authorizes this scope\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read assigned branch service option",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{managerAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/manager/businesses/{{catalogueBusinessId}}/branches/{{catalogueBranchId}}/service-options/{{catalogueServiceId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "manager",
+                "businesses",
+                "{{catalogueBusinessId}}",
+                "branches",
+                "{{catalogueBranchId}}",
+                "service-options",
+                "{{catalogueServiceId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Branch service management grant authorizes this scope\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },

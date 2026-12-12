@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { createContext, useContext, useRef, useState } from 'react';
 import { StyleSheet, Switch, View } from 'react-native';
 import {
   Controller,
@@ -29,7 +29,7 @@ import { ApiError } from '../../services/http';
 import { useSession } from '../../services/session';
 import { BackHeader, formattedPrice, PageFooter } from '../discovery/parts';
 import type { Company, Money } from './contracts';
-import { missingRecord } from './ownerApi';
+import { createCatalogueClient, missingRecord, ownerApi } from './ownerApi';
 import { ownerKey, useCompany, useOwnerScope } from './queries';
 
 export const typeLabel = {
@@ -306,9 +306,23 @@ export function VerifiedOperation({
   );
 }
 
+export const OperationsScope = createContext<{
+  key: readonly unknown[];
+  api: ReturnType<typeof createCatalogueClient>;
+  onDenied: () => void;
+  signal: AbortSignal;
+} | null>(null);
+
+export function useOperations() {
+  const manager = useContext(OperationsScope);
+  const account = useOwnerScope();
+  return manager ?? { key: ownerKey(account), api: ownerApi };
+}
+
 export function useOwnerWrite<T>() {
   const client = useQueryClient();
   const account = useOwnerScope();
+  const manager = useContext(OperationsScope);
   const online = useSession(state => state.online);
   const busy = useRef(false);
   const [saving, setSaving] = useState(false);
@@ -322,14 +336,26 @@ export function useOwnerWrite<T>() {
     success?: (value: T) => void,
     failure?: (error: unknown) => void,
   ) {
-    if (busy.current || !online || !account) return;
+    if (
+      busy.current ||
+      !online ||
+      (!account && !manager) ||
+      manager?.signal.aborted
+    )
+      return;
     busy.current = true;
     setSaving(true);
     try {
       const result = await mutation.mutateAsync(work);
+      if (manager?.signal.aborted) return;
       success?.(result);
-      client.invalidateQueries({ queryKey: ownerKey(account) });
+      client.invalidateQueries({ queryKey: manager?.key ?? ownerKey(account) });
     } catch (error) {
+      if (manager?.signal.aborted) return;
+      if (manager && scopeLost(error)) {
+        manager.onDenied();
+        return;
+      }
       failure?.(error);
       if (
         error instanceof ApiError &&

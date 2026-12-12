@@ -22,19 +22,6 @@ import {
 
 const companyPath = '/owner/company';
 const revisionsPath = companyPath + '/verification-submissions';
-const businessesPath = '/owner/businesses';
-const businessPath = (id: string) => businessesPath + '/' + recordId.parse(id);
-const branchPath = (businessId: string, branchId: string) =>
-  businessPath(businessId) + '/branches/' + recordId.parse(branchId);
-const servicePath = (businessId: string, serviceId: string) =>
-  businessPath(businessId) + '/services/' + recordId.parse(serviceId);
-const offeringPath = (
-  businessId: string,
-  branchId: string,
-  serviceId: string,
-) =>
-  branchPath(businessId, branchId) + '/services/' + recordId.parse(serviceId);
-
 export const missingRecord = (error: unknown) =>
   error instanceof ApiError &&
   error.status === 404 &&
@@ -61,6 +48,97 @@ function list<T>(
     params: cursor ? { cursor } : undefined,
   });
 }
+
+export function createCatalogueClient(
+  role: 'owner' | 'manager',
+  mutationSignal?: AbortSignal,
+) {
+  const businessesPath = '/' + role + '/businesses';
+  const businessPath = (id: string) =>
+    businessesPath + '/' + recordId.parse(id);
+  const branchPath = (businessId: string, branchId: string) =>
+    businessPath(businessId) + '/branches/' + recordId.parse(branchId);
+  const servicePath = (businessId: string, serviceId: string) =>
+    businessPath(businessId) + '/services/' + recordId.parse(serviceId);
+  const offeringPath = (
+    businessId: string,
+    branchId: string,
+    serviceId: string,
+  ) =>
+    branchPath(businessId, branchId) + '/services/' + recordId.parse(serviceId);
+
+  return {
+    branches: (id: string, cursor: string | null, signal: AbortSignal) =>
+      list(branch, businessPath(id) + '/branches', cursor, signal),
+    branch: (id: string, branchId: string, signal: AbortSignal) =>
+      authorized(branch, { url: branchPath(id, branchId), signal }),
+    saveBranch: (id: string, input: BranchInput, branchId?: string) =>
+      authorized(branch, {
+        method: branchId ? 'PATCH' : 'POST',
+        url: branchId
+          ? branchPath(id, branchId)
+          : businessPath(id) + '/branches',
+        data: input,
+        signal: mutationSignal,
+      }),
+    services: (id: string, cursor: string | null, signal: AbortSignal) =>
+      list(service, businessPath(id) + '/services', cursor, signal),
+    service: (id: string, serviceId: string, signal: AbortSignal) =>
+      authorized(service, { url: servicePath(id, serviceId), signal }),
+    saveService: (id: string, input: ServiceInput, serviceId?: string) =>
+      authorized(service, {
+        method: serviceId ? 'PATCH' : 'POST',
+        url: serviceId
+          ? servicePath(id, serviceId)
+          : businessPath(id) + '/services',
+        data: input,
+        signal: mutationSignal,
+      }),
+    deactivateService: (id: string, serviceId: string) =>
+      authorized(z.undefined(), {
+        method: 'DELETE',
+        url: servicePath(id, serviceId),
+        signal: mutationSignal,
+      }),
+    categories: (id: string, cursor: string | null, signal: AbortSignal) =>
+      list(category, businessPath(id) + '/service-categories', cursor, signal),
+    offerings: (
+      id: string,
+      branchId: string,
+      cursor: string | null,
+      signal: AbortSignal,
+    ) => list(offering, branchPath(id, branchId) + '/services', cursor, signal),
+    offering: (
+      id: string,
+      branchId: string,
+      serviceId: string,
+      signal: AbortSignal,
+    ) =>
+      optional(
+        authorized(offering, {
+          url: offeringPath(id, branchId, serviceId),
+          signal,
+        }),
+      ),
+    saveOffering: (
+      id: string,
+      branchId: string,
+      serviceId: string,
+      input: OfferingInput,
+    ) =>
+      authorized(offering, {
+        method: 'PUT',
+        url: offeringPath(id, branchId, serviceId),
+        data: input,
+        signal: mutationSignal,
+      }),
+  };
+}
+
+const businessesPath = '/owner/businesses';
+const businessPath = (id: string) => businessesPath + '/' + recordId.parse(id);
+const branchPath = (id: string, branchId: string) =>
+  businessPath(id) + '/branches/' + recordId.parse(branchId);
 
 export const ownerApi = {
   company: (signal: AbortSignal) =>
@@ -96,67 +174,10 @@ export const ownerApi = {
       data: id ? fields : { ...fields, type },
     });
   },
-  branches: (id: string, cursor: string | null, signal: AbortSignal) =>
-    list(branch, businessPath(id) + '/branches', cursor, signal),
-  branch: (id: string, branchId: string, signal: AbortSignal) =>
-    authorized(branch, { url: branchPath(id, branchId), signal }),
-  saveBranch: (id: string, input: BranchInput, branchId?: string) =>
-    authorized(branch, {
-      method: branchId ? 'PATCH' : 'POST',
-      url: branchId ? branchPath(id, branchId) : businessPath(id) + '/branches',
-      data: input,
-    }),
   deactivateBranch: (id: string, branchId: string) =>
     authorized(z.undefined(), {
       method: 'DELETE',
       url: branchPath(id, branchId),
     }),
-  services: (id: string, cursor: string | null, signal: AbortSignal) =>
-    list(service, businessPath(id) + '/services', cursor, signal),
-  service: (id: string, serviceId: string, signal: AbortSignal) =>
-    authorized(service, { url: servicePath(id, serviceId), signal }),
-  saveService: (id: string, input: ServiceInput, serviceId?: string) =>
-    authorized(service, {
-      method: serviceId ? 'PATCH' : 'POST',
-      url: serviceId
-        ? servicePath(id, serviceId)
-        : businessPath(id) + '/services',
-      data: input,
-    }),
-  deactivateService: (id: string, serviceId: string) =>
-    authorized(z.undefined(), {
-      method: 'DELETE',
-      url: servicePath(id, serviceId),
-    }),
-  categories: (id: string, cursor: string | null, signal: AbortSignal) =>
-    list(category, businessPath(id) + '/service-categories', cursor, signal),
-  offerings: (
-    id: string,
-    branchId: string,
-    cursor: string | null,
-    signal: AbortSignal,
-  ) => list(offering, branchPath(id, branchId) + '/services', cursor, signal),
-  offering: (
-    id: string,
-    branchId: string,
-    serviceId: string,
-    signal: AbortSignal,
-  ) =>
-    optional(
-      authorized(offering, {
-        url: offeringPath(id, branchId, serviceId),
-        signal,
-      }),
-    ),
-  saveOffering: (
-    id: string,
-    branchId: string,
-    serviceId: string,
-    input: OfferingInput,
-  ) =>
-    authorized(offering, {
-      method: 'PUT',
-      url: offeringPath(id, branchId, serviceId),
-      data: input,
-    }),
+  ...createCatalogueClient('owner'),
 };

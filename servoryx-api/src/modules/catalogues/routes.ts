@@ -35,6 +35,7 @@ export function catalogueRoutes(
   const offerings = branch + '/services';
   const offering = offerings + '/:serviceId';
   const categories = business + '/service-categories';
+  const serviceOptions = branch + '/service-options';
 
   function endpoint(
     work: (actor: Actor, req: Request) => Promise<unknown>,
@@ -222,6 +223,30 @@ export function catalogueRoutes(
       true,
     ),
   );
+  if (role === 'MANAGER') {
+    router.get(
+      serviceOptions,
+      endpoint(
+        (actor, req) =>
+          catalogue.listBranchServiceOptions(
+            actor,
+            branchParams.parse(req.params),
+            parsePagination(req.query),
+          ),
+        200,
+        true,
+      ),
+    );
+    router.get(
+      serviceOptions + '/:serviceId',
+      endpoint((actor, req) =>
+        catalogue.getBranchServiceOption(
+          actor,
+          offeringParams.parse(req.params),
+        ),
+      ),
+    );
+  }
   router.get(
     offering,
     endpoint((actor, req) =>

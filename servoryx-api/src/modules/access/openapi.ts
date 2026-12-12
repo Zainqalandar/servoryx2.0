@@ -1,4 +1,4 @@
-import { actions } from '../../shared/persistence/values';
+import { actions, businessTypes } from '../../shared/persistence/values';
 
 const ref = (name: string) => ({ $ref: `#/components/schemas/${name}` });
 const object = (properties: object, required = Object.keys(properties)) => ({
@@ -48,6 +48,17 @@ export const accessSchemas = {
   ScopedAccessGrant: object({
     ...grantFields,
     businessId: { ...id, nullable: true },
+    businessName: { type: 'string', nullable: true },
+    businessType: {
+      type: 'string',
+      nullable: true,
+      enum: [...businessTypes, null],
+    },
+    targetName: { type: 'string', nullable: true },
+    targetAvailable: {
+      type: 'boolean',
+      description: 'The target and its parent business are active.',
+    },
   }),
   ManagerInvitationInput: object(
     {

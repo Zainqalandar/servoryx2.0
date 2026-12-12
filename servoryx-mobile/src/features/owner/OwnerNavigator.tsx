@@ -1,5 +1,11 @@
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import {
+  ManagersScreen,
+  ManagerInviteScreen,
+  ManagerMemberScreen,
+  ManagerGrantScreen,
+} from '../manager/OwnerAccess';
 import { useReducedMotion } from '../../theme/useReducedMotion';
 import { AvailabilityScreen, OfferingEditScreen } from './AvailabilityScreens';
 import { BranchEditScreen, BranchScreen } from './BranchScreens';
@@ -29,6 +35,10 @@ export function OwnerNavigator() {
       }}
     >
       <Stack.Screen name="OwnerHome" component={OwnerHomeScreen} />
+      <Stack.Screen name="Managers" component={ManagersScreen} />
+      <Stack.Screen name="ManagerInvite" component={ManagerInviteScreen} />
+      <Stack.Screen name="ManagerMember" component={ManagerMemberScreen} />
+      <Stack.Screen name="ManagerGrant" component={ManagerGrantScreen} />
       <Stack.Screen name="CompanyEdit" component={CompanyEditScreen} />
       <Stack.Screen name="Verification" component={VerificationScreen} />
       <Stack.Screen

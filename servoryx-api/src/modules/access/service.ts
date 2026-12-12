@@ -461,18 +461,53 @@ export function createManagerAccessService(
               .map(grant => grant.targetId),
           },
         })
-        .select('businessId')
+        .select('businessId name active')
         .session(session);
-      const parents = new Map(
-        branches.map(branch => [String(branch._id), String(branch.businessId)]),
+      const byBranch = new Map(
+        branches.map(branch => [String(branch._id), branch]),
       );
-      return resultPage(grants, page, grant => ({
-        ...grantDto(grant),
-        businessId:
+      const businesses = await models.businesses
+        .find({
+          companyId: row.companyId,
+          _id: {
+            $in: [
+              ...grants
+                .filter(grant => grant.scope === 'BUSINESS')
+                .map(grant => grant.targetId),
+              ...branches.map(branch => branch.businessId),
+            ],
+          },
+        })
+        .select('name type active')
+        .session(session);
+      const byBusiness = new Map(
+        businesses.map(business => [String(business._id), business]),
+      );
+      return resultPage(grants, page, grant => {
+        const targetId = String(grant.targetId);
+        const branch =
+          grant.scope === 'BRANCH' ? byBranch.get(targetId) : undefined;
+        const businessId =
           grant.scope === 'BUSINESS'
-            ? String(grant.targetId)
-            : parents.get(String(grant.targetId)) ?? null,
-      }));
+            ? targetId
+            : branch
+            ? String(branch.businessId)
+            : null;
+        const parent = businessId ? byBusiness.get(businessId) : undefined;
+        return {
+          ...grantDto(grant),
+          businessId,
+          businessName: parent?.name ?? null,
+          businessType: parent?.type ?? null,
+          targetName:
+            grant.scope === 'BRANCH'
+              ? branch?.name ?? null
+              : parent?.name ?? null,
+          targetAvailable:
+            !!parent?.active &&
+            (grant.scope === 'BUSINESS' || !!branch?.active),
+        };
+      });
     });
   }
 

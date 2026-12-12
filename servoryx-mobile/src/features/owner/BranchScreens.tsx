@@ -23,13 +23,7 @@ import { currency } from './contracts';
 import { branchForm, splitAreas, weekdayNames } from './forms';
 import type { OwnerStack } from './navigation';
 import { ownerApi } from './ownerApi';
-import {
-  ownerKey,
-  useBranch,
-  useBusiness,
-  useOwnerScope,
-  useOwnerPage,
-} from './queries';
+import { useBranch, useBusiness, useOwnerPage } from './queries';
 import { BranchMapPin } from './BranchMapPin';
 import {
   applyFieldErrors,
@@ -43,6 +37,7 @@ import {
   SaveFeedback,
   Stack,
   useOwnerWrite,
+  useOperations,
   VerifiedOperation,
   priceLabel,
 } from './shared';
@@ -124,7 +119,12 @@ function BranchContent({
           businessId={businessId}
           branch={branch.data}
           scope={scope}
-          navigation={navigation}
+          back={navigation.goBack}
+          onSaved={saved => {
+            if (branchId) navigation.goBack();
+            else
+              navigation.replace('Branch', { businessId, branchId: saved.id });
+          }}
         />
       );
     if (branch.data)
@@ -163,20 +163,22 @@ function BranchContent({
   );
 }
 
-function BranchEditor({
+export function BranchEditor({
   businessId,
   branch,
   scope,
-  navigation,
+  back,
+  onSaved,
 }: {
   businessId: string;
   branch?: Branch;
   scope: string[];
-  navigation: BranchNavigation;
+  back: () => void;
+  onSaved: (branch: Branch) => void;
 }) {
   const write = useOwnerWrite<Branch>();
   const client = useQueryClient();
-  const account = useOwnerScope();
+  const { key, api } = useOperations();
   const [day, setDay] = useState('0');
   const form = useForm<BranchFields>({
     resolver: zodResolver(branchForm),
@@ -211,7 +213,7 @@ function BranchEditor({
     ({ latitude, longitude, serviceAreas, ...values }) =>
       write.run(
         () =>
-          ownerApi.saveBranch(
+          api.saveBranch(
             businessId,
             {
               ...values,
@@ -226,11 +228,10 @@ function BranchEditor({
           ),
         saved => {
           client.setQueryData(
-            [...ownerKey(account), 'business', businessId, 'branch', saved.id],
+            [...key, 'business', businessId, 'branch', saved.id],
             saved,
           );
-          if (branch) navigation.goBack();
-          else navigation.replace('Branch', { businessId, branchId: saved.id });
+          onSaved(saved);
         },
         error =>
           applyFieldErrors(error, form.setError, {
@@ -260,7 +261,7 @@ function BranchEditor({
       <OwnerHeader
         title={branch ? 'Edit branch' : 'Add branch'}
         scope={scope}
-        back={navigation.goBack}
+        back={back}
       />
       {!write.online ? <OfflineBanner /> : null}
       <Stack>

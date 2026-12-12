@@ -18,12 +18,10 @@ import { amountInput, decimalAmount } from './forms';
 import type { BranchScope, OwnerStack } from './navigation';
 import { ownerApi } from './ownerApi';
 import {
-  ownerKey,
   useBranch,
   useBusiness,
   useOffering,
   useOwnerPage,
-  useOwnerScope,
   useService,
 } from './queries';
 import {
@@ -36,6 +34,7 @@ import {
   SaveFeedback,
   Stack,
   useOwnerWrite,
+  useOperations,
   VerifiedOperation,
 } from './shared';
 
@@ -249,20 +248,22 @@ function OfferingContent({
   );
 }
 
-function OfferingEditor({
+export function OfferingEditor({
   saved,
   branch,
   service,
   businessActive,
   scope,
   back,
+  onCommit,
 }: {
   saved: Offering | null;
   branch: Branch;
-  service: Service;
+  service: Pick<Service, 'id' | 'name' | 'basePrice' | 'active'>;
   businessActive: boolean;
   scope: string[];
   back: () => void;
+  onCommit?: (offering: Offering) => void;
 }) {
   const [enabled, setEnabled] = useState(saved?.enabled ?? false);
   const [mode, setMode] = useState<'keep' | 'base' | 'override'>(
@@ -273,21 +274,22 @@ function OfferingEditor({
       ? saved.overridePrice.amount
       : '',
   );
+  const displayed = saved;
   const [feedback, setFeedback] = useState('');
   const [fieldError, setFieldError] = useState('');
   const write = useOwnerWrite<Offering>();
   const client = useQueryClient();
-  const account = useOwnerScope();
+  const { key, api } = useOperations();
   const active = branch.active && service.active && businessActive;
   const currency = branch.priceCurrencyCode;
   const chosenPrice =
     mode === 'keep'
-      ? saved?.overridePrice ?? service.basePrice
+      ? displayed?.overridePrice ?? service.basePrice
       : mode === 'base'
       ? service.basePrice
       : null;
   const conflict = !!chosenPrice && chosenPrice.currencyCode !== currency;
-  const canSave = active || !!saved?.enabled;
+  const canSave = active || !!displayed?.enabled;
   function changeMode(value: 'keep' | 'base' | 'override') {
     setMode(value);
     setFieldError('');
@@ -322,28 +324,30 @@ function OfferingEditor({
         : { amount: decimalAmount(amount), currencyCode: currency };
     write.run(
       () =>
-        ownerApi.saveOffering(branch.businessId, branch.id, service.id, {
+        api.saveOffering(branch.businessId, branch.id, service.id, {
           enabled,
           overridePrice,
         }),
       result => {
-        client.setQueryData(
-          [
-            ...ownerKey(account),
-            'business',
-            branch.businessId,
-            'branch',
-            branch.id,
-            'offering',
-            service.id,
-          ],
-          result,
-        );
+        if (onCommit) onCommit(result);
+        else
+          client.setQueryData(
+            [
+              ...key,
+              'business',
+              branch.businessId,
+              'branch',
+              branch.id,
+              'offering',
+              service.id,
+            ],
+            result,
+          );
         setMode(result.overridePrice ? 'keep' : 'base');
         setAmount(result.overridePrice?.amount ?? '');
         setEnabled(result.enabled);
         setFeedback(
-          mode === 'base' && saved?.overridePrice
+          mode === 'base' && displayed?.overridePrice
             ? 'Override cleared. ' +
                 (result.available
                   ? 'Base price now applies.'
@@ -371,26 +375,28 @@ function OfferingEditor({
         />
         <StatusBadge
           label={
-            saved?.available
+            displayed?.available
               ? 'Available'
-              : saved?.enabled
+              : displayed?.enabled
               ? 'Unavailable'
-              : saved
+              : displayed
               ? 'Disabled'
               : 'Unconfigured'
           }
-          tone={saved?.available ? 'success' : 'neutral'}
+          tone={displayed?.available ? 'success' : 'neutral'}
         />
         <AppText>Catalogue base {priceLabel(service.basePrice)}</AppText>
-        {saved?.overridePrice ? (
-          <AppText>Saved override {priceLabel(saved.overridePrice)}</AppText>
+        {displayed?.overridePrice ? (
+          <AppText>
+            Saved override {priceLabel(displayed.overridePrice)}
+          </AppText>
         ) : null}
         <AppText variant="subtitle" color="primary">
-          Effective price {priceLabel(saved?.effectivePrice)}
+          Effective price {priceLabel(displayed?.effectivePrice)}
         </AppText>
-        {saved?.priceSource ? (
+        {displayed?.priceSource ? (
           <AppText color="muted">
-            {saved.priceSource === 'BASE'
+            {displayed.priceSource === 'BASE'
               ? 'Catalogue base price'
               : 'Branch override'}
           </AppText>
@@ -422,7 +428,7 @@ function OfferingEditor({
                 onChange={changeMode}
                 disabled={write.busy}
                 options={[
-                  ...(saved?.overridePrice
+                  ...(displayed?.overridePrice
                     ? [{ value: 'keep' as const, label: 'Keep saved override' }]
                     : []),
                   { value: 'base' as const, label: 'Use catalogue base' },
@@ -442,7 +448,7 @@ function OfferingEditor({
                   error={fieldError || undefined}
                 />
               ) : null}
-              {saved?.overridePrice && mode !== 'base' ? (
+              {displayed?.overridePrice && mode !== 'base' ? (
                 <Button
                   label="Reset to base price"
                   variant="secondary"

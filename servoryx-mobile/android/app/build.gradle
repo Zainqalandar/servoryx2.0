@@ -86,6 +86,8 @@ android {
     }
     defaultConfig {
         applicationId "com.servoryxmobile"
+        manifestPlaceholders["servoryxCompanyInvites"] =
+            project.env.get("APP_AUDIENCE") == "COMPANY"
         manifestPlaceholders["servoryxMapsApiKey"] =
             project.env.get("ANDROID_MAPS_API_KEY") ?: ""
         minSdkVersion rootProject.ext.minSdkVersion

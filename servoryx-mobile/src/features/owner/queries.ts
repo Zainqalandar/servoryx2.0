@@ -47,11 +47,12 @@ export function useOwnerPage<T>(
     signal: AbortSignal,
   ) => Promise<{ items: T[]; page: { nextCursor: string | null } }>,
   enabled = true,
+  scopedKey?: readonly unknown[],
 ) {
   const accountId = useOwnerScope();
   const query = useInfiniteQuery({
-    queryKey: [...ownerKey(accountId), ...path],
-    enabled: !!accountId && enabled,
+    queryKey: [...(scopedKey ?? ownerKey(accountId)), ...path],
+    enabled: (!!scopedKey || !!accountId) && enabled,
     initialPageParam: null as string | null,
     queryFn: ({ pageParam, signal }) => fetch(pageParam, signal),
     getNextPageParam: last => last.page.nextCursor ?? undefined,

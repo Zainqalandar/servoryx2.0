@@ -21,6 +21,11 @@ import { AppText } from '../../components/AppText';
 import { AppHeader } from '../../components/Surfaces';
 import { Screen } from '../../components/Screen';
 import { UnavailableState } from '../../components/States';
+import { ManagerAccessProvider } from '../../features/manager/ManagerAccessProvider';
+import {
+  ManagerOverview,
+  ManagerWorkspace,
+} from '../../features/manager/ManagerWorkspace';
 import { OwnerNavigator } from '../../features/owner/OwnerNavigator';
 import { OwnerOverview } from '../../features/owner/CompanyScreens';
 import { ExploreNavigator } from '../../features/discovery/ExploreNavigator';
@@ -212,30 +217,30 @@ export function CustomerNavigator({
   );
 }
 
-export function CompanyNavigator({
-  role,
-  profile: Profile,
-}: {
-  role: CompanyRole;
-  profile?: React.ComponentType;
-}) {
+type CompanyProps = { role: CompanyRole; profile?: React.ComponentType };
+export function CompanyNavigator(props: CompanyProps) {
+  if (props.role === 'MANAGER' && props.profile)
+    return (
+      <ManagerAccessProvider>
+        <CompanyShell {...props} />
+      </ManagerAccessProvider>
+    );
+  return <CompanyShell {...props} />;
+}
+function CompanyShell({ role, profile: Profile }: CompanyProps) {
   return (
     <Company.Navigator
       key={role}
       initialRouteName={
-        Profile
-          ? role === 'ADMIN'
-            ? 'More'
-            : role === 'OWNER'
-            ? 'Overview'
-            : 'Account'
-          : undefined
+        Profile ? (role === 'ADMIN' ? 'More' : 'Overview') : undefined
       }
       tabBar={renderTabBar}
       screenOptions={{ headerShown: false }}
     >
       {role === 'OWNER' && Profile ? (
         <Company.Screen name="Overview" component={OwnerOverview} />
+      ) : role === 'MANAGER' && Profile ? (
+        <Company.Screen name="Overview" component={ManagerOverview} />
       ) : (
         <Company.Screen name="Overview">
           {props => (
@@ -251,7 +256,7 @@ export function CompanyNavigator({
       ) : role === 'MANAGER' ? (
         <Company.Screen
           name="Assigned"
-          component={Profile ? SignedInShell : ShellScreen}
+          component={Profile ? ManagerWorkspace : ShellScreen}
         />
       ) : (
         <Company.Screen

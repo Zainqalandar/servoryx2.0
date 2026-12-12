@@ -21,13 +21,7 @@ import { currency, type Business, type Service } from './contracts';
 import { decimalAmount, serviceForm } from './forms';
 import type { OwnerStack } from './navigation';
 import { ownerApi } from './ownerApi';
-import {
-  ownerKey,
-  useBusiness,
-  useOwnerPage,
-  useOwnerScope,
-  useService,
-} from './queries';
+import { useBusiness, useOwnerPage, useService } from './queries';
 import {
   applyFieldErrors,
   ConfirmDeactivate,
@@ -40,6 +34,7 @@ import {
   SaveFeedback,
   Stack,
   useOwnerWrite,
+  useOperations,
   VerifiedOperation,
 } from './shared';
 
@@ -254,14 +249,14 @@ function ServiceContent({
   );
 }
 
-function ServiceForm({
+export function ServiceForm({
   editing,
   business,
   companyName,
   back,
 }: {
   editing?: Service;
-  business: Business;
+  business: Pick<Business, 'id' | 'type' | 'name'>;
   companyName: string;
   back: () => void;
 }) {
@@ -272,10 +267,12 @@ function ServiceForm({
   const write = useOwnerWrite<Service>();
   const deactivate = useOwnerWrite<void>();
   const client = useQueryClient();
-  const account = useOwnerScope();
+  const { key, api } = useOperations();
   const categories = useOwnerPage(
     ['business', business.id, 'categories'],
-    (cursor, signal) => ownerApi.categories(business.id, cursor, signal),
+    (cursor, signal) => api.categories(business.id, cursor, signal),
+    true,
+    key,
   );
   const form = useForm<z.infer<typeof serviceForm>>({
     resolver: zodResolver(serviceForm),
@@ -296,7 +293,7 @@ function ServiceForm({
       }
       return write.run(
         () =>
-          ownerApi.saveService(
+          api.saveService(
             business.id,
             {
               ...fields,
@@ -308,13 +305,7 @@ function ServiceForm({
           ),
         saved => {
           client.setQueryData(
-            [
-              ...ownerKey(account),
-              'business',
-              business.id,
-              'service',
-              saved.id,
-            ],
+            [...key, 'business', business.id, 'service', saved.id],
             saved,
           );
           back();
@@ -472,7 +463,7 @@ function ServiceForm({
             error={deactivate.error}
             confirm={() => {
               deactivate.run(
-                () => ownerApi.deactivateService(business.id, editing.id),
+                () => api.deactivateService(business.id, editing.id),
                 back,
               );
             }}

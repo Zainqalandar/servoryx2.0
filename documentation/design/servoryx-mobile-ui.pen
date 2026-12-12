@@ -19156,6 +19156,2705 @@
           ]
         }
       ]
+    },
+    {
+      "type": "page",
+      "id": "ZWAMX",
+      "name": "Manager invitations and scoped operations",
+      "children": [
+        {
+          "type": "frame",
+          "id": "gmW3q",
+          "x": 0,
+          "y": 0,
+          "name": "Owner Manager list",
+          "clip": true,
+          "width": 390,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "l4sQ8",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Device status",
+              "width": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "k2APra",
+              "name": "Screen content",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                20,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "bgEqv",
+                  "name": "Harbor Services",
+                  "fill": "$muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Harbor Services",
+                  "lineHeight": 1.3,
+                  "fontFamily": "Roboto",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "HTVho",
+                  "name": "Managers",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Managers",
+                  "lineHeight": 1.3,
+                  "fontFamily": "Roboto",
+                  "fontSize": 30,
+                  "fontWeight": "700"
+                },
+                {
+                  "id": "DqBbS",
+                  "type": "ref",
+                  "ref": "sv0004",
+                  "name": "Invite manager",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0005": {
+                      "content": "Invite manager"
+                    }
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "LWhGm",
+                  "name": "Memberships",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "POxzo",
+                      "name": "Memberships",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Memberships",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 18,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "WS0xG",
+                      "name": "Sam Ali · Active",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Sam Ali · Active",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "id": "FZ29k",
+                      "type": "ref",
+                      "ref": "sv0006",
+                      "name": "Manage Sam Ali",
+                      "width": "fill_container",
+                      "descendants": {
+                        "sv0007": {
+                          "content": "Manage Sam Ali"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "T0svro",
+                  "name": "Invitations",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "tzTuo",
+                      "name": "Invitations",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Invitations",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 18,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "GnQ0N",
+                      "name": "dispatch@example.test · Pending",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "dispatch@example.test · Pending",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "xizOV",
+                      "name": "Expires 14 Dec, 11:00",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Expires 14 Dec, 11:00",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "id": "ssunS",
+                      "type": "ref",
+                      "ref": "sv0006",
+                      "name": "Revoke invitation",
+                      "width": "fill_container",
+                      "descendants": {
+                        "sv0007": {
+                          "content": "Revoke invitation"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "F2Qebh",
+          "x": 434,
+          "y": 0,
+          "name": "Invite email and grants",
+          "clip": true,
+          "width": 390,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "mbkdn",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Device status",
+              "width": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "vfYSO",
+              "name": "Screen content",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                20,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "OeERf",
+                  "name": "Harbor Services",
+                  "fill": "$muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Harbor Services",
+                  "lineHeight": 1.3,
+                  "fontFamily": "Roboto",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "jVX09",
+                  "name": "Invite manager",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Invite manager",
+                  "lineHeight": 1.3,
+                  "fontFamily": "Roboto",
+                  "fontSize": 30,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "rXCg7",
+                  "name": "Work email",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "SBDJs",
+                      "name": "Work email",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Work email",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "uH8dn",
+                      "name": "Work email input",
+                      "width": "fill_container",
+                      "fill": "$surface",
+                      "cornerRadius": 12,
+                      "stroke": "$controlBorder",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "gap": 10,
+                      "padding": 12,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "oYx0V",
+                          "name": "dispatch@example.test",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "dispatch@example.test",
+                          "lineHeight": 1.3,
+                          "fontFamily": "Roboto",
+                          "fontSize": 16,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "lvEm5",
+                  "name": "Access by business and branch",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Access by business and branch",
+                  "lineHeight": 1.3,
+                  "fontFamily": "Roboto",
+                  "fontSize": 20,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "T5eqK9",
+                  "name": "Plumbing",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "B1qhgI",
+                      "name": "Plumbing",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Plumbing",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 18,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "S6AQ13",
+                      "name": "Business access covers current and future branches.",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Business access covers current and future branches.",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Z0M0Ys",
+                      "name": "☑ Read branches",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "☑ Read branches",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "D8knia",
+                      "name": "☑ Edit shared catalogue",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "☑ Edit shared catalogue",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "NLYhl",
+                  "name": "Garden Branch",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "udV1M",
+                      "name": "Garden Branch",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Garden Branch",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 18,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "splEo",
+                      "name": "Branch access applies only to this branch.",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Branch access applies only to this branch.",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "E5RFb",
+                      "name": "☑ Read branch",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "☑ Read branch",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "GG5Om",
+                      "name": "☑ Manage availability and pricing",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "☑ Manage availability and pricing",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "id": "fBbi9",
+                  "type": "ref",
+                  "ref": "sv0004",
+                  "name": "Review invitation",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0005": {
+                      "content": "Review invitation"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "fupVz",
+          "x": 868,
+          "y": 0,
+          "name": "Grant summary",
+          "clip": true,
+          "width": 390,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "wIYwK",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Device status",
+              "width": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "q69ZAi",
+              "name": "Screen content",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                20,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "aTY44",
+                  "name": "Harbor Services",
+                  "fill": "$muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Harbor Services",
+                  "lineHeight": 1.3,
+                  "fontFamily": "Roboto",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "t0n6z",
+                  "name": "Review invitation",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Review invitation",
+                  "lineHeight": 1.3,
+                  "fontFamily": "Roboto",
+                  "fontSize": 30,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "A02vy",
+                  "name": "dispatch@example.test",
+                  "width": "fill_container",
+                  "fill": "$feature",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "K5qXMv",
+                      "name": "dispatch@example.test",
+                      "fill": "$onFeature",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "dispatch@example.test",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 18,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "QyxwR",
+                      "name": "Expires after 48 hours",
+                      "fill": "$featureMuted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Expires after 48 hours",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "yKTcE",
+                  "name": "Plumbing · All branches",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "P2TpL",
+                      "name": "Plumbing · All branches",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Plumbing · All branches",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 18,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "j68DQ",
+                      "name": "Read branches",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Read branches",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "F5MdG",
+                      "name": "Edit shared catalogue",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Edit shared catalogue",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "g5NzDC",
+                  "name": "Garden Branch · This branch",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "YohBe",
+                      "name": "Garden Branch · This branch",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Garden Branch · This branch",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 18,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "CX2ZQ",
+                      "name": "Read branch",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Read branch",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "H4q01",
+                      "name": "Manage availability and pricing",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Manage availability and pricing",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "id": "raMLM",
+                  "type": "ref",
+                  "ref": "sv0004",
+                  "name": "Create invitation",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0005": {
+                      "content": "Create invitation"
+                    }
+                  }
+                },
+                {
+                  "id": "c36XHC",
+                  "type": "ref",
+                  "ref": "sv0006",
+                  "name": "Edit access",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0007": {
+                      "content": "Edit access"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "N6Dvq",
+          "x": 1302,
+          "y": 0,
+          "name": "Invitation share",
+          "clip": true,
+          "width": 390,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "WW64v",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Device status",
+              "width": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "UuEYQ",
+              "name": "Screen content",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                20,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "exEAT",
+                  "name": "Harbor Services",
+                  "fill": "$muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Harbor Services",
+                  "lineHeight": 1.3,
+                  "fontFamily": "Roboto",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "yzlZb",
+                  "name": "Invitation ready",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Invitation ready",
+                  "lineHeight": 1.3,
+                  "fontFamily": "Roboto",
+                  "fontSize": 30,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "pNbKc",
+                  "name": "Share directly",
+                  "width": "fill_container",
+                  "fill": "$feature",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "ePful",
+                      "name": "Share directly",
+                      "fill": "$onFeature",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Share directly",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 18,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "yoaou",
+                      "name": "dispatch@example.test",
+                      "fill": "$featureMuted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "dispatch@example.test",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "JOLVM",
+                      "name": "This single-use link expires in 48 hours.",
+                      "fill": "$featureMuted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "This single-use link expires in 48 hours.",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "id": "JKQs9",
+                  "type": "ref",
+                  "ref": "sv0004",
+                  "name": "Share invitation link",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0005": {
+                      "content": "Share invitation link"
+                    }
+                  }
+                },
+                {
+                  "id": "XQwqw",
+                  "type": "ref",
+                  "ref": "sv0006",
+                  "name": "Done",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0007": {
+                      "content": "Done"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "CFqGm",
+          "x": 1736,
+          "y": 0,
+          "name": "Owner member detail",
+          "clip": true,
+          "width": 390,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "y5f1HE",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Device status",
+              "width": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "Auoed",
+              "name": "Screen content",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                20,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "oHlmY",
+                  "name": "Harbor Services",
+                  "fill": "$muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Harbor Services",
+                  "lineHeight": 1.3,
+                  "fontFamily": "Roboto",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "HAI89",
+                  "name": "Sam Ali",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Sam Ali",
+                  "lineHeight": 1.3,
+                  "fontFamily": "Roboto",
+                  "fontSize": 30,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "ZWqG2",
+                  "name": "Active membership",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "EADBn",
+                      "name": "Active membership",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Active membership",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 18,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "w9FNa",
+                      "name": "dispatch@example.test",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "dispatch@example.test",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "r6RkF",
+                  "name": "Garden Branch",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "GgSw0",
+                      "name": "Garden Branch",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Garden Branch",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 18,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "t5A4S",
+                      "name": "Read branch",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Read branch",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "KcKCl",
+                      "name": "Manage availability and pricing",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Manage availability and pricing",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "id": "nkz11",
+                      "type": "ref",
+                      "ref": "sv0006",
+                      "name": "Edit grant",
+                      "width": "fill_container",
+                      "descendants": {
+                        "sv0007": {
+                          "content": "Edit grant"
+                        }
+                      }
+                    },
+                    {
+                      "id": "TypGn",
+                      "type": "ref",
+                      "ref": "sv0006",
+                      "name": "Revoke grant",
+                      "width": "fill_container",
+                      "descendants": {
+                        "sv0007": {
+                          "content": "Revoke grant"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "rbNsO",
+                  "type": "ref",
+                  "ref": "sv0004",
+                  "name": "Add grant",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0005": {
+                      "content": "Add grant"
+                    }
+                  }
+                },
+                {
+                  "id": "XfGRT",
+                  "type": "ref",
+                  "ref": "sv0006",
+                  "name": "Revoke membership",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0007": {
+                      "content": "Revoke membership"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "WpZr2",
+          "x": 0,
+          "y": 1100,
+          "name": "Revoke access confirmation",
+          "clip": true,
+          "width": 390,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "jMxCg",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Device status",
+              "width": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "nprx1",
+              "name": "Screen content",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                20,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "j2cCl",
+                  "name": "Harbor Services / Plumbing / Garden Branch",
+                  "fill": "$muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Harbor Services / Plumbing / Garden Branch",
+                  "lineHeight": 1.3,
+                  "fontFamily": "Roboto",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "dpttM",
+                  "name": "Revoke branch access?",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Revoke branch access?",
+                  "lineHeight": 1.3,
+                  "fontFamily": "Roboto",
+                  "fontSize": 30,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "t5vZm",
+                  "name": "Garden Branch",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "lVP7W",
+                      "name": "Garden Branch",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Garden Branch",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 18,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "dkwLz",
+                      "name": "This grant is removed from the Manager’s workspace. Other grants can still provide access.",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "This grant is removed from the Manager’s workspace. Other grants can still provide access.",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "id": "MpWxX",
+                  "type": "ref",
+                  "ref": "sv0006",
+                  "name": "Keep grant",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0007": {
+                      "content": "Keep grant"
+                    }
+                  }
+                },
+                {
+                  "id": "Oa2ew",
+                  "type": "ref",
+                  "ref": "sv0004",
+                  "name": "Revoke grant",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0005": {
+                      "content": "Revoke grant"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "B1Z3G",
+          "x": 434,
+          "y": 1100,
+          "name": "Manager enroll and accept",
+          "clip": true,
+          "width": 390,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "hmkZm",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Device status",
+              "width": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "W0c7SB",
+              "name": "Screen content",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                20,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "X7AkwS",
+                  "name": "Company account",
+                  "fill": "$muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Company account",
+                  "lineHeight": 1.3,
+                  "fontFamily": "Roboto",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "DDdhc",
+                  "name": "Manager invitation",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Manager invitation",
+                  "lineHeight": 1.3,
+                  "fontFamily": "Roboto",
+                  "fontSize": 30,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "c7GDY",
+                  "name": "Join your work team",
+                  "width": "fill_container",
+                  "fill": "$feature",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "z3SFTI",
+                      "name": "Join your work team",
+                      "fill": "$onFeature",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Join your work team",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 18,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "gyOa5",
+                      "name": "Use the email that received this invitation.",
+                      "fill": "$featureMuted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Use the email that received this invitation.",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "wAIwc",
+                  "name": "Work email",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Z2Kmq7",
+                      "name": "Work email",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Work email",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "wEChw",
+                      "name": "Work email input",
+                      "width": "fill_container",
+                      "fill": "$surface",
+                      "cornerRadius": 12,
+                      "stroke": "$controlBorder",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "gap": 10,
+                      "padding": 12,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "nyshb",
+                          "name": "dispatch@example.test",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "dispatch@example.test",
+                          "lineHeight": 1.3,
+                          "fontFamily": "Roboto",
+                          "fontSize": 16,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "N4BDDk",
+                  "name": "Full name",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Q3Eu0g",
+                      "name": "Full name",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Full name",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "PIjYx",
+                      "name": "Full name input",
+                      "width": "fill_container",
+                      "fill": "$surface",
+                      "cornerRadius": 12,
+                      "stroke": "$controlBorder",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "gap": 10,
+                      "padding": 12,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "nkylD",
+                          "name": "Sam Ali",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Sam Ali",
+                          "lineHeight": 1.3,
+                          "fontFamily": "Roboto",
+                          "fontSize": 16,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "em1k8",
+                  "name": "Password",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "X1KjS",
+                      "name": "Password",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Password",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "JjfKM",
+                      "name": "Password input",
+                      "width": "fill_container",
+                      "fill": "$surface",
+                      "cornerRadius": 12,
+                      "stroke": "$controlBorder",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "gap": 10,
+                      "padding": 12,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "nyv30",
+                          "name": "••••••••••••",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "••••••••••••",
+                          "lineHeight": 1.3,
+                          "fontFamily": "Roboto",
+                          "fontSize": 16,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "Qda19",
+                  "type": "ref",
+                  "ref": "sv0004",
+                  "name": "Create Manager account",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0005": {
+                      "content": "Create Manager account"
+                    }
+                  }
+                },
+                {
+                  "id": "hmnL1",
+                  "type": "ref",
+                  "ref": "sv0006",
+                  "name": "Sign in to accept",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0007": {
+                      "content": "Sign in to accept"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "N6ta6O",
+          "x": 868,
+          "y": 1100,
+          "name": "Invitation expired or used",
+          "clip": true,
+          "width": 390,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "cyp9g",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Device status",
+              "width": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "gjTL5",
+              "name": "Screen content",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                20,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "xBERw",
+                  "name": "Company account",
+                  "fill": "$muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Company account",
+                  "lineHeight": 1.3,
+                  "fontFamily": "Roboto",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "uj3UW",
+                  "name": "Manager invitation",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Manager invitation",
+                  "lineHeight": 1.3,
+                  "fontFamily": "Roboto",
+                  "fontSize": 30,
+                  "fontWeight": "700"
+                },
+                {
+                  "id": "bFhY5",
+                  "type": "ref",
+                  "ref": "sv000k",
+                  "name": "Error",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv000l": {
+                      "content": "This link is expired, revoked, already used or does not match your email."
+                    }
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "zUo1J",
+                  "name": "Need access?",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "BJ7Jx",
+                      "name": "Need access?",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Need access?",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 18,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "qFySx",
+                      "name": "Ask your Owner to send a new invitation to your work email.",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Ask your Owner to send a new invitation to your work email.",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "id": "hVU9w",
+                  "type": "ref",
+                  "ref": "sv0006",
+                  "name": "Back to sign in",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0007": {
+                      "content": "Back to sign in"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "d1GxP",
+          "x": 1302,
+          "y": 1100,
+          "name": "Invitation account conflict",
+          "clip": true,
+          "width": 390,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "S2xWry",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Device status",
+              "width": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "k2dIdm",
+              "name": "Screen content",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                20,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "nOYeN",
+                  "name": "Company account",
+                  "fill": "$muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Company account",
+                  "lineHeight": 1.3,
+                  "fontFamily": "Roboto",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "Pk4nx",
+                  "name": "Manager invitation",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Manager invitation",
+                  "lineHeight": 1.3,
+                  "fontFamily": "Roboto",
+                  "fontSize": 30,
+                  "fontWeight": "700"
+                },
+                {
+                  "id": "ICPFg",
+                  "type": "ref",
+                  "ref": "sv000k",
+                  "name": "Error",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv000l": {
+                      "content": "This email already belongs to an account. Existing Manager accounts can sign in to accept."
+                    }
+                  }
+                },
+                {
+                  "id": "nh0kL",
+                  "type": "ref",
+                  "ref": "sv0004",
+                  "name": "Sign in to accept",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0005": {
+                      "content": "Sign in to accept"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "FBzUd",
+          "x": 1736,
+          "y": 1100,
+          "name": "Manager overview",
+          "clip": true,
+          "width": 390,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "B9HrY",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Device status",
+              "width": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "Ew574",
+              "name": "Screen content",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                20,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "pFb4u",
+                  "name": "Assigned work",
+                  "fill": "$muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Assigned work",
+                  "lineHeight": 1.3,
+                  "fontFamily": "Roboto",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "Aomhv",
+                  "name": "Overview",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Overview",
+                  "lineHeight": 1.3,
+                  "fontFamily": "Roboto",
+                  "fontSize": 30,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "xlgPY",
+                  "name": "Harbor Services",
+                  "width": "fill_container",
+                  "fill": "$feature",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "z4CbeK",
+                      "name": "Harbor Services",
+                      "fill": "$onFeature",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Harbor Services",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 18,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "v9FeMb",
+                      "name": "Choose a company and work within your assigned permissions.",
+                      "fill": "$featureMuted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Choose a company and work within your assigned permissions.",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "id": "wiS49",
+                  "type": "ref",
+                  "ref": "sv0006",
+                  "name": "Switch company",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0007": {
+                      "content": "Switch company"
+                    }
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "lYGly",
+                  "name": "Plumbing",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "HCm9I",
+                      "name": "Plumbing",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Plumbing",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 18,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "m815Cp",
+                      "name": "Assigned branch and catalogue access",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Assigned branch and catalogue access",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "id": "UvnFw",
+                      "type": "ref",
+                      "ref": "sv0006",
+                      "name": "Open assigned workspace",
+                      "width": "fill_container",
+                      "descendants": {
+                        "sv0007": {
+                          "content": "Open assigned workspace"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "Hc57m",
+          "x": 0,
+          "y": 2200,
+          "name": "Manager assigned workspace",
+          "clip": true,
+          "width": 390,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "ElTXq",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Device status",
+              "width": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "aRw4d",
+              "name": "Screen content",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                20,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "f8eHfe",
+                  "name": "Harbor Services",
+                  "fill": "$muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Harbor Services",
+                  "lineHeight": 1.3,
+                  "fontFamily": "Roboto",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "fcN5s",
+                  "name": "Assigned",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Assigned",
+                  "lineHeight": 1.3,
+                  "fontFamily": "Roboto",
+                  "fontSize": 30,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "BtzpH",
+                  "name": "Business scope",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "KiOjE",
+                      "name": "Business scope",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Business scope",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "WR0eL",
+                      "name": "Business scope input",
+                      "width": "fill_container",
+                      "fill": "$surface",
+                      "cornerRadius": 12,
+                      "stroke": "$controlBorder",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "gap": 10,
+                      "padding": 12,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "e4FRuK",
+                          "name": "Plumbing",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Plumbing",
+                          "lineHeight": 1.3,
+                          "fontFamily": "Roboto",
+                          "fontSize": 16,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "vjEQd",
+                  "name": "Garden Branch",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "doRW5",
+                      "name": "Garden Branch",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Garden Branch",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 18,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "r02woC",
+                      "name": "Read branch · Update details · Availability and prices",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Read branch · Update details · Availability and prices",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "id": "M6ssAE",
+                      "type": "ref",
+                      "ref": "sv0006",
+                      "name": "Open branch",
+                      "width": "fill_container",
+                      "descendants": {
+                        "sv0007": {
+                          "content": "Open branch"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "C9KOo",
+                  "name": "Shared catalogue",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "OcLJq",
+                      "name": "Shared catalogue",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Shared catalogue",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 18,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "v9Ewx2",
+                      "name": "Available with business catalogue permission.",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Available with business catalogue permission.",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "id": "fq721",
+                      "type": "ref",
+                      "ref": "sv0006",
+                      "name": "Open catalogue",
+                      "width": "fill_container",
+                      "descendants": {
+                        "sv0007": {
+                          "content": "Open catalogue"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "FKmA3",
+          "x": 434,
+          "y": 2200,
+          "name": "Manager branch permissions",
+          "clip": true,
+          "width": 390,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "JRvpq",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Device status",
+              "width": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "OZKkE",
+              "name": "Screen content",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                20,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "MTnBx",
+                  "name": "Harbor Services / Plumbing / Garden Branch",
+                  "fill": "$muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Harbor Services / Plumbing / Garden Branch",
+                  "lineHeight": 1.3,
+                  "fontFamily": "Roboto",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "VXTeo",
+                  "name": "Garden Branch",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Garden Branch",
+                  "lineHeight": 1.3,
+                  "fontFamily": "Roboto",
+                  "fontSize": 30,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "P6VWGc",
+                  "name": "Branch access",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "sWX8t",
+                      "name": "Branch access",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Branch access",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 18,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "jxQpY",
+                      "name": "Address and coverage",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Address and coverage",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "UaXuI",
+                      "name": "Hours and timezone",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Hours and timezone",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "OdV9V",
+                      "name": "Branch currency PKR",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Branch currency PKR",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "id": "qG87I",
+                  "type": "ref",
+                  "ref": "sv0004",
+                  "name": "Edit branch details",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0005": {
+                      "content": "Edit branch details"
+                    }
+                  }
+                },
+                {
+                  "id": "X1dUyb",
+                  "type": "ref",
+                  "ref": "sv0006",
+                  "name": "Availability and prices",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0007": {
+                      "content": "Availability and prices"
+                    }
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "DwPZi",
+                  "name": "Scope",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "r3nK1",
+                      "name": "Scope",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Scope",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 18,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "mMpy4",
+                      "name": "This branch grant applies to Garden Branch. Shared catalogue access is assigned at business level.",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "This branch grant applies to Garden Branch. Shared catalogue access is assigned at business level.",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "jp6mc",
+          "x": 868,
+          "y": 2200,
+          "name": "Manager scoped price",
+          "clip": true,
+          "width": 390,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "ErLVx",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Device status",
+              "width": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "ox5K2",
+              "name": "Screen content",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                20,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "mTDCh",
+                  "name": "Harbor Services / Plumbing / Garden Branch",
+                  "fill": "$muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Harbor Services / Plumbing / Garden Branch",
+                  "lineHeight": 1.3,
+                  "fontFamily": "Roboto",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "vw3nW",
+                  "name": "Branch availability",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Branch availability",
+                  "lineHeight": 1.3,
+                  "fontFamily": "Roboto",
+                  "fontSize": 30,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "NFqFI",
+                  "name": "Leak inspection",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "ejuis",
+                      "name": "Leak inspection",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Leak inspection",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 18,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Yie35",
+                      "name": "Branch currency PKR",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Branch currency PKR",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "u79xy",
+                      "name": "Catalogue base PKR 1,200.00",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Catalogue base PKR 1,200.00",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Z5n5m",
+                      "name": "Effective price PKR 1,500.00 · Override",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Effective price PKR 1,500.00 · Override",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "sq9Cb",
+                  "name": "Override amount · PKR",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "x8vMse",
+                      "name": "Override amount · PKR",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Override amount · PKR",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "oQh0T",
+                      "name": "Override amount · PKR input",
+                      "width": "fill_container",
+                      "fill": "$surface",
+                      "cornerRadius": 12,
+                      "stroke": "$controlBorder",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "gap": 10,
+                      "padding": 12,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "LVT5r",
+                          "name": "1500.00",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "1500.00",
+                          "lineHeight": 1.3,
+                          "fontFamily": "Roboto",
+                          "fontSize": 16,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "mCxmV",
+                  "type": "ref",
+                  "ref": "sv0004",
+                  "name": "Save availability",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0005": {
+                      "content": "Save availability"
+                    }
+                  }
+                },
+                {
+                  "id": "yL97T",
+                  "type": "ref",
+                  "ref": "sv0006",
+                  "name": "Reset to base price",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0007": {
+                      "content": "Reset to base price"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "OqPBQ",
+          "x": 1302,
+          "y": 2200,
+          "name": "Manager no grants",
+          "clip": true,
+          "width": 390,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "R9sj8d",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Device status",
+              "width": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "Jt86B",
+              "name": "Screen content",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                20,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "s72X8g",
+                  "name": "Harbor Services",
+                  "fill": "$muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Harbor Services",
+                  "lineHeight": 1.3,
+                  "fontFamily": "Roboto",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "H2QwX4",
+                  "name": "Assigned",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Assigned",
+                  "lineHeight": 1.3,
+                  "fontFamily": "Roboto",
+                  "fontSize": 30,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "wr98E",
+                  "name": "No work assigned",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "T8mP6p",
+                      "name": "No work assigned",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "No work assigned",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 18,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "wZbC0",
+                      "name": "Your Owner can grant access to a specific business or branch.",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Your Owner can grant access to a specific business or branch.",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "id": "efUSs",
+                  "type": "ref",
+                  "ref": "sv0006",
+                  "name": "Refresh access",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0007": {
+                      "content": "Refresh access"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "R6kp3o",
+          "x": 1736,
+          "y": 2200,
+          "name": "Manager permission changed",
+          "clip": true,
+          "width": 390,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "iIOF5",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Device status",
+              "width": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "UQG1b",
+              "name": "Screen content",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                20,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "dCAuD",
+                  "name": "Assigned workspace",
+                  "fill": "$muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Assigned workspace",
+                  "lineHeight": 1.3,
+                  "fontFamily": "Roboto",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "xAD4M",
+                  "name": "Access changed",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Access changed",
+                  "lineHeight": 1.3,
+                  "fontFamily": "Roboto",
+                  "fontSize": 30,
+                  "fontWeight": "700"
+                },
+                {
+                  "id": "ySE6L",
+                  "type": "ref",
+                  "ref": "sv000k",
+                  "name": "Error",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv000l": {
+                      "content": "This branch or action is no longer assigned to you."
+                    }
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "n5DD9C",
+                  "name": "Current access",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Y0Vley",
+                      "name": "Current access",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Current access",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 18,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "jbuzd",
+                      "name": "Refresh to see your remaining assignments.",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Refresh to see your remaining assignments.",
+                      "lineHeight": 1.3,
+                      "fontFamily": "Roboto",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "id": "pbzrs",
+                  "type": "ref",
+                  "ref": "sv0004",
+                  "name": "Refresh access",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0005": {
+                      "content": "Refresh access"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "themes": {

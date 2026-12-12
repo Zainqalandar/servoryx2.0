@@ -40,6 +40,17 @@
 	<string>Choose photos for company verification, listings, or conversations.</string>
 	<key>RCTNewArchEnabled</key>
 	<true/>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.servoryxmobile.manager-invite</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>servoryx-company</string>
+			</array>
+		</dict>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

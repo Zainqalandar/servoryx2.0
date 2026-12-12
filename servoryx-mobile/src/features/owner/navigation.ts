@@ -1,9 +1,15 @@
+import type { OwnedMembership, ScopedGrant } from '../manager/accessApi';
+
 export type BusinessScope = { businessId: string };
 export type BranchScope = BusinessScope & { branchId: string };
 export type ServiceScope = BusinessScope & { serviceId: string };
 
 export type OwnerStack = {
   OwnerHome: undefined;
+  Managers: undefined;
+  ManagerInvite: undefined;
+  ManagerMember: { member: OwnedMembership };
+  ManagerGrant: { member: OwnedMembership; grant?: ScopedGrant };
   CompanyEdit: undefined;
   Verification: undefined;
   VerificationHistory: undefined;

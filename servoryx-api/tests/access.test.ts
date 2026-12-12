@@ -546,6 +546,97 @@ describe('P09 invitation and access policies on an isolated replica set', () => 
       .expect(404);
   });
 
+  test('projects only branch service options and removes them after grant revocation', async () => {
+    const { manager, membershipId, grants } = await inviteExisting(
+      'p13-branch-pricing',
+      [
+        proposed('BRANCH', firstBranch, [
+          'BRANCH_READ',
+          'BRANCH_SERVICE_MANAGE',
+        ]),
+      ],
+    );
+    const owner = f.verified.owner.headers;
+    const staged = await request(f.app)
+      .post(root + '/media')
+      .set(owner)
+      .field('purpose', 'SERVICE_IMAGE')
+      .field('businessId', business)
+      .field('requestKey', randomUUID())
+      .attach('file', png, 'fixture.png')
+      .expect(201);
+    const saved = await request(f.app)
+      .post(root + '/owner/businesses/' + business + '/services')
+      .set(owner)
+      .send({
+        name: 'Branch scoped service',
+        description: 'Private service description',
+        imageAssetId: staged.body.data.ref.assetId,
+        basePrice: { amount: '25.00', currencyCode: 'PKR' },
+      })
+      .expect(201);
+    const serviceId = saved.body.data.id as string;
+    const mine = root + '/manager/memberships/' + membershipId + '/grants';
+    const assigned = (
+      await request(f.app).get(mine).set(manager.headers).expect(200)
+    ).body.data.items[0];
+    assert.equal(assigned.businessId, business);
+    assert.equal(assigned.businessName, 'Synthetic business');
+    assert.equal(assigned.businessType, 'PLUMBING');
+    assert.equal(assigned.targetAvailable, true);
+    assert.equal(typeof assigned.targetName, 'string');
+    assert.equal(assigned.employeeCount, undefined);
+
+    const branch = branchPath(business, firstBranch);
+    const path = branch + '/service-options';
+    const page = await request(f.app)
+      .get(path + '?limit=1')
+      .set(manager.headers)
+      .expect(200);
+    assert.equal(page.body.data.items.length, 1);
+    const option = await request(f.app)
+      .get(path + '/' + serviceId)
+      .set(manager.headers)
+      .expect(200);
+    assert.deepEqual(option.body.data, {
+      serviceId,
+      serviceName: 'Branch scoped service',
+      active: true,
+      basePrice: { amount: '25.00', currencyCode: 'PKR' },
+      offering: null,
+    });
+    await request(f.app)
+      .get(branchPath(business, otherBranch) + '/service-options')
+      .set(manager.headers)
+      .expect(404);
+    await request(f.app)
+      .get(managerBusinesses + business + '/services/' + serviceId)
+      .set(manager.headers)
+      .expect(404);
+    await request(f.app)
+      .put(branch + '/services/' + serviceId)
+      .set(manager.headers)
+      .send({
+        enabled: true,
+        overridePrice: { amount: '0.00', currencyCode: 'PKR' },
+      })
+      .expect(201);
+    const linked = await request(f.app)
+      .get(path + '/' + serviceId)
+      .set(manager.headers)
+      .expect(200);
+    assert.equal(linked.body.data.offering.effectivePrice.amount, '0.00');
+    await request(f.app)
+      .delete(members + '/' + membershipId + '/grants/' + grants[0].id)
+      .set(owner)
+      .expect(204);
+    await request(f.app).get(path).set(manager.headers).expect(404);
+    await request(f.app)
+      .get(path + '/' + serviceId)
+      .set(manager.headers)
+      .expect(404);
+  });
+
   test('revokes one tenant membership without affecting another and reenrolls only fresh grant targets', async () => {
     const { manager, membershipId } = await inviteExisting(
       'p09-multi-company',

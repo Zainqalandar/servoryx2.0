@@ -1,6 +1,6 @@
 # Servoryx — implementation progress
 
-Last updated **12 December 2026**. P12 Owner operations are implemented. Platform checks are recorded below. The next prompt is **P13** in the [phase prompts](05-step-by-step-prompts.md).
+Last updated **12 December 2026**. P13 Owner access management and the scoped Manager workspace are implemented. Platform evidence is recorded below. The next prompt is **P14** in the [phase prompts](05-step-by-step-prompts.md).
 
 ## Planning completed
 
@@ -30,7 +30,7 @@ Statuses: `PENDING`, `IN_PROGRESS`, `IMPLEMENTED_AWAITING_VERIFICATION`, `COMPLE
 | P10      | Discovery/profile APIs                          | COMPLETE | Anonymous public DTOs, indexed saved-location search, scoped cursors, visibility and effective pricing. 7 P10 cases and 85 passing API tests. |
 | P11      | Customer exploration mobile                     | IMPLEMENTED_AWAITING_VERIFICATION | Pen.dev flow, Android ARM64 build and USB discovery/profile checks pass. Live Google tiles, native location prompting and iOS runtime remain open. |
 | P12      | Owner operations mobile                         | IMPLEMENTED_AWAITING_VERIFICATION | P07/P08 integration, Android build and USB workflow pass. Live Cloudinary, configured map pin and iOS runtime checks remain open. |
-| P13      | Manager access/workspace mobile                 | PENDING  |                                            |
+| P13      | Manager access/workspace mobile                 | IMPLEMENTED_AWAITING_VERIFICATION | Android build, enrollment, scoped pricing and revocation/Back smoke pass. Native iOS verification remains open. |
 | P14      | Atomic inquiries/messages REST                  | PENDING  |                                            |
 | P15      | Inquiry/chat mobile                             | PENDING  |                                            |
 | P16      | Secure real-time/reconnect                      | PENDING  |                                            |
@@ -786,3 +786,44 @@ UI interactions and the accessibility hierarchy. iOS native builds and
 runtime verification require macOS and Xcode.
 
 **Next prompt: P13 — Manager access editor and Manager mobile workspace.**
+
+## 12 December 2026 — P13 Manager invitations and scoped operations
+
+- Designed and reviewed 15 editable frames in **Manager invitations and scoped
+  operations** before writing React Native screens.
+- Verified Owners can list memberships and invitation states, review named
+  business/branch grants and read dependencies, issue and share a one-time
+  link, and edit or revoke a grant, pending invitation or membership. The
+  editor explains business-to-child inheritance and branch-level limits.
+- The Company app handles the P09 invitation link from cold or warm launch.
+  Token data stays outside navigation state and caches. Enrollment and
+  acceptance require explicit action. The app uses the existing session
+  service and presents the API's role-conflict and unavailable-link outcomes.
+- Managers switch company and business scope, view assigned branches, and
+  edit branch details, availability, prices and the shared catalogue only
+  for the corresponding current grant. Protected request denial or a
+  refreshed grant change drops the private stack and scoped query data.
+- Added minimal scoped target labels to P09 grant lists and two limited
+  branch service-option reads for `BRANCH_SERVICE_MANAGE`. Those reads
+  support unconfigured offerings with no shared catalogue access. Updated
+  OpenAPI, Postman and the [mobile access guide](18-manager-workspace-mobile.md).
+
+### Verification
+
+| Command or check | Result |
+| --- | --- |
+| API `npm run build`, `npm run test:types` and `npm run openapi:validate` | Pass. OpenAPI 3.0.3, 54 paths. |
+| API `./node_modules/.bin/tsx --test --test-concurrency=1 tests/*.test.ts` | Pass. All 87 tests, including scoped service options, unassigned branches and post-revocation denial with the same token. The earlier concurrent run passed 86 tests and returned HTTP 415 for a media PDF fixture. All six media cases passed in isolation and the serial API run passed the PDF case. |
+| Mobile `npm run typecheck`, `npm run lint` and `npm test -- --runInBand --silent --testTimeout=30000` | Pass. 46 tests across 10 suites, including six invitation, grant authoring/sharing, scope switching and revocation cases. |
+| Postman JSON, OpenAPI operation comparison and `git diff --check` | Pass. Both Manager service-option examples match the OpenAPI methods and paths, and their scripts parse. |
+| Android COMPANY `./gradlew --offline :app:assembleDebug -PreactNativeArchitectures=arm64-v8a --max-workers=2` | Pass for the isolated smoke application ID. |
+| Android CUSTOMER `:app:processDebugMainManifest` | Pass. The merged CUSTOMER manifest disables the Company invitation alias. |
+| Android 14 USB invitation flow | Pass. Cold link prompted Manager enrollment against the isolated API. The same link delivered to the running app returned already-used feedback after enrollment. |
+| Android 14 USB scoped operations | Pass. The branch-only Manager enabled an unconfigured service at PKR 40.00. Revoking the membership while the pricing screen was open removed its routes. Android Back kept the revoked data closed. Android screen capture returned an empty image, so evidence came from interaction and accessibility hierarchy checks. |
+| iOS source configuration | Pass. Parsed the URL scheme registration and checked existing scene forwarding. Native build and runtime require macOS/Xcode. |
+
+The shipped invite entry uses the existing P09 custom scheme. Verified HTTPS
+app links require a controlled domain and release associations. No dependencies
+were added for sharing or link handling.
+
+**Next prompt: P14 — Atomic inquiry and message REST workflows.**

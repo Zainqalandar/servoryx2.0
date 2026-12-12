@@ -21,8 +21,8 @@ expiry, company and issuer. The intended email is trimmed and lowercased.
 Token generation uses 32 random bytes. The server stores a SHA-256 digest and
 returns the raw token only from issue. Tokens are single-use and are submitted
 in a JSON request body. The one-time link carries the token in its fragment.
-Native link handling and invitation screens belong to P13. Share the link
-directly with the intended recipient. Invitation lists and audit/outbox records
+The [P13 mobile runbook](18-manager-workspace-mobile.md) covers native link handling.
+Share the link directly with the intended recipient. Invitation lists and audit/outbox records
 omit the token, link and hash. [OWASP guidance on single-use URL tokens](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html#url-tokens).
 
 Unknown, expired, revoked, accepted and wrong-email tokens return 404. A valid
@@ -49,7 +49,7 @@ enrollment and acceptance.
 | `PUT /owner/memberships/{membershipId}/grants` | Create or replace one scope/target's action set. The target identifies the grant. |
 | `DELETE /owner/memberships/{membershipId}/grants/{grantId}` | Revoke one grant. |
 | `GET /manager/memberships` | List my active memberships and company names. |
-| `GET /manager/memberships/{membershipId}/grants` | List my active grant records. Includes `businessId` for routing to a parent business. |
+| `GET /manager/memberships/{membershipId}/grants` | List my active grant records. Includes scoped parent ID/name/type, target name and active-target eligibility. Owner grant lists expose the same scope labels. |
 
 Revocation remains scoped to the company or grant. A valid session can still
 access other companies where it has permission. A new authorization check
@@ -73,6 +73,10 @@ filtered before pagination. `BRANCH_UPDATE` permits branch edits.
 `CATALOGUE_MANAGE` at the business permits shared service reads and edits,
 including the compatible category list. Managers have no company profile,
 verification, branch creation/deactivation or invitation management endpoints.
+The branch `/service-options` list and `/service-options/{serviceId}` detail
+require `BRANCH_SERVICE_MANAGE`. They expose only the service name, base
+price, active flag and that branch's configured offering or null. Use them
+to enable an unconfigured service without shared catalogue access.
 The same policy resolves chat media permissions from the inquiry's actual
 branch and business. Admin verification document access follows P07.
 

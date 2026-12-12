@@ -104,6 +104,11 @@ export function OwnerHomeScreen({
           </Card>
           {verified ? (
             <Stack>
+              <Button
+                label="Manage team access"
+                variant="secondary"
+                onPress={() => navigation.push('Managers')}
+              />
               <SectionHeader
                 title="Business profiles"
                 description="Choose a business to manage its branches and shared catalogue."

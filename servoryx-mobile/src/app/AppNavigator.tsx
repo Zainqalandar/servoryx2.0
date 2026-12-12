@@ -31,6 +31,7 @@ import { publicConfig } from '../config/publicConfig';
 import { authMessage } from '../features/auth/messages';
 import { ApiError } from '../services/http';
 import type { AppStack } from './navigation/types';
+import { InviteGate, useInviteLink } from '../features/manager/InviteGate';
 
 const Stack = createNativeStackNavigator<AppStack>();
 
@@ -38,6 +39,7 @@ export function AppNavigator() {
   const { colors, mode, space } = useAppTheme();
   const reduced = useReducedMotion();
   const { session, online } = useSession();
+  const invitation = useInviteLink();
   const accountId = session.state === 'active' ? session.accountId : '';
   useQuery({
     queryKey: accountKey(accountId),
@@ -114,6 +116,14 @@ export function AppNavigator() {
       </Screen>
     );
   }
+  if (invitation.token)
+    return (
+      <InviteGate
+        key={invitation.sequence}
+        token={invitation.token}
+        close={invitation.clear}
+      />
+    );
   return (
     <NavigationContainer theme={theme}>
       <Stack.Navigator

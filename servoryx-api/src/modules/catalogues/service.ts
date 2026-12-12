@@ -18,6 +18,7 @@ import { integrity } from '../../shared/persistence/states';
 import { moneyValue } from '../../shared/persistence/values';
 import {
   branchDto,
+  branchServiceOption,
   businessDto,
   categoryDto,
   offeringDto,
@@ -138,6 +139,7 @@ export function createCatalogueService(
     params: BranchParams,
     action: BranchAction,
     session: ClientSession | null = null,
+    write = action === 'BRANCH_UPDATE' || action === 'BRANCH_SERVICE_MANAGE',
   ) {
     const business = await resolveBusiness(actor, params, session);
     const branch = await models.branches
@@ -157,8 +159,7 @@ export function createCatalogueService(
           session,
           verified: true,
           activeTarget: actor.role !== 'OWNER',
-          write:
-            action === 'BRANCH_UPDATE' || action === 'BRANCH_SERVICE_MANAGE',
+          write,
         },
       ))
     )
@@ -518,6 +519,74 @@ export function createCatalogueService(
     });
   }
 
+  async function listBranchServiceOptions(
+    actor: Actor,
+    params: BranchParams,
+    page: Page,
+  ) {
+    return inTransaction(connection, async session => {
+      const { branch, business } = await branchFor(
+        actor,
+        params,
+        'BRANCH_SERVICE_MANAGE',
+        session,
+        false,
+      );
+      const scope = { businessId: business._id, companyId: business.companyId };
+      const rows = await models.services
+        .find({ ...scope, active: true, ...after(page) })
+        .sort(newest)
+        .limit(page.limit + 1)
+        .session(session);
+      const links = await models.branchServices
+        .find({
+          ...scope,
+          branchId: branch._id,
+          serviceId: { $in: rows.map(service => service._id) },
+        })
+        .session(session);
+      const byService = new Map(
+        links.map(link => [String(link.serviceId), link]),
+      );
+      return pageResult(rows, page, service =>
+        branchServiceOption(
+          service,
+          branch,
+          business.active,
+          byService.get(String(service._id)),
+        ),
+      );
+    });
+  }
+
+  async function getBranchServiceOption(actor: Actor, params: OfferingParams) {
+    return inTransaction(connection, async session => {
+      const { branch, business } = await branchFor(
+        actor,
+        params,
+        'BRANCH_SERVICE_MANAGE',
+        session,
+        false,
+      );
+      const service = await findService(business, params.serviceId, session);
+      const link = await models.branchServices
+        .findOne({
+          companyId: business.companyId,
+          businessId: business._id,
+          branchId: branch._id,
+          serviceId: service._id,
+        })
+        .session(session);
+      if (!service.active && !link) throw missing();
+      return branchServiceOption(
+        service,
+        branch,
+        business.active,
+        link ?? undefined,
+      );
+    });
+  }
+
   async function saveOffering(
     actor: Actor,
     params: OfferingParams,
@@ -582,6 +651,8 @@ export function createCatalogueService(
     deactivateService,
     listCategories,
     listOfferings,
+    listBranchServiceOptions,
+    getBranchServiceOption,
     getOffering,
     saveOffering,
   };

@@ -113,3 +113,18 @@ export function categoryDto(category: Row<'serviceCategories'>) {
     businessType: category.businessType,
   };
 }
+
+export function branchServiceOption(
+  service: Service,
+  branch: Branch,
+  businessActive: boolean,
+  link?: Row<'branchServices'>,
+) {
+  return {
+    serviceId: String(service._id),
+    serviceName: service.name,
+    basePrice: moneyDto(service.basePrice),
+    active: service.active,
+    offering: link ? offeringDto(link, branch, service, businessActive) : null,
+  };
+}

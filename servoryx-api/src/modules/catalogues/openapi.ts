@@ -86,6 +86,7 @@ const entities = [
   'Service',
   'BranchOffering',
   'ServiceCategory',
+  'BranchServiceOption',
 ] as const;
 const pages = Object.fromEntries(
   entities.map(entity => [
@@ -141,6 +142,13 @@ export const catalogueSchemas = {
     active: flag,
   }),
   OwnerServiceCategory: object({ id, name: text(120), businessType }),
+  OwnerBranchServiceOption: object({
+    serviceId: id,
+    serviceName: text(160),
+    basePrice: ref('Money'),
+    active: flag,
+    offering: nullable(ref('OwnerBranchOffering')),
+  }),
   BranchOfferingInput: object(
     {
       enabled: flag,
@@ -411,6 +419,27 @@ export const managerCataloguePaths: Record<
   string,
   Record<string, CatalogueOperation>
 > = {};
+const managerOptions =
+  branchPath.replace('/owner/', '/manager/') + '/service-options';
+const managerOptionOperation = (detail: boolean) => ({
+  ...operation(
+    detail
+      ? 'getManagerBranchServiceOption'
+      : 'listManagerBranchServiceOptions',
+    detail
+      ? 'Read a branch service option'
+      : 'List active service options for a branch',
+    detail ? 'BranchServiceOption' : 'BranchServiceOptionPage',
+    { ids: detail ? offeringIds : branchIds, page: !detail },
+  ),
+  tags: ['Manager access'],
+  description:
+    'Requires BRANCH_SERVICE_MANAGE for this branch in an active verified company. Returns basic service names, base prices and this branch’s link only.',
+});
+managerCataloguePaths[managerOptions] = { get: managerOptionOperation(false) };
+managerCataloguePaths[managerOptions + '/{serviceId}'] = {
+  get: managerOptionOperation(true),
+};
 for (const [ownerPath, methods, action] of managerScopes) {
   const path = ownerPath.replace('/owner/', '/manager/');
   const ownerOperations = cataloguePaths[ownerPath] as Record<
