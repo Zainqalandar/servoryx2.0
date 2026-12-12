@@ -39,6 +39,7 @@ import {
   TextField,
 } from '../components/TextField';
 import { useThemeMode } from '../theme/ThemeProvider';
+import { MediaGallery } from './MediaGallery';
 import type { AudiencePreview } from '../app/navigation/types';
 import {
   galleryCopy as text,
@@ -160,6 +161,7 @@ export function GalleryScreen({
           })}
         </Card>
       </View>
+      <MediaGallery />
       <SectionHeader title={text.controlsTitle} />
       <Card>
         <TextField

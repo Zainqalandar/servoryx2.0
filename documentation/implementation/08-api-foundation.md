@@ -92,8 +92,9 @@ Future Socket.IO/workers must join this lifecycle in their phases.
   route-specific strict Zod schemas then determine the allowed DTO. Malformed or
   scalar JSON is 400 `INVALID_JSON`; oversized JSON is 413 `PAYLOAD_TOO_LARGE`.
 - Bodies with other media types or compressed content are 415
-  `UNSUPPORTED_MEDIA_TYPE`. Multipart/upload support and per-file/field limits
-  must be mounted deliberately by P06; no unused upload setting exists in P03.
+  `UNSUPPORTED_MEDIA_TYPE`. The authenticated P06 media upload endpoint
+  accepts bounded, identity-encoded multipart. Its file, field and access
+  limits are in the [media runbook](11-media.md).
 - URL size is bounded to 4096 bytes. Simple query parsing avoids nested objects;
   every future route must validate query, params and body with bounded strict
   schemas, whitelist update fields and pass parsed values to services.
@@ -172,9 +173,9 @@ correlation value, never identity, authorization or an idempotency key.
 | 401 / 403 | `UNAUTHENTICATED` / `FORBIDDEN` reserved typed errors for future auth; `CORS_ORIGIN_DENIED` is implemented |
 | 404 | `NOT_FOUND`; unknown routes always remain 404 even with DB disconnected |
 | 409 | `CONFLICT` for actual MongoDB duplicate-key errors, no index/key/value disclosure |
-| 413 / 414 / 415 | `PAYLOAD_TOO_LARGE` / `URI_TOO_LONG` / `UNSUPPORTED_MEDIA_TYPE` |
+| 413 / 414 / 415 | `PAYLOAD_TOO_LARGE` / `URI_TOO_LONG` / `UNSUPPORTED_MEDIA_TYPE` or `INVALID_MEDIA` |
 | 429 | `RATE_LIMITED` with Retry-After |
-| 503 | Actual Mongo network/selection/operation timeout → `DATABASE_UNAVAILABLE`; capability failure → `NOT_READY`; drain → `SHUTTING_DOWN` |
+| 503 | Actual Mongo network/selection/operation timeout → `DATABASE_UNAVAILABLE`; capability failure → `NOT_READY`; drain → `SHUTTING_DOWN`; media provider or upload capacity unavailable → `MEDIA_UNAVAILABLE` |
 | 500 | Unexpected exceptions → `INTERNAL_ERROR`, regardless of unrelated DB connection state |
 
 Only `AppError` carries deliberately public messages. Never put private user input

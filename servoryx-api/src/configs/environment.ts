@@ -79,9 +79,32 @@ const environmentSchema = z
     AUTH_JWT_AUDIENCE: z.string().min(1).max(120).default('servoryx-mobile'),
     AUTH_ACCESS_TTL_SECONDS: integer(300, 1, 900),
     AUTH_REFRESH_TTL_SECONDS: integer(2592000, 1, 7776000),
+    CLOUDINARY_CLOUD_NAME: z
+      .string()
+      .regex(/^[a-zA-Z0-9_-]{1,80}$/)
+      .optional(),
+    CLOUDINARY_API_KEY: z
+      .string()
+      .regex(/^\d{6,30}$/)
+      .optional(),
+    CLOUDINARY_API_SECRET: z.string().min(12).max(256).optional(),
     SHUTDOWN_TIMEOUT_MS: integer(10000, 100, 60000),
   })
   .superRefine((value, context) => {
+    const providerFields = [
+      'CLOUDINARY_CLOUD_NAME',
+      'CLOUDINARY_API_KEY',
+      'CLOUDINARY_API_SECRET',
+    ] as const;
+    if (providerFields.some(field => value[field]))
+      for (const field of providerFields) {
+        if (!value[field])
+          context.addIssue({
+            code: 'custom',
+            path: [field],
+            message: 'Complete Cloudinary configuration required.',
+          });
+      }
     if (value.NODE_ENV === 'production' && !value.AUTH_JWT_SECRET)
       context.addIssue({
         code: 'custom',

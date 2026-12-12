@@ -1,6 +1,9 @@
 import { Router } from 'express';
 import { createModels } from './shared/persistence/models';
 import { createAuthService } from './modules/auth/service';
+import { createCloudinaryProvider } from './integrations/cloudinary';
+import { createMediaService } from './modules/media/service';
+import { mediaRoutes } from './modules/media/routes';
 import { authRoutes } from './modules/auth/routes';
 import { createServer, type RequestListener } from 'node:http';
 import type { Logger } from 'pino';
@@ -105,24 +108,31 @@ export async function startServer(
     const routes = Router();
     if (database.connection && status.transactions) {
       const models = createModels(database.connection);
-      // Ensure auth's uniqueness and TTL constraints exist before accepting requests.
-      for (const model of [models.accounts, models.authSessions]) {
+      // Ensure auth and upload indexes exist before accepting requests.
+      for (const model of [
+        models.accounts,
+        models.authSessions,
+        models.mediaAssets,
+      ]) {
         await model.createCollection();
         await model.createIndexes();
       }
+      const auth = createAuthService(database.connection, models, config);
+      routes.use(authRoutes(auth, logger));
       routes.use(
-        authRoutes(
-          createAuthService(database.connection, models, config),
+        mediaRoutes(
+          createMediaService(models, createCloudinaryProvider(config), logger),
+          auth.authenticate,
           logger,
         ),
       );
     } else if (database.connection) {
-      routes.use(['/auth', '/me'], (_req, _res, next) =>
+      routes.use(['/auth', '/me', '/media'], (_req, _res, next) =>
         next(
           new AppError(
             503,
             'NOT_READY',
-            'A transaction-capable database is required for accounts.',
+            'A transaction-capable database is required for account and media operations.',
           ),
         ),
       );

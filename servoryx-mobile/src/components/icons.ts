@@ -25,3 +25,5 @@ export { default as WrenchIcon } from 'lucide-react-native/icons/wrench';
 export { default as XIcon } from 'lucide-react-native/icons/x';
 export { default as ZapIcon } from 'lucide-react-native/icons/zap';
 export type { LucideIcon } from 'lucide-react-native';
+export { default as FileIcon } from 'lucide-react-native/icons/file';
+export { default as ImageIcon } from 'lucide-react-native/icons/image';

@@ -44,6 +44,16 @@ const targetCollections: Record<string, string> = {
   SESSION: 'authSessions',
   REPORT: 'reports',
 };
+export const mediaTargets = {
+  COMPANY_LOGO: ['COMPANY', 'logo'],
+  COMPANY_COVER: ['COMPANY', 'cover'],
+  SERVICE_IMAGE: ['SERVICE', 'image'],
+  PRODUCT_IMAGE: ['PRODUCT', 'image'],
+  PORTFOLIO_MEDIA: ['PORTFOLIO', 'media'],
+  VERIFICATION_DOCUMENT: ['VERIFICATION', 'documents'],
+  CHAT_IMAGE: ['MESSAGE', 'attachments'],
+} as const;
+
 const eventCollections: Record<string, string> = {
   INQUIRY_CREATED: 'inquiries',
   MESSAGE_CREATED: 'messages',
@@ -108,7 +118,11 @@ export async function validateReferences(
     )
       integrity('companyId', 'offering_unavailable');
   }
-  async function media(ref: MediaRef, purpose: string, uploader?: unknown) {
+  async function media(
+    ref: MediaRef,
+    purpose: keyof typeof mediaTargets,
+    uploader?: unknown,
+  ) {
     ref = mediaRef.parse(
       ref && {
         assetId: ref.assetId,
@@ -145,6 +159,18 @@ export async function validateReferences(
       integrity('media', 'media_company_mismatch');
     if (value('companyId') && !asset.companyId && !uploader)
       integrity('media', 'media_context_required');
+    if (asset.providerPublicId) {
+      const [type, field] = mediaTargets[purpose];
+      if (asset.status === 'ATTACHED') {
+        if (asset.targetType !== type || !same(asset.targetId, value('_id')))
+          integrity(field, 'media_attachment_mismatch');
+      } else if (
+        !session?.inTransaction() ||
+        !same(document.$locals.mediaActorId, asset.uploaderId)
+      ) {
+        integrity(field, 'media_actor_transaction_required');
+      }
+    }
   }
   async function actor(id: unknown, role?: string) {
     const row = await load('accounts', id);
@@ -561,34 +587,46 @@ export async function validateReferences(
         if (
           !same(companyRow.ownerId, uploader._id) &&
           !member &&
-          value('purpose') !== 'CHAT_IMAGE'
+          value('purpose') !== 'CHAT_IMAGE' &&
+          value('status') !== 'REVOKED'
         )
           integrity('uploaderId', 'media_company_mismatch');
       }
       if (value('targetId')) {
         const subject = await target(value('targetType'), value('targetId'));
         if (subject.companyId) derive('companyId', subject.companyId);
-        const allowed: Record<string, string> = {
-          COMPANY_LOGO: 'COMPANY',
-          COMPANY_COVER: 'COMPANY',
-          SERVICE_IMAGE: 'SERVICE',
-          PRODUCT_IMAGE: 'PRODUCT',
-          PORTFOLIO_MEDIA: 'PORTFOLIO',
-          VERIFICATION_DOCUMENT: 'VERIFICATION',
-          CHAT_IMAGE: 'MESSAGE',
-        };
-        if (allowed[String(value('purpose'))] !== value('targetType'))
+        const purpose = String(value('purpose')) as keyof typeof mediaTargets;
+        const [type, refField] = mediaTargets[purpose];
+        if (type !== value('targetType'))
           integrity('targetType', 'media_purpose_target_mismatch');
-        const refField: Record<string, string> = {
-          COMPANY_LOGO: 'logo',
-          COMPANY_COVER: 'cover',
-          SERVICE_IMAGE: 'image',
-          PRODUCT_IMAGE: 'image',
-          PORTFOLIO_MEDIA: 'media',
-          VERIFICATION_DOCUMENT: 'documents',
-          CHAT_IMAGE: 'attachments',
-        };
-        const reference = subject[refField[String(value('purpose'))]!];
+        if (value('providerPublicId') && document.isModified('targetId')) {
+          if (
+            !session?.inTransaction() ||
+            !same(document.$locals.mediaActorId, uploader._id)
+          )
+            integrity('targetId', 'media_actor_transaction_required');
+          if (
+            value('businessId') &&
+            !same(value('businessId'), subject.businessId)
+          )
+            integrity('targetId', 'media_business_mismatch');
+          if (
+            purpose === 'VERIFICATION_DOCUMENT' &&
+            !same(subject.submittedBy, uploader._id)
+          )
+            integrity('targetId', 'media_uploader_mismatch');
+          if (purpose === 'CHAT_IMAGE') {
+            const inquiry = await load('inquiries', subject.inquiryId);
+            if (
+              value('inquiryId')
+                ? !same(value('inquiryId'), inquiry._id)
+                : !same(value('branchServiceId'), inquiry.branchServiceId) ||
+                  !same(uploader._id, inquiry.customerId)
+            )
+              integrity('targetId', 'media_conversation_mismatch');
+          }
+        }
+        const reference = subject[refField];
         const refs = Array.isArray(reference) ? reference : [reference];
         if (
           !refs.some(

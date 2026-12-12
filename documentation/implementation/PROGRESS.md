@@ -1,6 +1,6 @@
 # Servoryx — implementation progress
 
-Last updated **12 December 2026**. P05 account and mobile session source is implemented. The P01–P05 UI catch-up now has an editable [Pen.dev canvas](../design/servoryx-mobile-ui.pen) and matching React Native updates. P02 and P05 are **IMPLEMENTED_AWAITING_VERIFICATION** for remaining device and iOS checks. The next prompt is **P06** in the [phase prompts](05-step-by-step-prompts.md).
+Last updated **12 December 2026**. P06 media source, contracts and mobile controls are implemented. Live provider and iOS build checks remain open. P02 and P05 are **IMPLEMENTED_AWAITING_VERIFICATION** for their remaining platform checks. The next prompt is **P07** in the [phase prompts](05-step-by-step-prompts.md).
 
 ## Planning completed
 
@@ -23,7 +23,7 @@ Statuses: `PENDING`, `IN_PROGRESS`, `IMPLEMENTED_AWAITING_VERIFICATION`, `COMPLE
 | P03      | API foundation and contracts                    | COMPLETE | Validated config, HTTP/error/DTO boundaries, health/readiness and shutdown; 25 tests, build/types and OpenAPI pass; local standalone readiness correctly 503 |
 | P04      | Replica set, schemas/indexes and DB tests       | COMPLETE | Persistent 8.2.11 replica on 27018; 24 typed validated collections; 16 DB + 25 API tests, real rollback/commit, preserved legacy data |
 | P05      | Auth and mobile secure sessions                 | IMPLEMENTED_AWAITING_VERIFICATION | Pen.dev account flows translated into the app. Prior 50 API tests and ARM64 debug build plus 23 current mobile tests passed. Full device auth and iOS build checks remain. |
-| P06      | Public/restricted media                         | PENDING  |                                            |
+| P06      | Public/restricted media                         | IMPLEMENTED_AWAITING_VERIFICATION | Managed uploads, scoped access and preview, editable Pen.dev states, Android debug build. Live Cloudinary and iOS checks remain. |
 | P07      | Company verification APIs                       | PENDING  |                                            |
 | P08      | Business/branch/catalogue APIs                  | PENDING  |                                            |
 | P09      | Manager invitation/access APIs                  | PENDING  |                                            |
@@ -489,3 +489,59 @@ Record phase/date, outcomes and changed areas, installed versions/reasons/native
 exact verification commands/results, platform/provider evidence, unresolved issues,
 material plan changes and the next prompt. Never store credentials, invite links,
 refresh tokens, personal data or private message/document contents here.
+
+## 12 December 2026 — P06 public and restricted media
+
+- Extended the existing API and RN CLI projects. The working tree and index were
+  clean at phase entry. No user changes were staged or reset. Database tests
+  used disposable replica sets. The existing databases and volumes were not reset.
+- Pinned API dependencies `cloudinary@2.11.0`, `sharp@0.35.6` and
+  `pdf-lib@1.17.1`. Reused `multer@2.5.0`. Added mobile
+  `react-native-image-picker@8.3.0` and `@react-native-documents/picker@12.1.0`
+  with their lockfile entries. Android SDK Platform 35 revision 2 installed
+  alongside Platform 37.0. The resolved AndroidX Activity version is 1.10.1.
+  Android uses the photo picker, its optional Google Play backport and system
+  Files. iOS uses CocoaPods autolinking and a photo-selection purpose string.
+- `src/modules/media` owns bounded multipart intake, static PDF validation,
+  image normalization, idempotent staging, staged listing, revocation,
+  publication checks and authorized access. The Cloudinary adapter always
+  creates authenticated objects and signs 60-second original downloads.
+  Scope and uploader checks protect attachment inside the parent transaction.
+  Embedded media and money values use parent versioning to avoid a Mongoose
+  rollback error when the parent contains embedded values.
+- The Owner profile supports staging a verification file before company setup
+  and recovering earlier uploads. Added reusable mobile pick, review, progress,
+  cancel, failure, retry, delete and preview controls. Signed access is obtained
+  on demand. The gallery uses local UI fixtures.
+- Built seven editable Pen.dev frames before implementing mobile controls:
+  file choice, selection review, upload progress, cancelled, failed and retry,
+  private ready, and a dark catalogue image example. The existing three pages
+  were preserved. The updated [canvas](../design/servoryx-mobile-ui.pen) has
+  four pages and 79 resolved component references.
+- Updated OpenAPI, the Postman Media folder and the [media runbook](11-media.md).
+  Attachment of media to real company submissions, catalogue records and
+  inquiries is integrated by the respective later phases using P06's internal
+  transaction contract.
+
+### Verification
+
+| Command or check | Result |
+| --- | --- |
+| API `npm run build`, `npm run test:types`, `npm run openapi:validate` | TypeScript and OpenAPI 3.0.3 checked. The OpenAPI document has 13 paths. |
+| API `npm test` | Pass. 56 tests, 3 suites, zero failures or skips. |
+| API focused `tsx --test tests/media.test.ts` | 6 cases passed using the real MongoDB replica fixture, real Content-Type/content validation, mock provider, and offline Cloudinary signer. Covers provisional binding, wrong user/business, transaction rollback, visible and forbidden access, Manager permission changes, upload retry and provider compensation. |
+| Mobile `npm run typecheck`, `npm run lint` | Pass. |
+| Mobile `npm test -- --runInBand --silent --testTimeout=15000` | 27 tests passed, including four P06 interaction tests. The gallery test hit Jest's default 5-second limit during concurrent build work. Suite passed with the longer test timeout. |
+| Android `ENVFILE=.env.example ./gradlew :app:assembleDebug -PreactNativeArchitectures=arm64-v8a --max-workers=2` | Pass on RN 0.89 New Architecture. Both native packages registered. APK targets SDK 37, min SDK 24, ARM64. Gradle deprecation warnings remain. |
+| Android device, V2409 API 34 | Installed the debug APK with `adb install -r` and loaded the development gallery over USB Metro. Reviewed the progress and cancellation cards against the Pen.dev states. The fixture showed 45% with the accessible progress value, then cancellation and retry back to progress. The failure preview showed the retry action. Native picker round-trips and real provider upload were not exercised on this device. |
+| Metro JS bundles | Android debug and iOS release JS bundles built successfully. The iOS release bundle contains upload controls and excludes the media gallery fixture. |
+| iOS autolinking and plist | `react-native config` resolves both Podspecs and the plist parses with the photo library purpose string. CocoaPods installation, build, signing and native tests require macOS/Xcode. |
+| Postman JSON, Pen.dev references and `git diff --check` | Valid. |
+
+**Live Cloudinary** remains unverified because the API has no configured
+Cloudinary credentials. The mocked provider and offline signer do not verify
+real provider delivery, raw PDF delivery settings, unsigned original or
+derivative denial, or expired-URL rejection. The [runbook](11-media.md) records
+the live checks to run with a test provider.
+
+**Next prompt: P07 — Company verification APIs.**

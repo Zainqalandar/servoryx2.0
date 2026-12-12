@@ -1,3 +1,4 @@
+import { mediaPaths, mediaSchemas } from '../modules/media/openapi';
 import { authPaths, authSchemas } from '../modules/auth/openapi';
 
 const ref = (name: string) => ({ $ref: `#/components/schemas/${name}` });
@@ -31,17 +32,19 @@ export const openApiDocument = {
     title: 'Servoryx API',
     version: '1.0.0',
     description:
-      'Servoryx API. Application routes use /api/v1. Success: {success,data,meta}; errors: {success:false,error,meta}. Dates are UTC ISO 8601 with milliseconds. Native clients may omit Origin; browsers need an exact configured origin. JSON only, 64 KiB default, no compressed bodies. See the API foundation guide for bounded pagination, money, proxy and shutdown conventions.',
+      'Servoryx API. Application routes use /api/v1. Success: {success,data,meta}; errors: {success:false,error,meta}. Dates are UTC ISO 8601 with milliseconds. Native clients may omit Origin; browsers need an exact configured origin. JSON by default with a 64 KiB limit and no compressed bodies. Media uploads use bounded multipart. See the API foundation guide for bounded pagination, money, proxy and shutdown conventions.',
   },
   servers: [{ url: '/', description: 'Current server' }],
   tags: [
     { name: 'Operations' },
     { name: 'Accounts' },
+    { name: 'Media' },
     { name: 'Test', description: 'Preserved legacy smoke contract' },
     { name: 'Documentation' },
   ],
   paths: {
     ...authPaths,
+    ...mediaPaths,
     '/api/test': {
       get: {
         tags: ['Test'],
@@ -173,10 +176,10 @@ export const openApiDocument = {
         409: 'Unique constraint or stale document version conflict.',
         413: 'Body exceeds configured limit.',
         414: 'URL exceeds 4096 bytes.',
-        415: 'Body media type, encoding or charset unsupported.',
+        415: 'Body encoding, file format or file content is unsupported.',
         429: 'Per-process/IP application budget exhausted; Retry-After is in seconds.',
         500: 'Unexpected internal error; no implementation details disclosed.',
-        503: 'Database unavailable, readiness failed or server draining; Retry-After: 5.',
+        503: 'Database or media provider unavailable, readiness failed, or server draining; Retry-After: 5.',
       }).map(([status, description]) => [
         `Error${status}`,
         {
@@ -198,12 +201,13 @@ export const openApiDocument = {
     ),
     schemas: {
       ...authSchemas,
+      ...mediaSchemas,
       MediaRef: {
         type: 'object',
         additionalProperties: false,
         required: ['assetId', 'resourceType', 'visibility'],
         description:
-          'Registered provider asset_id, never a delivery URL or arbitrary client URL. P06 implements authorized upload/delivery; no upload endpoint exists yet.',
+          'Registered provider asset_id, never a delivery URL or arbitrary client URL. Resolve a download through the authorized media endpoint.',
         properties: {
           assetId: { type: 'string', pattern: '^[A-Za-z0-9_-]{1,200}$' },
           resourceType: { type: 'string', enum: ['image', 'raw'] },
@@ -304,6 +308,8 @@ export const openApiDocument = {
                   'FORBIDDEN',
                   'RATE_LIMITED',
                   'DATABASE_UNAVAILABLE',
+                  'INVALID_MEDIA',
+                  'MEDIA_UNAVAILABLE',
                   'NOT_READY',
                   'SHUTTING_DOWN',
                   'INVALID_CREDENTIALS',

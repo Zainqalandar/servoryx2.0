@@ -194,6 +194,12 @@ export const immutableFields: Record<string, readonly string[]> = {
   deviceRegistrations: ['installationId', 'audience'],
   mediaAssets: [
     'provider',
+    'providerPublicId',
+    'uploadKey',
+    'fingerprint',
+    'businessId',
+    'inquiryId',
+    'branchServiceId',
     'assetId',
     'resourceType',
     'visibility',

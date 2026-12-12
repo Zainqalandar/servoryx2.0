@@ -160,6 +160,13 @@ export function createModels(connection: Connection): Models {
           String(this.get('rotatedAt')) !== String(stored.rotatedAt))
       )
         integrity('replacedBySessionId', 'rotation_history_immutable');
+      if (
+        name === 'mediaAssets' &&
+        stored.targetId &&
+        (String(this.get('targetId')) !== String(stored.targetId) ||
+          this.get('targetType') !== stored.targetType)
+      )
+        integrity('targetId', 'media_attachment_immutable');
       const machine = transitions[name];
       if (
         machine &&

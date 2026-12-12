@@ -11416,6 +11416,936 @@
           ]
         }
       ]
+    },
+    {
+      "type": "page",
+      "id": "p69lC",
+      "name": "Media upload and preview",
+      "children": [
+        {
+          "type": "frame",
+          "id": "O4WnK",
+          "x": 0,
+          "y": 0,
+          "name": "Choose media",
+          "theme": {
+            "Appearance": "Light"
+          },
+          "width": 390,
+          "height": 530,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "gap": 20,
+          "padding": [
+            32,
+            20
+          ],
+          "children": [
+            {
+              "type": "text",
+              "id": "FOBT9",
+              "name": "Screen title",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Verification document",
+              "lineHeight": 1.35,
+              "fontFamily": "Roboto",
+              "fontSize": 26,
+              "fontWeight": "700"
+            },
+            {
+              "type": "frame",
+              "id": "VDBjZ",
+              "name": "Media control",
+              "width": "fill_container",
+              "fill": "$surface",
+              "cornerRadius": 20,
+              "stroke": "$border",
+              "strokeWidth": 1,
+              "layout": "vertical",
+              "gap": 14,
+              "padding": 20,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "u9oIh",
+                  "name": "Selection guidance",
+                  "fill": "$muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Choose a PDF or image from your device.",
+                  "lineHeight": 1.35,
+                  "fontFamily": "Roboto",
+                  "fontSize": 15
+                },
+                {
+                  "id": "ecn19",
+                  "type": "ref",
+                  "ref": "sv0004",
+                  "name": "Choose file",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0005": {
+                      "content": "Choose file"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "wLagx",
+          "x": 430,
+          "y": 0,
+          "name": "Review selection",
+          "theme": {
+            "Appearance": "Light"
+          },
+          "width": 390,
+          "height": 530,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "gap": 20,
+          "padding": [
+            32,
+            20
+          ],
+          "children": [
+            {
+              "type": "text",
+              "id": "v4n9WN",
+              "name": "Screen title",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Verification document",
+              "lineHeight": 1.35,
+              "fontFamily": "Roboto",
+              "fontSize": 26,
+              "fontWeight": "700"
+            },
+            {
+              "type": "frame",
+              "id": "ztUbG",
+              "name": "Media control",
+              "width": "fill_container",
+              "fill": "$surface",
+              "cornerRadius": 20,
+              "stroke": "$border",
+              "strokeWidth": 1,
+              "layout": "vertical",
+              "gap": 14,
+              "padding": 20,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "zGTP6",
+                  "name": "Selection guidance",
+                  "fill": "$muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Review the file before uploading.",
+                  "lineHeight": 1.35,
+                  "fontFamily": "Roboto",
+                  "fontSize": 15
+                },
+                {
+                  "type": "frame",
+                  "id": "VB8la",
+                  "name": "Selected file",
+                  "width": "fill_container",
+                  "fill": "$primarySoft",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "gap": 4,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "yh02L",
+                      "name": "File name",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "company-registration.pdf",
+                      "lineHeight": 1.35,
+                      "fontFamily": "Roboto",
+                      "fontSize": 16,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Orurw",
+                      "name": "File detail",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "PDF · 2.1 MB",
+                      "lineHeight": 1.35,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14
+                    }
+                  ]
+                },
+                {
+                  "id": "jd8W8",
+                  "type": "ref",
+                  "ref": "sv0004",
+                  "name": "Upload file",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0005": {
+                      "content": "Upload file"
+                    }
+                  }
+                },
+                {
+                  "id": "rxgbB",
+                  "type": "ref",
+                  "ref": "sv0006",
+                  "name": "Choose another file",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0007": {
+                      "content": "Choose another file"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "r21vS",
+          "x": 860,
+          "y": 0,
+          "name": "Upload progress",
+          "theme": {
+            "Appearance": "Light"
+          },
+          "width": 390,
+          "height": 530,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "gap": 20,
+          "padding": [
+            32,
+            20
+          ],
+          "children": [
+            {
+              "type": "text",
+              "id": "KcULz",
+              "name": "Screen title",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Verification document",
+              "lineHeight": 1.35,
+              "fontFamily": "Roboto",
+              "fontSize": 26,
+              "fontWeight": "700"
+            },
+            {
+              "type": "frame",
+              "id": "rxGe5",
+              "name": "Media control",
+              "width": "fill_container",
+              "fill": "$surface",
+              "cornerRadius": 20,
+              "stroke": "$border",
+              "strokeWidth": 1,
+              "layout": "vertical",
+              "gap": 14,
+              "padding": 20,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "nXs3p",
+                  "name": "Selected file",
+                  "width": "fill_container",
+                  "fill": "$primarySoft",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "gap": 4,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "sOvTy",
+                      "name": "File name",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "company-registration.pdf",
+                      "lineHeight": 1.35,
+                      "fontFamily": "Roboto",
+                      "fontSize": 16,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "uFg1G",
+                      "name": "File detail",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "PDF · 2.1 MB",
+                      "lineHeight": 1.35,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "hS8v7",
+                  "name": "Upload status",
+                  "width": "fill_container",
+                  "fill": "$primarySoft",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "gap": 6,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "QrGoo",
+                      "name": "Status",
+                      "fill": "$primary",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Uploading",
+                      "lineHeight": 1.35,
+                      "fontFamily": "Roboto",
+                      "fontSize": 16,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "x1yPry",
+                      "name": "Status detail",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "45% uploaded",
+                      "lineHeight": 1.35,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14
+                    },
+                    {
+                      "type": "frame",
+                      "id": "mbxdJ",
+                      "name": "Progress track",
+                      "width": "fill_container",
+                      "height": 6,
+                      "fill": "$surface",
+                      "cornerRadius": 3,
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "cornerRadius": 3,
+                          "id": "x29Qw",
+                          "name": "Uploaded fraction",
+                          "fill": "$primary",
+                          "width": 132,
+                          "height": 6
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "epEOd",
+                  "type": "ref",
+                  "ref": "sv0006",
+                  "name": "Cancel upload",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0007": {
+                      "content": "Cancel upload"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "ipLBv",
+          "x": 1290,
+          "y": 0,
+          "name": "Cancelled upload",
+          "theme": {
+            "Appearance": "Light"
+          },
+          "width": 390,
+          "height": 530,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "gap": 20,
+          "padding": [
+            32,
+            20
+          ],
+          "children": [
+            {
+              "type": "text",
+              "id": "ibeCO",
+              "name": "Screen title",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Verification document",
+              "lineHeight": 1.35,
+              "fontFamily": "Roboto",
+              "fontSize": 26,
+              "fontWeight": "700"
+            },
+            {
+              "type": "frame",
+              "id": "fxsW0",
+              "name": "Media control",
+              "width": "fill_container",
+              "fill": "$surface",
+              "cornerRadius": 20,
+              "stroke": "$border",
+              "strokeWidth": 1,
+              "layout": "vertical",
+              "gap": 14,
+              "padding": 20,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "DzoEF",
+                  "name": "Selected file",
+                  "width": "fill_container",
+                  "fill": "$primarySoft",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "gap": 4,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "YWxLl",
+                      "name": "File name",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "company-registration.pdf",
+                      "lineHeight": 1.35,
+                      "fontFamily": "Roboto",
+                      "fontSize": 16,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "c5CTgs",
+                      "name": "File detail",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "PDF · 2.1 MB",
+                      "lineHeight": 1.35,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "N2JIE",
+                  "name": "Upload status",
+                  "width": "fill_container",
+                  "fill": "$warningSoft",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "gap": 6,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "SyIem",
+                      "name": "Status",
+                      "fill": "$warningInk",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Upload cancelled",
+                      "lineHeight": 1.35,
+                      "fontFamily": "Roboto",
+                      "fontSize": 16,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "PaTjz",
+                      "name": "Status detail",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "You can retry with the same file.",
+                      "lineHeight": 1.35,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14
+                    }
+                  ]
+                },
+                {
+                  "id": "bNnef",
+                  "type": "ref",
+                  "ref": "sv0004",
+                  "name": "Retry upload",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0005": {
+                      "content": "Retry upload"
+                    }
+                  }
+                },
+                {
+                  "id": "ORyOC",
+                  "type": "ref",
+                  "ref": "sv0006",
+                  "name": "Choose another file",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0007": {
+                      "content": "Choose another file"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "H8kHJ",
+          "x": 0,
+          "y": 580,
+          "name": "Upload failed",
+          "theme": {
+            "Appearance": "Light"
+          },
+          "width": 390,
+          "height": 530,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "gap": 20,
+          "padding": [
+            32,
+            20
+          ],
+          "children": [
+            {
+              "type": "text",
+              "id": "e59uwU",
+              "name": "Screen title",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Verification document",
+              "lineHeight": 1.35,
+              "fontFamily": "Roboto",
+              "fontSize": 26,
+              "fontWeight": "700"
+            },
+            {
+              "type": "frame",
+              "id": "t79QQG",
+              "name": "Media control",
+              "width": "fill_container",
+              "fill": "$surface",
+              "cornerRadius": 20,
+              "stroke": "$border",
+              "strokeWidth": 1,
+              "layout": "vertical",
+              "gap": 14,
+              "padding": 20,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "yQw90",
+                  "name": "Selected file",
+                  "width": "fill_container",
+                  "fill": "$primarySoft",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "gap": 4,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "h3nDU8",
+                      "name": "File name",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "company-registration.pdf",
+                      "lineHeight": 1.35,
+                      "fontFamily": "Roboto",
+                      "fontSize": 16,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "UF0oU",
+                      "name": "File detail",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "PDF · 2.1 MB",
+                      "lineHeight": 1.35,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "aGBli",
+                  "name": "Upload status",
+                  "width": "fill_container",
+                  "fill": "$dangerSoft",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "gap": 6,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "sVeXg",
+                      "name": "Status",
+                      "fill": "$danger",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Upload failed",
+                      "lineHeight": 1.35,
+                      "fontFamily": "Roboto",
+                      "fontSize": 16,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "JcnYJ",
+                      "name": "Status detail",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Check your connection and retry.",
+                      "lineHeight": 1.35,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14
+                    }
+                  ]
+                },
+                {
+                  "id": "CIcs4",
+                  "type": "ref",
+                  "ref": "sv0004",
+                  "name": "Retry upload",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0005": {
+                      "content": "Retry upload"
+                    }
+                  }
+                },
+                {
+                  "id": "w0wGh",
+                  "type": "ref",
+                  "ref": "sv0006",
+                  "name": "Choose another file",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0007": {
+                      "content": "Choose another file"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "xFd70",
+          "x": 430,
+          "y": 580,
+          "name": "Private preview ready",
+          "theme": {
+            "Appearance": "Light"
+          },
+          "width": 390,
+          "height": 530,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "gap": 20,
+          "padding": [
+            32,
+            20
+          ],
+          "children": [
+            {
+              "type": "text",
+              "id": "kBQfp",
+              "name": "Screen title",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Verification document",
+              "lineHeight": 1.35,
+              "fontFamily": "Roboto",
+              "fontSize": 26,
+              "fontWeight": "700"
+            },
+            {
+              "type": "frame",
+              "id": "vMfKL",
+              "name": "Media control",
+              "width": "fill_container",
+              "fill": "$surface",
+              "cornerRadius": 20,
+              "stroke": "$border",
+              "strokeWidth": 1,
+              "layout": "vertical",
+              "gap": 14,
+              "padding": 20,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "v5uKhJ",
+                  "name": "Selected file",
+                  "width": "fill_container",
+                  "fill": "$primarySoft",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "gap": 4,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "aVOw4",
+                      "name": "File name",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "company-registration.pdf",
+                      "lineHeight": 1.35,
+                      "fontFamily": "Roboto",
+                      "fontSize": 16,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "RLWtm",
+                      "name": "File detail",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "PDF · 2.1 MB",
+                      "lineHeight": 1.35,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "qlmNq",
+                  "name": "Upload status",
+                  "width": "fill_container",
+                  "fill": "$successSoft",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "gap": 6,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "i9lCnq",
+                      "name": "Status",
+                      "fill": "$success",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Uploaded",
+                      "lineHeight": 1.35,
+                      "fontFamily": "Roboto",
+                      "fontSize": 16,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "oEa2l",
+                      "name": "Status detail",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "This document requires authorized access.",
+                      "lineHeight": 1.35,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14
+                    }
+                  ]
+                },
+                {
+                  "id": "OiXJG",
+                  "type": "ref",
+                  "ref": "sv0004",
+                  "name": "Open PDF",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0005": {
+                      "content": "Open PDF"
+                    }
+                  }
+                },
+                {
+                  "id": "V0Hr4",
+                  "type": "ref",
+                  "ref": "sv0006",
+                  "name": "Remove upload",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0007": {
+                      "content": "Remove upload"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "hnO5K",
+          "x": 860,
+          "y": 580,
+          "name": "Image upload example",
+          "theme": {
+            "Appearance": "Dark"
+          },
+          "width": 390,
+          "height": 530,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "gap": 20,
+          "padding": [
+            32,
+            20
+          ],
+          "children": [
+            {
+              "type": "text",
+              "id": "UZ28o",
+              "name": "Screen title",
+              "fill": "$ink",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Catalogue image",
+              "lineHeight": 1.35,
+              "fontFamily": "Roboto",
+              "fontSize": 26,
+              "fontWeight": "700"
+            },
+            {
+              "type": "frame",
+              "id": "Y3NpQ",
+              "name": "Media control",
+              "width": "fill_container",
+              "fill": "$surface",
+              "cornerRadius": 20,
+              "stroke": "$border",
+              "strokeWidth": 1,
+              "layout": "vertical",
+              "gap": 14,
+              "padding": 20,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "jfjPZ",
+                  "name": "Selection guidance",
+                  "fill": "$muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Choose a photo that clearly shows the service.",
+                  "lineHeight": 1.35,
+                  "fontFamily": "Roboto",
+                  "fontSize": 15
+                },
+                {
+                  "type": "frame",
+                  "id": "oCzw5",
+                  "name": "Selected file",
+                  "width": "fill_container",
+                  "fill": "$primarySoft",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "gap": 4,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "WP2lM",
+                      "name": "File name",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "service-photo.jpg",
+                      "lineHeight": 1.35,
+                      "fontFamily": "Roboto",
+                      "fontSize": 16,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "ts8ZV",
+                      "name": "File detail",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "JPEG · 780 KB",
+                      "lineHeight": 1.35,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14
+                    }
+                  ]
+                },
+                {
+                  "id": "DDXZc",
+                  "type": "ref",
+                  "ref": "sv0004",
+                  "name": "Upload image",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0005": {
+                      "content": "Upload image"
+                    }
+                  }
+                },
+                {
+                  "id": "ZKH0F",
+                  "type": "ref",
+                  "ref": "sv0006",
+                  "name": "Choose another image",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0007": {
+                      "content": "Choose another image"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "themes": {

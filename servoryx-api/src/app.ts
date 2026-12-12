@@ -131,7 +131,15 @@ export function createApp(
     const hasBody =
       request.headers['transfer-encoding'] !== undefined ||
       Number(request.headers['content-length'] ?? 0) > 0;
-    if (hasBody && !request.is(['application/json', 'application/*+json']))
+    const isMediaUpload =
+      request.method === 'POST' &&
+      request.path.toLowerCase().replace(/\/$/, '') === '/api/v1/media' &&
+      request.is('multipart/form-data');
+    if (
+      hasBody &&
+      !isMediaUpload &&
+      !request.is(['application/json', 'application/*+json'])
+    )
       return next(
         new AppError(
           415,

@@ -223,8 +223,10 @@ export const mediaFields = {
   resourceType: enumField(['image', 'raw']),
   visibility: enumField(['PUBLIC', 'RESTRICTED']),
 };
+// Embedded values use the parent record's optimistic version.
 export const mediaSchema = new Schema(mediaFields, {
   _id: false,
+  versionKey: false,
   strict: 'throw',
 });
 export const moneyMongoSchema: Schema<Money> = new Schema<Money>(
@@ -240,7 +242,7 @@ export const moneyMongoSchema: Schema<Money> = new Schema<Money>(
     },
     currencyCode: { type: String, enum: [...currencies], required: true },
   },
-  { _id: false, strict: 'throw' },
+  { _id: false, versionKey: false, strict: 'throw' },
 );
 export const grantMongoSchema = new Schema(
   {

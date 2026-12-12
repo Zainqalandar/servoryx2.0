@@ -139,7 +139,7 @@ java -version
 javac -version
 sdkmanager --version
 android --no-metrics --sdk="$ANDROID_HOME" sdk install --no-downgrade \
-  'platform-tools' 'platforms/android-37.0' 'build-tools/37.0.0' \
+  'platform-tools' 'platforms/android-37.0' 'platforms/android-35' 'build-tools/37.0.0' \
   'ndk/28.2.13676358' 'cmake/3.22.1' 'cmake/3.30.5'
 android --no-metrics --sdk="$ANDROID_HOME" sdk list
 cd servoryx-mobile/android
@@ -279,3 +279,7 @@ directory. The existing standalone/3 items on 27017 and the original volume rema
 untouched; existing ignored `.env` is preserved. Local OpenSSL 3 compatibility
 libraries were extracted only for MongoDB children. Native/device observations
 above remain their original evidence and are not changed by this API phase.
+
+## P06 media
+
+See the [media setup and access guide](11-media.md) for provider configuration, native picker setup and live verification. SDK Platform 35 is required by the image picker alongside the existing SDK 37 platform.

@@ -117,12 +117,28 @@ export const mediaAsset = defineRecord(
         'application/pdf',
       ]),
       bytes: integer(1, 20971520),
+      providerPublicId: z
+        .string()
+        .regex(/^servoryx_[a-f0-9]{32}(?:\.pdf)?$/)
+        .optional(),
+      uploadKey: z.uuid().optional(),
+      fingerprint: hash.optional(),
+      businessId: objectId.optional(),
+      inquiryId: objectId.optional(),
+      branchServiceId: objectId.optional(),
+      providerDeletedAt: date.optional(),
+
       status: z.enum(['UPLOADED', 'ATTACHED', 'REVOKED']),
       targetType: z.enum(targetTypes).optional(),
       targetId: objectId.optional(),
     })
     .refine(
       value =>
+        ((!value.providerPublicId && !value.uploadKey && !value.fingerprint) ||
+          (!!value.providerPublicId &&
+            !!value.uploadKey &&
+            !!value.fingerprint)) &&
+        (!value.providerDeletedAt || value.status === 'REVOKED') &&
         (['VERIFICATION_DOCUMENT', 'CHAT_IMAGE'].includes(value.purpose)
           ? value.visibility === 'RESTRICTED'
           : value.visibility === 'PUBLIC') &&
@@ -135,7 +151,29 @@ export const mediaAsset = defineRecord(
           : value.status === 'REVOKED'
           ? !!value.targetType === !!value.targetId
           : !value.targetType && !value.targetId),
-    ),
+    )
+    .refine(value => {
+      if (!value.providerPublicId) return true;
+      const catalogue = [
+        'SERVICE_IMAGE',
+        'PRODUCT_IMAGE',
+        'PORTFOLIO_MEDIA',
+      ].includes(value.purpose);
+      const chat = value.purpose === 'CHAT_IMAGE';
+      return (
+        !!value.businessId === catalogue &&
+        ((!catalogue && !chat) || !!value.companyId) &&
+        (chat
+          ? !!value.inquiryId !== !!value.branchServiceId
+          : !value.inquiryId && !value.branchServiceId) &&
+        (value.resourceType === 'raw'
+          ? value.providerPublicId.endsWith('.pdf') &&
+            value.bytes <= 10 * 1024 * 1024
+          : !value.providerPublicId.endsWith('.pdf') &&
+            value.mimeType === 'image/webp' &&
+            value.bytes <= 5 * 1024 * 1024)
+      );
+    }),
   {
     provider: enumField(['CLOUDINARY'], 'CLOUDINARY'),
     assetId: stringField(200),
@@ -143,6 +181,13 @@ export const mediaAsset = defineRecord(
     visibility: enumField(['PUBLIC', 'RESTRICTED']),
     uploaderId: idField('accounts'),
     companyId: optionalId('companies'),
+    providerPublicId: String,
+    uploadKey: String,
+    fingerprint: String,
+    businessId: optionalId('businesses'),
+    inquiryId: optionalId('inquiries'),
+    branchServiceId: optionalId('branchServices'),
+    providerDeletedAt: Date,
     purpose: enumField(mediaPurposes),
     mimeType: stringField(80),
     bytes: {
@@ -161,7 +206,23 @@ export const mediaAsset = defineRecord(
       { provider: 1, assetId: 1 },
       { unique: true, name: 'media_provider_unique' },
     ],
-    [{ uploaderId: 1, status: 1 }],
+    [
+      { providerPublicId: 1 },
+      {
+        unique: true,
+        name: 'media_provider_object',
+        partialFilterExpression: { providerPublicId: { $type: 'string' } },
+      },
+    ],
+    [
+      { uploaderId: 1, uploadKey: 1 },
+      {
+        unique: true,
+        name: 'media_upload_request',
+        partialFilterExpression: { uploadKey: { $type: 'string' } },
+      },
+    ],
+    [{ uploaderId: 1, status: 1, purpose: 1, createdAt: -1, _id: -1 }],
     [{ companyId: 1, status: 1 }],
   ],
 );

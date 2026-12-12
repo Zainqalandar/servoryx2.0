@@ -27,3 +27,12 @@ jest.mock('react-native-keychain', () => ({
   setGenericPassword: jest.fn().mockResolvedValue({}),
   resetGenericPassword: jest.fn().mockResolvedValue(true),
 }));
+jest.mock('react-native-image-picker', () => ({
+  launchImageLibrary: jest.fn().mockResolvedValue({ didCancel: true }),
+}));
+jest.mock('@react-native-documents/picker', () => ({
+  pick: jest.fn(),
+  types: { pdf: 'application/pdf' },
+  errorCodes: { OPERATION_CANCELED: 'OPERATION_CANCELED' },
+  isErrorWithCode: error => typeof error?.code === 'string',
+}));

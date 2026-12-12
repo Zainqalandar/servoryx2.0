@@ -81,7 +81,7 @@ choices, with compatibility rechecked in their selected phases.
 | `@react-native-async-storage/async-storage`                                                                           | Non-sensitive location/theme preferences                    | P05; never store auth tokens or private history here                                  |
 | `react-native-config`                                                                                                 | Public API origin and audience/build configuration          | P05, expanded P23; native config and sample file, no embedded secrets                 |
 | `@react-native-community/netinfo`                                                                                     | Connectivity feedback and reconnect-triggered query sync    | P05; does not itself prove backend availability                                       |
-| `react-native-image-picker`, `@react-native-documents/picker`                                                         | Chat/listing images and verification document selection     | P06; MIME limits, iOS purpose strings and platform permissions as needed              |
+| `react-native-image-picker@8.3.0`, `@react-native-documents/picker@12.1.0`                                                         | Chat/listing images and verification document selection     | P06; MIME limits, iOS purpose strings and platform permissions as needed              |
 | `react-native-maps`                                                                                                   | Branch map markers and selected branch card                 | P11; proposed Google Android/Apple iOS adapters, native key restrictions              |
 | `@react-native-community/geolocation`                                                                                 | Optional current-location assist                            | P11; action-triggered permission; manual country/city/area remains usable             |
 | `socket.io-client`                                                                                                    | Live committed-message updates                              | P16; align protocol/version with backend Socket.IO                                    |
@@ -104,7 +104,8 @@ Existing Zod, Helmet, CORS, rate-limit, Node/Supertest and Swagger Parser were r
 
 | Package / tool                             | Purpose                                                   | Phase                                               |
 | ------------------------------------------ | --------------------------------------------------------- | --------------------------------------------------- |
-| `cloudinary`                               | Public/restricted media provider SDK                      | P06                                                 |
+| `cloudinary@2.11.0`                        | Authenticated storage and short-lived signed downloads    | P06 installed                                       |
+| `sharp@0.35.6`, `pdf-lib@1.17.1`          | Bounded image decoding, WebP normalization and PDF parsing | P06 installed                                     |
 | `socket.io`                                | Authorized live update gateway                            | P16                                                 |
 | `firebase-admin`                           | Server push integration                                   | P17                                                 |
 | `k6` CLI or equivalent focused HTTP runner | Repeatable Chapter 2 concurrency/performance measurements | P22; external tool, not backend runtime dependency  |

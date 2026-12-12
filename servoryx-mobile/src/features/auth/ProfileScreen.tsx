@@ -27,6 +27,7 @@ import {
 import type { Account } from '../../services/authContracts';
 import { authMessage } from './messages';
 import { ApiError } from '../../services/http';
+import { VerificationUploads } from '../media/VerificationUploads';
 
 const profile = z.object({
   name: z.string().trim().min(2, 'Enter at least two characters.').max(120),
@@ -185,6 +186,13 @@ export function ProfileScreen() {
             account={query.data}
             online={online}
           />
+          {query.data.role === 'OWNER' ? (
+            <VerificationUploads
+              key={'verification-' + query.data.id}
+              accountId={query.data.id}
+              online={online}
+            />
+          ) : null}
         </>
       ) : null}
       <Card>
