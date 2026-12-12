@@ -1,6 +1,6 @@
 # Servoryx — implementation progress
 
-Last updated **12 December 2026**. P11 Customer discovery and profiles are implemented. Platform checks are recorded below. The next prompt is **P12** in the [phase prompts](05-step-by-step-prompts.md).
+Last updated **12 December 2026**. P12 Owner operations are implemented. Platform checks are recorded below. The next prompt is **P13** in the [phase prompts](05-step-by-step-prompts.md).
 
 ## Planning completed
 
@@ -29,7 +29,7 @@ Statuses: `PENDING`, `IN_PROGRESS`, `IMPLEMENTED_AWAITING_VERIFICATION`, `COMPLE
 | P09      | Manager invitation/access APIs                  | COMPLETE | Single-use invitations, atomic enrollment, tenant grants, scoped catalogue/media; 8 P09 cases and 78 passing API tests. |
 | P10      | Discovery/profile APIs                          | COMPLETE | Anonymous public DTOs, indexed saved-location search, scoped cursors, visibility and effective pricing. 7 P10 cases and 85 passing API tests. |
 | P11      | Customer exploration mobile                     | IMPLEMENTED_AWAITING_VERIFICATION | Pen.dev flow, Android ARM64 build and USB discovery/profile checks pass. Live Google tiles, native location prompting and iOS runtime remain open. |
-| P12      | Owner operations mobile                         | PENDING  |                                            |
+| P12      | Owner operations mobile                         | IMPLEMENTED_AWAITING_VERIFICATION | P07/P08 integration, Android build and USB workflow pass. Live Cloudinary, configured map pin and iOS runtime checks remain open. |
 | P13      | Manager access/workspace mobile                 | PENDING  |                                            |
 | P14      | Atomic inquiries/messages REST                  | PENDING  |                                            |
 | P15      | Inquiry/chat mobile                             | PENDING  |                                            |
@@ -744,3 +744,45 @@ an Android Maps SDK key restricted to the installed app. Apple Maps and iOS
 runtime permission checks require macOS/Xcode and a simulator or device.
 
 **Next prompt: P12 — Owner company and operations mobile screens.**
+
+## 12 December 2026 — P12 Owner company and operations on mobile
+
+- Designed, reviewed and saved 17 editable frames on the **Owner operations
+  and verification** Pen.dev page before React Native implementation.
+- The COMPANY Owner enters Overview with a checklist based on the saved
+  company and verification state. Workspace uses a typed stack with scoped
+  business, branch and service labels. Server authorization and the current
+  company status govern access.
+- Added company draft/edit with employee count and stage-and-attach logo/cover
+  uploads, private evidence selection, revision detail and correction retry.
+  The mobile app reuses P07 submission idempotency and shows the recorded
+  Admin decision.
+- Added business profiles, branch lists and forms for address, coverage,
+  coordinates, local hours, timezone and currency. The optional pin editor
+  reuses the P11 map dependency. Included catalogue images and optional scoped
+  categories, branch availability, decimal-string overrides, reset feedback
+  and explicit deactivation confirmation. On failed saves the editor retains
+  its values and maps validation details to matching inputs when supplied.
+- Existing P07/P08 OpenAPI and Postman routes are consumed without changes to
+  their HTTP contracts. See [Owner workspace setup](17-owner-workspace-mobile.md).
+
+### Verification
+
+| Command or check | Result |
+| --- | --- |
+| API `tsx --test tests/owner-workspace.test.ts` | Pass. Real HTTP draft, multipart evidence, correction, approval, business, branch, catalogue image and enabled service. Verified decimal zero, reset and the public effective price. The database was isolated and the external storage provider was mocked. |
+| API `npm run build`, `npm run test:types` and `npm run openapi:validate` | Pass. OpenAPI 3.0.3 has 52 paths. |
+| API `tsx --test --test-concurrency=2 tests/*.test.ts` | Pass. 86 tests across 7 suites. The default-concurrency run hit the existing runtime test's 10-second subprocess timeout while native and mobile checks ran. The bounded-concurrency rerun passed that test and the full suite. |
+| Mobile `npm run lint`, `npm run typecheck`, and `npm test -- --runInBand --silent --testTimeout=30000` | Pass. 40 tests across 9 suites, including 7 Owner cases covering duplicate save attempts, field errors, pending gates, correction replay, hours, currency, override and reset. |
+| Android `./gradlew --offline :app:assembleDebug -PreactNativeArchitectures=arm64-v8a --max-workers=2` | Pass. Both the regular debug build and the separately named COMPANY smoke build compiled. |
+| Android 14 USB device with an isolated HTTP API | Pass. Owner sign-in and pending state, private evidence entry, refreshed Admin approval, company, business and branch navigation, service enablement at PKR 45.00, a PKR 0.00 override and reset to PKR 45.00. |
+| Android 14 branch form and confirmation | Pass. Opened saved branch fields, displayed the keyless map fallback, checked timezone and currency, and cancelled deactivation with the branch still active. Android testing led to inline choices and confirmation in the Owner forms. |
+| `git diff --check`, documentation links and staged index | Pass. Original index preserved. |
+
+Cloudinary live delivery and native map pin placement remain unverified. The
+physical Android test used a keyless build and an isolated storage adapter.
+Android screen capture returned an empty file, so native evidence came from
+UI interactions and the accessibility hierarchy. iOS native builds and
+runtime verification require macOS and Xcode.
+
+**Next prompt: P13 — Manager access editor and Manager mobile workspace.**

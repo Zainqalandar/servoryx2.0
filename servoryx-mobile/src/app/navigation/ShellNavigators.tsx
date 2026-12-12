@@ -21,6 +21,8 @@ import { AppText } from '../../components/AppText';
 import { AppHeader } from '../../components/Surfaces';
 import { Screen } from '../../components/Screen';
 import { UnavailableState } from '../../components/States';
+import { OwnerNavigator } from '../../features/owner/OwnerNavigator';
+import { OwnerOverview } from '../../features/owner/CompanyScreens';
 import { ExploreNavigator } from '../../features/discovery/ExploreNavigator';
 import { useAppTheme } from '../../theme/ThemeProvider';
 import type { CompanyRole, CompanyTabs, CustomerTabs } from './types';
@@ -221,20 +223,30 @@ export function CompanyNavigator({
     <Company.Navigator
       key={role}
       initialRouteName={
-        Profile ? (role === 'ADMIN' ? 'More' : 'Account') : undefined
+        Profile
+          ? role === 'ADMIN'
+            ? 'More'
+            : role === 'OWNER'
+            ? 'Overview'
+            : 'Account'
+          : undefined
       }
       tabBar={renderTabBar}
       screenOptions={{ headerShown: false }}
     >
-      <Company.Screen name="Overview">
-        {props => (
-          <ShellScreen {...props} role={role} authenticated={!!Profile} />
-        )}
-      </Company.Screen>
+      {role === 'OWNER' && Profile ? (
+        <Company.Screen name="Overview" component={OwnerOverview} />
+      ) : (
+        <Company.Screen name="Overview">
+          {props => (
+            <ShellScreen {...props} role={role} authenticated={!!Profile} />
+          )}
+        </Company.Screen>
+      )}
       {role === 'OWNER' ? (
         <Company.Screen
           name="Workspace"
-          component={Profile ? SignedInShell : ShellScreen}
+          component={Profile ? OwnerNavigator : ShellScreen}
         />
       ) : role === 'MANAGER' ? (
         <Company.Screen

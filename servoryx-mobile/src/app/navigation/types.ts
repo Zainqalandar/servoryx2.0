@@ -1,3 +1,6 @@
+import type { NavigatorScreenParams } from '@react-navigation/native';
+import type { OwnerStack } from '../../features/owner/navigation';
+
 export type CustomerTabs = {
   Explore: undefined;
   Inquiries: undefined;
@@ -5,7 +8,7 @@ export type CustomerTabs = {
 };
 export type CompanyTabs = {
   Overview: undefined;
-  Workspace: undefined;
+  Workspace: NavigatorScreenParams<OwnerStack> | undefined;
   Assigned: undefined;
   Inquiries: undefined;
   Account: undefined;

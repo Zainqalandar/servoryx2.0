@@ -3,7 +3,11 @@ import { z } from 'zod';
 import { publicConfig } from '../config/publicConfig';
 
 export class ApiError extends Error {
-  constructor(readonly code: string, readonly status?: number) {
+  constructor(
+    readonly code: string,
+    readonly status?: number,
+    readonly details: ReadonlyArray<{ path: string; code: string }> = [],
+  ) {
     super(code);
     this.name = 'ApiError';
   }
@@ -18,7 +22,21 @@ const meta = z.object({
   requestId: z.uuid(),
   timestamp: z.iso.datetime({ precision: 3 }),
 });
-const errorEnvelope = z.object({ error: z.object({ code: z.string() }) });
+const errorEnvelope = z.object({
+  error: z.object({
+    code: z.string(),
+    details: z
+      .array(
+        z.object({
+          path: z.string().max(256),
+          code: z.string().max(80),
+        }),
+      )
+      .max(20)
+      .optional()
+      .catch(undefined),
+  }),
+});
 export async function send<T>(
   schema: z.ZodType<T>,
   config: AxiosRequestConfig,
@@ -42,6 +60,7 @@ export async function send<T>(
       throw new ApiError(
         result.success ? result.data.error.code : 'UNAVAILABLE',
         error.response.status,
+        result.success ? result.data.error.details : undefined,
       );
     }
     throw new ApiError('INVALID_RESPONSE');

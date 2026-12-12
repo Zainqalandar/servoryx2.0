@@ -21,13 +21,13 @@ export type SelectedFile = {
 };
 
 const mime = z.enum(['image/webp', 'application/pdf']);
-const reference = z.object({
+export const mediaReferenceSchema = z.object({
   assetId: z.string().regex(/^[A-Za-z0-9_-]{1,200}$/),
   resourceType: z.enum(['image', 'raw']),
   visibility: z.enum(['PUBLIC', 'RESTRICTED']),
 });
 const uploaded = z.object({
-  ref: reference,
+  ref: mediaReferenceSchema,
   purpose: z.enum([
     'COMPANY_LOGO',
     'COMPANY_COVER',
@@ -56,7 +56,7 @@ const ticket = z.object({
 });
 
 export type UploadedMedia = z.infer<typeof uploaded>;
-export type MediaRef = z.infer<typeof reference>;
+export type MediaRef = z.infer<typeof mediaReferenceSchema>;
 export type MediaTicket = z.infer<typeof ticket>;
 
 export function uploadMedia(

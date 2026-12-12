@@ -110,18 +110,21 @@ export function FilterChip({
   selected,
   onPress,
   selection = 'checkbox',
+  disabled = false,
 }: {
   label: string;
   selected: boolean;
   onPress: () => void;
   selection?: 'checkbox' | 'radio';
+  disabled?: boolean;
 }) {
   const { colors, sizes, space, radius, motion } = useAppTheme();
   return (
     <Pressable
       accessibilityRole={selection}
       accessibilityLabel={label}
-      accessibilityState={{ checked: selected }}
+      accessibilityState={{ checked: selected, disabled }}
+      disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [
         styles.chip,

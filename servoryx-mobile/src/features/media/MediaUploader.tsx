@@ -3,6 +3,7 @@ import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
 import { ApiError } from '../../services/http';
 import { onSessionEnd } from '../../services/queryClient';
+import { requestKey } from '../../services/requestKey';
 import {
   discardMedia,
   uploadMedia,
@@ -15,14 +16,6 @@ import { selectPdf, selectPhoto } from './pickers';
 import { UploadCard, type TransferState } from './UploadCard';
 
 type InputState = { file: SelectedFile; key: string };
-
-function replayKey() {
-  // This key deduplicates transfers. Server authorization never depends on its secrecy.
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, position => {
-    const byte = Math.floor(Math.random() * 16);
-    return (position === 'x' ? byte : (byte % 4) + 8).toString(16);
-  });
-}
 
 function uploadMessage(error: unknown) {
   switch (error instanceof ApiError ? error.code : '') {
@@ -65,12 +58,14 @@ export function MediaUploader({
   online,
   allowAnother = false,
   onChange,
+  onBusyChange,
 }: {
   title: string;
   scope: MediaScope;
   online: boolean;
   allowAnother?: boolean;
   onChange?: (media: UploadedMedia | undefined) => void;
+  onBusyChange?: (busy: boolean) => void;
 }) {
   const [state, setState] = useState<TransferState>({ kind: 'choose' });
   const [ready, setReady] = useState<UploadedMedia>();
@@ -82,6 +77,11 @@ export function MediaUploader({
   const acceptsPdf = scope.purpose === 'VERIFICATION_DOCUMENT';
   const isPrivate = acceptsPdf || scope.purpose === 'CHAT_IMAGE';
   const scopeKey = JSON.stringify(scope);
+  const busy = picking || removing || state.kind === 'sending';
+
+  useEffect(() => {
+    onBusyChange?.(busy);
+  }, [onBusyChange, busy]);
 
   useEffect(() => {
     const reset = () => {
@@ -130,7 +130,7 @@ export function MediaUploader({
         });
         return;
       }
-      selected.current = { file, key: replayKey() };
+      selected.current = { file, key: requestKey() };
       setState({ kind: 'review', file });
     } catch {
       if (operation.signal.aborted) return;

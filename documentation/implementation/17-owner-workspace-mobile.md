@@ -1,0 +1,63 @@
+# Owner workspace on mobile
+
+Open the COMPANY audience and sign in as an Owner. Overview reads the company
+status and setup checklist from the P07 and P08 APIs. The **Owner operations and
+verification** page in [Pen.dev](../design/servoryx-mobile-ui.pen) shows the form,
+verification, scope and save states.
+
+## Company and verification
+
+- Create the company draft or edit its name, description, contact details,
+  address and employee count. Use **Logo and cover** to stage replacements or
+  remove saved images. Staged images attach when the profile save succeeds.
+- Open **Verification and history**. Upload JPG, PNG, WebP or PDF evidence
+  using the P06 picker, select 1–10 documents and submit. Earlier staged
+  documents remain selectable on subsequent visits. Open a revision to read
+  its submitted profile, evidence, status and reviewer note.
+- A pending review locks edits and new submissions. For a correction, read the
+  latest reviewer note, edit the company profile if required, and select new
+  evidence or evidence attached to that correction revision. Repeating the
+  same submission in the current form uses its original request UUID.
+- Admin decisions for this phase use the [P07 Admin API](12-company-verification.md).
+  Refresh verification status afterwards. An active and verified company
+  unlocks the workspace. The API checks role, company and target on each call.
+
+## Branches and catalogue
+
+- Create one Plumbing and one Electrical business per company. Open a business
+  to manage branches and the shared service catalogue. Scope labels show the
+  current company, business and branch.
+- Enter each branch's address, contact, country, city, coverage, map
+  coordinates, timezone, hours and currency. New forms start with PK,
+  Asia/Karachi and PKR. All weekdays start closed. Enter coordinates manually
+  or set the pin on a configured map. This picker does not request the
+  device's location.
+- Add a catalogue service with a P06 business-scoped image and a base price.
+  Category is optional. The editor lists active categories for that business
+  type and preserves an existing selection until changed.
+- Open **Manage branch availability** and choose a catalogue service. The
+  editor shows the catalogue base, saved override and effective branch price
+  with currency codes. **Reset to base price** stages an override removal.
+  **Save availability** applies it. An enabled service needs a compatible
+  price in that branch's currency. A zero price is valid.
+- Deactivation requires confirmation and keeps existing records. Failed saves
+  retain the current form and surface available validation details.
+
+The API paths and Postman examples are in the
+[company verification](12-company-verification.md) and
+[catalogue](13-owner-catalogue.md) runbooks. Upload provider setup and optional
+map configuration are covered in [P06 media](11-media.md) and
+[P11 maps](16-customer-discovery-mobile.md).
+
+Run the cross-module integration against a disposable replica set from
+`servoryx-api`.
+
+```bash
+./node_modules/.bin/tsx --test tests/owner-workspace.test.ts
+```
+
+It sends real HTTP requests with separate Owner and Admin sessions.
+Image and PDF uploads use the real multipart and content validators with a
+fixture storage adapter. The journey finishes by reading the enabled service
+from the public discovery API. See [progress](PROGRESS.md) for device and
+platform results.

@@ -1,0 +1,484 @@
+import React, { useState } from 'react';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useQueryClient } from '@tanstack/react-query';
+import { Controller, useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import type { z } from 'zod';
+import { AppText } from '../../components/AppText';
+import { Button } from '../../components/Button';
+import { KeyboardForm, Screen } from '../../components/Screen';
+import {
+  EmptyState,
+  OfflineBanner,
+  UnavailableState,
+} from '../../components/States';
+import { Card, SectionHeader, StatusBadge } from '../../components/Surfaces';
+import { PublicList } from '../discovery/parts';
+import { MediaPreview } from '../media/MediaPreview';
+import { MediaUploader } from '../media/MediaUploader';
+import type { MediaRef } from '../media/mediaApi';
+import { currency, type Business, type Service } from './contracts';
+import { decimalAmount, serviceForm } from './forms';
+import type { OwnerStack } from './navigation';
+import { ownerApi } from './ownerApi';
+import {
+  ownerKey,
+  useBusiness,
+  useOwnerPage,
+  useOwnerScope,
+  useService,
+} from './queries';
+import {
+  applyFieldErrors,
+  ConfirmDeactivate,
+  FetchState,
+  OwnerField,
+  OwnerHeader,
+  OwnerChoice,
+  PageControls,
+  priceLabel,
+  SaveFeedback,
+  Stack,
+  useOwnerWrite,
+  VerifiedOperation,
+} from './shared';
+
+const currencies = currency.options.map(value => ({ value, label: value }));
+type CatalogueNavigation = NativeStackScreenProps<
+  OwnerStack,
+  'Catalogue'
+>['navigation'];
+
+export function CatalogueScreen({
+  navigation,
+  route,
+}: NativeStackScreenProps<OwnerStack, 'Catalogue'>) {
+  return (
+    <VerifiedOperation title="Service catalogue" back={navigation.goBack}>
+      {company => (
+        <Catalogue
+          businessId={route.params.businessId}
+          companyName={company.name}
+          navigation={navigation}
+        />
+      )}
+    </VerifiedOperation>
+  );
+}
+
+function Catalogue({
+  businessId,
+  companyName,
+  navigation,
+}: {
+  businessId: string;
+  companyName: string;
+  navigation: CatalogueNavigation;
+}) {
+  const business = useBusiness(businessId);
+  const data = !business.error ? business.data : undefined;
+  const services = useOwnerPage(
+    ['business', businessId, 'services'],
+    (cursor, signal) => ownerApi.services(businessId, cursor, signal),
+    !!data,
+  );
+  return (
+    <PublicList
+      items={
+        data && (!services.error || services.isFetchNextPageError)
+          ? services.items
+          : []
+      }
+      identify={item => item.id}
+      header={
+        <Stack>
+          <OwnerHeader
+            title="Service catalogue"
+            scope={[companyName, ...(data ? [data.name] : [])]}
+            back={navigation.goBack}
+          />
+          <FetchState
+            label="business profile"
+            pending={business.isPending}
+            error={business.error}
+            retry={() => {
+              business.refetch();
+            }}
+          />
+          {data ? (
+            <AppText color="muted">
+              Catalogue prices are shared across branches. Availability and
+              overrides are set per branch.
+            </AppText>
+          ) : null}
+          {data?.active ? (
+            <Button
+              label="Add service"
+              onPress={() => navigation.push('ServiceEdit', { businessId })}
+            />
+          ) : null}
+        </Stack>
+      }
+      empty={
+        data ? (
+          <Stack>
+            <FetchState
+              label="catalogue services"
+              pending={services.isPending}
+              error={services.error}
+              retry={() => {
+                services.refetch();
+              }}
+            />
+            {services.isSuccess ? (
+              <EmptyState
+                title="No services yet"
+                message="Add a service with a catalogue image and base price."
+              />
+            ) : null}
+          </Stack>
+        ) : undefined
+      }
+      footer={data ? <PageControls query={services} /> : undefined}
+      render={({ item }) => (
+        <Card>
+          <AppText variant="subtitle">{item.name}</AppText>
+          <AppText color="primary">{priceLabel(item.basePrice)}</AppText>
+          <StatusBadge
+            label={item.active ? 'Active service' : 'Inactive service'}
+            tone={item.active ? 'success' : 'neutral'}
+          />
+          <Button
+            label={
+              item.active && data?.active ? 'Edit service' : 'View service'
+            }
+            accessibilityLabel={
+              (item.active && data?.active
+                ? 'Edit service '
+                : 'View service ') + item.name
+            }
+            variant="secondary"
+            onPress={() =>
+              navigation.push('ServiceEdit', { businessId, serviceId: item.id })
+            }
+          />
+        </Card>
+      )}
+    />
+  );
+}
+
+export function ServiceEditScreen({
+  navigation,
+  route,
+}: NativeStackScreenProps<OwnerStack, 'ServiceEdit'>) {
+  return (
+    <VerifiedOperation title="Service profile" back={navigation.goBack}>
+      {company => (
+        <ServiceContent
+          {...route.params}
+          companyName={company.name}
+          back={navigation.goBack}
+        />
+      )}
+    </VerifiedOperation>
+  );
+}
+
+function ServiceContent({
+  businessId,
+  serviceId,
+  companyName,
+  back,
+}: {
+  businessId: string;
+  serviceId?: string;
+  companyName: string;
+  back: () => void;
+}) {
+  const business = useBusiness(businessId);
+  const service = useService(businessId, serviceId);
+  const error = business.error ?? service.error;
+  const pending = business.isPending || (!!serviceId && service.isPending);
+  if (
+    !pending &&
+    !error &&
+    business.data &&
+    (!serviceId || service.data) &&
+    business.data.active &&
+    service.data?.active !== false
+  )
+    return (
+      <ServiceForm
+        key={serviceId ?? businessId}
+        business={business.data}
+        companyName={companyName}
+        editing={service.data}
+        back={back}
+      />
+    );
+  return (
+    <Screen bottomInset={false}>
+      <OwnerHeader
+        title={service.data?.name ?? 'Service profile'}
+        scope={[companyName, ...(business.data ? [business.data.name] : [])]}
+        back={back}
+      />
+      <FetchState
+        label="catalogue service"
+        pending={pending}
+        error={error}
+        retry={() => {
+          business.refetch();
+          if (serviceId) service.refetch();
+        }}
+      />
+      {!pending && !error && service.data ? (
+        <Card>
+          <StatusBadge
+            label={service.data.active ? 'Active service' : 'Inactive service'}
+          />
+          <AppText>{service.data.description}</AppText>
+          <AppText color="primary">
+            {priceLabel(service.data.basePrice)}
+          </AppText>
+        </Card>
+      ) : null}
+      {!pending && !error ? (
+        <UnavailableState
+          title="Service editing unavailable"
+          message="An active business and service are required."
+        />
+      ) : null}
+    </Screen>
+  );
+}
+
+function ServiceForm({
+  editing,
+  business,
+  companyName,
+  back,
+}: {
+  editing?: Service;
+  business: Business;
+  companyName: string;
+  back: () => void;
+}) {
+  const [picture, setPicture] = useState<MediaRef>();
+  const [imageError, setImageError] = useState(false);
+  const [transferBusy, setTransferBusy] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  const write = useOwnerWrite<Service>();
+  const deactivate = useOwnerWrite<void>();
+  const client = useQueryClient();
+  const account = useOwnerScope();
+  const categories = useOwnerPage(
+    ['business', business.id, 'categories'],
+    (cursor, signal) => ownerApi.categories(business.id, cursor, signal),
+  );
+  const form = useForm<z.infer<typeof serviceForm>>({
+    resolver: zodResolver(serviceForm),
+    defaultValues: {
+      name: editing?.name ?? '',
+      description: editing?.description ?? '',
+      categoryId: editing?.categoryId ?? '',
+      currencyCode: editing?.basePrice.currencyCode ?? 'PKR',
+      amount: editing?.basePrice.amount ?? '',
+    },
+  });
+  const save = form.handleSubmit(
+    ({ amount, currencyCode, categoryId, ...fields }) => {
+      if (transferBusy) return;
+      if (!editing && !picture) {
+        setImageError(true);
+        return;
+      }
+      return write.run(
+        () =>
+          ownerApi.saveService(
+            business.id,
+            {
+              ...fields,
+              categoryId: categoryId || null,
+              imageAssetId: picture?.assetId,
+              basePrice: { amount: decimalAmount(amount), currencyCode },
+            },
+            editing?.id,
+          ),
+        saved => {
+          client.setQueryData(
+            [
+              ...ownerKey(account),
+              'business',
+              business.id,
+              'service',
+              saved.id,
+            ],
+            saved,
+          );
+          back();
+        },
+        error =>
+          applyFieldErrors(error, form.setError, {
+            name: 'name',
+            description: 'description',
+            categoryId: 'categoryId',
+            basePrice: 'amount',
+            'basePrice.currencyCode': 'currencyCode',
+            'basePrice.amount': 'amount',
+          }),
+      );
+    },
+  );
+  const options = [
+    { value: '', label: 'No category' },
+    ...categories.items
+      .filter(value => value.businessType === business.type)
+      .map(value => ({ value: value.id, label: value.name })),
+  ];
+  if (
+    editing?.categoryId &&
+    !options.some(option => option.value === editing.categoryId)
+  )
+    options.push({
+      value: editing.categoryId,
+      label: 'Keep existing category',
+    });
+  return (
+    <KeyboardForm bottomInset={false}>
+      <OwnerHeader
+        title={editing ? 'Edit service' : 'Add service'}
+        scope={[companyName, business.name]}
+        back={back}
+      />
+      {!write.online ? <OfflineBanner /> : null}
+      <OwnerField
+        name="name"
+        label="Service name"
+        control={form.control}
+        editable={!write.busy}
+        maxLength={160}
+      />
+      <OwnerField
+        name="description"
+        label="Description"
+        area
+        control={form.control}
+        editable={!write.busy}
+        maxLength={4000}
+      />
+      <Controller
+        control={form.control}
+        name="categoryId"
+        render={({ field, fieldState }) => (
+          <Stack>
+            <OwnerChoice
+              label="Category"
+              value={field.value}
+              options={options}
+              onChange={field.onChange}
+              disabled={write.busy}
+            />
+            {fieldState.error ? (
+              <AppText accessibilityRole="alert" color="danger">
+                {fieldState.error.message}
+              </AppText>
+            ) : null}
+          </Stack>
+        )}
+      />
+      <FetchState
+        label="service categories"
+        pending={categories.isPending}
+        error={categories.isFetchNextPageError ? undefined : categories.error}
+        retry={() => {
+          categories.refetch();
+        }}
+      />
+      <PageControls query={categories} />
+      <Card>
+        <SectionHeader title="Catalogue image" />
+        {editing && !picture ? (
+          <MediaPreview media={editing.image} online={write.online} />
+        ) : null}
+        <MediaUploader
+          scope={{ purpose: 'SERVICE_IMAGE', businessId: business.id }}
+          title="Service image"
+          online={write.online && !write.busy}
+          onBusyChange={setTransferBusy}
+          onChange={value => {
+            setPicture(value?.ref);
+            setImageError(false);
+          }}
+        />
+        {imageError ? (
+          <AppText color="danger" accessibilityRole="alert">
+            Upload a service image before saving.
+          </AppText>
+        ) : null}
+      </Card>
+      <Controller
+        control={form.control}
+        name="currencyCode"
+        render={({ field, fieldState }) => (
+          <Stack>
+            <OwnerChoice
+              label="Base currency"
+              value={field.value}
+              options={currencies}
+              onChange={field.onChange}
+              disabled={write.busy}
+            />
+            {fieldState.error ? (
+              <AppText accessibilityRole="alert" color="danger">
+                {fieldState.error.message}
+              </AppText>
+            ) : null}
+          </Stack>
+        )}
+      />
+      <OwnerField
+        name="amount"
+        label="Base price"
+        control={form.control}
+        keyboardType="decimal-pad"
+        editable={!write.busy}
+      />
+      <SaveFeedback error={write.error} />
+      <Button
+        label="Save service"
+        disabled={!write.online || deactivate.busy || transferBusy}
+        loading={write.busy}
+        onPress={() => {
+          save();
+        }}
+      />
+      {editing ? (
+        <>
+          <Button
+            label="Deactivate service"
+            variant="destructive"
+            disabled={write.busy || !write.online}
+            onPress={() => setConfirm(true)}
+          />
+          <ConfirmDeactivate
+            label={editing.name}
+            kind="service"
+            open={confirm}
+            close={() => setConfirm(false)}
+            online={deactivate.online}
+            pending={deactivate.busy}
+            error={deactivate.error}
+            confirm={() => {
+              deactivate.run(
+                () => ownerApi.deactivateService(business.id, editing.id),
+                back,
+              );
+            }}
+          />
+        </>
+      ) : null}
+    </KeyboardForm>
+  );
+}
