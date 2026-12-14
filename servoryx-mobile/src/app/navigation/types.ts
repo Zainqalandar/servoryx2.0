@@ -34,7 +34,7 @@ export type AudiencePreview =
 export type AppStack = {
   SignIn: undefined;
   SignUp: undefined;
-  Session: undefined;
+  Session: NavigatorScreenParams<CustomerTabs> | undefined;
   Notifications: { notificationId?: string } | undefined;
   NotificationDetail: { notificationId: string };
   InquiryReview: { inquiryId: string };

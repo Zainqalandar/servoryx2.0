@@ -1,0 +1,7 @@
+#include "../Pods/Target Support Files/Pods-ServoryxMobile/Pods-ServoryxMobile.debugcustomer.xcconfig"
+PRODUCT_BUNDLE_IDENTIFIER = com.servoryxmobile.customer.debug
+SERVORYX_APP_NAME = Servoryx Customer
+SERVORYX_URL_SCHEME = servoryx-customer
+ASSETCATALOG_COMPILER_APPICON_NAME = CustomerIcon
+SERVORYX_APS_ENVIRONMENT = development
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) DEBUG

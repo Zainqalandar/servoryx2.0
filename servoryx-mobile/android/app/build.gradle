@@ -1,132 +1,175 @@
+import com.android.build.api.variant.BuildConfigField
+import com.android.build.api.variant.ResValue
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+abstract class AudienceNetworkPolicy extends DefaultTask {
+    @Input abstract ListProperty<String> getDebugHosts()
+    @OutputDirectory abstract DirectoryProperty getResourcesDirectory()
+
+    @TaskAction
+    void writePolicy() {
+        def directory = resourcesDirectory.dir("xml").get().asFile
+        directory.mkdirs()
+        def hosts = debugHosts.get()
+        def builder = new groovy.xml.StreamingMarkupBuilder()
+        def policy = builder.bind {
+            "network-security-config" {
+                "base-config"(cleartextTrafficPermitted: "false")
+                if (!hosts.isEmpty()) {
+                    "domain-config"(cleartextTrafficPermitted: "true") {
+                        hosts.each { host -> domain(includeSubdomains: "false", host) }
+                    }
+                }
+            }
+        }
+        new File(directory, "servoryx_network_policy.xml").text = policy.toString()
+    }
+}
+
 apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
-apply from: project(":react-native-config").projectDir.getPath() + "/dotenv.gradle"
-if (["google-services.json", "src/debug/google-services.json", "src/release/google-services.json"].any { file(it).exists() }) {
-    apply plugin: "com.google.gms.google-services"
-}
 
-/**
- * This is the configuration block to customize your React Native Android app.
- * By default you don't need to apply any configuration, just uncomment the lines you need.
- */
 react {
-    /* Folders */
-    //   The root of your project, i.e. where "package.json" lives. Default is '../..'
-    // root = file("../../")
-    //   The folder where the react-native NPM package is. Default is ../../node_modules/react-native
-    // reactNativeDir = file("../../node_modules/react-native")
-    //   The folder where the react-native Codegen package is. Default is ../../node_modules/@react-native/codegen
-    // codegenDir = file("../../node_modules/@react-native/codegen")
-    //   The cli.js file which is the React Native CLI entrypoint. Default is ../../node_modules/react-native/cli.js
-    // cliFile = file("../../node_modules/react-native/cli.js")
-
-    /* Variants */
-    //   The list of variants to that are debuggable. For those we're going to
-    //   skip the bundling of the JS bundle and the assets. Default is "debug", "debugOptimized".
-    //   If you add flavors like lite, prod, etc. you'll have to list your debuggableVariants.
-    // debuggableVariants = ["liteDebug", "liteDebugOptimized", "prodDebug", "prodDebugOptimized"]
-
-    /* Bundling */
-    //   A list containing the node command and its flags. Default is just 'node'.
-    // nodeExecutableAndArgs = ["node"]
-    //
-    //   The command to run when bundling. By default is 'bundle'
-    // bundleCommand = "ram-bundle"
-    //
-    //   The path to the CLI configuration file. Default is empty.
-    // bundleConfig = file(../rn-cli.config.js)
-    //
-    //   The name of the generated asset file containing your JS bundle
-    // bundleAssetName = "MyApplication.android.bundle"
-    //
-    //   The entry file for bundle generation. Default is 'index.android.js' or 'index.js'
-    // entryFile = file("../js/MyApplication.android.js")
-    //
-    //   A list of extra flags to pass to the 'bundle' commands.
-    //   See https://github.com/react-native-community/cli/blob/main/docs/commands.md#bundle
-    // extraPackagerArgs = []
-
-    /* Hermes Commands */
-    //   The hermes compiler command to run. By default it is 'hermesc'
-    // hermesCommand = "$rootDir/my-custom-hermesc/bin/hermesc"
-    //
-    //   The list of flags to pass to the Hermes compiler. By default is "-O", "-output-source-map"
-    // hermesFlags = ["-O", "-output-source-map"]
-
-    /* Autolinking */
+    debuggableVariants = ["customerDebug", "companyDebug", "customerDebugOptimized", "companyDebugOptimized"]
     autolinkLibrariesWithApp()
 }
 
-/**
- * Set this to true to Run Proguard on Release builds to minify the Java bytecode.
- */
-def enableProguardInReleaseBuilds = false
-
-/**
- * The preferred build flavor of JavaScriptCore (JSC)
- *
- * For example, to use the international variant, you can use:
- * `def jscFlavor = io.github.react-native-community:jsc-android-intl:2026004.+`
- *
- * The international variant includes ICU i18n library and necessary data
- * allowing to use e.g. `Date.toLocaleString` and `String.localeCompare` that
- * give correct results when using with locales other than en-US. Note that
- * this variant is about 6MiB larger per architecture than default.
- */
-def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
+def releaseSigning = [
+    store: providers.environmentVariable("SERVORYX_ANDROID_KEYSTORE").orNull,
+    storePassword: providers.environmentVariable("SERVORYX_ANDROID_STORE_PASSWORD").orNull,
+    alias: providers.environmentVariable("SERVORYX_ANDROID_KEY_ALIAS").orNull,
+    keyPassword: providers.environmentVariable("SERVORYX_ANDROID_KEY_PASSWORD").orNull,
+]
+def releaseSigned = releaseSigning.values().every { it }
+def versionCodeValue = providers.environmentVariable("SERVORYX_BUILD_NUMBER").orElse("1").get()
+def versionNameValue = providers.environmentVariable("SERVORYX_VERSION").orElse("1.0").get()
+if (!(versionCodeValue ==~ /[1-9][0-9]{0,8}/) || !(versionNameValue ==~ /[0-9]+(\.[0-9]+){1,2}/)) {
+    throw new GradleException("Use a positive SERVORYX_BUILD_NUMBER and a numeric SERVORYX_VERSION.")
+}
 
 android {
     ndkVersion rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
-
     namespace "com.servoryxmobile"
+
     externalNativeBuild {
-        cmake {
-            path "src/main/jni/CMakeLists.txt"
-        }
+        cmake { path "src/main/jni/CMakeLists.txt" }
     }
+    buildFeatures { buildConfig = true }
     defaultConfig {
-        applicationId "com.servoryxmobile"
-        manifestPlaceholders["servoryxCompanyInvites"] =
-            project.env.get("APP_AUDIENCE") == "COMPANY"
-        manifestPlaceholders["servoryxMapsApiKey"] =
-            project.env.get("ANDROID_MAPS_API_KEY") ?: ""
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode versionCodeValue.toInteger()
+        versionName versionNameValue
+        resValue "string", "build_config_package", "com.servoryxmobile"
     }
+
+    flavorDimensions "audience"
+    productFlavors {
+        customer {
+            dimension "audience"
+            applicationId "com.servoryxmobile.customer"
+            resValue "string", "app_name", "Servoryx Customer"
+        }
+        company {
+            dimension "audience"
+            applicationId "com.servoryxmobile.company"
+            resValue "string", "app_name", "Servoryx Company"
+        }
+    }
+
     signingConfigs {
         debug {
-            storeFile file('debug.keystore')
-            storePassword 'android'
-            keyAlias 'androiddebugkey'
-            keyPassword 'android'
+            storeFile file("debug.keystore")
+            storePassword "android"
+            keyAlias "androiddebugkey"
+            keyPassword "android"
+        }
+        release {
+            if (releaseSigned) {
+                storeFile new File(releaseSigning.store)
+                storePassword releaseSigning.storePassword
+                keyAlias releaseSigning.alias
+                keyPassword releaseSigning.keyPassword
+            }
         }
     }
     buildTypes {
         debug {
+            applicationIdSuffix ".debug"
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
-            minifyEnabled enableProguardInReleaseBuilds
+            if (releaseSigned) signingConfig signingConfigs.release
+            minifyEnabled false
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }
     }
 }
 
-dependencies {
-    // The version of react-native is set by the React Native Gradle Plugin
-    implementation("com.facebook.react:react-android")
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        def audience = variant.productFlavors.find { it.first == "audience" }.second
+        def mode = variant.buildType == "release" ? "release" : "debug"
+        def fileKey = "SERVORYX_" + audience.toUpperCase(Locale.ROOT) + "_" + mode.toUpperCase(Locale.ROOT) + "_ENV_FILE"
+        def override = providers.environmentVariable(fileKey).orElse("").get()
+        def nativeConfig = providers.exec {
+            workingDir rootProject.projectDir.parentFile
+            ignoreExitValue = true
+            commandLine providers.environmentVariable("NODE_BINARY").orElse("node").get(),
+                "scripts/native-config.cjs", "android", audience, mode, override
+        }
+        if (nativeConfig.result.get().exitValue != 0) {
+            throw new GradleException("Public configuration for " + variant.name + ": " + nativeConfig.standardError.asText.get().trim())
+        }
+        def config = new JsonSlurper().parseText(nativeConfig.standardOutput.asText.get())
 
+        config.values.each { key, value ->
+            variant.buildConfigFields.put(key, new BuildConfigField("String", JsonOutput.toJson(value), "Public application configuration"))
+        }
+        config.firebase.each { key, value ->
+            variant.resValues.put(variant.makeResValueKey("string", key), new ResValue(value, "Firebase app registration"))
+        }
+        def origin = config.values.APP_LINK_ORIGIN
+        variant.manifestPlaceholders.put("servoryxLinksEnabled", origin ? "true" : "false")
+        variant.manifestPlaceholders.put("servoryxLinkHost", origin ? new URI(origin).host : "disabled.invalid")
+        variant.manifestPlaceholders.put("servoryxMapsApiKey", config.values.ANDROID_MAPS_API_KEY)
+
+        def apiOrigin = config.values.API_ORIGIN
+        def hosts = mode == "debug" ? ["localhost", "127.0.0.1", "10.0.2.2"] : []
+        if (mode == "debug" && apiOrigin.startsWith("http://")) hosts.add(new URI(apiOrigin).host)
+        def networkPolicy = tasks.register("generate" + variant.name.capitalize() + "NetworkPolicy", AudienceNetworkPolicy) {
+            it.debugHosts.set(hosts.unique())
+            it.resourcesDirectory.set(layout.buildDirectory.dir("generated/network-policy/" + variant.name))
+        }
+        variant.sources.res.addGeneratedSourceDirectory(networkPolicy) { it.resourcesDirectory }
+
+        if (mode == "release") {
+            def validation = tasks.register("validate" + variant.name.capitalize() + "Inputs") {
+                doLast {
+                    if (!config.values.API_ORIGIN) {
+                        throw new GradleException("Set an HTTPS API_ORIGIN for " + variant.name + ".")
+                    }
+                    if (!releaseSigned || !new File(releaseSigning.store).isFile()) {
+                        throw new GradleException("Supply the SERVORYX_ANDROID release signing variables and a readable keystore.")
+                    }
+                }
+            }
+            tasks.configureEach {
+                if (name == "pre" + variant.name.capitalize() + "Build") dependsOn(validation)
+            }
+        }
+    }
+}
+
+dependencies {
+    implementation("com.facebook.react:react-android")
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")
     } else {
-        implementation jscFlavor
+        implementation("io.github.react-native-community:jsc-android:2026004.+")
     }
 }

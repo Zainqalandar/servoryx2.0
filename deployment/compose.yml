@@ -1,0 +1,84 @@
+name: servoryx-production
+
+x-backend: &backend
+  image: ${SERVORYX_API_IMAGE:-servoryx-api:local}
+  build: ../servoryx-api
+  init: true
+  restart: unless-stopped
+  read_only: true
+  security_opt: ['no-new-privileges:true']
+  cap_drop: ['ALL']
+  tmpfs: ['/tmp:mode=1777']
+  stop_grace_period: 20s
+  networks: [backend]
+  healthcheck:
+    test: ['CMD', 'node', '-e', "fetch('http://127.0.0.1:3000/api/v1/ready',{signal:AbortSignal.timeout(4000)}).then(r=>{if(!r.ok)process.exitCode=1},()=>{process.exitCode=1})"]
+    interval: 15s
+    timeout: 5s
+    start_period: 45s
+    retries: 4
+
+x-environment: &environment
+  NODE_ENV: production
+  HOST: 0.0.0.0
+  PORT: "3000"
+  MONGODB_URI_FILE: /run/secrets/mongo_uri
+  AUTH_JWT_SECRET_FILE: /run/secrets/jwt_secret
+  LOG_LEVEL: info
+  SHUTDOWN_TIMEOUT_MS: "10000"
+
+services:
+  api:
+    <<: *backend
+    environment:
+      <<: *environment
+      NOTIFICATION_WORKER_MODE: external
+      TRUST_PROXY: ${SERVORYX_PROXY_ADDRESS:-172.30.72.2}/32
+      CORS_ORIGINS: ${SERVORYX_CORS_ORIGINS:-}
+      APP_LINK_ORIGIN: https://${SERVORYX_DOMAIN:?Set SERVORYX_DOMAIN}
+      FCM_PROJECT_ID: ${SERVORYX_FCM_PROJECT_ID:-}
+    secrets: [mongo_uri, jwt_secret]
+
+  worker:
+    <<: *backend
+    command: ["node", "dist/server.js", "worker"]
+    environment:
+      <<: *environment
+      FCM_PROJECT_ID: ${SERVORYX_FCM_PROJECT_ID:-}
+    secrets: [mongo_uri, jwt_secret]
+
+  proxy:
+    image: caddy:2.11.2-alpine@sha256:834468128c7696cec0ceea6172f7d692daf645ae51983ca76e39da54a97c570d
+    restart: unless-stopped
+    environment:
+      SERVORYX_DOMAIN: ${SERVORYX_DOMAIN:?Set SERVORYX_DOMAIN}
+      SERVORYX_ACME_EMAIL: ${SERVORYX_ACME_EMAIL:?Set SERVORYX_ACME_EMAIL}
+    ports: ['80:80', '443:443', '443:443/udp']
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${SERVORYX_LINK_FILES:-./build/mobile-links}:/srv/mobile-links:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      backend:
+        ipv4_address: ${SERVORYX_PROXY_ADDRESS:-172.30.72.2}
+    depends_on:
+      api:
+        condition: service_healthy
+
+networks:
+  backend:
+    ipam:
+      config:
+        - subnet: ${SERVORYX_NETWORK:-172.30.72.0/24}
+          ip_range: ${SERVORYX_DYNAMIC_RANGE:-172.30.72.128/25}
+
+secrets:
+  mongo_uri:
+    file: ${SERVORYX_SECRET_DIR:?Set SERVORYX_SECRET_DIR}/mongo-uri
+  jwt_secret:
+    file: ${SERVORYX_SECRET_DIR:?Set SERVORYX_SECRET_DIR}/jwt-secret
+
+volumes:
+  caddy_data:
+  caddy_config:

@@ -21,7 +21,8 @@
     "dev:replica": "tsx scripts/development-database.ts api",
     "test:db": "tsx --test tests/database.test.ts",
     "db:verify": "tsx scripts/verify-development-database.ts",
-    "admin:provision": "tsx scripts/provision-admin.ts"
+    "admin:provision": "tsx scripts/provision-admin.ts",
+    "start:worker": "node dist/server.js worker"
   },
   "author": "Mr Syed Zain Qalandar",
   "license": "ISC",

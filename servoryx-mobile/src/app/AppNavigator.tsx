@@ -1,3 +1,4 @@
+import { useBranchLink } from './navigation/useBranchLink';
 import { AdminVerificationDetail } from '../features/admin/AdminQueues';
 import { AdminReportDetail, ReportFormScreen, YourReports } from '../features/admin/ReportScreens';
 import { AdminCategory, AdminRecordDetail, AdminRecords } from '../features/admin/RecordScreens';
@@ -71,6 +72,7 @@ export function AppNavigator({
   const reduced = useReducedMotion();
   const { session, online } = useSession();
   const invitation = useInviteLink();
+  const openBranchLink = useBranchLink(session.state === 'active' && session.role === 'CUSTOMER');
   const accountId = session.state === 'active' ? session.accountId : '';
   const [pushId, setPushId] = useState<string>();
   useEffect(
@@ -205,7 +207,7 @@ export function AppNavigator({
     <NavigationContainer
       theme={theme}
       ref={notificationNavigation}
-      onReady={openPush}
+      onReady={() => { openBranchLink(); openPush(); }}
     >
       <Stack.Navigator
         screenOptions={{

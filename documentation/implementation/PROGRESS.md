@@ -1,6 +1,6 @@
 # Servoryx — implementation progress
 
-Last updated **14 December 2026**. P21 adds Mobile Admin workflows and report-bound moderation. The next prompt is **P22** in the [phase prompts](05-step-by-step-prompts.md).
+Last updated **14 December 2026**. P23 adds Customer/Company packaging and deployment configuration. The next prompt is **P24** in the [phase prompts](05-step-by-step-prompts.md). P22 acceptance remains pending.
 
 ## Planning completed
 
@@ -40,7 +40,7 @@ Statuses: `PENDING`, `IN_PROGRESS`, `IMPLEMENTED_AWAITING_VERIFICATION`, `COMPLE
 | P20      | Scoped analytics                                | IMPLEMENTED_AWAITING_VERIFICATION | Real activity, grant-scoped dashboards, API and mobile interaction checks pass. Android Owner dashboard and scope switching verified. Native iOS requires macOS/Xcode. |
 | P21      | Complete Admin/reporting                        | IMPLEMENTED_AWAITING_VERIFICATION | Admin/reporter workflows implemented. 26 API and 68 mobile tests pass. Android Admin correction and report resolution verified. Live provider and native iOS verification remain open. |
 | P22      | System quality/acceptance                       | PENDING  |                                            |
-| P23      | App audiences/deployment/release                | PENDING  |                                            |
+| P23      | App audiences/deployment/release                | IMPLEMENTED_AWAITING_VERIFICATION | Both Android debug builds and device links verified. Local HTTPS/worker smoke passed. Release signing, hosted deployment, verified public links, live push and native iOS remain open. |
 | P24      | Documentation/demo/handover                     | PENDING  |                                            |
 
 ## Planning verification evidence (historical)
@@ -1115,3 +1115,41 @@ updates and reconnect behavior.
 | Native iOS | Requires macOS/Xcode. |
 
 **Next prompt: P22 — Full-system quality and measured acceptance.**
+
+## 14 December 2026 — P23 App audiences, deployment and release configuration
+
+- Added Android `customer`/`company` flavors and iOS `ServoryxCustomer`/`ServoryxCompany` schemes over the shared React Native code. Each audience has its own name, icon, IDs, links, public environment, and optional matching Firebase registration. Release uses `com.servoryxmobile.customer` and `com.servoryxmobile.company`. Debug IDs append `.debug`.
+- Customer branch links resume after Customer sign-in. Company links feed Manager enrollment. The API can issue the corresponding HTTPS link with the one-time token in its fragment. Existing authentication and tenant policy continue to authorize access. Updated OpenAPI and Postman for both link forms.
+- Added audience-specific run and release scripts. Android uses operator-provided signing inputs. Apple archives use a named distribution profile and team with separate optional push/link entitlements. No new project dependencies or lockfile changes.
+- Added the API image, production Caddy/Compose configuration, mounted provider secrets, API and standalone outbox worker processes, readiness and graceful shutdown. Added GitHub Actions jobs for tests, image build, both Android debug builds and both unsigned iOS simulator builds. Wrote the [packaging, Atlas, backup/restore and deployment runbook](26-packaging-and-deployment.md).
+
+### Commands and evidence
+
+| Command or check | Result |
+| --- | --- |
+| API `npm run build`, `npm run test:types`, `npm run openapi:validate` | Passed. OpenAPI validates with 85 paths. Postman invitation assertions parse and pass for native and HTTPS test links. |
+| API `./node_modules/.bin/tsx --test --test-concurrency=2 tests/*.test.ts` | All 128 tests passed across 14 suites. A separate 24-test deployment/contract regression also passed. The worker test observed a committed inquiry consumed by the standalone process on the same isolated replica set. Secret-file error mapping and graceful shutdown passed. |
+| Mobile `npm run typecheck`, `npm run lint`, `npm test -- --runInBand --silent --testTimeout=30000` | Passed, 70 tests across 19 suites. Link tests exercise audience paths, saved IDs, malformed input and token placement. |
+| Android `./gradlew --offline :app:assembleCustomerDebug :app:assembleCompanyDebug -PreactNativeArchitectures=arm64-v8a --max-workers=2` | Both passed using Gradle 9.4.1, Java 17.0.21.1, SDK `android-37.0`, Build Tools 37.0.0, CMake 3.22.1 and NDK 28.2.13676358. Existing Gradle deprecations remain. `aapt` confirmed labels and distinct application IDs, and `apksigner verify` passed with the debug certificate. |
+| Android 14 V2409 USB device | Both debug variants installed side by side. The Customer branch link returned to its saved branch after sign-in and the Company link enrolled an invited Manager against the isolated API. OS link resolution selected the corresponding audience. Removed the two test installations and their USB forwards after verification. |
+| `:app:validateCustomerReleaseInputs` and `:app:validateCompanyReleaseInputs` | Both deliberately rejected missing signing inputs after loading example HTTPS configuration. No signed AAB generated. |
+| iOS Xcode project, schemes, Apple plists, entitlements and shell script | Static parsing passed for the project, all eight build configuration references, scheme XML, plists and entitlements. `sh` script parsed. Native Pods resolution, compilation, archive and installation require macOS/Xcode. |
+| `docker build --tag servoryx-api:p23-verified servoryx-api` | Passed. Local Linux/amd64 image `sha256:81c3622105f8c080d43310eff407d1316579f47b20aa87d5210a9368ad8b0ccb` runs as `node`. |
+| Local Docker Compose 5.8.1 / Docker 29.10.1 smoke | Production Compose and optional overrides passed `config -q`. Caddy 2.11.2 validated the production Caddyfile. The built image ran healthy API and worker processes with isolated MongoDB. Local HTTPS served both association files, `/api/v1/health` and `/api/v1/ready`. Readiness confirmed transaction support and WebSocket upgrade returned HTTP 101. Both processes completed graceful shutdown. This used a local CA and disposable signing identities. |
+
+### Local APKs
+
+Paths relative to `servoryx-mobile/android/app/build/outputs/apk/`. These are ARM64 debug APKs built with the default emulator API origin. The USB smoke used separately built variants pointing to the local API over `adb reverse`.
+
+| APK | SHA-256 |
+| --- | --- |
+| `customer/debug/app-customer-debug.apk` | `97a06a1101b134fadc81c558d460f513b2e1743405470b4deda5e9d3949b04d9` |
+| `company/debug/app-company-debug.apk` | `e17a18d792a875313a8e4e2b960fffc6a76960a8ba31e99be5e01b7757e17652` |
+
+### Remaining verification
+
+- Signed release artifacts require the Android upload keystore/passwords and Apple distribution certificate, profile and macOS/Xcode. Store delivery and public HTTPS link verification also require the final signing identities and owned domain.
+- Hosted rollout and Atlas backup/restore rehearsal require authorized hosting, DNS and Atlas credentials. Live provider checks require Firebase app registrations, FCM server credentials, Apple APNs credentials, and Cloudinary credentials. No remote CI run, public deployment, store submission, or live push was performed.
+- P22 acceptance remains pending. Existing repository data and persistent MongoDB volumes were preserved.
+
+**Next prompt: P24 — Final documentation, demo and handover.**

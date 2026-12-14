@@ -1,0 +1,105 @@
+name: Servoryx checks and builds
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    env:
+      MONGOMS_DISABLE_POSTINSTALL: '1'
+    defaults:
+      run:
+        working-directory: servoryx-api
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26.15.0
+          cache: npm
+          cache-dependency-path: servoryx-api/package-lock.json
+      - run: npm ci
+      - run: npm run build && npm run test:types && npm run openapi:validate
+      - run: ./node_modules/.bin/tsx --test --test-concurrency=2 tests/*.test.ts
+      - run: docker build -t servoryx-api:ci .
+
+  mobile:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: servoryx-mobile
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26.15.0
+          cache: npm
+          cache-dependency-path: servoryx-mobile/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck && npm run lint
+      - run: npm test -- --runInBand
+
+  android:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        audience: [Customer, Company]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26.15.0
+          cache: npm
+          cache-dependency-path: servoryx-mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager 'platforms;android-37.0' 'build-tools;37.0.0' 'ndk;28.2.13676358' 'cmake;3.22.1'
+      - run: npm ci
+        working-directory: servoryx-mobile
+      - run: ./gradlew --no-daemon :app:assemble${{ matrix.audience }}Debug -PreactNativeArchitectures=arm64-v8a --max-workers=2
+        working-directory: servoryx-mobile/android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-${{ matrix.audience }}-debug
+          path: servoryx-mobile/android/app/build/outputs/apk/*/debug/*.apk
+          if-no-files-found: error
+
+  ios:
+    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        audience: [Customer, Company]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26.15.0
+          cache: npm
+          cache-dependency-path: servoryx-mobile/package-lock.json
+      - run: npm ci
+        working-directory: servoryx-mobile
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+          working-directory: servoryx-mobile
+      - run: bundle exec pod install
+        working-directory: servoryx-mobile/ios
+      - run: >
+          xcodebuild -workspace ServoryxMobile.xcworkspace
+          -scheme Servoryx${{ matrix.audience }}
+          -configuration Debug${{ matrix.audience }}
+          -destination 'generic/platform=iOS Simulator'
+          CODE_SIGNING_ALLOWED=NO build
+        working-directory: servoryx-mobile/ios

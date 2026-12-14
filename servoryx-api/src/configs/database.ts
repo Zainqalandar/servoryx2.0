@@ -27,10 +27,11 @@ export function databaseStatusFromHello(
 }
 /** No connection or environment access at import; no indexes/collections created in P03. */
 export function createDatabase(uri: string): Database {
+  const connection = mongoose.createConnection();
   return {
-    connection: mongoose.connection,
+    connection,
     async connect() {
-      await mongoose.connect(uri, {
+      await connection.openUri(uri, {
         serverSelectionTimeoutMS: 5000,
         socketTimeoutMS: 5000,
         autoIndex: false,
@@ -38,10 +39,10 @@ export function createDatabase(uri: string): Database {
       });
     },
     async status() {
-      if (mongoose.connection.readyState !== 1 || !mongoose.connection.db)
+      if (connection.readyState !== 1 || !connection.db)
         return { connected: false, transactions: false };
       try {
-        const hello = await mongoose.connection.db
+        const hello = await connection.db
           .admin()
           .command({ hello: 1 }, { signal: AbortSignal.timeout(2000) });
         return databaseStatusFromHello(hello);
@@ -50,7 +51,7 @@ export function createDatabase(uri: string): Database {
       }
     },
     async disconnect() {
-      await mongoose.disconnect();
+      await connection.close();
     },
   };
 }

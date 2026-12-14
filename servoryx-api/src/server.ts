@@ -1,14 +1,15 @@
 import dotenv from 'dotenv';
-import { ConfigurationError, parseEnvironment } from './configs/environment';
+import { ConfigurationError } from './configs/environment';
 import { createLogger } from './shared/logger';
 import { mapError } from './shared/errors';
-import { startServer } from './runtime';
+import { startServer, startWorker } from './runtime';
+import { runtimeEnvironment } from './configs/runtime-environment';
 
 async function main(): Promise<void> {
-  dotenv.config({ quiet: true });
   let config;
   try {
-    config = parseEnvironment(process.env);
+    if (process.env.NODE_ENV !== 'production') dotenv.config({ quiet: true });
+    config = runtimeEnvironment(process.env);
   } catch (error) {
     const logger = createLogger({ NODE_ENV: 'production', LOG_LEVEL: 'error' });
     logger.error(
@@ -23,7 +24,8 @@ async function main(): Promise<void> {
   }
   const logger = createLogger(config);
   try {
-    const runtime = await startServer(config, logger);
+    const worker = process.argv[2] === 'worker';
+    const runtime = await (worker ? startWorker : startServer)(config, logger);
     let terminating = false;
     const stop = (fatal: boolean) => {
       if (terminating) return;
@@ -47,7 +49,7 @@ async function main(): Promise<void> {
   } catch (error) {
     logger.error(
       { event: 'startup_failed', errorCode: mapError(error).code },
-      'API startup failed',
+      'Servoryx startup failed',
     );
     process.exitCode = 1;
   }

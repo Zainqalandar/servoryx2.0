@@ -93,6 +93,7 @@ export function createManagerAccessService(
   connection: Connection,
   models: Models,
   permissionChanged?: (accountId: string, companyId: string) => void,
+  appLinkOrigin?: string,
 ) {
   const policy = createAccessPolicy(models);
   async function ownerCompany(
@@ -190,7 +191,10 @@ export function createManagerAccessService(
     return {
       invitation,
       inviteToken: token,
-      invitationLink: 'servoryx-company://manager-invite#token=' + token,
+      invitationLink:
+        (appLinkOrigin
+          ? `${appLinkOrigin}/company/manager-invite`
+          : 'servoryx-company://manager-invite') + `#token=${token}`,
     };
   }
 

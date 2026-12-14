@@ -7,7 +7,7 @@ import { analyticsRoutes } from './modules/analytics/routes';
 import { createAnalyticsService } from './modules/analytics/service';
 import { discoveryRoutes } from './modules/discovery/routes';
 import { createDiscoveryService } from './modules/discovery/service';
-import { createModels } from './shared/persistence/models';
+import { createDatabaseIndexes, createModels } from './shared/persistence/models';
 import { createAuthService } from './modules/auth/service';
 import { createCloudinaryProvider } from './integrations/cloudinary';
 import { managerAccessRoutes } from './modules/access/routes';
@@ -178,10 +178,10 @@ export async function startServer(
         config,
         familyId => realtime?.sessionRevoked(familyId),
       );
-      const push = createPushProvider(config);
-      notifications = createNotificationWorker(models, push, logger);
+      if (config.NOTIFICATION_WORKER_MODE === 'embedded')
+        notifications = createNotificationWorker(models, createPushProvider(config), logger);
       routes.use(notificationRoutes(
-        createNotificationService(database.connection, models, !!push),
+        createNotificationService(database.connection, models, !!config.FCM_PROJECT_ID),
         auth.authenticateSession,
       ));
       const media = createMediaService(
@@ -221,6 +221,7 @@ export async function startServer(
             database.connection,
             models,
             realtime.permissionChanged,
+            config.APP_LINK_ORIGIN,
           ),
           auth.authenticate,
           logger,
@@ -297,6 +298,41 @@ export async function startServer(
       },
       'HTTP server listening',
     );
+    return runtime;
+  } catch (error) {
+    await database.disconnect().catch(() => undefined);
+    throw error;
+  }
+}
+
+
+/** A separate process owns the existing leased outbox and exposes internal probes. */
+export async function startWorker(
+  config: Environment,
+  logger: Logger,
+  database: Database = createDatabase(config.MONGODB_URI),
+) {
+  let draining = false;
+  try {
+    await database.connect();
+    const status = await database.status();
+    if (!database.connection || !status.connected || !status.transactions)
+      throw new AppError(503, 'NOT_READY', 'The notification worker needs a transaction-capable database.');
+    const models = createModels(database.connection);
+    await createDatabaseIndexes(models);
+    const worker = createNotificationWorker(models, createPushProvider(config), logger);
+    const probes = createApp(config, {
+      logger, databaseStatus: () => database.status(), isDraining: () => draining,
+    });
+    const runtime = await listenHttp(
+      probes, config, logger, () => { draining = true; },
+      async () => {
+        await worker.stop();
+        await database.disconnect();
+      },
+    );
+    worker.start();
+    logger.info({ event: 'notification_worker_started' }, 'Notification worker started');
     return runtime;
   } catch (error) {
     await database.disconnect().catch(() => undefined);

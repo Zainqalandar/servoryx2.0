@@ -64,6 +64,13 @@ const environmentSchema = z
       .refine(isMongoUri)
       .default(localMongoUri),
     CORS_ORIGINS: list(isOrigin),
+    APP_LINK_ORIGIN: z
+      .string()
+      .regex(/^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)+$/)
+      .optional(),
+    NOTIFICATION_WORKER_MODE: z
+      .enum(['embedded', 'external'])
+      .default('embedded'),
     TRUST_PROXY: list(isNetwork),
     LOG_LEVEL: z
       .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
@@ -88,7 +95,13 @@ const environmentSchema = z
       .regex(/^\d{6,30}$/)
       .optional(),
     CLOUDINARY_API_SECRET: z.string().min(12).max(256).optional(),
-    FCM_PROJECT_ID: z.string().regex(/^[a-z][a-z0-9-]{4,62}$/).optional(),
+    FCM_PROJECT_ID: z.preprocess(
+      value => (value === '' ? undefined : value),
+      z
+        .string()
+        .regex(/^[a-z][a-z0-9-]{4,62}$/)
+        .optional(),
+    ),
     SHUTDOWN_TIMEOUT_MS: integer(10000, 100, 60000),
   })
   .superRefine((value, context) => {

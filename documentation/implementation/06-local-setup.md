@@ -144,7 +144,7 @@ android --no-metrics --sdk="$ANDROID_HOME" sdk install --no-downgrade \
 android --no-metrics --sdk="$ANDROID_HOME" sdk list
 cd servoryx-mobile/android
 ./gradlew --version
-./gradlew :app:assembleDebug --no-daemon
+./gradlew :app:assembleCustomerDebug :app:assembleCompanyDebug --no-daemon
 ```
 
 Install `emulator` separately when an emulator is needed; a USB physical-device
@@ -168,7 +168,7 @@ and a booted emulator remain unverified. Physical devices need USB debugging,
 computer authorization and appropriate Linux USB permissions.
 
 Run Metro from `servoryx-mobile` with `npm start`. In another terminal with the
-same Android environment, run `npm run android` against a booted emulator or
+same Android environment, run `npm run android:customer` or `npm run android:company` against a booted emulator or
 authorized physical device. TypeScript/lint/Jest success does not verify APK
 compilation or device behavior.
 
@@ -235,7 +235,7 @@ cd ..
 npm start
 ```
 
-Then run `npm run ios` in another terminal, or open
+Then run `npm run ios:customer` or `npm run ios:company` in another terminal, or open
 `ios/ServoryxMobile.xcworkspace` after Pods generate it. Use
 [`pod install`, not `pod update`](https://guides.cocoapods.org/using/pod-install-vs-update.html).
 Preserve the Gemfile's existing constraints; `bundle install` resolves them.
@@ -286,3 +286,6 @@ See the [media setup and access guide](11-media.md) for provider configuration, 
 
 For P11 provider setup, the optional Android map key and platform location
 permissions, see [Customer discovery on mobile](16-customer-discovery-mobile.md).
+
+For audience-specific environment files, Firebase registrations, signing and
+release builds, see the [P23 packaging and deployment runbook](26-packaging-and-deployment.md).

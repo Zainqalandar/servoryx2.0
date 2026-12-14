@@ -43,3 +43,10 @@ Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Release signing stores, generated association/config files and App Store Connect keys.
+*.jks
+*.xcarchive/
+*.aab
+*.apk
+*.p8

@@ -163,7 +163,7 @@ For development HTTP use narrow debug-only platform exceptions where required. P
 | Mobile lint/tests       | `npm run lint`, `npm test -- --runInBand`                | P02: PASS, 17 interaction/source tests; native evidence pending                                   |
 | Android development     | `npm run android`                                        | Requires verified JDK/SDK/device                                       |
 | iOS development         | `npm run ios`                                            | Requires Mac/Xcode and resolved native dependencies                    |
-| Audience release builds | Dedicated Customer/Company npm/native scripts            | Add and document real script names in P23                              |
+| Audience release builds | `npm run android:release:customer`, `npm run android:release:company`, `npm run ios:archive:customer`, `npm run ios:archive:company` | [P23 signing and build inputs](26-packaging-and-deployment.md) |
 
 Do not state that proposed scripts already work. Add sample-data commands only when the corresponding deterministic, non-destructive seed exists.
 

@@ -1,3 +1,5 @@
+import { managerToken } from '../../config/audienceLinks';
+import { publicConfig } from '../../config/publicConfig';
 import { z } from 'zod';
 import { authorized } from '../../services/session';
 import { send } from '../../services/http';
@@ -95,10 +97,7 @@ const optionsPath = (businessId: string, branchId: string) =>
   '/service-options';
 
 export function parseInviteLink(url: string | null | undefined) {
-  if (!url) return null;
-  const match =
-    /^servoryx-company:\/\/manager-invite#token=([A-Za-z0-9_-]{43})$/.exec(url);
-  return match?.[0] === url ? match[1] : null;
+  return managerToken(url, publicConfig.linkOrigin);
 }
 
 function list<T>(

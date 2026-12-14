@@ -8,6 +8,11 @@ require Pod::Executable.execute_command('node', ['-p',
 platform :ios, min_ios_version_supported
 prepare_react_native_project!
 
+project 'ServoryxMobile.xcodeproj', {
+  'DebugCustomer' => :debug, 'DebugCompany' => :debug,
+  'ReleaseCustomer' => :release, 'ReleaseCompany' => :release
+}
+
 linkage = ENV.fetch('USE_FRAMEWORKS', 'static')
 $RNFirebaseAsStaticFramework = linkage == 'static'
 if linkage != nil
@@ -31,5 +36,17 @@ target 'ServoryxMobile' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+
+    config_target = installer.pods_project.targets.find { |target| target.name == 'react-native-config' }
+    config_phase = config_target&.shell_script_build_phases&.find { |phase| phase.name.include?('Config codegen') }
+    raise 'react-native-config codegen phase is unavailable' unless config_phase
+    config_phase.shell_script = <<~'SH'
+      set -e
+      MOBILE_ROOT="$PODS_ROOT/../.."
+      export ENVFILE="$DERIVED_FILE_DIR/servoryx-public.env"
+      mkdir -p "$DERIVED_FILE_DIR"
+      /bin/sh "$MOBILE_ROOT/scripts/ios-config.sh" public-env > "$ENVFILE"
+      "$PODS_TARGET_SRCROOT/ios/ReactNativeConfig/BuildDotenvConfig.rb" "$MOBILE_ROOT" "$PODS_TARGET_SRCROOT/ios/ReactNativeConfig"
+    SH
   end
 end

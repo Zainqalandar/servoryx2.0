@@ -15,9 +15,6 @@ buildscript {
         classpath("com.android.tools.build:gradle")
         classpath("com.facebook.react:react-native-gradle-plugin")
         classpath("org.jetbrains.kotlin:kotlin-gradle-plugin")
-        if (["app/google-services.json", "app/src/debug/google-services.json", "app/src/release/google-services.json"].any { file(it).exists() }) {
-            classpath("com.google.gms:google-services:4.5.0")
-        }
     }
 }
 

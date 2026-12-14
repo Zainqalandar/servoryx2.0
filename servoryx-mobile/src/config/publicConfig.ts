@@ -16,14 +16,18 @@ const validOrigin =
     origin,
   ) &&
   (__DEV__ || origin.startsWith('https://'));
+const links = Config.APP_LINK_ORIGIN || '';
+const validLinks =
+  !links || /^https:\/\/[a-z\d-]+(?:\.[a-z\d-]+)+$/.test(links);
 export const publicConfig = {
   audience: (validAudience ? audience : 'CUSTOMER') as Audience,
   apiOrigin: validOrigin ? origin : '',
+  linkOrigin: validLinks ? links : '',
   mapsAvailable:
     Platform.OS === 'ios' ||
     (Platform.OS === 'android' && Boolean(Config.ANDROID_MAPS_API_KEY?.trim())),
   error:
-    validAudience && validOrigin
+    validAudience && validOrigin && validLinks
       ? null
       : 'This build needs a valid API origin and app audience.',
 };

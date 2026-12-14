@@ -2600,6 +2600,12 @@
                 "exec": [
                   "pm.test(\"Expected HTTP status\", () => pm.expect(pm.response.code).to.be.oneOf([201]));",
                   "if (pm.response.code === 201) {",
+                  "  const { invitationLink, inviteToken } = pm.response.json().data;",
+                  "  pm.test(\"Company invite uses the configured HTTPS path or local scheme and a token fragment\", () => {",
+                  "    const parts = invitationLink.split(\"#\");",
+                  "    const validPath = parts[0] === \"servoryx-company://manager-invite\" || /^https:\\/\\/[^/]+\\/company\\/manager-invite$/.test(parts[0]);",
+                  "    pm.expect(validPath && parts.length === 2 && parts[1] === `token=${inviteToken}`).to.equal(true);",
+                  "  });",
                   "  pm.variables.set(\"managerInviteId\", pm.response.json().data.invitation.id);",
                   "  pm.variables.set(\"managerInviteToken\", pm.response.json().data.inviteToken);",
                   "}"

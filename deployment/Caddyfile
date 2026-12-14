@@ -1,0 +1,27 @@
+{
+	email {$SERVORYX_ACME_EMAIL}
+}
+
+{$SERVORYX_DOMAIN} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+	}
+	@association path /.well-known/assetlinks.json /.well-known/apple-app-site-association
+	handle @association {
+		uri strip_prefix /.well-known
+		root * /srv/mobile-links
+		header Content-Type application/json
+		file_server
+	}
+	@mobile path /customer/branch/* /company/manager-invite
+	handle @mobile {
+		header Cache-Control no-store
+		header Referrer-Policy no-referrer
+		respond "Open this link on a device with the corresponding Servoryx app installed." 200
+	}
+	handle {
+		reverse_proxy api:3000
+	}
+}

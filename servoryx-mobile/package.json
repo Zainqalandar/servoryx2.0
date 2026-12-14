@@ -3,13 +3,21 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
-    "android": "react-native run-android",
-    "ios": "react-native run-ios",
+    "android": "npm run android:customer --",
+    "ios": "npm run ios:customer --",
     "ios:clear-prebuild-caches": "rm -rf $HOME/Library/Caches/ReactNative",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "start": "react-native start",
-    "test": "jest"
+    "test": "jest",
+    "android:customer": "node scripts/native-build.cjs android customer run",
+    "android:company": "node scripts/native-build.cjs android company run",
+    "android:release:customer": "node scripts/native-build.cjs android customer release",
+    "android:release:company": "node scripts/native-build.cjs android company release",
+    "ios:customer": "node scripts/native-build.cjs ios customer run",
+    "ios:company": "node scripts/native-build.cjs ios company run",
+    "ios:archive:customer": "node scripts/native-build.cjs ios customer release",
+    "ios:archive:company": "node scripts/native-build.cjs ios company release"
   },
   "dependencies": {
     "@gorhom/bottom-sheet": "5.2.14",

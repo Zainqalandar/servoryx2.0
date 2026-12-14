@@ -1,0 +1,6 @@
+#include "../Pods/Target Support Files/Pods-ServoryxMobile/Pods-ServoryxMobile.releasecompany.xcconfig"
+PRODUCT_BUNDLE_IDENTIFIER = com.servoryxmobile.company
+SERVORYX_APP_NAME = Servoryx Company
+SERVORYX_URL_SCHEME = servoryx-company
+ASSETCATALOG_COMPILER_APPICON_NAME = CompanyIcon
+SERVORYX_APS_ENVIRONMENT = production

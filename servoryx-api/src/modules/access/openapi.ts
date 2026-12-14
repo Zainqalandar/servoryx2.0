@@ -101,7 +101,7 @@ export const accessSchemas = {
       type: 'string',
       format: 'uri',
       description:
-        'Contains the one-time credential in the URI fragment. Do not log or persist.',
+        'Uses the configured HTTPS Company app link when available. The one-time credential remains in the URI fragment. Do not log or persist.',
     },
   }),
   ManagerEnrollmentInput: object({

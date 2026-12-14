@@ -1,0 +1,10 @@
+services:
+  worker:
+    environment:
+      GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/firebase_adc
+      FCM_PROJECT_ID: ${SERVORYX_FCM_PROJECT_ID:?Set the Firebase project ID}
+    secrets: [firebase_adc]
+
+secrets:
+  firebase_adc:
+    file: ${SERVORYX_SECRET_DIR}/firebase-adc.json

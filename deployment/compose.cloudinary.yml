@@ -1,0 +1,15 @@
+services:
+  api:
+    environment:
+      CLOUDINARY_CLOUD_NAME_FILE: /run/secrets/cloudinary_cloud
+      CLOUDINARY_API_KEY_FILE: /run/secrets/cloudinary_key
+      CLOUDINARY_API_SECRET_FILE: /run/secrets/cloudinary_secret
+    secrets: [cloudinary_cloud, cloudinary_key, cloudinary_secret]
+
+secrets:
+  cloudinary_cloud:
+    file: ${SERVORYX_SECRET_DIR}/cloudinary-cloud
+  cloudinary_key:
+    file: ${SERVORYX_SECRET_DIR}/cloudinary-key
+  cloudinary_secret:
+    file: ${SERVORYX_SECRET_DIR}/cloudinary-secret
