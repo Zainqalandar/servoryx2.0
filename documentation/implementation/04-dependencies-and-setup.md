@@ -1,5 +1,7 @@
 # Dependencies, installation responsibility and platform setup
 
+The [P24 dependency inventory](30-dependency-inventory.md) records the current installed/locked direct versions. Phase tables below describe the choices made during implementation.
+
 ## Installation policy
 
 Planning phase mein koi package install/update nahi hua. P01 mein existing lockfiles se dono projects install aur baseline-check kiye gaye; runtime aur exact commands [local setup runbook](06-local-setup.md) aur [progress](PROGRESS.md) mein hain. Future selected phases ki required npm dependencies, native configuration, lockfiles aur checks AI handle karega.
@@ -66,8 +68,7 @@ Android screen restoration and React Navigation 7 back configuration are applied
 
 ## Planned additions — mobile
 
-P02 rows below now have installed versions above. Later rows remain planned
-choices, with compatibility rechecked in their selected phases.
+Phase choices below cover the native packages used by the current app. See the current inventory for resolved versions.
 
 | Packages                                                                                                              | Why needed                                                  | Install phase / native work                                                           |
 | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------- |
@@ -136,7 +137,7 @@ API proposed keys, added when their phase is implemented:
 | P17   | `FCM_PROJECT_ID` enables server push using Application Default Credentials. Keep service-account material outside the repo. The [notification runbook](21-notifications-and-push.md) covers mobile Firebase configuration and APNs. |
 | P23   | Hosted API/worker origins, HTTPS/proxy configuration, production DB and signing/runtime secret references                  |
 
-Mobile proposed public keys: API base URL, socket URL if different, `APP_AUDIENCE=CUSTOMER|COMPANY`, environment name, permitted public native map/Firebase configuration. Put examples with placeholders in `.env.example`; actual secrets stay ignored. Bundle values can be extracted from mobile binaries, so they are not secret storage.
+Mobile public keys are `API_ORIGIN`, `APP_LINK_ORIGIN`, optional matching `APP_AUDIENCE` and optional `ANDROID_MAPS_API_KEY`. Socket.IO uses the same API origin. The [packaging guide](26-packaging-and-deployment.md) lists per-variant files. Mobile bundles expose their public values.
 
 Native map/Firebase identifiers must match Customer/Company bundle/application IDs. API auth secrets, provider API secrets, refresh tokens, signing keys and service-account JSON never belong in a mobile build or committed docs.
 

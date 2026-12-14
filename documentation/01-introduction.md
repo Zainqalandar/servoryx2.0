@@ -29,7 +29,7 @@ O1–O6 aur O8 ke verification aur authorized access workflows pehle implement k
 
 ## 1.4 Scope
 
-Servoryx ke stakeholders **Customer, Company Owner, Company Manager aur Platform Administrator** hain. Initial release Android-based hogi aur independent companies ko aik marketplace mein support karegi. Companies apni branches different cities aur countries mein register kar sakengi. Customer discovery selected location aur branch ke defined service area par based hogi.
+Servoryx ke stakeholders **Customer, Company Owner, Company Manager aur Platform Administrator** hain. Initial release Android aur iOS ke liye design ki gayi hai aur independent companies ko aik marketplace mein support karegi. Companies apni branches different cities aur countries mein register kar sakengi. Customer discovery selected location aur branch ke defined service area par based hogi.
 
 | Component | Initial release ka scope |
 |---|---|
@@ -116,7 +116,7 @@ Customer offerings dekh kar options compare kar sakega aur selected branch/servi
 
 ### 1.5.11 Testing and Validation
 
-- Android workflows, APIs, real-time chat, media sharing aur notification behavior test karna.
+- Android/iOS workflows, REST contracts, real-time chat, media sharing aur notifications verify karna.
 - Company isolation, manager permissions, retry behavior aur review aggregation verify karna.
 - Defined usability aur performance criteria ke mutabiq demo testing karna.
 
@@ -146,31 +146,31 @@ Servoryx ka vision customers ko reliable company aur relevant branch ki informat
 
 **Constraints**
 
-- Initial deployment Android-based hogi aur do business types, Plumbing aur Electrical, support karegi.
+- Android aur iOS builds Plumbing aur Electrical support karti hain. Android debug check available hai. iOS native build aur store delivery signing aur platform verification par depend karti hai.
 - Development available team resources aur proposed 16-week schedule ke andar plan ki gayi hai.
 - Company access account ownership aur assigned permissions ke mutabiq enforce hogi. Initial release ki service, payment aur employee boundaries §1.4 mein defined hain.
 
 ## 1.9 Tools and Technologies
 
-**Table 1-2 — Tools and technologies for the proposed project**
+**Table 1-2 — Tools and technologies used in the implementation**
 
-| Tool or technology | Planned version or configuration | Purpose |
+| Tool or technology | Selected version or configuration | Purpose |
 |---|---|---|
 | Visual Studio Code | Development setup mein selected version | Code editing aur debugging |
 | Android Studio, Android SDK aur emulator | React Native build ke saath compatible versions | Android builds aur device testing |
 | Postman aur Swagger/OpenAPI tooling | Selected tool versions aur API specification version | API testing aur documentation |
 | Git aur GitHub | Selected Git client version aur GitHub repository | Version control aur team collaboration |
 | Pen.dev | VS Code extension | Editable mobile screen prototypes |
-| React Native aur JavaScript | Compatible stable React Native release aur supported JavaScript runtime | Mobile interfaces |
-| Node.js aur Express.js | Supported Node.js LTS release aur compatible Express version | Backend aur REST APIs |
-| MongoDB Atlas aur Mongoose | Selected database engine aur compatible Mongoose version | Data storage, validation aur database operations |
-| Socket.IO | Compatible client aur server versions | Real-time messaging |
-| Cloudinary | Compatible integration version | Public listing images aur authorized inquiry media |
-| Firebase Cloud Messaging | Compatible Android integration version | Push notifications |
-| Map integration | Google Maps SDK ya suitable OpenStreetMap-based integration, selection pending | Branch locations map par show karna |
-| Development computer aur Android test device | Device specifications test setup mein record hongi | Build, testing aur demonstration |
+| React Native CLI aur TypeScript | React Native 0.89.0, React 19.3.0, TypeScript 6.0.3 | Shared Android and iOS interfaces |
+| Node.js aur Express.js | Node 26.15.0, Express 5.3.0, TypeScript 5.9.3 | Backend aur REST APIs |
+| MongoDB aur Mongoose | Development replica set 8.2.11, Mongoose 9.13.4, hosted Atlas configuration | Data storage, validation aur transactions |
+| Socket.IO | Client aur server 4.8.4 | Real-time messaging |
+| Cloudinary | API SDK 2.11.0 | Public images aur scoped private media |
+| Firebase Cloud Messaging | RNFirebase 27.2.0, Firebase Admin 13.10.0 | Android push aur Apple APNs integration |
+| Map integration | React Native Maps 1.29.11, Google Maps on Android, Apple Maps on iOS | Saved branch locations map par show karna |
+| Android device aur Apple toolchain | Android 14 V2409 smoke device, Xcode/CocoaPods on Mac required for iOS verification | Build, testing aur demonstration |
 
-Exact package versions development setup aur integration verification ke baad project configuration aur interface documentation mein record ki jayengi.
+Exact lockfile-resolved versions [dependency inventory](implementation/30-dependency-inventory.md) mein hain. [Handover evidence](implementation/29-acceptance-evidence.md) completed checks aur baqi acceptance record karti hai.
 
 ## 1.10 Project Deliverables
 
@@ -178,7 +178,7 @@ Exact package versions development setup aur integration verification ke baad pr
 - Software Requirements Specification.
 - System design document, including architecture, database relationships aur permission model.
 - Customer, Owner, Manager aur Admin interfaces ke UI/UX prototypes.
-- Android mobile applications, Admin Mobile Module, backend aur database integration.
+- Android/iOS Customer aur Company applications, Company ke andar authorized Admin Module, API aur database integration.
 - Testing report with test cases, observed results aur resolved issues.
 - User guide aur deployment documentation.
 - Final project report aur relevant appendices.

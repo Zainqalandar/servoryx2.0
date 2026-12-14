@@ -1,11 +1,11 @@
 # Servoryx — implementation planning pack
 
-Planning baseline: **11 December 2026**. Yeh pack Chapters 1–3, database diagram, current code aur local database ke review par based hai. P01 setup, P02 mobile foundation aur P03 API foundation ke outcomes [progress](PROGRESS.md) mein recorded hain; native verification pending hai.
+Planning baseline: **11 December 2026**. Yeh pack Chapters 1–3, database diagram, current code aur local database ke review par based hai. Phase evidence aur remaining checks [progress](PROGRESS.md) mein recorded hain. Local setup aur demo ke liye [handover](27-handover.md) se shuru karein.
 
 ## Kaise use karna hai
 
 1. Pehle [project review](00-project-review.md) aur [master plan](01-master-plan.md) parh lein.
-2. Current phase [progress](PROGRESS.md) se dekhein. Agla selected prompt **P24** hai. P22 ki acceptance verification progress tracker mein pending hai. Outstanding native requirements progress mein recorded hain.
+2. Current phase [progress](PROGRESS.md) se dekhein. P24 handover available hai. Agla outstanding numbered phase **P22** hai. Outstanding native requirements progress mein recorded hain.
 3. AI us phase ka code, required dependency installation, configuration aur checks karega aur [progress tracker](PROGRESS.md) update karega.
    Mobile UI change ho to AI pehle [Pen.dev canvas](../design/servoryx-mobile-ui.pen) par editable design aur states banayega, phir React Native mein apply karega.
 4. Result dekhne ke baad agla prompt dein. Har prompt ke liye context dobara likhne ki zaroorat nahi; rules aur progress files continuity rakhein gi.
@@ -45,6 +45,10 @@ Aap seedha `Prompt 01 implement karo` bhi keh sakte hain. Sirf yeh planning pack
 | [Scoped analytics](24-scoped-analytics.md) | P20 access, UTC date ranges, metric definitions aur dashboard. |
 | [Admin and moderation](25-admin-and-moderation.md) | P21 verification, platform records, reports aur restricted evidence. |
 | [App audiences and deployment](26-packaging-and-deployment.md) | P23 native builds, signing, hosted API/worker aur recovery runbook. |
+| [Final handover](27-handover.md) | P24 reproducible setup, API examples, release runbook links aur design coverage. |
+| [Demo and role guides](28-demo-and-user-guides.md) | Customer, Owner, Manager aur Admin ka local walkthrough. |
+| [Acceptance evidence](29-acceptance-evidence.md) | 18 FR, 10 use cases, quality criteria aur build/release inventory. |
+| [Dependency inventory](30-dependency-inventory.md) | Current lockfile versions aur verified toolchain. |
 | [Root AI rules](../../AGENTS.md)                       | Har AI contributor ke liye automatically discoverable working instructions.                   |
 | [API rules](../../servoryx-api/AGENTS.md)              | Backend aur database implementation rules.                                                    |
 | [Mobile rules](../../servoryx-mobile/AGENTS.md)        | React Native aur UI implementation rules.                                                     |

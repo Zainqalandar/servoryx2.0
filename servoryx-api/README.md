@@ -15,7 +15,7 @@ npm run db:indexes
 npm run db:verify
 npm run typecheck
 npm run test:types
-npm test
+./node_modules/.bin/tsx --test --test-concurrency=2 tests/*.test.ts
 npm run openapi:validate
 npm run build
 npm run dev:replica
@@ -29,7 +29,7 @@ Node/Supertest tests use injected states/ephemeral HTTP ports; P04 adds a fresh
 isolated MongoMemoryReplSet and disposable DB. Tests never use either development
 database. See the [P04 runbook](../documentation/implementation/09-database-foundation.md)
 for local OpenSSL requirements, ownership, indexes, stop/start and schema contracts.
-Both `seed:*` scripts still reference absent files; **neither seed is usable**.
+Use `npm run seed:demo` with an operator-chosen `SERVORYX_DEMO_PASSWORD` for the dedicated local demo database. Run the API against `servoryx_demo` to use those records. See the [exact demo setup](../documentation/implementation/27-handover.md#start-the-local-demo).
 
 Preserve an existing `.env`. Listener defaults to `0.0.0.0:3000`. The new example
 and `dev:replica` select 27018; the no-env compatibility fallback remains 27017.
@@ -57,7 +57,7 @@ curl -i http://127.0.0.1:3000/api/v1/not-a-route
 Every handled response has `X-Request-ID`. New JSON contracts use `meta.requestId`
 and an ISO UTC timestamp. Legacy smoke and raw documentation keep their shapes.
 The [Postman collection](postman/servoryx-foundation.postman_collection.json)
-covers operational routes and P05 account operations. A standalone database's
+covers operational routes, accounts, discovery, Company operations, communication and Admin. A standalone database's
 readiness 503 is expected.
 
 Android emulator: `http://10.0.2.2:3000`; USB device after
@@ -68,8 +68,7 @@ The preserved server on 27017 is MongoDB **9.0.8 standalone**, with 3 existing
 `items`; its readiness intentionally remains 503. P04 supplies a separate persistent
 **MongoDB 8.2.11 / servoryx-rs** on loopback 27018; readiness is 200 there and real
 commit/rollback was verified. `db:stop` stops only that owned instance, retaining
-data. `db:dev` restarts it; `db:status` checks it. Compose declares `mongo:8`; Docker socket permission
-was denied, so container ownership is unverified. Reuse reachable MongoDB and
+data. `db:dev` restarts it; `db:status` checks it. The original local database is independent of the [deployment stack](../documentation/implementation/26-packaging-and-deployment.md). Reuse reachable MongoDB and
 preserve data/volume; do not replace it to make readiness green.
 `setup:check-db` only reads metadata/count/index names and never prints data or URI.
 

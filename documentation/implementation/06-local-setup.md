@@ -46,11 +46,13 @@ if [ ! -f .env ]; then cp .env.example .env; fi
 npm run setup:check-db
 npm run typecheck
 npm run build
-npm run dev
+npm run db:dev
+npm run db:indexes
+npm run dev:replica
 ```
 
-The example uses `MONGODB_URI=mongodb://127.0.0.1:27017/servoryx_local` and
-`PORT=3000`. Existing `.env` takes precedence and stays private. The diagnostic
+The example targets `servoryx_dev` on the owned loopback replica at port 27018 and sets
+`PORT=3000`. Preserve any existing `.env`. The explicit `dev:replica` command selects the local development replica. The diagnostic
 only reads server metadata and the existing `items` count/index names; it never
 prints the URI or document values. It makes no database writes.
 
@@ -198,11 +200,11 @@ With multiple devices, select each command's target using `adb -s SERIAL`.
 Metro's **8081** port is separate from the API's **3000** port; forwarding one
 does not forward the other. Verify `/api/test` from the device browser before
 debugging future API-client code. Host HTTP 200 alone does not prove device
-reachability. The starter screen has no API integration or environment consumer;
-mobile public API configuration arrives in P05.
+reachability. Set the API origin in `.env.customer.debug` or `.env.company.debug`
+as required and rebuild the selected variant. See the [demo startup](27-handover.md#run-both-apps).
 
 The existing Android RN plugin allows HTTP for debug and disables it for release
-through `usesCleartextTraffic`. Preserve that boundary. iOS has
+through its generated host-specific network policy. iOS has
 `NSAllowsArbitraryLoads=false` and `NSAllowsLocalNetworking=true`; do not enable
 global arbitrary loads. Physical iOS routing/permission behavior must be checked
 on a Mac/device when networking is implemented. Production uses HTTPS/WSS.
@@ -249,7 +251,7 @@ physical-device installation, archive and signing require a Mac/Xcode; device an
 release signing also require the appropriate Apple access. Audience packaging
 and real release signing belong to P23.
 
-## Baseline commands and honest interpretation
+## P01 baseline command history
 
 | Directory | Command | P01 interpretation |
 | --- | --- | --- |
@@ -266,8 +268,7 @@ At the P01 baseline, API tests and Postman files were absent. P03 now repairs th
 test/types configuration, adds 25 meaningful Node/Supertest checks and a current
 foundation Postman collection; `npm run openapi:validate` validates the contract.
 See [P03 guide](08-api-foundation.md) and [progress](PROGRESS.md). The table above
-is historical P01 evidence. Seed targets remain absent until their owning phases;
-no fake seed or empty passing test was added.
+is historical P01 evidence. P24 adds the isolated [`seed:demo` command and role walkthrough](27-handover.md). Current API/mobile checks and exact dependency versions are in [acceptance evidence](29-acceptance-evidence.md).
 
 ## P04 database setup — 12 December 2026
 

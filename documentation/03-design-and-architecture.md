@@ -2,9 +2,9 @@
 
 ## 3. System Design
 
-Servoryx aik Android-based marketplace hai jismein Customer App, Company App aur role-restricted Admin Mobile Module aik central backend ke saath operate karenge. Customer location ke mutabiq company ki branch aur available service select karke inquiry start karega. Company Owner businesses, branches aur managers manage karega. Manager sirf granted business ya branch operations perform karega. Administrator company verification aur platform moderation handle karega.
+Servoryx aik Android aur iOS marketplace hai jismein Customer App, Company App aur role-restricted Admin Mobile Module aik central backend ke saath operate karenge. Customer location ke mutabiq company ki branch aur available service select karke inquiry start karega. Company Owner businesses, branches aur managers manage karega. Manager sirf granted business ya branch operations perform karega. Administrator company verification aur platform moderation handle karega.
 
-Mobile interfaces React Native mein design kiye gaye hain. Express REST API data exchange aur protected operations handle karegi. Socket.IO gateway saved messages ki real-time updates provide karega. MongoDB Atlas company, catalogue, inquiry aur review records store karega. Cloudinary media, Firebase Cloud Messaging push alerts aur selected map integration branch locations support karegi. Android compatibility aur final map provider implementation setup ke dauran confirm honge.
+Mobile interfaces TypeScript aur React Native CLI mein hain. TypeScript Express API protected operations handle karti hai. Socket.IO gateway committed messages ki updates provide karta hai. MongoDB replica set data store karta hai. Deployment configuration Atlas, HTTPS/WSS ingress aur separate notification worker support karti hai. Cloudinary media access, Firebase Cloud Messaging Android/APNs push aur native map providers saved branch locations support karte hain.
 
 [Chapter 2](02-requirements-analysis.md) ke performance aur reliability criteria design par asar dalte hain. PER-01 ke liye branch search indexed aur paginated hogi. PER-02 aur REL-01 ke liye inquiry aur message acceptance database commit se confirm hogi aur retries same logical submission ko duplicate nahi karengi. SEC-03 aur SEC-08 ke mutabiq backend aur real-time gateway current record scope verify karenge. In design choices ko agreed demo environment mein test kiya jayega.
 
@@ -12,15 +12,15 @@ Mobile interfaces React Native mein design kiye gaye hain. Express REST API data
 
 ### Assumptions and Dependencies
 
-- Users ke paas supported Android device aur active internet connection available hoga. App notifications ke liye device support aur applicable permission required hogi.
+- Users ke paas supported Android ya iOS device aur active internet connection available hoga. App notifications ke liye device support aur applicable permission required hogi.
 - Company apne branches, working hours, service areas aur catalogue ki accurate information provide karegi. Verification decision authorized Administrator record karega.
 - Company ko Plumbing aur Electrical mein se har type ki maximum aik profile milegi. Har branch aik business se linked hogi aur apne parent business ki services enable karegi.
 - Media, push alerts aur map display external integrations par depend karenge. Search list saved branch aur service-area records se generate hogi.
-- Proposed mobile packaging mein Admin Module Company App ke andar authorized Admin sign-in se accessible hoga. Customer App separate customer-facing interface hogi.
+- Shared React Native CLI packaging mein Admin Module Company App ke andar authorized Admin sign-in se accessible hoga. Customer App separate customer-facing interface hogi.
 
 ### Limitations
 
-- Initial release Android aur supported business types tak limited hai. Map provider aur compatible Android versions final integration testing mein confirm honge.
+- Release Plumbing aur Electrical types tak limited hai. Android Google Maps aur iOS Apple Maps use karta hai. Native iOS, live providers aur signed artifacts ka status [acceptance matrix](implementation/29-acceptance-evidence.md) mein hai.
 - Actual staff availability aur service completion company ke operational process par depend karte hain. Inquiry, quotation discussion aur inquiry-based feedback platform ke workflows hain.
 - Booking, scheduling, employee assignment, payments aur checkout Chapter 1 ki release boundaries ke mutabiq future scope mein hain.
 - Push delivery device aur external service ki availability par depend karti hai. User app reopen karke saved inquiries aur messages dekh sakta hai.
@@ -73,16 +73,16 @@ Servoryx ka architecture **layered client–server** hai. Mobile interfaces pres
 | **Presentation** | Customer App, Company Owner interface, Company Manager interface, Admin Mobile Module | Screens, input, search filters, selected branch/service context aur response feedback. |
 | **Interface** | Express REST controllers, input validation, Socket.IO gateway | Authenticated requests receive karna, application services invoke karna aur authorized real-time updates forward karna. |
 | **Application** | Account and Access, Company and Verification, Catalogue and Discovery, Inquiry and Messaging, Review, Analytics, Notification and Moderation services | Company rules, branch availability, authorization, workflow validation, review aggregation aur moderation decisions execute karna. |
-| **Persistence** | DataStore, Mongoose schemas aur MongoDB Atlas collections | Protected reads aur writes, indexes, unique constraints, paginated queries aur multi-record commits. |
+| **Persistence** | Mongoose models aur MongoDB replica-set collections | Protected reads aur writes, indexes, unique constraints, paginated queries aur multi-record commits. |
 | **External integrations** | Cloudinary, Firebase Cloud Messaging aur selected map integration | Media delivery, optional push alerts aur saved branch coordinates ka map display. |
 
-HTTPS par REST calls account, catalogue aur admin operations handle karengi. Socket.IO gateway authorized inquiries mein new message updates forward karega. Connection restore hone par app conversation ko stored history se sync karegi, kyun ke transient events ke liye default delivery guarantee limited hai [D3]. Notifications saved events se process hongi. Customer side par branch map external provider use karega aur branch list saved application data se show hogi.
+HTTPS par REST calls account, catalogue aur admin operations handle karengi. Socket.IO gateway authorized inquiries mein new message updates forward karega. Connection restore hone par app conversation ko stored history se sync karegi, kyun ke transient events ke liye default delivery guarantee limited hai [D3]. Notifications saved pending events se process hoti hain. Development mein worker API ke saath run ho sakta hai. Deployment Compose API aur worker ko separate rakhti hai, aur Caddy TLS terminate karta hai. Customer side par branch map external provider use karega aur branch list saved application data se show hogi.
 
 Protected request mein backend authenticated identity use karke target record aur tenant scope resolve karega. Owner checks company ownership par based honge. Manager checks membership, active grant aur requested action par based honge. Customer private inquiry access inquiry ke customerId se validate hogi. Admin moderation related submitted report aur authorized administrative action ki boundary mein operate karegi.
 
 ## 3.4 Data Design
 
-MongoDB Atlas mein independent entities separate collections mein maintain hongi. References ObjectId se store honge. Small bounded values, jaise location, working hours, money aur scope options, relevant document mein embed honge. Messages, reviews aur analytics events separate documents honge kyun ke inki number time ke saath grow kar sakti hai. Company-scoped documents par companyId backend set karega aur related business aur branch identifiers server-side validate honge.
+MongoDB replica set mein 25 domain collections hain. Local development replica set aur Atlas deployment configuration wahi Mongoose contracts use karte hain. References ObjectId se store honge. Small bounded values, jaise location, working hours, money aur scope options, relevant document mein embed honge. Messages, reviews aur analytics events separate documents honge kyun ke inki number time ke saath grow kar sakti hai. Company-scoped documents par companyId backend set karega aur related business aur branch identifiers server-side validate honge.
 
 **Figure 3-4 — Logical data relationship model for key collections**
 
@@ -90,11 +90,11 @@ MongoDB Atlas mein independent entities separate collections mein maintain hongi
 
 [Open Figure 3-4 in Draw.io](diagrams/3-04-database-structure.drawio)
 
-**Availability aur price.** Service business catalogue mein define hogi. BranchService branchId aur serviceId ka unique pair rakhegi. Service customer ko available tab show hogi jab company verified aur active ho, parent business, branch aur service active hon, aur BranchService enabled ho. Valid overridePrice available ho to branch price display hogi. Doosri surat mein basePrice use hogi. Money amount Decimal128 aur currency code se represent hoga.
+**Availability aur price.** Service business catalogue mein define hogi. BranchService branchId aur serviceId ka unique pair rakhegi. Service customer ko available tab show hogi jab company verified aur active ho, parent business, branch aur service active hon, aur BranchService enabled ho. Valid overridePrice available ho to branch price display hogi. Doosri surat mein basePrice use hogi. Money amount Decimal128 aur currency code se represent hota hai. API decimal strings return karti hai. Branch IANA timezone aur currency rakhti hai. Compatible zero override valid hai.
 
 **Inquiry aur messages.** Inquiry customerId, companyId, businessId, branchId, serviceId aur branchServiceId preserve karegi. First message aur pending notification event inquiry ke saath atomic commit mein save honge [D1]. Valid retry key same request ke liye pehle saved result return karegi. Later messages existing inquiry se link honge. Private media reference ownership aur access validation ke saath store hogi. Related records history mein readable rakhne ke liye inactive branches aur services ka reference preserve kiya jayega.
 
-**Review aur analytics.** Review inquiry ID se unique link rakhegi. Branch rating us branch ke eligible reviews ke stars ka arithmetic mean hogi. Business aur company ratings relevant individual reviews par calculate hongi. Admin ki taraf se hidden ya removed reviews public rating mein count nahi hongi. No-review state mein count zero aur rating unrated hogi. Analytics views, inquiries aur feedback events se derive hongi. Manager ke private analytics queries authorized scopes tak filter hongi.
+**Review aur analytics.** Review inquiry ID se unique link rakhti hai. Review access current Customer account aur inquiry ownership se determine hoti hai. Branch rating us branch ke eligible reviews ke stars ka arithmetic mean hogi. Business aur company ratings relevant individual reviews par calculate hongi. Admin ki taraf se hidden ya removed reviews public rating mein count nahi hongi. No-review state mein count zero aur rating unrated hogi. Analytics views, inquiries aur feedback events se derive hongi. Manager ke private analytics queries authorized scopes tak filter hongi.
 
 | Collection or operation | Key constraint or index |
 |---|---|
@@ -112,34 +112,41 @@ Unique constraints database level par enforce hongi [D2]. DataStore cross-record
 
 ### 3.4.1 Data Dictionary
 
-Major entities alphabetical order mein di gayi hain. ObjectId linked record ko identify karta hai. Date timestamps UTC mein store honge. Enum allowed values ki defined set ko indicate karta hai. Array bounded values ya object references store kar sakti hai.
+Major entities alphabetical order mein di gayi hain. ObjectId linked record ko identify karta hai. Date timestamps UTC mein store hote hain aur API unhein ISO UTC mein return karti hai. Enum allowed values ki defined set ko indicate karta hai. Array bounded values ya object references store kar sakti hai.
 
 | Object or major data | Data types and purpose |
 |---|---|
 | **AccessGrant** (accessGrants) | membershipId, companyId, targetId ObjectId. scope Enum {BUSINESS, BRANCH}. actions Action[]. active Boolean. Delegated operations ka current grant. |
 | **Account** (accounts) | id ObjectId, name aur normalizedEmail String, role Enum {CUSTOMER, OWNER, MANAGER, ADMIN}, status Enum, credentialHash String. Authentication identity aur account status. |
 | **ActivityEvent** (activityEvents) | companyId ObjectId, businessId aur branchId optional ObjectId, subjectId ObjectId, type Enum, occurredAt Date. Profile/branch/listing/portfolio views, engagement aur related analytics activity. |
-| **Branch** (branches) | companyId aur businessId ObjectId, name aur address String, countryCode aur city String, location GeoPoint {latitude Number, longitude Number}, serviceAreas String[], workingHours Object[], active Boolean. Service location aur coverage. |
+| **AuditLog** (auditLogs) | Actor, action, target, request ID aur allowed state changes ka append-only record. |
+| **AuthSession** (authSessions) | Account/audience/installation, hashed refresh token, expiry, rotation aur revocation. |
+| **Branch** (branches) | companyId aur businessId ObjectId, name aur address String, countryCode aur city String, location GeoPoint {latitude Number, longitude Number}, serviceAreas String[], workingHours Object[], timezone IANA String, priceCurrencyCode String, active Boolean. Indexed normalized city aur area keys search support karti hain. |
 | **BranchService** (branchServices) | companyId, businessId, branchId aur serviceId ObjectId, enabled Boolean, overridePrice optional Money. Branch availability aur optional price override. |
 | **Business** (businesses) | companyId ObjectId, type Enum {PLUMBING, ELECTRICAL}, name aur description String, active Boolean. Company ka business profile aur catalogue scope. |
 | **Company** (companies) | ownerId ObjectId, name, description aur contact details String, logo aur cover optional MediaRef, employeeCount non-negative Integer, verificationStatus Enum, active Boolean. Tenant aur central company profile. |
 | **CompanyMembership** (companyMemberships) | companyId aur accountId ObjectId, status Enum {ACTIVE, REVOKED}, createdAt Date. Manager ka company account ke saath link. |
-| **Inquiry** (inquiries) | customerId, companyId, businessId, branchId, serviceId aur branchServiceId ObjectId, requestKey String, createdAt Date. Conversation header aur selected offering context. |
+| **DeviceRegistration** (deviceRegistrations) | Current account/session, audience, platform aur authorized device token binding. |
+| **Inquiry** (inquiries) | customerId, companyId, businessId, branchId, serviceId aur branchServiceId ObjectId, requestKey/fingerprint aur createdAt. Offering snapshot selected scope aur price preserve karta hai. |
 | **ManagerInvitation** (managerInvitations) | companyId aur invitedBy ObjectId, invitedEmail aur tokenHash String, proposedGrants Object[], expiresAt Date, status Enum {PENDING, ACCEPTED, EXPIRED, REVOKED}. Manager invite aur suggested initial scope. |
+| **MediaAsset** (mediaAssets) | Provider ID, purpose, uploader, visibility, scope, MIME, size aur attachment lifecycle. |
 | **MediaRef** (embedded value) | assetId aur resourceType String, visibility Enum {PUBLIC, RESTRICTED}. Uploaded asset ka internal reference. Private delivery client ko authorized backend access ke through milegi. |
 | **Message** (messages) | inquiryId aur senderId ObjectId, requestKey String, kind Enum {TEXT, IMAGE, QUOTATION}, body optional String, attachments MediaRef[], createdAt Date. Conversation content aur timestamps. |
 | **Money** (embedded value) | amount Decimal128, currencyCode String. Base price, branch override ya available product price ko currency ke saath represent karta hai. |
 | **Notification** (notifications) | recipientId ObjectId, eventId ObjectId, type Enum, targetId ObjectId, createdAt Date, readAt optional Date. Authorized user ki in-app event history. |
-| **PendingEvent** (pendingEvents) | subjectId aur companyId ObjectId, type Enum, status Enum {PENDING, PROCESSED}, attempts Integer, createdAt Date. Saved changes se notification processing aur retry coordinate karta hai. |
+| **PendingEvent** (pendingEvents) | subjectId aur companyId ObjectId, type Enum, status Enum {PENDING, PROCESSING, PROCESSED, FAILED}, lease/retry fields aur attempts. Saved changes se notification processing aur retry coordinate karta hai. |
 | **PortfolioPost** (portfolioPosts) | companyId ObjectId, scope Enum {COMPANY, BUSINESS, BRANCH}, targetId ObjectId, caption String, media MediaRef[], status Enum. Work sample ya business update at chosen scope. |
 | **ProductListing** (productListings) | companyId aur businessId ObjectId, name aur description String, image MediaRef, price optional Money, status Enum. Business-level product ya material information. |
+| **PushDelivery** (pushDeliveries) | Notification aur device pair, delivery state aur attempts. |
 | **Report** (reports) | reporterId aur targetId ObjectId, targetType Enum, reason String, status Enum, reviewerId optional ObjectId, decision optional String. Listing, review, post, message ya complaint moderation record. |
 | **Review** (reviews) | inquiryId, customerId, companyId, businessId, branchId aur serviceId ObjectId, stars Integer 1–5, text String, moderationStatus Enum, createdAt Date. Inquiry-based feedback aur rating source. |
 | **Service** (services) | companyId aur businessId ObjectId, categoryId optional ObjectId, name aur description String, image MediaRef, basePrice Money, active Boolean. Parent business catalogue ka service record. |
 | **ServiceCategory** (serviceCategories) | name String, businessType Enum, active Boolean. Administrator-managed service grouping within the supported business types. |
-| **VerificationSubmission** (verificationSubmissions) | companyId aur submittedBy ObjectId, documents MediaRef[], status Enum, reviewedBy optional ObjectId, decisionNote optional String, submittedAt aur reviewedAt optional Date. Submitted evidence aur decision history. |
+| **VerificationSubmission** (verificationSubmissions) | companyId aur submittedBy ObjectId, documents MediaRef[], status Enum, revision, profile snapshot aur prior submission link. ReviewedBy, note aur review time decision preserve karte hain. Submitted evidence aur decision history. |
 
 **Application objects aur method parameters**
+
+Figure 3-2 aur sequence diagrams logical responsibilities use karti hain. Source mein [inquiry routes/services](../servoryx-api/src/modules/inquiries), [Manager access routes/services](../servoryx-api/src/modules/access), [Mongoose transactions](../servoryx-api/src/shared/persistence/models.ts) aur [leased worker](../servoryx-api/src/modules/notifications) in responsibilities ko implement karte hain.
 
 | Object or method | Purpose and parameter types |
 |---|---|
@@ -167,6 +174,8 @@ React Native mobile screens role-specific navigation provide karengi. Customer d
 | **Company Owner** | Verify company status, create businesses and branches, manage catalogues, invite managers aur assign access | Pending/verified status, selected targets aur actions, invitation result, access updated ya revoked feedback. |
 | **Company Manager** | Assigned branches aur authorized catalogues, inquiries, reviews aur analytics access karna | Assigned scope, operation result, empty state aur permission changed feedback. |
 | **Administrator** | Review registration, account records, categories aur reports | Queue state, document status, decision confirmation aur resulting moderation status. |
+
+[Editable Pen.dev handover](implementation/27-handover.md#design-source) mein implemented screens aur feedback states ki coverage listed hai. Neeche numbered wireframes requirements ke interaction models hain.
 
 ### 3.5.1 Screen Images
 
@@ -217,7 +226,7 @@ Figures 3-5 aur 3-6 proposed screen prototypes hain. Customer wireframe branch s
 
 ### 3.6.2 State Transition Diagram
 
-Company verification Draft se start hoti hai. Valid submission Pending Review state mein jati hai. Administrator approval se Verified state apply hoti hai. Missing ya incorrect evidence par Correction Required state apply ho sakti hai. Owner revision submit karke Pending Review mein wapas aa sakta hai. Rejected state Admin ke rejection decision ko record karti hai. Discovery aur new inquiries ke liye company ka verification status Verified aur account active hona required hai.
+Company verification Draft se start hoti hai. Valid submission Pending Review state mein jati hai. Administrator approval se Verified state apply hoti hai. Missing ya incorrect evidence par Correction Required state apply ho sakti hai. Owner revision submit karke Pending Review mein wapas aa sakta hai. Rejected state Admin ke rejection decision ko record karti hai. Discovery aur new inquiries ke liye company ka verification status Verified aur company/business/branch/service active honi chahiye. Offering enabled honi chahiye.
 
 **Figure 3-9 — State transition diagram for company verification**
 
@@ -229,8 +238,8 @@ Company verification Draft se start hoti hai. Valid submission Pending Review st
 
 | Decision | Reason for Servoryx |
 |---|---|
-| **Layered client–server with application modules** | Aik backend search, authorization, commercial information aur inquiry rules ko Android interfaces mein consistent rakhta hai. Separate application modules development aur testing ko manageable rakhte hain. |
-| **Object model for design and modular JavaScript implementation** | Domain relationships class diagrams mein clear rehte hain. Controllers, services aur data access ke defined interfaces sequence diagrams aur implementation ko align karte hain. |
+| **Layered client–server with application modules** | Aik backend search, authorization, commercial information aur inquiry rules ko Android aur iOS interfaces mein consistent rakhta hai. Separate application modules development aur testing ko manageable rakhte hain. |
+| **Object model for design and modular TypeScript implementation** | Domain relationships class diagrams mein clear rehte hain. Controllers, services aur data access ke defined interfaces sequence diagrams aur implementation ko align karte hain. |
 | **References for independent records and embedded values for bounded details** | Businesses, branches, messages aur reviews independently query ho sakte hain. Money aur location values parent document ke saath read ki ja sakti hain. |
 | **Business catalogue with branch-specific configuration** | Service details business mein aik baar maintain hoti hain. Branch availability aur price override separately change ki ja sakti hai. |
 | **Owner and scoped manager grants** | Owner companywide control rakhta hai. Manager ko selected targets aur exact actions milti hain, including branches across both businesses. Current grants server-side verify hoti hain. |

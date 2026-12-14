@@ -20,11 +20,9 @@ Markdown file khol kar **Open Preview** select karo. Har figure ka preview chapt
 - [Requirements use-case diagram — Figure 2-1](diagrams/2-01-use-cases.drawio)
 - [Layered architecture — Figure 3-3](diagrams/3-03-component-diagram.drawio)
 
-## Implementation planning
+## Implementation handover
 
-Android aur iOS implementation ke liye [complete planning pack](implementation/README.md)
-mein current project/DB review, architecture, database rules, mobile design,
-dependencies aur 24 copy-paste prompts hain. [Progress tracker](implementation/PROGRESS.md)
-mein current phase aur verified results record honge. Academic Chapters 1–3 ka
-original Android-only scope yahan preserve hai; implementation plan user-requested
-iOS support bhi include karta hai.
+Chapters 1–3 retain the original business scope and numbering. Platform and
+technology descriptions now reflect the Android/iOS TypeScript implementation.
+The [handover](implementation/27-handover.md), [acceptance evidence](implementation/29-acceptance-evidence.md)
+and [progress tracker](implementation/PROGRESS.md) identify verified outcomes and open platform checks.

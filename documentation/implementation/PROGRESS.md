@@ -1,6 +1,6 @@
 # Servoryx — implementation progress
 
-Last updated **14 December 2026**. P23 adds Customer/Company packaging and deployment configuration. The next prompt is **P24** in the [phase prompts](05-step-by-step-prompts.md). P22 acceptance remains pending.
+Last updated **14 December 2026**. P24 handover is complete. Project release acceptance remains open. The outstanding numbered prompt is **P22** in the [phase prompts](05-step-by-step-prompts.md), with P23 platform and release checks still pending.
 
 ## Planning completed
 
@@ -41,7 +41,7 @@ Statuses: `PENDING`, `IN_PROGRESS`, `IMPLEMENTED_AWAITING_VERIFICATION`, `COMPLE
 | P21      | Complete Admin/reporting                        | IMPLEMENTED_AWAITING_VERIFICATION | Admin/reporter workflows implemented. 26 API and 68 mobile tests pass. Android Admin correction and report resolution verified. Live provider and native iOS verification remain open. |
 | P22      | System quality/acceptance                       | PENDING  |                                            |
 | P23      | App audiences/deployment/release                | IMPLEMENTED_AWAITING_VERIFICATION | Both Android debug builds and device links verified. Local HTTPS/worker smoke passed. Release signing, hosted deployment, verified public links, live push and native iOS remain open. |
-| P24      | Documentation/demo/handover                     | PENDING  |                                            |
+| P24      | Documentation/demo/handover                     | COMPLETE | Reproducible local setup, isolated demo seed, role guides, current versions, academic figures and 52 evidence mappings. Release blockers remain under P22/P23. |
 
 ## Planning verification evidence (historical)
 
@@ -1153,3 +1153,21 @@ Paths relative to `servoryx-mobile/android/app/build/outputs/apk/`. These are AR
 - P22 acceptance remains pending. Existing repository data and persistent MongoDB volumes were preserved.
 
 **Next prompt: P24 — Final documentation, demo and handover.**
+
+## 14 December 2026 — P24 Final documentation, demo and handover
+
+- Published the [handover](27-handover.md), [four role guides and demo walk-through](28-demo-and-user-guides.md), [acceptance evidence and artifact inventory](29-acceptance-evidence.md), and [resolved dependency inventory](30-dependency-inventory.md). The walkthrough covers text and quotations, persisted notifications, source-weighted ratings, two Manager scopes and an Admin review case. It records the actual Firebase, Maps and Cloudinary requirements for live provider demonstrations.
+- Replaced the two missing legacy seed commands with `npm run seed:demo`. The CLI targets `servoryx_demo` on the fixed local replica and rejects production mode. It requires an operator-supplied local password, validates domain documents, and commits the seed marker and demo records together. Repeat runs preserve changes and collisions roll back writes. The demo has seven accounts, two verified companies and one pending company, both business types, four branches across three cities, mixed Manager grants, three reviews, and demo inquiry/report/catalogue data. Placeholder media references have no provider payloads or delivery URLs.
+- Aligned the numbered academic chapters with Android/iOS, React Native/TypeScript, the 25 domain collections, Caddy/worker topology and actual tenancy/state rules. Regenerated editable Draw.io sources and PNG previews for Figures 3-3 and 3-4. Indexed the existing 13 Pen.dev pages and 132 frames. No change to the 18 FR or 10 use-case identifiers or the formal acceptance thresholds.
+
+| Command or check | Result |
+| --- | --- |
+| API `./node_modules/.bin/tsx --test --test-concurrency=2 tests/*.test.ts` | **129 passed**, 14 suites, zero failures. The new seed test verified wrong databases are refused, collision rollback, concurrent/repeated runs, and the demo over real Express HTTP on an isolated replica set. It exercised saved branch search, effective pricing, weighted ratings, all four roles, allowed/denied Manager branches, pending Admin queue and a Customer → Owner quotation → in-app notification → review round trip. |
+| API `npm run test:types`, `npm run openapi:validate` and `npm run build` | Passed. 85 OpenAPI paths validated. Cross-checked 124 Postman request paths and parsed 130 scripts. |
+| `npm run db:status` and seed production guard | Existing independent development primary reported `servoryx-rs` on 27018. Production-mode seed invocation exited with the bounded error. The demo journey used a disposable replica set, with no demo credentials or records installed into the host’s persistent databases. |
+| Mobile `npm run typecheck`, `npm run lint`, `npm test -- --runInBand --silent --testTimeout=30000` | Passed. **70 tests**, 19 suites. P24 had no native source changes. |
+| Documentation and artifacts | Checked local Markdown targets, all 52 acceptance mappings, ten editable Draw.io sources and both updated PNGs. Parsed Pen.dev source to count 132 frames. Both P23 APKs remained available at their recorded paths and matched their P23 SHA-256 values. The P23 local image tag resolves to the recorded build. No new native build or release artifact was produced in P24. |
+
+P22 participant tasks, timed performance runs and cross-platform accessibility/robustness acceptance remain open. P23 still needs signed Android release, macOS/Xcode with resolved Pods and Apple signing, both audiences' live push and public link verification, hosted rollout and Atlas restore rehearsal. P24 finishes the handover. Project release completion depends on that outstanding evidence.
+
+**Next outstanding prompt: P22 — Full-system quality and measured acceptance.**

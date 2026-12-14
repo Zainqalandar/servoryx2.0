@@ -8,7 +8,7 @@ Yeh chapter [Chapter 1](01-introduction.md) ke scope ko user classes, use cases,
 
 | User class | Characteristics and responsibilities |
 |---|---|
-| **Customer** | Android app ke zariye account register aur profile manage karta hai. Company, business aur branch explore karta hai, service inquiry aur chat use karta hai, aur apni eligible inquiry par feedback de sakta hai. |
+| **Customer** | Customer app ke zariye account register aur profile manage karta hai. Company, business aur branch explore karta hai, service inquiry aur chat use karta hai, aur apni eligible inquiry par feedback de sakta hai. |
 | **Company Owner** | Apni company ka primary authorized user hai. Company register karta hai, documents submit karta hai, profiles aur branches manage karta hai, managers invite karta hai aur approvals ke mutabiq company information, inquiries aur analytics access karta hai. |
 | **Company Manager** | Owner ki invitation se company join karta hai. Assigned business aur branch scope ke andar granted operations perform karta hai. Shared business-level records edit karne ke liye separate business-level permission required hai. |
 | **Platform Administrator** | Authorized Admin Mobile Module use karta hai. Verification, administrative records, reports aur account moderation handle karta hai. |
@@ -407,7 +407,7 @@ Har requirement ko unique identifier diya gaya hai. **Dependencies** mein woh re
 
 ## 2.4 Non-Functional Requirements
 
-Neeche proposed acceptance criteria hain. Inhein agreed demo setup, test accounts aur representative seeded dataset par verify kiya jayega. Report mein device, Android version, backend environment, dataset size aur test network conditions document hongi.
+Neeche proposed acceptance criteria hain. Inhein agreed demo setup, test accounts aur representative seeded dataset par verify kiya jayega. Report mein device, platform/OS version, backend environment, dataset size aur test network conditions document hongi.
 
 ### 2.4.1 Reliability
 
@@ -470,22 +470,22 @@ Interfaces mein consistent navigation, clearly labelled controls aur meaningful 
 
 | Software component | Interface with Servoryx |
 |---|---|
-| **React Native** | Android mobile interfaces backend APIs aur real-time connection ke zariye data exchange karengi. |
+| **React Native** | Shared Android/iOS mobile interfaces backend APIs aur real-time connection ke zariye data exchange karengi. |
 | **Node.js and Express.js** | Backend mobile requests validate karega aur application rules aur authorization apply karega. |
-| **MongoDB Atlas with Mongoose** | Backend companies, roles, branches, catalogues, inquiries, reviews aur activity records store aur retrieve karega. |
+| **MongoDB replica set with Mongoose** | Backend companies, roles, branches, catalogues, inquiries, reviews aur activity records store aur retrieve karega. |
 | **Socket.IO** | Authorized inquiry participants ke darmiyan new message updates support karega. |
 | **Cloudinary** | Public profile/listing media aur authorized private inquiry media ke liye storage integration provide karega. |
-| **Firebase Cloud Messaging** | Relevant supported Android devices ko push alerts deliver karne ke liye integration provide karega. |
+| **Firebase Cloud Messaging** | Supported Android devices aur iOS via APNs ko push alerts deliver karne ke liye integration provide karega. |
 | **Map integration** | Branch location aur map markers display karegi. Search ke liye saved branch locations aur defined service areas use honge. |
 
 Components aur compatible versions §1.9 ke development setup se match kiye jayenge. Final interface documentation mein selected SDKs, package versions aur configuration record hogi.
 
 ### 2.5.3 Hardware Interfaces
 
-- Customer, Owner, Manager aur Admin interfaces supported Android devices par operate karenge.
+- Customer, Owner, Manager aur Admin interfaces supported Android aur iOS devices ke liye package hain.
 - Image sharing ke liye device ka supported image picker use hoga. Device permission ki requirement relevant action par handle ki jayegi.
-- Backend ke liye Node.js hosting environment aur database access ke liye MongoDB Atlas configuration required hogi.
-- Minimum Android OS version aur test-device specifications selected React Native dependencies aur compatibility tests ke baad record hongi.
+- Backend Node.js use karta hai. Development mein local replica set aur hosted rollout ke liye MongoDB Atlas configuration hai.
+- Native config Android API 24 aur iOS 15.1 minimum declare karti hai. Device aur acceptance evidence [verification matrix](implementation/29-acceptance-evidence.md) mein hai.
 
 ### 2.5.4 Communications Interfaces
 
