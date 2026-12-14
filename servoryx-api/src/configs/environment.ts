@@ -88,6 +88,7 @@ const environmentSchema = z
       .regex(/^\d{6,30}$/)
       .optional(),
     CLOUDINARY_API_SECRET: z.string().min(12).max(256).optional(),
+    FCM_PROJECT_ID: z.string().regex(/^[a-z][a-z0-9-]{4,62}$/).optional(),
     SHUTDOWN_TIMEOUT_MS: integer(10000, 100, 60000),
   })
   .superRefine((value, context) => {

@@ -24,6 +24,7 @@ import {
 import { useSession } from '../../services/session';
 import { useAppTheme } from '../../theme/ThemeProvider';
 import type { MediaRef } from '../media/mediaApi';
+import { WriteReviewLink } from '../reviews/ReviewLinks';
 import { ConversationComposer } from './ConversationComposer';
 import { inquiryApi, type Inquiry, type Message } from './inquiryApi';
 import {
@@ -219,6 +220,9 @@ function ConversationContent({
               live.resync();
             }}
           />
+          {access.role === 'CUSTOMER' ? (
+            <WriteReviewLink inquiryId={id} />
+          ) : null}
         </View>
       </View>
       <FlatList

@@ -31,6 +31,10 @@ export const secureSession = {
   },
 };
 export const preferences = {
+  pushEnabled: async () =>
+    (await AsyncStorage.getItem(identity + '.push-enabled')) === 'true',
+  savePushEnabled: (enabled: boolean) =>
+    AsyncStorage.setItem(identity + '.push-enabled', String(enabled)),
   installation: () => AsyncStorage.getItem(installationKey),
   saveInstallation: (id: string) => AsyncStorage.setItem(installationKey, id),
   async theme(): Promise<ThemeMode | null> {

@@ -1,4 +1,5 @@
 import React from 'react';
+import { FeedbackLink } from '../reviews/ReviewLinks';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useQueryClient } from '@tanstack/react-query';
 import { useForm, Controller } from 'react-hook-form';
@@ -417,6 +418,10 @@ function BusinessTools({
                   />
                 ) : null}
               </Card>
+              <FeedbackLink
+                target={{ scope: 'BUSINESS', id }}
+                label="View business feedback"
+              />
               <Button
                 label="Open service catalogue"
                 variant="secondary"

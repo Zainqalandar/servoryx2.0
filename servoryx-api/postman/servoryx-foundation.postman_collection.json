@@ -224,6 +224,66 @@
       "key": "inquirySyncCursor",
       "value": "",
       "type": "string"
+    },
+    {
+      "key": "notificationAccessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "notificationId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "notificationCursor",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "notificationAudience",
+      "value": "CUSTOMER",
+      "type": "string"
+    },
+    {
+      "key": "notificationPlatform",
+      "value": "ANDROID",
+      "type": "string"
+    },
+    {
+      "key": "notificationPushToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "reviewCompanyId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "reviewBusinessId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "reviewBranchId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "reviewScope",
+      "value": "BRANCH",
+      "type": "string"
+    },
+    {
+      "key": "reviewTargetId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "reviewCursor",
+      "value": "",
+      "type": "string"
     }
   ],
   "item": [
@@ -4061,6 +4121,572 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Submission accepted\", () => pm.expect([200, 201]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "P17 Notifications",
+      "description": "Use a local account session and an event delivered by the worker. Live registration requires a token for a configured app. Keep credentials and push tokens in local variables.",
+      "item": [
+        {
+          "name": "List unread notifications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{notificationAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications?unread=true&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications"
+              ],
+              "query": [
+                {
+                  "key": "unread",
+                  "value": "true"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "List visible unread records first. Save the first result and the next cursor in local variables."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected response\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json().data;",
+                  "  if (data.items.length) pm.variables.set(\"notificationId\", data.items[0].id);",
+                  "  if (data.page.nextCursor) pm.variables.set(\"notificationCursor\", data.page.nextCursor);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Next unread page",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{notificationAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications?unread=true&limit=20&cursor={{notificationCursor}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications"
+              ],
+              "query": [
+                {
+                  "key": "unread",
+                  "value": "true"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "cursor",
+                  "value": "{{notificationCursor}}"
+                }
+              ]
+            },
+            "description": "Run only when the preceding page supplies a cursor."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected response\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Open protected notification",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{notificationAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/{{notificationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "{{notificationId}}"
+              ]
+            },
+            "description": "Resolve a visible record with the same session. A different account or a revoked inquiry scope receives 404."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected response\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mark notification read",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{notificationAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/{{notificationId}}/read",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "{{notificationId}}",
+                "read"
+              ]
+            },
+            "description": "A repeated request returns the original read timestamp."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected response\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bind current device",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{notificationAccessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"audience\": \"{{notificationAudience}}\",\n  \"platform\": \"{{notificationPlatform}}\",\n  \"pushToken\": \"{{notificationPushToken}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notification-devices/current",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notification-devices",
+                "current"
+              ]
+            },
+            "description": "Use a current Firebase token for this audience and the access token for the same installation."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected response\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Disable current device",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{notificationAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notification-devices/current",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notification-devices",
+                "current"
+              ]
+            },
+            "description": "Revoke only the device binding on this current session."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected response\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "P18 Inquiry reviews and feedback",
+      "description": "Use an owned inquiry and local Postman session variables for Customer writes. For private feedback, authenticate as an Owner or Manager with REVIEW_READ on the selected scope.",
+      "item": [
+        {
+          "name": "Read own review state",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{inquiryCustomerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inquiries/{{inquiryId}}/review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inquiries",
+                "{{inquiryId}}",
+                "review"
+              ]
+            },
+            "description": "Read submitted state for the signed-in Customer’s inquiry."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected status\", () => pm.expect([200]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Submit review or retry the same content",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{inquiryCustomerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stars\": 4,\n  \"text\": \"The team explained the options clearly.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inquiries/{{inquiryId}}/review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inquiries",
+                "{{inquiryId}}",
+                "review"
+              ]
+            },
+            "description": "First submission returns 201. Repeat exactly for 200. A changed rating or comment on this inquiry returns 409."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected status\", () => pm.expect([200,201]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read public company reviews and rating",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/public/companies/{{reviewCompanyId}}/reviews?limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "public",
+                "companies",
+                "{{reviewCompanyId}}",
+                "reviews"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Anonymous weighted source rating and visible page."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected status\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "if (pm.response.code === 200) {",
+                  "  const cursor = pm.response.json().data.page.nextCursor;",
+                  "  if (cursor) pm.variables.set(\"reviewCursor\", cursor);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read next company review page",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/public/companies/{{reviewCompanyId}}/reviews?limit=10&cursor={{reviewCursor}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "public",
+                "companies",
+                "{{reviewCompanyId}}",
+                "reviews"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "cursor",
+                  "value": "{{reviewCursor}}"
+                }
+              ]
+            },
+            "description": "Use a cursor from the same company review list."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected status\", () => pm.expect([200]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read public business reviews and rating",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/public/businesses/{{reviewBusinessId}}/reviews?limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "public",
+                "businesses",
+                "{{reviewBusinessId}}",
+                "reviews"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Anonymous business feedback and current rating."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected status\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "if (pm.response.code === 200) {",
+                  "  const cursor = pm.response.json().data.page.nextCursor;",
+                  "  if (cursor) pm.variables.set(\"reviewCursor\", cursor);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read public branch reviews and rating",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/public/branches/{{reviewBranchId}}/reviews?limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "public",
+                "branches",
+                "{{reviewBranchId}}",
+                "reviews"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Anonymous branch feedback and current rating."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected status\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "if (pm.response.code === 200) {",
+                  "  const cursor = pm.response.json().data.page.nextCursor;",
+                  "  if (cursor) pm.variables.set(\"reviewCursor\", cursor);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read scoped company feedback",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{inquiryCompanyToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/company/feedback/{{reviewScope}}/{{reviewTargetId}}?limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "company",
+                "feedback",
+                "{{reviewScope}}",
+                "{{reviewTargetId}}"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "The session must have access to this company, business or branch as documented."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected status\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "if (pm.response.code === 200) {",
+                  "  const cursor = pm.response.json().data.page.nextCursor;",
+                  "  if (cursor) pm.variables.set(\"reviewCursor\", cursor);",
+                  "}"
                 ]
               }
             }

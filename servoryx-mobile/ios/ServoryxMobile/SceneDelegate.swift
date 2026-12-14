@@ -2,6 +2,7 @@ import React
 import React_RCTAppDelegate
 import ReactAppDependencyProvider
 import UIKit
+import UserNotifications
 
 class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate {
   var window: UIWindow?
@@ -29,9 +30,20 @@ class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate
     reactNativeFactory?.devMenuConfiguration = devMenuConfiguration
     #endif
     
+    var initialProperties: [String: Any] = [:]
+    if let request = connectionOptions.notificationResponse?.notification.request,
+       request.trigger is UNPushNotificationTrigger,
+       let notificationId = request.content.userInfo["notificationId"] as? String,
+       let audience = request.content.userInfo["audience"] as? String {
+      initialProperties["initialNotificationData"] = [
+        "notificationId": notificationId,
+        "audience": audience
+      ]
+    }
     reactNativeFactory?.startReactNative(
       withModuleName: "ServoryxMobile",
       in: window,
+      initialProperties: initialProperties,
       connectionOptions: connectionOptions
     )
 

@@ -359,6 +359,9 @@ export function PublicList<T>({
   header,
   footer,
   empty,
+  bottomInset = false,
+  refreshing,
+  onRefresh,
 }: {
   items: T[];
   identify: (item: T) => string;
@@ -366,6 +369,9 @@ export function PublicList<T>({
   header: React.ReactElement;
   footer?: React.ReactElement;
   empty?: React.ReactElement;
+  bottomInset?: boolean;
+  refreshing?: boolean;
+  onRefresh?: () => void;
 }) {
   const { colors, space, sizes } = useAppTheme();
   const insets = useSafeAreaInsets();
@@ -375,6 +381,8 @@ export function PublicList<T>({
     <FlatList
       data={items}
       keyExtractor={identify}
+      refreshing={refreshing}
+      onRefresh={onRefresh}
       renderItem={render}
       ListHeaderComponent={header}
       ListEmptyComponent={empty}
@@ -392,7 +400,7 @@ export function PublicList<T>({
           paddingLeft: Math.max(gutter, insets.left),
           paddingRight: Math.max(gutter, insets.right),
           paddingTop: space[20] + insets.top,
-          paddingBottom: space[24],
+          paddingBottom: space[24] + (bottomInset ? insets.bottom : 0),
         },
       ]}
     />

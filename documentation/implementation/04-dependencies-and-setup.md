@@ -85,7 +85,7 @@ choices, with compatibility rechecked in their selected phases.
 | `react-native-maps@1.29.11`                                                                                           | Branch map markers and selected branch card                 | P11; Google Maps SDK for Android, Apple Maps on iOS, [setup](16-customer-discovery-mobile.md) |
 | `@react-native-community/geolocation@3.4.0`                                                                           | Optional current-location assist                            | P11; action-triggered approximate Android or When In Use iOS location                 |
 | `socket.io-client`                                                                                                    | Live committed-message updates                              | P16; align protocol/version with backend Socket.IO                                    |
-| `@react-native-firebase/app`, `@react-native-firebase/messaging`                                                      | Device push token, foreground/background handlers           | P17; distinct native Firebase apps, Android config, iOS APNs capabilities and signing |
+| `@react-native-firebase/app`, `@react-native-firebase/messaging`                                                      | Device push token, foreground/background handlers           | P17 pins both at `27.2.0`. Use RN 0.89 New Architecture, Android Firebase BoM `35.2.0` and iOS Firebase SDK `13.1.1`. Supply the matching Firebase app configuration and iOS APNs signing for live push. |
 
 No UI kit, utility-CSS framework, full chat framework, heavy chart library or second state library is required. Build simple labelled charts with existing SVG primitives and text summaries. Use native system typography, built-in date/Intl formatting and standard RN list/image controls until measured needs justify additions. Use an OS share sheet for invite links; no sharing library is automatically required.
 
@@ -107,7 +107,7 @@ Existing Zod, Helmet, CORS, rate-limit, Node/Supertest and Swagger Parser were r
 | `cloudinary@2.11.0`                        | Authenticated storage and short-lived signed downloads    | P06 installed                                       |
 | `sharp@0.35.6`, `pdf-lib@1.17.1`          | Bounded image decoding, WebP normalization and PDF parsing | P06 installed                                     |
 | `socket.io`                                | Authorized live update gateway                            | P16                                                 |
-| `firebase-admin`                           | Server push integration                                   | P17                                                 |
+| `firebase-admin`                           | Server push integration                                   | P17 pins `13.10.0` within the API's supported Node range. |
 | `k6` CLI or equivalent focused HTTP runner | Repeatable Chapter 2 concurrency/performance measurements | P22; external tool, not backend runtime dependency  |
 | Maestro CLI                                | Device end-to-end smoke flows for both platforms          | P22; install/use only with compatible device runner |
 
@@ -133,7 +133,7 @@ API proposed keys, added when their phase is implemented:
 | P03   | `NODE_ENV`, `HOST`, `PORT`, `MONGODB_URI`, `CORS_ORIGINS`, `TRUST_PROXY`, log level, JSON/rate/shutdown bounds; upload limits P06                              |
 | P05   | Access JWT secret/issuer/audience/TTL, opaque refresh-session TTL; server-side only                                        |
 | P06   | Cloudinary cloud name/API key/secret and restricted-delivery configuration; never put secret in mobile                     |
-| P17   | Firebase Admin credentials path/secret reference and push feature configuration; keep service-account material out of repo |
+| P17   | `FCM_PROJECT_ID` enables server push using Application Default Credentials. Keep service-account material outside the repo. The [notification runbook](21-notifications-and-push.md) covers mobile Firebase configuration and APNs. |
 | P23   | Hosted API/worker origins, HTTPS/proxy configuration, production DB and signing/runtime secret references                  |
 
 Mobile proposed public keys: API base URL, socket URL if different, `APP_AUDIENCE=CUSTOMER|COMPANY`, environment name, permitted public native map/Firebase configuration. Put examples with placeholders in `.env.example`; actual secrets stay ignored. Bundle values can be extracted from mobile binaries, so they are not secret storage.

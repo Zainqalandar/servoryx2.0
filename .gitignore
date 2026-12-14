@@ -12,6 +12,8 @@ node_modules/
 *.pfx
 *.mobileprovision
 *.provisionprofile
+google-services.json
+GoogleService-Info.plist
 
 # Build output and test coverage
 dist/

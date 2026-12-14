@@ -1,4 +1,7 @@
 import React from 'react';
+import { useNavigation, type NavigationProp } from '@react-navigation/native';
+import type { AppStack } from '../../app/navigation/types';
+import type { ReviewTarget } from '../reviews/reviewApi';
 import { StyleSheet, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -39,16 +42,20 @@ const weekdays = [
   'Saturday',
 ];
 
-function Reviews({ rating }: { rating: Rating }) {
+function Reviews({ rating, target }: { rating: Rating; target: ReviewTarget }) {
   const { space } = useAppTheme();
+  const navigation = useNavigation<NavigationProp<AppStack>>();
   return (
     <View style={{ gap: space[8] }}>
       <SectionHeader title="Reviews" />
-      <AppText color="muted">
-        {rating.count
-          ? 'Individual reviews will be available in a later update.'
-          : 'No published reviews yet.'}
-      </AppText>
+      {rating.count === 0 ? (
+        <AppText color="muted">No published reviews yet.</AppText>
+      ) : null}
+      <Button
+        label="View reviews"
+        variant="secondary"
+        onPress={() => navigation.navigate('PublicReviews', target)}
+      />
     </View>
   );
 }
@@ -154,7 +161,10 @@ export function CompanyProfileScreen({
               }
             />
           ))}
-          <Reviews rating={company.rating} />
+          <Reviews
+            rating={company.rating}
+            target={{ scope: 'COMPANY', id: company.id }}
+          />
         </>
       ) : null}
     </Screen>
@@ -279,7 +289,10 @@ export function BusinessProfileScreen({
               title="Portfolio"
               description="No portfolio posts to show."
             />
-            <Reviews rating={business.rating} />
+            <Reviews
+              rating={business.rating}
+              target={{ scope: 'BUSINESS', id: business.id }}
+            />
           </View>
         ) : undefined
       }
@@ -427,7 +440,10 @@ export function BranchProfileScreen({
               <SectionHeader title="Branch contact" />
               <PublicContact phone={branch.contactPhone} />
             </Card>
-            <Reviews rating={branch.rating} />
+            <Reviews
+              rating={branch.rating}
+              target={{ scope: 'BRANCH', id: branch.id }}
+            />
           </View>
         ) : undefined
       }

@@ -5,7 +5,7 @@ Planning baseline: **11 December 2026**. Yeh pack Chapters 1–3, database diagr
 ## Kaise use karna hai
 
 1. Pehle [project review](00-project-review.md) aur [master plan](01-master-plan.md) parh lein.
-2. Current phase [progress](PROGRESS.md) se dekhein. Agla prompt **P17** hai. Outstanding native requirements progress mein recorded hain.
+2. Current phase [progress](PROGRESS.md) se dekhein. Agla prompt **P19** hai. Outstanding native requirements progress mein recorded hain.
 3. AI us phase ka code, required dependency installation, configuration aur checks karega aur [progress tracker](PROGRESS.md) update karega.
    Mobile UI change ho to AI pehle [Pen.dev canvas](../design/servoryx-mobile-ui.pen) par editable design aur states banayega, phir React Native mein apply karega.
 4. Result dekhne ke baad agla prompt dein. Har prompt ke liye context dobara likhne ki zaroorat nahi; rules aur progress files continuity rakhein gi.
@@ -39,6 +39,8 @@ Aap seedha `Prompt 01 implement karo` bhi keh sakte hain. Sirf yeh planning pack
 | [Manager access on mobile](18-manager-workspace-mobile.md) | P13 invitations, grants, native linking, Manager scope aur revocation. |
 | [Inquiry and message contracts](19-inquiries-and-messages.md) | P14 REST aur P15 mobile inbox, chat, media aur retry behavior. |
 | [Live inquiry events and reconnect](20-realtime-inquiries.md) | P16 live events, room authorization aur missed-message recovery. |
+| [Notifications and device alerts](21-notifications-and-push.md) | P17 durable history, device bindings aur Android/iOS Firebase setup. |
+| [Inquiry reviews and ratings](22-reviews-and-ratings.md) | P18 review submission, scoped feedback aur source rating calculation. |
 | [Root AI rules](../../AGENTS.md)                       | Har AI contributor ke liye automatically discoverable working instructions.                   |
 | [API rules](../../servoryx-api/AGENTS.md)              | Backend aur database implementation rules.                                                    |
 | [Mobile rules](../../servoryx-mobile/AGENTS.md)        | React Native aur UI implementation rules.                                                     |

@@ -70,7 +70,7 @@ function publicMedia(value: MediaRef | undefined) {
     }).data ?? null
   );
 }
-function publicRating(row: Rated) {
+export function publicRating(row: Rated) {
   const rating = row.rating[0];
   return rating
     ? { average: Math.round(rating.average * 10) / 10, count: rating.count }

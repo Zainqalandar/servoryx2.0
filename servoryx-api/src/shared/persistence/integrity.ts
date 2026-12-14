@@ -64,6 +64,7 @@ const eventCollections: Record<string, string> = {
   COMPANY_VERIFIED: 'companies',
   INVITATION_ACCEPTED: 'managerInvitations',
   MEMBERSHIP_REVOKED: 'companyMemberships',
+  GRANT_CHANGED: 'auditLogs',
 };
 
 export async function validateReferences(
@@ -498,6 +499,11 @@ export async function validateReferences(
       if (value('type') !== event.type)
         integrity('type', 'event_type_mismatch');
       derive('targetId', event.subjectId);
+      break;
+    }
+    case 'pushDeliveries': {
+      await load('notifications', value('notificationId'));
+      await load('deviceRegistrations', value('deviceId'));
       break;
     }
     case 'portfolioPosts':

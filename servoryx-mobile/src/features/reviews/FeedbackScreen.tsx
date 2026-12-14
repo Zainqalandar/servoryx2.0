@@ -1,0 +1,211 @@
+import React, { useEffect, useState } from 'react';
+import { View } from 'react-native';
+import { useIsFocused } from '@react-navigation/native';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
+import type { AppStack } from '../../app/navigation/types';
+import { AppText } from '../../components/AppText';
+import { Card } from '../../components/Surfaces';
+import {
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  OfflineBanner,
+  UnavailableState,
+} from '../../components/States';
+import { useSession } from '../../services/session';
+import { useAppTheme } from '../../theme/ThemeProvider';
+import { PageFooter, PublicList } from '../discovery/parts';
+import { ChatHeader } from '../inquiries/parts';
+import { denied, useInquiryAccount } from '../inquiries/queries';
+import { reviewApi, type ReviewListPage, type ReviewTarget } from './reviewApi';
+
+const reviewDate = new Intl.DateTimeFormat(undefined, {
+  year: 'numeric',
+  month: 'short',
+  day: 'numeric',
+});
+
+export function PublicReviewsScreen({
+  navigation,
+  route,
+}: NativeStackScreenProps<AppStack, 'PublicReviews'>) {
+  const target = route.params;
+  return (
+    <FeedbackScreen
+      key={target.scope + target.id}
+      target={target}
+      back={navigation.goBack}
+    />
+  );
+}
+export function CompanyFeedbackScreen({
+  navigation,
+  route,
+}: NativeStackScreenProps<AppStack, 'CompanyFeedback'>) {
+  const target = route.params;
+  return (
+    <FeedbackScreen
+      key={target.scope + target.id}
+      target={target}
+      privateList
+      back={navigation.goBack}
+    />
+  );
+}
+
+function FeedbackScreen({
+  target,
+  privateList = false,
+  back,
+}: {
+  target: ReviewTarget;
+  privateList?: boolean;
+  back: () => void;
+}) {
+  const focused = useIsFocused();
+  const online = useSession(state => state.online);
+  const account = useInquiryAccount();
+  const client = useQueryClient();
+  const { colors, space } = useAppTheme();
+  const [accessLost, setAccessLost] = useState(false);
+  const queryKey = privateList
+    ? ['company-feedback', account, target.scope, target.id]
+    : ['discovery', 'reviews', target.scope, target.id];
+  const query = useInfiniteQuery({
+    queryKey,
+    queryFn: ({ pageParam, signal }): Promise<ReviewListPage> =>
+      (privateList ? reviewApi.feedback : reviewApi.published)(
+        target,
+        pageParam,
+        signal,
+      ),
+    initialPageParam: null as string | null,
+    getNextPageParam: page => page.page.nextCursor ?? undefined,
+    enabled: focused && online && !accessLost && (!privateList || !!account),
+    refetchInterval:
+      privateList && focused && online && !accessLost ? 12000 : false,
+  });
+  const unavailable = accessLost || denied(query.error);
+  useEffect(() => {
+    if (privateList && denied(query.error)) setAccessLost(true);
+  }, [privateList, query.error]);
+  useEffect(() => {
+    if (accessLost)
+      client.removeQueries({
+        queryKey: ['company-feedback', account, target.scope, target.id],
+        exact: true,
+      });
+  }, [accessLost, client, account, target.scope, target.id]);
+  const failed = query.isError && !query.isFetchNextPageError;
+  const firstPage =
+    !unavailable && (!privateList || focused)
+      ? query.data?.pages[0]
+      : undefined;
+  const items =
+    firstPage && !failed
+      ? Array.from(
+          new Map(
+            query.data?.pages.flatMap(page =>
+              page.items.map(review => [review.id, review] as const),
+            ),
+          ).values(),
+        )
+      : [];
+  const average = firstPage?.rating.average ?? null;
+  const count = firstPage?.rating.count ?? 0;
+  return (
+    <PublicList
+      bottomInset
+      header={
+        <View style={{ gap: space[16] }}>
+          <ChatHeader
+            title={privateList ? 'Feedback' : 'Reviews'}
+            onBack={back}
+          />
+          {!online ? <OfflineBanner /> : null}
+          {firstPage && !failed ? (
+            <>
+              <AppText variant="subtitle">{firstPage.scopeName}</AppText>
+              <Card style={{ backgroundColor: colors.primarySoft }}>
+                <AppText variant="display" color="primary">
+                  {average === null
+                    ? 'Not yet rated'
+                    : `${average.toFixed(1)} out of 5`}
+                </AppText>
+                <AppText variant="meta" color="muted">
+                  {count} {count === 1 ? 'review' : 'reviews'}
+                </AppText>
+              </Card>
+            </>
+          ) : null}
+        </View>
+      }
+      items={items}
+      identify={review => review.id}
+      render={({ item }) => (
+        <Card>
+          <AppText variant="label" color="primary">
+            ★ {item.stars} out of 5
+          </AppText>
+          <AppText>{item.text}</AppText>
+          {item.offering ? (
+            <AppText variant="meta" color="muted">
+              {item.offering.branchName} · {item.offering.serviceName}
+            </AppText>
+          ) : null}
+          <AppText variant="meta" color="muted">
+            {reviewDate.format(new Date(item.createdAt))}
+          </AppText>
+        </Card>
+      )}
+      empty={
+        unavailable ? (
+          <UnavailableState
+            title={privateList ? 'Feedback unavailable' : 'Reviews unavailable'}
+            message={
+              privateList
+                ? 'Your access may have changed. Return to your workspace to choose another scope.'
+                : 'Return to Explore to find an available listing.'
+            }
+          />
+        ) : failed ? (
+          <ErrorState
+            title="Could not load reviews"
+            message="Check your connection and try again."
+            onRetry={() => {
+              query.refetch();
+            }}
+          />
+        ) : query.isPending && online ? (
+          <LoadingState label="Loading reviews…" />
+        ) : query.isSuccess ? (
+          <EmptyState
+            title="No reviews yet"
+            message="Reviews for this selection will appear here."
+          />
+        ) : undefined
+      }
+      footer={
+        firstPage && !failed && online ? (
+          <PageFooter
+            more={query.hasNextPage}
+            pending={query.isFetchingNextPage}
+            failed={query.isFetchNextPageError}
+            load={() => {
+              query.fetchNextPage();
+            }}
+          />
+        ) : undefined
+      }
+      refreshing={query.isRefetching && !query.isFetchingNextPage}
+      onRefresh={
+        online && !unavailable
+          ? () => {
+              query.refetch();
+            }
+          : undefined
+      }
+    />
+  );
+}

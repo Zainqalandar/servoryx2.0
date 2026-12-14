@@ -2,10 +2,14 @@ import React from 'react';
 import { AppProviders } from './src/app/AppProviders';
 import { AppNavigator } from './src/app/AppNavigator';
 
-function App() {
+function App({
+  initialNotificationData,
+}: {
+  initialNotificationData?: unknown;
+}) {
   return (
     <AppProviders>
-      <AppNavigator />
+      <AppNavigator initialNotificationData={initialNotificationData} />
     </AppProviders>
   );
 }

@@ -15,6 +15,12 @@ import { mediaRoutes } from './modules/media/routes';
 import { inquiryRoutes } from './modules/inquiries/routes';
 import { createInquiryService } from './modules/inquiries/service';
 import { createRealtimeGateway } from './modules/realtime/gateway';
+import { createPushProvider } from './integrations/push';
+import { createNotificationWorker } from './modules/notifications/worker';
+import { notificationRoutes } from './modules/notifications/routes';
+import { createNotificationService } from './modules/notifications/service';
+import { reviewRoutes } from './modules/reviews/routes';
+import { createReviewService } from './modules/reviews/service';
 import { authRoutes } from './modules/auth/routes';
 import { createServer, type RequestListener, type Server } from 'node:http';
 import type { Logger } from 'pino';
@@ -124,6 +130,7 @@ export async function startServer(
       );
     const routes = Router();
     let realtime: ReturnType<typeof createRealtimeGateway> | undefined;
+    let notifications: ReturnType<typeof createNotificationWorker> | undefined;
     if (database.connection && status.transactions) {
       const models = createModels(database.connection);
       // Prepare the collections and constraints used in account and company transactions.
@@ -146,6 +153,9 @@ export async function startServer(
         models.inquiries,
         models.messages,
         models.pendingEvents,
+        models.notifications,
+        models.deviceRegistrations,
+        models.pushDeliveries,
       ]) {
         await model.createCollection();
         await model.createIndexes();
@@ -156,6 +166,12 @@ export async function startServer(
         config,
         familyId => realtime?.sessionRevoked(familyId),
       );
+      const push = createPushProvider(config);
+      notifications = createNotificationWorker(models, push, logger);
+      routes.use(notificationRoutes(
+        createNotificationService(database.connection, models, !!push),
+        auth.authenticateSession,
+      ));
       const media = createMediaService(
         models,
         createCloudinaryProvider(config),
@@ -168,6 +184,7 @@ export async function startServer(
       );
       realtime = createRealtimeGateway(config, auth, inquiries, logger);
       routes.use(discoveryRoutes(createDiscoveryService(models)));
+      routes.use(reviewRoutes(createReviewService(database.connection, models), auth.authenticate));
       routes.use(authRoutes(auth, logger));
       routes.use(mediaRoutes(media, auth.authenticate, logger));
       routes.use(inquiryRoutes(inquiries, auth.authenticate, realtime.publish));
@@ -208,6 +225,9 @@ export async function startServer(
           '/manager',
           '/invitations',
           '/inquiries',
+          '/notifications',
+          '/notification-devices',
+          '/company/feedback',
           '/public',
           '/admin/verification-submissions',
         ],
@@ -237,13 +257,17 @@ export async function startServer(
       () => {
         draining = true;
       },
-      () => database.disconnect(),
+      async () => {
+        await notifications?.stop();
+        await database.disconnect();
+      },
       realtime &&
         (server => {
           realtime!.attach(server);
           return realtime!.stop;
         }),
     );
+    notifications?.start();
     const address = runtime.server.address();
     logger.info(
       {

@@ -24,6 +24,7 @@ export const eventTypes = [
   'COMPANY_VERIFIED',
   'INVITATION_ACCEPTED',
   'MEMBERSHIP_REVOKED',
+  'GRANT_CHANGED',
 ] as const;
 export const scopeFields = {
   companyId: idField('companies'),
@@ -183,7 +184,10 @@ export const pendingEvent = defineRecord(
     lastErrorCode: String,
     processedAt: Date,
   },
-  [[{ status: 1, availableAt: 1, lockedUntil: 1 }]],
+  [
+    [{ status: 1, availableAt: 1, lockedUntil: 1 }],
+    [{ status: 1, lockedUntil: 1 }],
+  ],
 );
 export const notification = defineRecord(
   z.strictObject({

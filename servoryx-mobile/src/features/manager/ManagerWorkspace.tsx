@@ -48,6 +48,7 @@ import {
   type ServiceOption,
 } from './accessApi';
 import { hasGrant, operatingBranches } from './grants';
+import { FeedbackLink } from '../reviews/ReviewLinks';
 import { useManagerAccess } from './ManagerAccessProvider';
 
 type ManagerStack = {
@@ -182,6 +183,16 @@ export function ManagerOverview({
                             .map(action => actionLabel[action])
                             .join(' · ')}
                         </AppText>
+                        {grant.actions.includes('REVIEW_READ') ? (
+                          <FeedbackLink
+                            target={{ scope: grant.scope, id: grant.targetId }}
+                            label={
+                              grant.scope === 'BUSINESS'
+                                ? 'View business feedback'
+                                : 'View branch feedback'
+                            }
+                          />
+                        ) : null}
                       </Stack>
                     ))}
                 </Stack>

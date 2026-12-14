@@ -63,6 +63,16 @@ export const transitions: Record<
       FAILED: ['PENDING'],
     },
   },
+  pushDeliveries: {
+    field: 'status',
+    initial: 'PENDING',
+    edges: {
+      PENDING: ['PROCESSING'],
+      PROCESSING: ['PENDING', 'PROCESSED', 'FAILED'],
+      PROCESSED: [],
+      FAILED: ['PENDING'],
+    },
+  },
   reviews: {
     field: 'moderationStatus',
     initial: 'VISIBLE',
@@ -179,6 +189,7 @@ export const immutableFields: Record<string, readonly string[]> = {
   ],
   notifications: ['recipientId', 'eventId', 'type', 'targetId'],
   pendingEvents: ['companyId', 'subjectId', 'type'],
+  pushDeliveries: ['notificationId', 'deviceId'],
   productListings: ['companyId', 'businessId'],
   portfolioPosts: ['companyId', 'scope', 'targetId'],
   reports: [

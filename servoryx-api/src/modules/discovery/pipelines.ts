@@ -4,6 +4,7 @@ import { businessTypes, currencies } from '../../shared/persistence/values';
 import type { Cursor } from '../../shared/pagination';
 import type { LocationFilters, PublicPage } from './contracts';
 import { discoveryIndex } from './indexes';
+import { ratingFor } from '../reviews/pipelines';
 
 const newest = { createdAt: -1, _id: -1 } as const;
 const companySummary = { _id: 1, name: 1, logo: 1 } as const;
@@ -167,45 +168,6 @@ function availableOfferings(
             service: 1,
             effectivePrice: 1,
             priceSource: 1,
-          },
-        },
-      ],
-    },
-  };
-}
-
-function ratingFor(
-  scope: 'companyId' | 'businessId' | 'branchId',
-): PipelineStage.Lookup {
-  const ownerScope =
-    scope === 'companyId'
-      ? []
-      : [
-          { $eq: ['$companyId', '$$companyId'] },
-          ...(scope === 'branchId'
-            ? [{ $eq: ['$businessId', '$$businessId'] }]
-            : []),
-        ];
-  return {
-    $lookup: {
-      from: 'reviews',
-      localField: '_id',
-      foreignField: scope,
-      as: 'rating',
-      let: { companyId: '$companyId', businessId: '$businessId' },
-      pipeline: [
-        {
-          $match: {
-            moderationStatus: 'VISIBLE',
-            stars: { $in: [1, 2, 3, 4, 5] },
-            ...(ownerScope.length ? { $expr: { $and: ownerScope } } : {}),
-          },
-        },
-        {
-          $group: {
-            _id: null,
-            count: { $sum: 1 },
-            average: { $avg: '$stars' },
           },
         },
       ],

@@ -2,6 +2,7 @@ import type { NavigatorScreenParams } from '@react-navigation/native';
 import type { OwnerStack } from '../../features/owner/navigation';
 import type { ExploreStack } from '../../features/discovery/navigation';
 import type { InquiryStack } from '../../features/inquiries/navigation';
+import type { ReviewTarget } from '../../features/reviews/reviewApi';
 
 export type CustomerTabs = {
   Explore: NavigatorScreenParams<ExploreStack> | undefined;
@@ -27,5 +28,10 @@ export type AppStack = {
   SignIn: undefined;
   SignUp: undefined;
   Session: undefined;
+  Notifications: { notificationId?: string } | undefined;
+  NotificationDetail: { notificationId: string };
+  InquiryReview: { inquiryId: string };
+  PublicReviews: ReviewTarget;
+  CompanyFeedback: ReviewTarget;
   Development: undefined;
 };

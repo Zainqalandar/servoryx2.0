@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { FeedbackLink } from '../reviews/ReviewLinks';
 import { StyleSheet, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
@@ -107,6 +108,12 @@ export function OwnerOverview({
             </AppText>
           </Card>
           {company ? <CompanyStatus company={company} /> : null}
+          {company?.active ? (
+            <FeedbackLink
+              target={{ scope: 'COMPANY', id: company.id }}
+              label="View company feedback"
+            />
+          ) : null}
           <Card>
             <SectionHeader title="Setup checklist" />
             <AppText>{company ? '✓' : '○'} Company profile</AppText>

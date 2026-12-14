@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { FeedbackLink } from '../reviews/ReviewLinks';
 import type {
   NativeStackNavigationProp,
   NativeStackScreenProps,
@@ -537,6 +538,10 @@ function BranchDetails({
       <Button
         label="Manage branch availability"
         onPress={() => navigation.push('Availability', params)}
+      />
+      <FeedbackLink
+        target={{ scope: 'BRANCH', id: branch.id }}
+        label="View branch feedback"
       />
       <Card>
         <SectionHeader title="Configured services" />

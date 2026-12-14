@@ -14,7 +14,7 @@ const image = z.object({
   resourceType: z.literal('image'),
   visibility: z.literal('PUBLIC'),
 });
-const rating = z.object({
+export const rating = z.object({
   average: z.number().min(1).max(5).nullable(),
   count: z.number().int().nonnegative(),
 });

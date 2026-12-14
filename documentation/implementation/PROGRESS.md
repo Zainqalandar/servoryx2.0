@@ -1,6 +1,6 @@
 # Servoryx — implementation progress
 
-Last updated **14 December 2026**. P16 adds authorized live inquiry updates and cursor-based reconnect recovery. The next prompt is **P17** in the [phase prompts](05-step-by-step-prompts.md).
+Last updated **14 December 2026**. P18 adds inquiry reviews, public ratings and scoped company feedback. The next prompt is **P19** in the [phase prompts](05-step-by-step-prompts.md).
 
 ## Planning completed
 
@@ -34,8 +34,8 @@ Statuses: `PENDING`, `IN_PROGRESS`, `IMPLEMENTED_AWAITING_VERIFICATION`, `COMPLE
 | P14      | Atomic inquiries/messages REST                  | COMPLETE | Scoped inbox/history, atomic writes and retry recovery. Nine P14 tests and 96 passing API tests overall. |
 | P15      | Inquiry/chat mobile                             | IMPLEMENTED_AWAITING_VERIFICATION | Pen.dev, 50 mobile tests and Android Customer–Owner exchange pass. Native iOS verification requires macOS/Xcode. |
 | P16      | Secure real-time/reconnect                      | IMPLEMENTED_AWAITING_VERIFICATION | 104 API and 52 mobile tests pass. Live delivery and foreground recovery verified on Android 14. Native iOS verification requires macOS/Xcode. |
-| P17      | Durable notifications/push                      | PENDING  |                                            |
-| P18      | Reviews/ratings                                 | PENDING  |                                            |
+| P17      | Durable notifications/push                      | IMPLEMENTED_AWAITING_VERIFICATION | Live FCM and signed iOS/APNs checks require configured Firebase apps and signing access. |
+| P18      | Reviews/ratings                                 | IMPLEMENTED_AWAITING_VERIFICATION | Review APIs and weighted ratings verified. Android Customer and Owner smoke checks pass. Native iOS requires macOS/Xcode. |
 | P19      | Products/portfolio                              | PENDING  |                                            |
 | P20      | Scoped analytics                                | PENDING  |                                            |
 | P21      | Complete Admin/reporting                        | PENDING  |                                            |
@@ -945,3 +945,68 @@ updates and reconnect behavior.
 | Native iOS | Shared source and JavaScript transport. Native runtime verification requires macOS/Xcode. |
 
 **Next prompt: P17 — Durable notifications and Android/iOS push.**
+
+## 14 December 2026 — P17 Durable notifications and Android/iOS push
+
+- Designed six Pen.dev frames for notification history, unread/read status,
+  permission, pending device registration, retry and changed access.
+- Added an API worker with atomic leases, expired-lease recovery, retry/backoff
+  and a unique history document per event and current recipient. Device attempts
+  use a separate queue. Pending inquiry, message, invitation and permission
+  events resolve current access before history is shown or an alert is sent.
+- Added account-scoped history/read endpoints and authenticated device
+  registration. Bindings follow session rotation and are revoked on logout.
+  Push carries a generic message and a notification ID restricted to the target
+  audience. The app verifies access before using the destination.
+- Added history and device-alert controls on the account screen. Permission denial and
+  missing native configuration leave REST history available. Updated
+  OpenAPI, Postman and the [notification and push runbook](21-notifications-and-push.md).
+- Installed `firebase-admin@13.10.0` and matching React Native Firebase
+  app/messaging `27.2.0` for the existing React Native 0.89 New Architecture.
+  Applied a targeted `@grpc/grpc-js@1.13.6` override to Firebase's transitive
+  Firestore dependency. Existing package versions stayed pinned.
+
+### Verification
+
+| Command or check | Result |
+| --- | --- |
+| API `npm run test:types`, `npm run build`, `npm run openapi:validate` | Pass. OpenAPI 3.0.3, 61 paths. |
+| API `./node_modules/.bin/tsx --test --test-concurrency=1 tests/*.test.ts` | Pass, 109 tests. Five P17 cases on an isolated replica set cover expired leases, concurrent deduplication/read, mocked delivery retry, ownership and revocation, invitations, grant events, refresh rotation and logout. |
+| Mobile `npm run typecheck`, `npm run lint`, and `npm test -- --runInBand --silent --testTimeout=30000` | Pass. Full run passed 54 tests across 13 suites, including the notification history and protected-open screens. Two additional focused native-transport mock tests passed for consent, audience filtering and foreground/background routing. |
+| Android `./gradlew :app:assembleDebug -PreactNativeArchitectures=arm64-v8a --max-workers=2` | Pass with both RNFirebase native modules linked on RN 0.89 New Architecture (Gradle 9.4.1, Java 17.0.21.1, compile SDK 37, NDK 28.2.13676358). Gradle and SDK deprecation warnings were emitted. |
+| Android 14 USB device V2409 | Pass. An offline rebuild used a disposable Customer application ID and an isolated REST API/replica set. Signed in, opened notification history without Firebase configured, opened the authorized inquiry from a saved Owner reply, and confirmed its read state on the device and server. |
+| Postman and Markdown | Pass. Six documented requests and their scripts parse. Local Markdown links and fences validate. |
+| `npm audit --omit=dev` | Reports eight moderate API advisories and four moderate mobile advisories. Zero high or critical findings in either production dependency tree. |
+| Live Android FCM and signed iOS/APNs | Unverified. No Android or iOS Firebase app configuration was present in this checkout. Live delivery needs a matching Firebase project and server credentials. Signed iOS checks also require macOS/Xcode, provisioning and APNs setup. |
+
+**Next prompt: P18 — Inquiry reviews and ratings.**
+
+## 14 December 2026 — P18 Inquiry reviews and ratings
+
+- Designed and saved six editable Pen.dev frames on **Inquiry reviews and
+  ratings**, including the form, validation/retry, submitted state, public
+  summary, company feedback and unrated/access-changed states.
+- Added one review per owned inquiry. The server derives scope, validates
+  1–5 stars and written feedback, and returns the saved result for identical
+  retries. An altered retry receives a conflict.
+- Added paginated public reviews and Owner/Manager feedback. Public profiles
+  and review lists use the same visible source records. Company feedback
+  checks `REVIEW_READ` at the requested scope, with business grants inherited
+  by child branches. Stable review IDs are ready for the P21 report contract.
+- Wired review submission from Customer conversations and feedback links from
+  public profiles and company workspaces. Updated OpenAPI, Postman and the
+  [review contract](22-reviews-and-ratings.md). No new dependencies.
+
+### Verification
+
+| Command or check | Result |
+| --- | --- |
+| API `npm run test:types`, `npm run build`, and `npm run openapi:validate` | Pass. OpenAPI 3.0.3 with 66 documented paths. |
+| API `./node_modules/.bin/tsx --test --test-concurrency=1 tests/*.test.ts` | Pass, 114 tests. Five P18 replica-set tests cover ownership, validation, concurrent duplicates, hidden/removed source reviews, 1.4 weighted rating, cursors, deactivation and Manager grant revocation. |
+| Mobile `npm run typecheck`, `npm run lint`, and `npm test -- --runInBand --silent --testTimeout=30000` | Pass, 60 tests across 15 suites. Four review tests cover form validation and retry, submitted state, empty public ratings and private feedback removal after denial. |
+| Postman and Markdown | Pass. Seven examples match OpenAPI operations, Postman scripts parse, and the edited Markdown links and fences validate. |
+| Android `./gradlew --offline :app:assembleDebug -PreactNativeArchitectures=arm64-v8a --max-workers=2` | Pass using disposable Customer and Company app IDs. |
+| Android 14 USB device V2409 | Pass. Submitted a keyboard-entered review from an actual inquiry, saw confirmation and reopened the saved state. Explored the branch Reviews list and opened Owner feedback in the Company app. Both showed the saved review and 4.0 rating with one review. The Owner list showed the original branch and service. Compared the Customer form, submitted state and public list to the Pen.dev frames. |
+| Native iOS | Shares the React Native screens. A native build and device verification require macOS/Xcode. |
+
+**Next prompt: P19 — Informational products and scoped portfolio.**

@@ -9,6 +9,8 @@ import { companyPaths, companySchemas } from '../modules/companies/openapi';
 import { mediaPaths, mediaSchemas } from '../modules/media/openapi';
 import { authPaths, authSchemas } from '../modules/auth/openapi';
 import { inquiryPaths, inquirySchemas } from '../modules/inquiries/openapi';
+import { notificationPaths, notificationSchemas } from '../modules/notifications/openapi';
+import { reviewPaths, reviewSchemas } from '../modules/reviews/openapi';
 
 const ref = (name: string) => ({ $ref: `#/components/schemas/${name}` });
 const json = (schema: object, example?: object) => ({
@@ -53,6 +55,8 @@ export const openApiDocument = {
     { name: 'Manager access' },
     { name: 'Public discovery' },
     { name: 'Inquiries' },
+    { name: 'Notifications' },
+    { name: 'Reviews' },
     { name: 'Test', description: 'Preserved legacy smoke contract' },
     { name: 'Documentation' },
   ],
@@ -65,6 +69,8 @@ export const openApiDocument = {
     ...managerAccessPaths,
     ...discoveryPaths,
     ...inquiryPaths,
+    ...notificationPaths,
+    ...reviewPaths,
     '/api/test': {
       get: {
         tags: ['Test'],
@@ -227,6 +233,8 @@ export const openApiDocument = {
       ...accessSchemas,
       ...discoverySchemas,
       ...inquirySchemas,
+      ...notificationSchemas,
+      ...reviewSchemas,
       MediaRef: {
         type: 'object',
         additionalProperties: false,

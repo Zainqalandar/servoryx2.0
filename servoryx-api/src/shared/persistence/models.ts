@@ -43,6 +43,7 @@ import {
   type IntegrityModels,
   type Row,
 } from './integrity';
+import { pushDelivery } from '../../modules/notifications/schema';
 import { immutableFields, integrity, transitions } from './states';
 
 export const definitions = {
@@ -60,6 +61,7 @@ export const definitions = {
   messages: message,
   pendingEvents: pendingEvent,
   notifications: notification,
+  pushDeliveries: pushDelivery,
   reviews: review,
   productListings: product,
   portfolioPosts: portfolio,

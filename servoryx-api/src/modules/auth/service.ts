@@ -146,6 +146,11 @@ export function createAuthService(
       row.status = 'REVOKED';
       row.revokedAt = new Date();
       await row.save({ session });
+      const devices = await models.deviceRegistrations.find({ sessionId: row._id, revokedAt: { $exists: false } }).session(session);
+      for (const device of devices) {
+        device.revokedAt = row.revokedAt;
+        await device.save({ session });
+      }
     }
   }
 
@@ -238,6 +243,11 @@ export function createAuthService(
       row.rotatedAt = new Date();
       row.replacedBySessionId = next.row._id;
       await row.save({ session });
+      const devices = await models.deviceRegistrations.find({ sessionId: row._id, revokedAt: { $exists: false } }).session(session);
+      for (const device of devices) {
+        device.sessionId = next.row._id;
+        await device.save({ session });
+      }
       return {
         data: issue(
           account,
@@ -296,15 +306,15 @@ export function createAuthService(
     const account = await models.accounts.findById(claims.sub);
     if (!account) throw invalidSession();
     if (account.status !== 'ACTIVE') throw blocked();
-    const active = await models.authSessions.exists({
+    const active = await models.authSessions.findOne({
       accountId: account._id,
       familyId: claims.sid,
       authVersion: account.authVersion,
       status: 'ACTIVE',
       expiresAt: { $gt: new Date() },
-    });
+    }).select('_id installationId');
     if (!active) throw invalidSession();
-    return { account, expiresAt: claims.exp * 1000, familyId: claims.sid };
+    return { account, expiresAt: claims.exp * 1000, familyId: claims.sid, sessionId: active._id, installationId: active.installationId };
   }
 
   async function authenticate(header?: string) {

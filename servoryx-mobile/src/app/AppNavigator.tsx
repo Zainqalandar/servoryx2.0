@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -32,15 +32,81 @@ import { authMessage } from '../features/auth/messages';
 import { ApiError } from '../services/http';
 import type { AppStack } from './navigation/types';
 import { InviteGate, useInviteLink } from '../features/manager/InviteGate';
+import {
+  NotificationDetail,
+  NotificationsScreen,
+} from '../features/notifications/NotificationsScreen';
+import { notificationNavigation } from '../features/notifications/navigation';
+import {
+  listenForPush,
+  maintainPush,
+  releasePushToken,
+} from '../features/notifications/push';
+import { onSessionEnd, queryClient } from '../services/queryClient';
+import { InquiryReviewScreen } from '../features/reviews/InquiryReviewScreen';
+import {
+  CompanyFeedbackScreen,
+  PublicReviewsScreen,
+} from '../features/reviews/FeedbackScreen';
 
 const Stack = createNativeStackNavigator<AppStack>();
 
-export function AppNavigator() {
+export function AppNavigator({
+  initialNotificationData,
+}: {
+  initialNotificationData?: unknown;
+}) {
   const { colors, mode, space } = useAppTheme();
   const reduced = useReducedMotion();
   const { session, online } = useSession();
   const invitation = useInviteLink();
   const accountId = session.state === 'active' ? session.accountId : '';
+  const [pushId, setPushId] = useState<string>();
+  useEffect(
+    () =>
+      listenForPush(
+        setPushId,
+        () => {
+          queryClient.invalidateQueries({ queryKey: ['notifications'] });
+        },
+        initialNotificationData,
+      ),
+    [initialNotificationData],
+  );
+  useEffect(
+    () =>
+      onSessionEnd(() => {
+        if (useSession.getState().session.state === 'active') {
+          setPushId(undefined);
+          releasePushToken();
+        }
+      }),
+    [accountId],
+  );
+  useEffect(() => {
+    if (!accountId || !online) return;
+    const controller = new AbortController();
+    const stop = maintainPush(controller.signal);
+    return () => {
+      controller.abort();
+      stop();
+    };
+  }, [accountId, online]);
+  const openPush = useCallback(() => {
+    if (!accountId || !pushId || invitation.token) return;
+    if (
+      !notificationNavigation.isReady() ||
+      !notificationNavigation
+        .getRootState()
+        ?.routeNames.includes('Notifications')
+    )
+      return;
+    notificationNavigation.navigate('Notifications', {
+      notificationId: pushId,
+    });
+    setPushId(undefined);
+  }, [accountId, pushId, invitation.token]);
+  useEffect(openPush, [openPush]);
   useQuery({
     queryKey: accountKey(accountId),
     enabled: !!accountId,
@@ -125,7 +191,11 @@ export function AppNavigator() {
       />
     );
   return (
-    <NavigationContainer theme={theme}>
+    <NavigationContainer
+      theme={theme}
+      ref={notificationNavigation}
+      onReady={openPush}
+    >
       <Stack.Navigator
         screenOptions={{
           headerShown: false,
@@ -133,18 +203,49 @@ export function AppNavigator() {
         }}
       >
         {session.state === 'active' ? (
-          <Stack.Screen
-            name="Session"
-            navigationKey={session.accountId + session.role}
-          >
-            {() =>
-              session.role === 'CUSTOMER' ? (
-                <CustomerNavigator profile={ProfileScreen} />
-              ) : (
-                <CompanyNavigator role={session.role} profile={ProfileScreen} />
-              )
-            }
-          </Stack.Screen>
+          <Stack.Group navigationKey={session.accountId + session.role}>
+            <Stack.Screen
+              name="Session"
+              navigationKey={session.accountId + session.role}
+            >
+              {() =>
+                session.role === 'CUSTOMER' ? (
+                  <CustomerNavigator profile={ProfileScreen} />
+                ) : (
+                  <CompanyNavigator
+                    role={session.role}
+                    profile={ProfileScreen}
+                  />
+                )
+              }
+            </Stack.Screen>
+            <Stack.Screen
+              name="Notifications"
+              component={NotificationsScreen}
+            />
+            <Stack.Screen
+              name="NotificationDetail"
+              component={NotificationDetail}
+            />
+            {session.role === 'CUSTOMER' ? (
+              <>
+                <Stack.Screen
+                  name="InquiryReview"
+                  component={InquiryReviewScreen}
+                />
+                <Stack.Screen
+                  name="PublicReviews"
+                  component={PublicReviewsScreen}
+                />
+              </>
+            ) : null}
+            {session.role === 'OWNER' || session.role === 'MANAGER' ? (
+              <Stack.Screen
+                name="CompanyFeedback"
+                component={CompanyFeedbackScreen}
+              />
+            ) : null}
+          </Stack.Group>
         ) : (
           <>
             <Stack.Screen name="SignIn" component={AuthScreen} />

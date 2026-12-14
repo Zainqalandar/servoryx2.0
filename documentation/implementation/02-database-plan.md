@@ -53,6 +53,7 @@ References are not foreign-key enforcement in MongoDB. Application services must
 | `messages`                | inquiryId/senderId, requestKey/fingerprint, kind TEXT/IMAGE/QUOTATION, validated body/attachments/quotation, server createdAt                                         | Unique `(inquiryId,senderId,requestKey)`; `(inquiryId,createdAt,_id)`                                              |
 | `pendingEvents`           | subjectId/companyId/type, status, attempts, availableAt, lockedUntil, lockedBy, lastErrorCode, processedAt; content-safe payload references                           | status + availableAt + lockedUntil                                                                                 |
 | `notifications`           | recipientId/eventId/type/targetId, createdAt/readAt, delivery state fields as needed; sanitize preview                                                                | Unique `(recipientId,eventId)`; `(recipientId,createdAt,_id)`                                                      |
+| `pushDeliveries`          | notificationId/deviceId, status/outcome, attempts, availableAt, lease, processedAt, safe failure code                                                               | Unique `(notificationId,deviceId)`; status and due/expired lease indexes                                          |
 | `reviews`                 | inquiryId, derived customer/company/business/branch/service IDs, stars integer 1–5, text, moderationStatus                                                            | Unique inquiryId; `(companyId,businessId,branchId,moderationStatus,createdAt)`                                     |
 | `productListings`         | companyId/businessId, name/description, required public image, optional price, status; informational only                                                             | companyId + businessId + status + `_id`                                                                            |
 | `portfolioPosts`          | companyId, scope COMPANY/BUSINESS/BRANCH, targetId, caption, public media, status; targetId=companyId for COMPANY                                                     | companyId + scope + targetId + status + createdAt                                                                  |
@@ -173,7 +174,9 @@ Save membership/grant state first; next protected request reads current authoriz
 Later message writes use `(inquiryId,senderId,requestKey)` and the same fingerprint/race rules. Message + pending event + media association commit together. For TEXT require body; IMAGE requires validated image and appropriate caption policy; QUOTATION requires company-side permission and validated structured estimate.
 
 Use stable cursor pagination on `(createdAt,_id)` for the REST inbox and message
-history, with a maximum page size of 50. Notification history follows in P17.
+history, with a maximum page size of 50. Notification history uses the same key
+order with a maximum page size of 100 and a bounded scan through records whose
+destinations may have become inaccessible.
 REST/message DTO IDs are strings, timestamps ISO UTC and amounts decimal
 strings. See the [P14 REST contract](19-inquiries-and-messages.md).
 
@@ -190,6 +193,10 @@ strings. See the [P14 REST contract](19-inquiries-and-messages.md).
 Review eligibility = authenticated Customer owns inquiry and no prior review; require stars 1–5 and nonempty written feedback. No completed-job state exists. Derive scope from inquiry; protect the unique index under concurrency.
 
 `average = sum(eligible review stars) / eligible review count`. Example: one branch has one 5-star review; another has nine 1-star reviews. Company rating is **1.4**, not 3.0. Empty eligible set returns `{ average: null, count: 0 }`. Hide/remove decisions immediately affect public aggregate results. Start with source aggregation; introduce cached totals only with consistent update/reconciliation tests.
+
+P18 uses source aggregation and scoped newest-first review indexes. The
+[review and feedback contract](22-reviews-and-ratings.md) documents canonical
+replays, historical eligibility and current visibility for public and private lists.
 
 Analytics event definitions must distinguish impressions/views from unique users; do not label raw events as unique visitors. Authoritative inquiry/review events are deduplicated by source ID. All aggregates apply scope and date filter before grouping. Multiple currencies are not summed as money; this release has no payment/revenue data.
 

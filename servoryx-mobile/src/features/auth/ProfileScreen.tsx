@@ -28,6 +28,7 @@ import type { Account } from '../../services/authContracts';
 import { authMessage } from './messages';
 import { ApiError } from '../../services/http';
 import { VerificationUploads } from '../media/VerificationUploads';
+import { notificationNavigation } from '../notifications/navigation';
 
 const profile = z.object({
   name: z.string().trim().min(2, 'Enter at least two characters.').max(120),
@@ -140,6 +141,14 @@ export function ProfileScreen() {
   return (
     <KeyboardForm topInset bottomInset={false}>
       <AppHeader title="Your profile" />
+      <Button
+        label="Notifications"
+        variant="secondary"
+        onPress={() => {
+          if (notificationNavigation.isReady())
+            notificationNavigation.navigate('Notifications');
+        }}
+      />
       {!online ? <OfflineBanner /> : null}
       {query.isError ? (
         <ErrorState

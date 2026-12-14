@@ -45,6 +45,9 @@ export const review = defineRecord(
   },
   [
     [{ inquiryId: 1 }, { unique: true, name: 'one_review_per_inquiry' }],
+    [{ companyId: 1, moderationStatus: 1, createdAt: -1, _id: -1 }],
+    [{ businessId: 1, moderationStatus: 1, createdAt: -1, _id: -1 }],
+    [{ branchId: 1, moderationStatus: 1, createdAt: -1, _id: -1 }],
     [{ companyId: 1, moderationStatus: 1, stars: 1 }],
     [{ businessId: 1, moderationStatus: 1, companyId: 1, stars: 1 }],
     [

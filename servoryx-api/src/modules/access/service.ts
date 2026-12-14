@@ -573,7 +573,7 @@ export function createManagerAccessService(
       )
         return { grant: grantDto(prior) };
       const grant = await writeGrant(member, input, session);
-      await new models.auditLogs({
+      const audit = await new models.auditLogs({
         actorId: actor._id,
         action: 'GRANT_CHANGED',
         targetType: 'GRANT',
@@ -584,6 +584,7 @@ export function createManagerAccessService(
         newState: 'ACTIVE',
         requestId,
       }).save({ session });
+      await new models.pendingEvents({ subjectId: audit._id, type: 'GRANT_CHANGED' }).save({ session });
       return {
         grant: grantDto(grant),
         affected: {
@@ -617,7 +618,7 @@ export function createManagerAccessService(
       await fenceMembership(member, session);
       row.active = false;
       await row.save({ session });
-      await new models.auditLogs({
+      const audit = await new models.auditLogs({
         actorId: actor._id,
         action: 'GRANT_CHANGED',
         targetType: 'GRANT',
@@ -626,6 +627,7 @@ export function createManagerAccessService(
         newState: 'REVOKED',
         requestId,
       }).save({ session });
+      await new models.pendingEvents({ subjectId: audit._id, type: 'GRANT_CHANGED' }).save({ session });
       return {
         accountId: String(member.accountId),
         companyId: String(member.companyId),
