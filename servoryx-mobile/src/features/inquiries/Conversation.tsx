@@ -39,6 +39,7 @@ import {
   useInquiryAccount,
   useInquiryPages,
 } from './queries';
+import { useLiveConversation } from './useLiveConversation';
 
 export type ConversationAccess = {
   key: readonly string[];
@@ -48,15 +49,58 @@ export type ConversationAccess = {
   onDenied?: () => void;
 };
 
-export function Conversation({
-  id,
-  back,
-  access,
-}: {
+type ConversationProps = {
   id: string;
   back: () => void;
   access: ConversationAccess;
-}) {
+};
+
+export function Conversation(props: ConversationProps) {
+  return (
+    <ConversationScope
+      key={JSON.stringify([...props.access.key, props.id])}
+      {...props}
+    />
+  );
+}
+
+function ConversationScope({ id, back, access }: ConversationProps) {
+  const client = useQueryClient();
+  const [lost, setLost] = useState(false);
+  const onDenied = access.onDenied;
+  const retire = useCallback(() => setLost(true), []);
+  useEffect(() => {
+    if (!lost) return;
+    for (const kind of ['detail', 'messages', 'live']) {
+      const queryKey = [...access.key, kind, id];
+      client.removeQueries({ queryKey, exact: true });
+    }
+    onDenied?.();
+  }, [lost, onDenied, access.key, client, id]);
+  return lost ? (
+    <Screen>
+      <ChatHeader title="Conversation" onBack={back} />
+      <UnavailableState
+        title="Conversation unavailable"
+        message="Return to Inquiries to see the conversations you can access."
+      />
+    </Screen>
+  ) : (
+    <ConversationContent
+      id={id}
+      back={back}
+      access={access}
+      onAccessLost={retire}
+    />
+  );
+}
+
+function ConversationContent({
+  id,
+  back,
+  access,
+  onAccessLost,
+}: ConversationProps & { onAccessLost: () => void }) {
   const { colors, space, sizes } = useAppTheme();
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -65,8 +109,6 @@ export function Conversation({
   const online = useSession(state => state.online);
   const [photo, setPhoto] = useState<MediaRef>();
   const [context, setContext] = useState(false);
-  const [recent, setRecent] = useState<Message[]>([]);
-  const onDenied = access.onDenied;
   const detail = useQuery({
     queryKey: [...access.key, 'detail', id],
     queryFn: ({ signal }) => inquiryApi.detail(id, signal),
@@ -78,10 +120,18 @@ export function Conversation({
     (cursor, signal) => inquiryApi.history(id, cursor, signal),
     eligible && !denied(detail.error),
   );
-  const lost =
+  const readDenied =
     denied(detail.error) || denied(history.error) || (!!row && !eligible);
   const { refetch: refreshDetail } = detail;
   const { refetch: refreshHistory } = history;
+  const live = useLiveConversation(
+    id,
+    access.key,
+    eligible && online && !readDenied,
+    history.data?.pages[0]?.syncCursor,
+    refreshHistory,
+  );
+  const lost = readDenied || live.lost;
   useFocusEffect(
     useCallback(() => {
       if (eligible && online && !lost) refreshHistory();
@@ -89,30 +139,21 @@ export function Conversation({
   );
 
   useEffect(() => {
-    if (lost) onDenied?.();
-  }, [lost, onDenied]);
+    if (lost) onAccessLost();
+  }, [lost, onAccessLost]);
 
   const items = mergeSaved([
     ...(history.data?.pages.flatMap(page => page.items) ?? []),
-    ...recent,
+    ...live.messages,
   ]);
   const canSend = !!row && (access.allows?.(row, true) ?? true);
 
   function accept(message: Message) {
-    setRecent(previous => mergeSaved([...previous, message]));
+    live.accept([message]);
     client.invalidateQueries({ queryKey: [...access.key, 'list'] });
     refreshHistory();
   }
-  if (lost)
-    return (
-      <Screen>
-        <ChatHeader title="Conversation" onBack={back} />
-        <UnavailableState
-          title="Conversation unavailable"
-          message="Return to Inquiries to see the conversations you can access."
-        />
-      </Screen>
-    );
+  if (lost) return null;
   if (!row)
     return (
       <Screen>
@@ -175,6 +216,7 @@ export function Conversation({
             onPress={() => {
               refreshDetail();
               refreshHistory();
+              live.resync();
             }}
           />
         </View>

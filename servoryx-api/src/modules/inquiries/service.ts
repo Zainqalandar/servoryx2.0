@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import mongoose, { Types, type ClientSession, type Connection } from 'mongoose';
 import { AppError } from '../../shared/errors';
-import { cursorPage } from '../../shared/pagination';
+import { cursorPage, encodeCursor, type Cursor } from '../../shared/pagination';
 import { toUtcDate } from '../../shared/contracts';
 import { inTransaction, type Models } from '../../shared/persistence/models';
 import type { MediaRef } from '../../shared/persistence/values';
@@ -12,7 +12,7 @@ import type {
   InboxQuery,
   InquiryInput,
   MessageInput,
-  PageQuery,
+  MessagePageQuery,
 } from './contracts';
 import { inquiryDto, messageDto, type Inquiry, type Message } from './dto';
 
@@ -20,26 +20,25 @@ const newest = { createdAt: -1, _id: -1 } as const;
 const notFound = () =>
   new AppError(404, 'NOT_FOUND', 'Inquiry is unavailable.');
 
-function before({ cursor }: PageQuery) {
+function boundary(cursor: Cursor | undefined, direction: '$lt' | '$gt') {
   if (!cursor) return {};
   const createdAt = new Date(cursor.createdAt);
   return {
     $or: [
-      { createdAt: { $lt: createdAt } },
-      { createdAt, _id: { $lt: new Types.ObjectId(cursor.id) } },
+      { createdAt: { [direction]: createdAt } },
+      { createdAt, _id: { [direction]: new Types.ObjectId(cursor.id) } },
     ],
   };
 }
+function position(row: Inquiry | Message): Cursor {
+  return { v: 1, createdAt: toUtcDate(row.createdAt), id: String(row._id) };
+}
 function pageResult<T extends Inquiry | Message, D>(
   rows: T[],
-  page: PageQuery,
+  page: { limit: number },
   dto: (row: T) => D,
 ) {
-  const result = cursorPage(rows, page.limit, row => ({
-    v: 1,
-    createdAt: toUtcDate(row.createdAt),
-    id: String(row._id),
-  }));
+  const result = cursorPage(rows, page.limit, position);
   return { items: result.items.map(dto), page: result.page };
 }
 function fingerprint(payload: object) {
@@ -123,7 +122,7 @@ export function createInquiryService(
             ...(businessId ? { businessId } : {}),
             ...(branchId ? { branchId } : {}),
           },
-          before(page),
+          boundary(page.cursor, '$lt'),
         ],
       })
       .sort(newest)
@@ -131,13 +130,42 @@ export function createInquiryService(
     return pageResult(rows, page, inquiryDto);
   }
 
-  async function history(actor: Actor, id: string, page: PageQuery) {
+  async function history(actor: Actor, id: string, page: MessagePageQuery) {
     const inquiry = await findAuthorized(actor, id, 'read');
+    const forward = !!page.after;
     const rows = await models.messages
-      .find({ inquiryId: inquiry._id, ...before(page) })
-      .sort(newest)
+      .find({
+        inquiryId: inquiry._id,
+        ...boundary(page.after ?? page.cursor, forward ? '$gt' : '$lt'),
+      })
+      .sort(forward ? { createdAt: 1, _id: 1 } : newest)
       .limit(page.limit + 1);
-    return pageResult(rows, page, row => messageDto(row, inquiry));
+    const newestRead = forward
+      ? rows[Math.min(rows.length, page.limit) - 1]
+      : rows[0];
+    return {
+      ...pageResult(rows, page, row => messageDto(row, inquiry)),
+      syncCursor: newestRead ? encodeCursor(position(newestRead)) : null,
+    };
+  }
+
+  async function advanceMessageClock(
+    inquiry: Awaited<ReturnType<typeof findAuthorized>>,
+    session: ClientSession,
+  ) {
+    // Lock this inquiry's write position so the cursor cannot overtake a late commit.
+    const previous =
+      inquiry.lastMessageAt ??
+      (
+        await models.messages
+          .findOne({ inquiryId: inquiry._id })
+          .sort(newest)
+          .session(session)
+      )?.createdAt;
+    inquiry.lastMessageAt = new Date(
+      Math.max(Date.now(), (previous?.getTime() ?? 0) + 1),
+    );
+    await inquiry.save({ session });
   }
 
   async function readAttachments(
@@ -203,6 +231,7 @@ export function createInquiryService(
       requestKey: input.requestKey,
       requestFingerprint: digest,
       kind: input.kind,
+      createdAt: inquiry.lastMessageAt,
       body: input.kind === 'QUOTATION' ? undefined : input.body,
       attachments,
       quotation: input.kind === 'QUOTATION' ? input.quotation : undefined,
@@ -271,6 +300,7 @@ export function createInquiryService(
           branchServiceId: link._id,
           requestFingerprint: digest,
           firstMessageId: firstId,
+          lastMessageAt: new Date(),
         }).save({ session });
         const firstKey = randomUUID();
         const firstInput = attachmentAssetIds.length
@@ -337,6 +367,7 @@ export function createInquiryService(
           !(await allowed(actor, inquiry, 'send', session))
         )
           throw notFound();
+        await advanceMessageClock(inquiry, session);
         const message = await persistMessage(
           actor,
           inquiry,

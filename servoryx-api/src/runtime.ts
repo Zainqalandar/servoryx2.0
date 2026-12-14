@@ -14,8 +14,9 @@ import { createMediaService } from './modules/media/service';
 import { mediaRoutes } from './modules/media/routes';
 import { inquiryRoutes } from './modules/inquiries/routes';
 import { createInquiryService } from './modules/inquiries/service';
+import { createRealtimeGateway } from './modules/realtime/gateway';
 import { authRoutes } from './modules/auth/routes';
-import { createServer, type RequestListener } from 'node:http';
+import { createServer, type RequestListener, type Server } from 'node:http';
 import type { Logger } from 'pino';
 import type { Environment } from './configs/environment';
 import { createDatabase, type Database } from './configs/database';
@@ -29,6 +30,7 @@ export async function listenHttp(
   logger: Logger,
   beginDrain: () => void,
   disconnect: () => Promise<void>,
+  attach?: (server: Server) => () => void,
 ) {
   const server = createServer(
     {
@@ -40,17 +42,22 @@ export async function listenHttp(
     listener,
   );
   server.setTimeout(30000, socket => socket.destroy());
+  const stopGateway = attach?.(server);
   await new Promise<void>((resolve, reject) => {
     server.once('error', reject);
     server.listen(config.PORT, config.HOST, () => {
       server.off('error', reject);
       resolve();
     });
+  }).catch(error => {
+    stopGateway?.();
+    throw error;
   });
   let stopping: Promise<boolean> | undefined;
   function shutdown(): Promise<boolean> {
     if (stopping) return stopping;
     beginDrain();
+    stopGateway?.();
     stopping = new Promise<boolean>(resolve => {
       let expired = false;
       let closingDatabase: Promise<void> | undefined;
@@ -116,6 +123,7 @@ export async function startServer(
         'A transaction-capable database is required.',
       );
     const routes = Router();
+    let realtime: ReturnType<typeof createRealtimeGateway> | undefined;
     if (database.connection && status.transactions) {
       const models = createModels(database.connection);
       // Prepare the collections and constraints used in account and company transactions.
@@ -142,21 +150,27 @@ export async function startServer(
         await model.createCollection();
         await model.createIndexes();
       }
-      const auth = createAuthService(database.connection, models, config);
+      const auth = createAuthService(
+        database.connection,
+        models,
+        config,
+        familyId => realtime?.sessionRevoked(familyId),
+      );
       const media = createMediaService(
         models,
         createCloudinaryProvider(config),
         logger,
       );
+      const inquiries = createInquiryService(
+        database.connection,
+        models,
+        media,
+      );
+      realtime = createRealtimeGateway(config, auth, inquiries, logger);
       routes.use(discoveryRoutes(createDiscoveryService(models)));
       routes.use(authRoutes(auth, logger));
       routes.use(mediaRoutes(media, auth.authenticate, logger));
-      routes.use(
-        inquiryRoutes(
-          createInquiryService(database.connection, models, media),
-          auth.authenticate,
-        ),
-      );
+      routes.use(inquiryRoutes(inquiries, auth.authenticate, realtime.publish));
       routes.use(
         companyRoutes(
           createCompanyService(database.connection, models, media),
@@ -172,7 +186,11 @@ export async function startServer(
       routes.use(catalogueRoutes(catalogue, auth.authenticate, 'MANAGER'));
       routes.use(
         managerAccessRoutes(
-          createManagerAccessService(database.connection, models),
+          createManagerAccessService(
+            database.connection,
+            models,
+            realtime.permissionChanged,
+          ),
           auth.authenticate,
           logger,
         ),
@@ -220,6 +238,11 @@ export async function startServer(
         draining = true;
       },
       () => database.disconnect(),
+      realtime &&
+        (server => {
+          realtime!.attach(server);
+          return realtime!.stop;
+        }),
     );
     const address = runtime.server.address();
     logger.info(

@@ -75,8 +75,10 @@ optional image uploads against the branch-service before the inquiry is sent.
 
 Open **Inquiries** in the Customer or Company app. Manager inboxes use the
 selected company and business plus the live inquiry grants. History pages
-can be loaded from the top of a conversation. Use **Refresh messages** to check
-for new saved replies. An image opens through a fresh restricted media ticket.
+can be loaded from the top of a conversation. The current conversation receives
+live replies, and **Refresh messages** can also check saved history. An image
+opens through a fresh restricted media ticket. See the
+[P16 event and reconnect contract](20-realtime-inquiries.md).
 The mobile inbox shows the server's creation time. Search filters the loaded
 pages by company, business, branch or service.
 

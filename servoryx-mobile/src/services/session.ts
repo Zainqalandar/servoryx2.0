@@ -298,6 +298,18 @@ export async function authorized<T>(
   }
 }
 
+export async function realtimeAccess(signal: AbortSignal, rejected?: string) {
+  const epoch = generation;
+  if (signal.aborted) throw new ApiError('CANCELLED');
+  if (!access || !saved) throw new ApiError('SESSION_INVALID', 401);
+  if (accessExpires <= Date.now() + 1000 || access === rejected)
+    await refresh();
+  assertCurrent(epoch);
+  if (signal.aborted) throw new ApiError('CANCELLED');
+  if (!access) throw new ApiError('SESSION_INVALID', 401);
+  return access;
+}
+
 export const currentAccount = (signal?: AbortSignal) =>
   authorized(account, { url: '/me', signal });
 export const updateProfile = (name: string) =>

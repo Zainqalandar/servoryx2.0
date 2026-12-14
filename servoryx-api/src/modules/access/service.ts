@@ -92,6 +92,7 @@ function membershipDto(row: Row<'companyMemberships'>) {
 export function createManagerAccessService(
   connection: Connection,
   models: Models,
+  permissionChanged?: (accountId: string, companyId: string) => void,
 ) {
   const policy = createAccessPolicy(models);
   async function ownerCompany(
@@ -536,7 +537,7 @@ export function createManagerAccessService(
     input: Grant,
     requestId: string,
   ) {
-    return inTransaction(connection, async session => {
+    const result = await inTransaction(connection, async session => {
       const member = await ownerMember(actor, id, session);
       if (
         member.status !== 'ACTIVE' ||
@@ -570,7 +571,7 @@ export function createManagerAccessService(
         prior.actions.length === input.actions.length &&
         prior.actions.every(action => input.actions.includes(action))
       )
-        return grantDto(prior);
+        return { grant: grantDto(prior) };
       const grant = await writeGrant(member, input, session);
       await new models.auditLogs({
         actorId: actor._id,
@@ -583,8 +584,17 @@ export function createManagerAccessService(
         newState: 'ACTIVE',
         requestId,
       }).save({ session });
-      return grantDto(grant);
+      return {
+        grant: grantDto(grant),
+        affected: {
+          accountId: String(member.accountId),
+          companyId: String(member.companyId),
+        },
+      };
     });
+    if (result.affected)
+      permissionChanged?.(result.affected.accountId, result.affected.companyId);
+    return result.grant;
   }
 
   async function revokeGrant(
@@ -593,7 +603,7 @@ export function createManagerAccessService(
     grantId: string,
     requestId: string,
   ) {
-    await inTransaction(connection, async session => {
+    const affected = await inTransaction(connection, async session => {
       const member = await ownerMember(actor, memberId, session);
       const row = await models.accessGrants
         .findOne({
@@ -616,11 +626,16 @@ export function createManagerAccessService(
         newState: 'REVOKED',
         requestId,
       }).save({ session });
+      return {
+        accountId: String(member.accountId),
+        companyId: String(member.companyId),
+      };
     });
+    if (affected) permissionChanged?.(affected.accountId, affected.companyId);
   }
 
   async function revokeMembership(actor: Actor, id: string, requestId: string) {
-    await inTransaction(connection, async session => {
+    const affected = await inTransaction(connection, async session => {
       const member = await ownerMember(actor, id, session);
       if (member.status === 'REVOKED') return;
       member.status = 'REVOKED';
@@ -645,7 +660,12 @@ export function createManagerAccessService(
         subjectId: member._id,
         type: 'MEMBERSHIP_REVOKED',
       }).save({ session });
+      return {
+        accountId: String(member.accountId),
+        companyId: String(member.companyId),
+      };
     });
+    if (affected) permissionChanged?.(affected.accountId, affected.companyId);
   }
 
   return {

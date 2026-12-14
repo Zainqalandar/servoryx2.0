@@ -53,6 +53,7 @@ export function createAuthService(
   connection: Connection,
   models: Models,
   config: Environment,
+  sessionRevoked?: (familyId: string) => void,
 ) {
   const secret = config.AUTH_JWT_SECRET
     ? Buffer.from(config.AUTH_JWT_SECRET, 'hex')
@@ -211,12 +212,13 @@ export function createAuthService(
       if (roleAudience(account.role) !== input.audience) throw wrongAudience();
       if (account.status !== 'ACTIVE') {
         await revokeFamily(row.accountId, row.familyId, session);
-        return { error: blocked() };
+        return { error: blocked(), revokedFamily: String(row.familyId) };
       }
       if (row.authVersion !== account.authVersion) throw invalidSession();
       if (row.status === 'ROTATED' || row.replacedBySessionId) {
         await revokeFamily(row.accountId, row.familyId, session);
         return {
+          revokedFamily: String(row.familyId),
           error: new AppError(
             401,
             'REFRESH_REPLAY',
@@ -247,12 +249,15 @@ export function createAuthService(
       };
     });
     // Throw after commit so replay/blocked-account revocation survives.
-    if (result.error) throw result.error;
+    if (result.error) {
+      sessionRevoked?.(result.revokedFamily);
+      throw result.error;
+    }
     return result.data!;
   }
 
   async function logout(input: z.infer<typeof refreshInput>) {
-    await inTransaction(connection, async session => {
+    const family = await inTransaction(connection, async session => {
       const row = await models.authSessions
         .findOne({
           tokenHash: digest(input.refreshToken),
@@ -265,10 +270,12 @@ export function createAuthService(
         .session(session);
       if (!account || roleAudience(account.role) !== input.audience) return;
       await revokeFamily(row.accountId, row.familyId, session);
+      return String(row.familyId);
     });
+    if (family) sessionRevoked?.(family);
   }
 
-  async function authenticate(header?: string) {
+  async function authenticateSession(header?: string) {
     const match = header?.match(/^Bearer ([A-Za-z0-9_.-]+)$/i);
     if (!match?.[1]) throw invalidSession();
     let claims: z.infer<typeof claimsShape>;
@@ -297,9 +304,12 @@ export function createAuthService(
       expiresAt: { $gt: new Date() },
     });
     if (!active) throw invalidSession();
-    return account;
+    return { account, expiresAt: claims.exp * 1000, familyId: claims.sid };
   }
 
+  async function authenticate(header?: string) {
+    return (await authenticateSession(header)).account;
+  }
   async function patchProfile(header: string | undefined, name: string) {
     const account = await authenticate(header);
     account.name = name;
@@ -307,5 +317,13 @@ export function createAuthService(
     return accountDto(account);
   }
 
-  return { register, login, refresh, logout, authenticate, patchProfile };
+  return {
+    register,
+    login,
+    refresh,
+    logout,
+    authenticate,
+    authenticateSession,
+    patchProfile,
+  };
 }

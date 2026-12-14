@@ -37,10 +37,14 @@ export const inquiryParams = z.strictObject({ inquiryId: recordId });
 const paging = paginationSchema.extend({
   limit: paginationSchema.shape.limit.refine(limit => limit <= 50),
 });
-export const pageQuery = paging.transform(({ limit, cursor }) => ({
-  limit,
-  cursor: cursor === undefined ? undefined : decodeCursor(cursor),
-}));
+export const messagePageQuery = paging
+  .extend({ after: paginationSchema.shape.cursor })
+  .refine(value => !value.cursor || !value.after, { path: ['after'] })
+  .transform(({ limit, cursor, after }) => ({
+    limit,
+    cursor: cursor === undefined ? undefined : decodeCursor(cursor),
+    after: after === undefined ? undefined : decodeCursor(after),
+  }));
 export const inboxQuery = paging
   .extend({ businessId: recordId.optional(), branchId: recordId.optional() })
   .transform(({ limit, cursor, ...scope }) => ({
@@ -51,5 +55,5 @@ export const inboxQuery = paging
 
 export type InquiryInput = z.output<typeof inquiryInput>;
 export type MessageInput = z.output<typeof messageInput>;
-export type PageQuery = z.output<typeof pageQuery>;
+export type MessagePageQuery = z.output<typeof messagePageQuery>;
 export type InboxQuery = z.output<typeof inboxQuery>;

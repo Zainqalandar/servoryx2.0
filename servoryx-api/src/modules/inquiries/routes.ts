@@ -7,8 +7,9 @@ import {
   inquiryInput,
   inquiryParams,
   messageInput,
-  pageQuery,
+  messagePageQuery,
 } from './contracts';
+import type { SavedMessageDto } from './dto';
 import type { createInquiryService } from './service';
 
 const empty = z.strictObject({});
@@ -16,6 +17,7 @@ const empty = z.strictObject({});
 export function inquiryRoutes(
   service: ReturnType<typeof createInquiryService>,
   authenticate: (header: string | undefined) => Promise<Actor>,
+  publish?: (message: SavedMessageDto) => void,
 ) {
   const router = Router();
   function read(
@@ -47,7 +49,11 @@ export function inquiryRoutes(
   );
   router.post(
     '/inquiries',
-    write((actor, req) => service.create(actor, inquiryInput.parse(req.body))),
+    write(async (actor, req) => {
+      const result = await service.create(actor, inquiryInput.parse(req.body));
+      if (result.created) publish?.(result.data.firstMessage);
+      return result;
+    }),
   );
   router.get(
     '/inquiries/:inquiryId',
@@ -62,19 +68,21 @@ export function inquiryRoutes(
       service.history(
         actor,
         inquiryParams.parse(req.params).inquiryId,
-        pageQuery.parse(req.query),
+        messagePageQuery.parse(req.query),
       ),
     ),
   );
   router.post(
     '/inquiries/:inquiryId/messages',
-    write((actor, req) =>
-      service.send(
+    write(async (actor, req) => {
+      const result = await service.send(
         actor,
         inquiryParams.parse(req.params).inquiryId,
         messageInput.parse(req.body),
-      ),
-    ),
+      );
+      if (result.created) publish?.(result.data);
+      return result;
+    }),
   );
   return router;
 }

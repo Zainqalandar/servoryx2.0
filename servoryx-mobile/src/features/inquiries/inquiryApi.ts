@@ -31,7 +31,7 @@ const inquiry = z.object({
   offering,
   createdAt: utc,
 });
-const message = z.object({
+export const savedMessage = z.object({
   id: recordId,
   inquiryId: recordId,
   senderId: recordId,
@@ -48,9 +48,9 @@ const message = z.object({
     .nullable(),
   createdAt: utc,
 });
-const created = z.object({ inquiry, firstMessage: message });
+const created = z.object({ inquiry, firstMessage: savedMessage });
 export type Inquiry = z.infer<typeof inquiry>;
-export type Message = z.infer<typeof message>;
+export type Message = z.infer<typeof savedMessage>;
 export type OfferingContext = z.infer<typeof offering>;
 export type InquirySelection = {
   companyId: string;
@@ -91,7 +91,13 @@ function page<T>(item: z.ZodType<T>) {
 const root = '/inquiries';
 const route = (id: string) => root + '/' + recordId.parse(id);
 const inquiryPage = page(inquiry);
-const messagePage = page(message);
+const messagePage = page(savedMessage).extend({
+  syncCursor: z
+    .string()
+    .regex(/^[A-Za-z0-9_-]{1,256}$/)
+    .nullable()
+    .optional(),
+});
 export const inquiryApi = {
   list: (
     businessId: string | undefined,
@@ -111,6 +117,12 @@ export const inquiryApi = {
       params: { cursor },
       signal,
     }),
+  catchUp: (id: string, after: string, signal: AbortSignal) =>
+    authorized(messagePage, {
+      url: route(id) + '/messages',
+      params: { after, limit: 50 },
+      signal,
+    }),
   create: (input: OpenInquiry, requestKey: string, signal: AbortSignal) =>
     authorized(created, {
       url: root,
@@ -124,7 +136,7 @@ export const inquiryApi = {
     requestKey: string,
     signal: AbortSignal,
   ) =>
-    authorized(message, {
+    authorized(savedMessage, {
       url: route(id) + '/messages',
       method: 'POST',
       data: { ...input, requestKey },

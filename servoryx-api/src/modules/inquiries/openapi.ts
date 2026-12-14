@@ -133,7 +133,17 @@ export const inquirySchemas = {
     firstMessage: ref('InquiryMessage'),
   }),
   InquiryPage: page('Inquiry'),
-  InquiryMessagePage: page('InquiryMessage'),
+  InquiryMessagePage: object({
+    items: { type: 'array', maxItems: 50, items: ref('InquiryMessage') },
+    page: ref('Page'),
+    syncCursor: {
+      type: 'string',
+      nullable: true,
+      maxLength: 256,
+      description:
+        'Checkpoint for the newest message returned, or null for an empty page.',
+    },
+  }),
   InquiryAcceptedResponse: envelope('InquiryAccepted'),
   InquiryResponse: envelope('Inquiry'),
   InquiryPageResponse: envelope('InquiryPage'),
@@ -249,8 +259,23 @@ export const inquiryPaths = {
       'listInquiryMessages',
       'Read authorized message history',
       'InquiryMessagePageResponse',
-      [pathId, ...pageParams],
-      'Uses the same participant policy as inquiry detail. Newest createdAt/_id first. Request authorized media delivery separately for each attachment.',
+      [
+        pathId,
+        ...pageParams,
+        {
+          name: 'after',
+          in: 'query',
+          required: false,
+          description:
+            'Fetch saved messages strictly newer than this checkpoint, oldest first. Use page.nextCursor as after for the next catch-up page. Mutually exclusive with cursor.',
+          schema: {
+            type: 'string',
+            maxLength: 256,
+            pattern: '^[A-Za-z0-9_-]+$',
+          },
+        },
+      ],
+      'Uses the same participant policy as inquiry detail. Default and cursor pages are newest first. After pages use ascending createdAt/_id for reconnect recovery. Request authorized media delivery separately.',
     ),
     post: operation(
       'sendInquiryMessage',

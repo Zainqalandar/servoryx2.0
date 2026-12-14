@@ -2,7 +2,11 @@ import { useInfiniteQuery, type InfiniteData } from '@tanstack/react-query';
 import { useSession } from '../../services/session';
 import { ApiError } from '../../services/http';
 
-type Page<T> = { items: T[]; page: { nextCursor: string | null } };
+type Page<T> = {
+  items: T[];
+  page: { nextCursor: string | null };
+  syncCursor?: string | null;
+};
 
 export const inquiryKeys = (
   account: string,

@@ -5,6 +5,7 @@ import { moneyDto } from '../../shared/persistence/values';
 
 export type Inquiry = Records['inquiries'] & { _id: Types.ObjectId };
 export type Message = Records['messages'] & { _id: Types.ObjectId };
+export type SavedMessageDto = ReturnType<typeof messageDto>;
 
 export function inquiryDto(inquiry: Inquiry) {
   const snapshot = inquiry.offeringSnapshot;

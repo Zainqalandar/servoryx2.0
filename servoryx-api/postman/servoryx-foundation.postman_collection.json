@@ -219,6 +219,11 @@
       "key": "inquiryCompanyToken",
       "value": "",
       "type": "string"
+    },
+    {
+      "key": "inquirySyncCursor",
+      "value": "",
+      "type": "string"
     }
   ],
   "item": [
@@ -3851,7 +3856,63 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Authorized read\", () => pm.response.to.have.status(200));"
+                  "pm.test(\"Authorized read\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "  const checkpoint = pm.response.json().data.syncCursor;",
+                  "  if (checkpoint) pm.variables.set(\"inquirySyncCursor\", checkpoint);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recover newer messages after a saved checkpoint",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{inquiryCustomerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inquiries/{{inquiryId}}/messages?after={{inquirySyncCursor}}&limit=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inquiries",
+                "{{inquiryId}}",
+                "messages"
+              ],
+              "query": [
+                {
+                  "key": "after",
+                  "value": "{{inquirySyncCursor}}"
+                },
+                {
+                  "key": "limit",
+                  "value": "50"
+                }
+              ]
+            },
+            "description": "Capture the checkpoint from the latest history page, send a message in the same inquiry, then run this request. Continue with page.nextCursor as after until it is null."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Authorized reconnect history\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "  const result = pm.response.json().data;",
+                  "  const checkpoint = result.page.nextCursor || result.syncCursor;",
+                  "  if (checkpoint) pm.variables.set(\"inquirySyncCursor\", checkpoint);",
+                  "}"
                 ]
               }
             }

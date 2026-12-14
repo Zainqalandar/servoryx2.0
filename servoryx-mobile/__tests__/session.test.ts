@@ -6,6 +6,7 @@ import {
 } from '../src/services/authContracts';
 import {
   authorized,
+  realtimeAccess,
   restoreSession,
   signOut,
   startSession,
@@ -112,12 +113,10 @@ test('logout wins against a late rotation and clears credentials, query cache an
 });
 
 test('restoration keeps the secure credential on a network failure and rotates on retry', async () => {
-  jest
-    .spyOn(secureSession, 'read')
-    .mockResolvedValue({
-      refreshToken: session(1).refreshToken,
-      installationId: session(1).installationId,
-    });
+  jest.spyOn(secureSession, 'read').mockResolvedValue({
+    refreshToken: session(1).refreshToken,
+    installationId: session(1).installationId,
+  });
   const clear = jest.spyOn(secureSession, 'clear');
   sendMock
     .mockRejectedValueOnce(new ApiError('NETWORK'))
@@ -147,4 +146,32 @@ test('server revocation clears profile data and secure session', async () => {
   expect(clear).toHaveBeenCalled();
   expect(queryClient.getQueryCache().getAll()).toHaveLength(0);
   expect(useSession.getState().session.state).toBe('guest');
+});
+
+test('a rejected socket token shares the REST rotation and a stopped socket cannot get the replacement', async () => {
+  sendMock.mockResolvedValueOnce(session(1));
+  await startSession({ email: identity.email, password: 'fixture-password' });
+  const rotating = deferred<SessionResponse>();
+  const stopped = new AbortController();
+  sendMock.mockImplementation(async (_contract, config, token) => {
+    if (config.url === '/auth/refresh') return rotating.promise;
+    if (token === 'fixture-1') throw new ApiError('ACCESS_EXPIRED', 401);
+    return identity;
+  });
+  const live = realtimeAccess(new AbortController().signal, 'fixture-1');
+  const abandoned = realtimeAccess(stopped.signal, 'fixture-1').catch(
+    error => error,
+  );
+  const rest = authorized(schema, { url: '/me' });
+  stopped.abort();
+  rotating.resolve(session(2));
+  await expect(live).resolves.toBe('fixture-2');
+  await expect(abandoned).resolves.toMatchObject({ code: 'CANCELLED' });
+  await expect(rest).resolves.toEqual(identity);
+  await expect(
+    realtimeAccess(new AbortController().signal, 'fixture-1'),
+  ).resolves.toBe('fixture-2');
+  expect(
+    sendMock.mock.calls.filter(([, config]) => config.url === '/auth/refresh'),
+  ).toHaveLength(1);
 });

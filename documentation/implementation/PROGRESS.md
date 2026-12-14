@@ -1,6 +1,6 @@
 # Servoryx — implementation progress
 
-Last updated **14 December 2026**. P15 adds the Customer and Company inquiry and chat flows using P14 REST. The next prompt is **P16** in the [phase prompts](05-step-by-step-prompts.md).
+Last updated **14 December 2026**. P16 adds authorized live inquiry updates and cursor-based reconnect recovery. The next prompt is **P17** in the [phase prompts](05-step-by-step-prompts.md).
 
 ## Planning completed
 
@@ -33,7 +33,7 @@ Statuses: `PENDING`, `IN_PROGRESS`, `IMPLEMENTED_AWAITING_VERIFICATION`, `COMPLE
 | P13      | Manager access/workspace mobile                 | IMPLEMENTED_AWAITING_VERIFICATION | Android build, enrollment, scoped pricing and revocation/Back smoke pass. Native iOS verification remains open. |
 | P14      | Atomic inquiries/messages REST                  | COMPLETE | Scoped inbox/history, atomic writes and retry recovery. Nine P14 tests and 96 passing API tests overall. |
 | P15      | Inquiry/chat mobile                             | IMPLEMENTED_AWAITING_VERIFICATION | Pen.dev, 50 mobile tests and Android Customer–Owner exchange pass. Native iOS verification requires macOS/Xcode. |
-| P16      | Secure real-time/reconnect                      | PENDING  |                                            |
+| P16      | Secure real-time/reconnect                      | IMPLEMENTED_AWAITING_VERIFICATION | 104 API and 52 mobile tests pass. Live delivery and foreground recovery verified on Android 14. Native iOS verification requires macOS/Xcode. |
 | P17      | Durable notifications/push                      | PENDING  |                                            |
 | P18      | Reviews/ratings                                 | PENDING  |                                            |
 | P19      | Products/portfolio                              | PENDING  |                                            |
@@ -911,3 +911,37 @@ delivery remains subject to configured provider access. P16 owns real-time
 updates and reconnect behavior.
 
 **Next prompt: P16 — Secure real-time updates and reconnect.**
+
+## 14 December 2026 — P16 Authorized live inquiry updates
+
+- Pinned Socket.IO server and client at **4.8.4** and attached the gateway
+  to the existing HTTP listener. The open conversation subscribes to one
+  inquiry. Recipient authorization is checked on each delivery.
+- REST create/send returns the authoritative saved DTO. A successful new
+  write publishes only after commit. Membership/grant changes retire
+  affected rooms, and logout/replay disconnect only the revoked session
+  family. The gateway expires access tokens and periodically revalidates
+  idle connections.
+- Added forward `after` history pagination and a REST `syncCursor`. New
+  messages advance their per-inquiry position in the same transaction,
+  preserving cursor order under concurrent writers. The mobile app merges
+  REST and live records by saved ID. It disconnects on background, blur,
+  offline and logout, and drops private chat data when access changes.
+- Updated OpenAPI and Postman reconnect examples. The [event and reconnect
+  contract](20-realtime-inquiries.md) documents origin checks, session
+  lifecycle and transient delivery.
+
+### Verification
+
+| Command or check | Result |
+| --- | --- |
+| Android `./gradlew --offline :app:assembleDebug -PreactNativeArchitectures=arm64-v8a --max-workers=2` | Pass for the disposable CUSTOMER debug application. |
+| Android 14 USB on V2409 | Pass. An Owner REST send appeared in the Customer's open conversation without refresh. A second reply saved while the app was backgrounded appeared when it returned to the foreground. The Android app and Owner client used the same isolated API. |
+| Mobile focused reconnect and session tests | Pass, six tests. Checked duplicate packets, paginated catch-up, background cleanup, permission denial, and concurrent REST/socket refresh sharing. |
+| Mobile `npm run typecheck`, `npm run lint` and `npm test -- --runInBand --silent --testTimeout=30000` | Pass, 52 tests across 12 suites. |
+| API `npm run test:types`, `npm run build` and `npm run openapi:validate` | Pass. OpenAPI 3.0.3 with 57 documented paths. |
+| API `./node_modules/.bin/tsx --test --test-concurrency=1 tests/*.test.ts` | Pass, all 104 tests. Eight P16 tests cover two clients, origin and room denials, post-commit delivery, rollback and replay, connected revocation, forward history recovery, session expiry and shared-listener shutdown. |
+| Postman catch-up contract and Markdown | Pass. Request parameter and path match OpenAPI, scripts parse, and local links and fences validate. |
+| Native iOS | Shared source and JavaScript transport. Native runtime verification requires macOS/Xcode. |
+
+**Next prompt: P17 — Durable notifications and Android/iOS push.**

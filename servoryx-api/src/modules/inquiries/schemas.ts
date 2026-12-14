@@ -45,6 +45,7 @@ export const inquiry = defineRecord(
     requestKey: z.uuid(),
     requestFingerprint: hash,
     firstMessageId: objectId.optional(),
+    lastMessageAt: date.optional(),
     offeringSnapshot: z.strictObject({
       companyName: text(160),
       businessName: text(160),
@@ -60,6 +61,7 @@ export const inquiry = defineRecord(
     requestKey: stringField(36),
     requestFingerprint: stringField(64),
     firstMessageId: { type: Schema.Types.ObjectId, ref: 'messages' },
+    lastMessageAt: Date,
     offeringSnapshot: {
       type: new Schema(
         {
