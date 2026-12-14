@@ -41,12 +41,14 @@ const roles = {
   ADMIN: 'Administrator',
 };
 
-function ProfileEditor({
+export function ProfileEditor({
   account,
   online,
+  embedded = false,
 }: {
   account: Account;
   online: boolean;
+  embedded?: boolean;
 }) {
   const client = useQueryClient();
   const { control, handleSubmit, formState, reset } = useForm({
@@ -75,9 +77,8 @@ function ProfileEditor({
     mutation.error instanceof ApiError && mutation.error.code === 'CONFLICT'
       ? 'Your profile changed. Refresh and try again.'
       : mutation.error && authMessage(mutation.error);
-  return (
-    <Card>
-      <AppText variant="subtitle">Personal details</AppText>
+  const fields = (
+    <>
       <Controller
         control={control}
         name="name"
@@ -113,22 +114,33 @@ function ProfileEditor({
           submit();
         }}
       />
+    </>
+  );
+  return embedded ? fields : (
+    <Card>
+      <AppText variant="subtitle">Personal details</AppText>
+      {fields}
     </Card>
   );
 }
 
-export function ProfileScreen() {
+export function useCurrentAccount() {
   const { session, online } = useSession();
-  const { theme, setMode } = useThemeMode();
-  const { colors, radius, sizes, space } = theme;
-  const ThemeIcon = theme.mode === 'dark' ? SunIcon : MoonIcon;
-  const [preferenceError, setPreferenceError] = useState(false);
   const id = session.state === 'active' ? session.accountId : '';
   const query = useQuery({
     queryKey: accountKey(id),
     enabled: !!id,
     queryFn: ({ signal }) => currentAccount(signal),
   });
+  return { query, online };
+}
+
+export function ProfileScreen() {
+  const { query, online } = useCurrentAccount();
+  const { theme, setMode } = useThemeMode();
+  const { colors, radius, sizes, space } = theme;
+  const ThemeIcon = theme.mode === 'dark' ? SunIcon : MoonIcon;
+  const [preferenceError, setPreferenceError] = useState(false);
   const toggleTheme = async () => {
     const next = theme.mode === 'dark' ? 'light' : 'dark';
     try {

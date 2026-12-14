@@ -314,3 +314,19 @@ export const currentAccount = (signal?: AbortSignal) =>
   authorized(account, { url: '/me', signal });
 export const updateProfile = (name: string) =>
   authorized(account, { method: 'PATCH', url: '/me', data: { name } });
+export const updateAccountPhoto = (assetId: string, signal: AbortSignal) =>
+  authorized(account, { method: 'PUT', url: '/me/photo', data: { assetId }, signal });
+
+export async function changeAccountPassword(
+  currentPassword: string,
+  newPassword: string,
+) {
+  const epoch = generation;
+  await authorized(z.undefined(), {
+    method: 'PUT',
+    url: '/me/password',
+    data: { currentPassword, newPassword },
+  });
+  assertCurrent(epoch);
+  await clearLocal('Password updated. Sign in with your new password.');
+}

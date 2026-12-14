@@ -359,6 +359,7 @@ export const openApiDocument = {
                   'NOT_READY',
                   'SHUTTING_DOWN',
                   'INVALID_CREDENTIALS',
+                  'CURRENT_PASSWORD_INCORRECT',
                   'ACCESS_EXPIRED',
                   'SESSION_INVALID',
                   'REFRESH_REPLAY',

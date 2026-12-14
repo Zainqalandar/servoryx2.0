@@ -1171,3 +1171,23 @@ Paths relative to `servoryx-mobile/android/app/build/outputs/apk/`. These are AR
 P22 participant tasks, timed performance runs and cross-platform accessibility/robustness acceptance remain open. P23 still needs signed Android release, macOS/Xcode with resolved Pods and Apple signing, both audiences' live push and public link verification, hosted rollout and Atlas restore rehearsal. P24 finishes the handover. Project release completion depends on that outstanding evidence.
 
 **Next outstanding prompt: P22 — Full-system quality and measured acceptance.**
+
+## 14 December 2026 — Customer Account redesign
+
+**Status** `IMPLEMENTED_AWAITING_VERIFICATION` for the native photo selection round trip, native iOS and live media delivery.
+
+- Added ten editable Customer Account frames to the **Account access** page of the [mobile canvas](../design/servoryx-mobile-ui.pen). The frames cover light and dark appearance, profile loading and recovery, editing the name, changing the photo and changing the password.
+- Implemented the approved profile card, grouped settings and persisted header theme control in the Customer Account tab. Name editing reuses the existing profile form. Photo selection uses the existing native picker with a preview and retry. The password form checks confirmation and returns to sign-in after a successful change.
+- Added private `ACCOUNT_PHOTO` uploads and transactional replacement. The media path checks the active Customer and the current reference before granting downloads. Password change verifies the current password and invalidates existing access, refresh credentials, connected sessions and push registrations. Updated OpenAPI, the Postman collection and the [account](10-auth-and-sessions.md) and [media](11-media.md) runbooks. Reused the existing dependencies and updated the Apple Photo Library usage text.
+
+| Check | Result |
+| --- | --- |
+| Pen.dev phone frames | Reviewed the 390 × 844 light and dark Account designs and the photo/password form renders. Bounds check reported no clipped layers across the ten new frames. |
+| API `./node_modules/.bin/tsx --test --test-concurrency=1 tests/auth.test.ts tests/media.test.ts` | 17 passed. Covers racing password updates, revocation on every device, private photo reads, replacement and retries. |
+| API typecheck, build, test types and OpenAPI | Passed. 87 documented OpenAPI paths. The three new Postman requests match the contract and their scripts parse. |
+| Mobile `npm run typecheck`, `npm run lint`, `npm test -- --runInBand --silent --testTimeout=30000` | Passed. 71 tests across 19 suites. Covers profile edit, theme switching, photo retry and password validation, update and sign-in handoff. |
+| Android ARM64 debug | Customer test build compiled and installed under a disposable application ID. Reviewed Account in light and dark on the USB device against an isolated API and replica set. Dark mode survived relaunch. Password change returned to sign-in and the account accepted the new password. |
+| Android photo picker | The native picker opened. The picker did not expose the synthetic test album by name, so selecting and saving a file in that device run remains unverified. Isolated API and mobile tests covered photo upload, retry, replacement and access with controlled provider responses. |
+| iOS and cloud | Parsed the updated Info.plist. Native iOS build/runtime requires macOS and Xcode. Cloudinary is unconfigured locally and live upload and delivery remain open. |
+
+**Next outstanding numbered prompt** P22, full-system quality and measured acceptance.

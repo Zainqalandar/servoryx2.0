@@ -110,6 +110,57 @@ describe('media access and lifecycle on isolated MongoDB', () => {
     return { app, service, storage, trace, logs, upload, link, authorization };
   }
 
+  test('Customer photo attachment is repeatable, account-bound and private after replacement', async () => {
+    const { app, trace } = setup();
+    const client = request(app);
+    async function customer() {
+      return (await client.post('/api/v1/auth/register').send({
+        email: `photo-${randomUUID()}@example.test`,
+        name: 'Photo Customer',
+        role: 'CUSTOMER',
+        audience: 'CUSTOMER',
+        password: 'isolated-photo-test-password',
+      }).expect(201)).body.data;
+    }
+    const own = await customer();
+    const other = await customer();
+    const ownHeader = 'Bearer ' + own.accessToken;
+    const otherHeader = 'Bearer ' + other.accessToken;
+    const stage = (key = randomUUID()) => client.post('/api/v1/media')
+      .set('Authorization', ownHeader).field('purpose', 'ACCOUNT_PHOTO')
+      .field('requestKey', key).attach('file', png, { filename: 'photo.png', contentType: 'image/png' });
+    const attach = (authorization: string, assetId: string) =>
+      client.put('/api/v1/me/photo').set('Authorization', authorization).send({ assetId });
+    const link = (assetId: string) => client.post('/api/v1/media/' + assetId + '/access');
+
+    const requestKey = randomUUID();
+    const first = (await stage(requestKey).expect(201)).body.data.ref;
+    assert.equal(first.visibility, 'RESTRICTED');
+    await attach(otherHeader, first.assetId).expect(409);
+    const attached = await Promise.all([
+      attach(ownHeader, first.assetId).expect(200),
+      attach(ownHeader, first.assetId).expect(200),
+    ]);
+    assert.deepEqual(attached[0].body.data.photo, first);
+    assert.deepEqual(attached[1].body.data.photo, first);
+    assert.equal((await stage(requestKey).expect(200)).body.data.status, 'ATTACHED');
+    await link(first.assetId).expect(404);
+    await link(first.assetId).set('Authorization', otherHeader).expect(404);
+    await link(first.assetId).set('Authorization', ownHeader).expect(200);
+
+    const second = (await stage().expect(201)).body.data.ref;
+    await attach(ownHeader, second.assetId).expect(200);
+    await link(first.assetId).set('Authorization', ownHeader).expect(404);
+    await attach(ownHeader, first.assetId).expect(409);
+    await link(second.assetId).set('Authorization', ownHeader).expect(200);
+    const profile = await client.get('/api/v1/me').set('Authorization', ownHeader).expect(200);
+    assert.deepEqual(profile.body.data.photo, second);
+    assert.equal(await db.models.mediaAssets.countDocuments({
+      uploaderId: own.account.id, purpose: 'ACCOUNT_PHOTO', status: 'ATTACHED',
+    }), 1);
+    assert.equal(trace.uploads, 2);
+  });
+
   test('validates content, bytes, number of files, purpose and authentication before storage', async () => {
     const { app, upload, authorization, trace } = setup();
     const { owner, customer } = await graph(db.models);

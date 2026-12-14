@@ -16,6 +16,9 @@ export function createLogger(
     redact: {
       paths: [
         'password',
+        'currentPassword',
+        'newPassword',
+        'credentialHash',
         'passwordHash',
         'token',
         'accessToken',
@@ -27,6 +30,9 @@ export function createLogger(
         'body',
         'headers',
         '*.password',
+        '*.currentPassword',
+        '*.newPassword',
+        '*.credentialHash',
         '*.passwordHash',
         '*.token',
         '*.accessToken',

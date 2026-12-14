@@ -12,6 +12,12 @@ import { useReducedMotion } from '../theme/useReducedMotion';
 import { AuthScreen } from '../features/auth/AuthScreen';
 import { AuthBrand } from '../features/auth/AuthBrand';
 import { ProfileScreen } from '../features/auth/ProfileScreen';
+import { CustomerAccount } from '../features/auth/CustomerAccount';
+import {
+  CustomerChangePassword,
+  CustomerChangePhoto,
+  CustomerEditProfile,
+} from '../features/auth/CustomerAccountSettings';
 import {
   CustomerNavigator,
   CompanyNavigator,
@@ -223,7 +229,7 @@ export function AppNavigator({
             >
               {() =>
                 session.role === 'CUSTOMER' ? (
-                  <CustomerNavigator profile={ProfileScreen} />
+                  <CustomerNavigator profile={CustomerAccount} />
                 ) : (
                   <CompanyNavigator
                     role={session.role}
@@ -242,6 +248,9 @@ export function AppNavigator({
             />
             {session.role === 'CUSTOMER' ? (
               <>
+                <Stack.Screen name="CustomerEditProfile" component={CustomerEditProfile} />
+                <Stack.Screen name="CustomerChangePhoto" component={CustomerChangePhoto} />
+                <Stack.Screen name="CustomerChangePassword" component={CustomerChangePassword} />
                 <Stack.Screen
                   name="InquiryReview"
                   component={InquiryReviewScreen}

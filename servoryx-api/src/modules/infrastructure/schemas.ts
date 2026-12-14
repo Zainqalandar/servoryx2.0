@@ -102,7 +102,13 @@ export const mediaPurposes = [
   'PORTFOLIO_MEDIA',
   'VERIFICATION_DOCUMENT',
   'CHAT_IMAGE',
+  'ACCOUNT_PHOTO',
 ] as const;
+export const restrictedMediaPurposes = new Set<string>([
+  'VERIFICATION_DOCUMENT',
+  'CHAT_IMAGE',
+  'ACCOUNT_PHOTO',
+]);
 export const mediaAsset = defineRecord(
   z
     .strictObject({
@@ -144,7 +150,7 @@ export const mediaAsset = defineRecord(
             !!value.uploadKey &&
             !!value.fingerprint)) &&
         (!value.providerDeletedAt || value.status === 'REVOKED') &&
-        (['VERIFICATION_DOCUMENT', 'CHAT_IMAGE'].includes(value.purpose)
+        (restrictedMediaPurposes.has(value.purpose)
           ? value.visibility === 'RESTRICTED'
           : value.visibility === 'PUBLIC') &&
         (value.resourceType === 'raw'
@@ -167,6 +173,7 @@ export const mediaAsset = defineRecord(
         (!!value.businessId === (catalogue || (portfolio && value.portfolioScope !== 'COMPANY'))) &&
         (scopedPortfolio || (!value.portfolioScope && !value.portfolioTargetId)) &&
         ((!catalogue && !chat && !portfolio) || !!value.companyId) &&
+        (value.purpose !== 'ACCOUNT_PHOTO' || !value.companyId) &&
         (chat
           ? !!value.inquiryId !== !!value.branchServiceId
           : !value.inquiryId && !value.branchServiceId) &&

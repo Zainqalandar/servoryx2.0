@@ -9,6 +9,8 @@ import {
   registerInput,
   refreshInput,
   profileInput,
+  accountPhotoInput,
+  changePasswordInput,
 } from './contracts';
 import { accountDto, type createAuthService } from './service';
 
@@ -43,6 +45,7 @@ export function authRoutes(
     });
   const credentials = throttle(10);
   const rotation = throttle(40);
+  const passwordChanges = throttle(5);
   router.post('/auth/register', credentials, noQuery, async (req, res) => {
     res
       .status(201)
@@ -79,6 +82,20 @@ export function authRoutes(
         ),
       ),
     );
+  });
+  router.put('/me/photo', noQuery, async (req, res) => {
+    const profile = await service.setPhoto(
+      req.get('authorization'),
+      accountPhotoInput.parse(req.body).assetId,
+    );
+    res.json(success(req, profile));
+  });
+  router.put('/me/password', passwordChanges, noQuery, async (req, res) => {
+    await service.changePassword(
+      req.get('authorization'),
+      changePasswordInput.parse(req.body),
+    );
+    res.status(204).end();
   });
   return router;
 }

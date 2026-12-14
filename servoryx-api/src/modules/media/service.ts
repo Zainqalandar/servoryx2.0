@@ -22,6 +22,7 @@ import {
   type Asset,
 } from './access';
 import { validateContent } from './content';
+import { restrictedMediaPurposes } from '../infrastructure/schemas';
 
 function storedObject(asset: Asset): StoredObject {
   if (!asset.providerPublicId) throw missing();
@@ -127,9 +128,7 @@ export function createMediaService(
         providerPublicId: object.publicId,
         resourceType: object.resourceType,
         purpose: input.purpose,
-        visibility: ['CHAT_IMAGE', 'VERIFICATION_DOCUMENT'].includes(
-          input.purpose,
-        )
+        visibility: restrictedMediaPurposes.has(input.purpose)
           ? 'RESTRICTED'
           : 'PUBLIC',
         mimeType: content.mimeType,

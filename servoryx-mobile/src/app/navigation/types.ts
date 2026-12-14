@@ -35,6 +35,9 @@ export type AppStack = {
   SignIn: undefined;
   SignUp: undefined;
   Session: NavigatorScreenParams<CustomerTabs> | undefined;
+  CustomerEditProfile: undefined;
+  CustomerChangePhoto: undefined;
+  CustomerChangePassword: undefined;
   Notifications: { notificationId?: string } | undefined;
   NotificationDetail: { notificationId: string };
   InquiryReview: { inquiryId: string };

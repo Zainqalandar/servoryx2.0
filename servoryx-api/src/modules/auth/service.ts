@@ -11,9 +11,11 @@ import {
   type Records,
 } from '../../shared/persistence/models';
 import { sessionRetentionMs } from '../infrastructure/schemas';
+import { mediaAccess } from '../media/access';
 import {
   type AccountDto,
   type Audience,
+  changePasswordInput,
   loginInput,
   registerInput,
   refreshInput,
@@ -46,6 +48,13 @@ export function accountDto(account: Account): AccountDto {
     email: account.normalizedEmail,
     role: account.role,
     createdAt: toUtcDate(account.createdAt),
+    ...(account.photo && {
+      photo: {
+        assetId: account.photo.assetId,
+        resourceType: account.photo.resourceType,
+        visibility: account.photo.visibility,
+      },
+    }),
   };
 }
 
@@ -58,6 +67,7 @@ export function createAuthService(
   const secret = config.AUTH_JWT_SECRET
     ? Buffer.from(config.AUTH_JWT_SECRET, 'hex')
     : randomBytes(32);
+  const photos = mediaAccess(models);
   function issue(
     account: Account,
     familyId: Types.ObjectId,
@@ -132,15 +142,15 @@ export function createAuthService(
     );
   }
 
-  async function revokeFamily(
+  async function revokeSessions(
     accountId: Types.ObjectId,
-    familyId: Types.ObjectId,
     session: ClientSession,
+    familyId?: Types.ObjectId,
   ) {
     // Use the same validated document saves as rotation. Conflicting writers retry
     // under MongoDB's transaction rules and see the latest active family member.
     const active = await models.authSessions
-      .find({ accountId, familyId, status: 'ACTIVE' })
+      .find({ accountId, status: 'ACTIVE', ...(familyId && { familyId }) })
       .session(session);
     for (const row of active) {
       row.status = 'REVOKED';
@@ -152,6 +162,7 @@ export function createAuthService(
         await device.save({ session });
       }
     }
+    return new Set(active.map(row => String(row.familyId)));
   }
 
   async function register(input: z.infer<typeof registerInput>) {
@@ -187,8 +198,10 @@ export function createAuthService(
     return inTransaction(connection, async session => {
       const current = await models.accounts
         .findById(candidate._id)
+        .select('+credentialHash')
         .session(session);
-      if (!current) throw badCredentials();
+      if (!current || current.credentialHash !== candidate.credentialHash)
+        throw badCredentials();
       return openSession(
         current,
         {
@@ -216,12 +229,12 @@ export function createAuthService(
       if (!account) throw invalidSession();
       if (roleAudience(account.role) !== input.audience) throw wrongAudience();
       if (account.status !== 'ACTIVE') {
-        await revokeFamily(row.accountId, row.familyId, session);
+        await revokeSessions(row.accountId, session, row.familyId);
         return { error: blocked(), revokedFamily: String(row.familyId) };
       }
       if (row.authVersion !== account.authVersion) throw invalidSession();
       if (row.status === 'ROTATED' || row.replacedBySessionId) {
-        await revokeFamily(row.accountId, row.familyId, session);
+        await revokeSessions(row.accountId, session, row.familyId);
         return {
           revokedFamily: String(row.familyId),
           error: new AppError(
@@ -279,13 +292,16 @@ export function createAuthService(
         .findById(row.accountId)
         .session(session);
       if (!account || roleAudience(account.role) !== input.audience) return;
-      await revokeFamily(row.accountId, row.familyId, session);
+      await revokeSessions(row.accountId, session, row.familyId);
       return String(row.familyId);
     });
     if (family) sessionRevoked?.(family);
   }
 
-  async function authenticateSession(header?: string) {
+  async function authenticateSession(
+    header?: string,
+    session: ClientSession | null = null,
+  ) {
     const match = header?.match(/^Bearer ([A-Za-z0-9_.-]+)$/i);
     if (!match?.[1]) throw invalidSession();
     let claims: z.infer<typeof claimsShape>;
@@ -303,7 +319,7 @@ export function createAuthService(
         throw new AppError(401, 'ACCESS_EXPIRED', 'Access token expired.');
       throw invalidSession();
     }
-    const account = await models.accounts.findById(claims.sub);
+    const account = await models.accounts.findById(claims.sub).session(session);
     if (!account) throw invalidSession();
     if (account.status !== 'ACTIVE') throw blocked();
     const active = await models.authSessions.findOne({
@@ -312,7 +328,7 @@ export function createAuthService(
       authVersion: account.authVersion,
       status: 'ACTIVE',
       expiresAt: { $gt: new Date() },
-    }).select('_id installationId');
+    }).select('_id installationId').session(session);
     if (!active) throw invalidSession();
     return { account, expiresAt: claims.exp * 1000, familyId: claims.sid, sessionId: active._id, installationId: active.installationId };
   }
@@ -327,6 +343,97 @@ export function createAuthService(
     return accountDto(account);
   }
 
+  function requireCustomer(account: Account) {
+    if (account.role !== 'CUSTOMER')
+      throw new AppError(403, 'FORBIDDEN', 'Use a Customer account.');
+  }
+
+  async function setPhoto(header: string | undefined, assetId: string) {
+    return inTransaction(connection, async session => {
+      const { account } = await authenticateSession(header, session);
+      requireCustomer(account);
+      const previousId = account.photo?.assetId;
+      if (previousId === assetId) return accountDto(account);
+
+      const staged = await models.mediaAssets
+        .exists({
+          assetId,
+          uploaderId: account._id,
+          purpose: 'ACCOUNT_PHOTO',
+          status: 'UPLOADED',
+          visibility: 'RESTRICTED',
+          resourceType: 'image',
+          providerPublicId: { $type: 'string' },
+        })
+        .session(session);
+      if (!staged)
+        throw new AppError(409, 'CONFLICT', 'Choose and upload the photo again.');
+
+      if (previousId) {
+        const previous = await models.mediaAssets
+          .findOne({
+            assetId: previousId,
+            purpose: 'ACCOUNT_PHOTO',
+            targetType: 'ACCOUNT',
+            targetId: account._id,
+            uploaderId: account._id,
+            status: 'ATTACHED',
+          })
+          .session(session);
+        if (previous) {
+          previous.status = 'REVOKED';
+          await previous.save({ session });
+        }
+      }
+
+      account.$locals.mediaActorId = account._id;
+      account.photo = {
+        assetId,
+        resourceType: 'image',
+        visibility: 'RESTRICTED',
+      };
+      await account.save({ session });
+      await photos.attach(
+        account._id,
+        assetId,
+        'ACCOUNT_PHOTO',
+        account._id,
+        session,
+      );
+      return accountDto(account);
+    });
+  }
+
+  async function changePassword(
+    header: string | undefined,
+    input: z.infer<typeof changePasswordInput>,
+  ) {
+    const account = await authenticate(header);
+    requireCustomer(account);
+    const verified = await models.accounts
+      .findById(account._id)
+      .select('+credentialHash');
+    if (!verified || verified.authVersion !== account.authVersion)
+      throw invalidSession();
+    if (!(await verifyPassword(input.currentPassword, verified.credentialHash)))
+      throw new AppError(
+        400,
+        'CURRENT_PASSWORD_INCORRECT',
+        'Current password is incorrect.',
+      );
+    const nextHash = await hashPassword(input.newPassword);
+    const families = await inTransaction(connection, async session => {
+      const { account: authorized } = await authenticateSession(header, session);
+      requireCustomer(authorized);
+      if (authorized.authVersion !== verified.authVersion)
+        throw invalidSession();
+      authorized.credentialHash = nextHash;
+      await authorized.save({ session });
+      return revokeSessions(authorized._id, session);
+    });
+    for (const familyId of families) sessionRevoked?.(familyId);
+  }
+
   return {
     register,
     login,
@@ -335,5 +442,7 @@ export function createAuthService(
     authenticate,
     authenticateSession,
     patchProfile,
+    setPhoto,
+    changePassword,
   };
 }

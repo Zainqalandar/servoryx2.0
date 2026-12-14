@@ -80,6 +80,10 @@ function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
     >
       {state.routes.map((route, index) => {
         const selected = state.index === index;
+        const showAccountSelection =
+          selected &&
+          route.name === 'Account' &&
+          state.routeNames.includes('Explore');
         const options = descriptors[route.key].options;
         const label = options.title ?? route.name;
         const Icon = icons[route.name];
@@ -112,6 +116,22 @@ function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
               },
             ]}
           >
+            {showAccountSelection ? (
+              <View
+                pointerEvents="none"
+                style={[
+                  StyleSheet.absoluteFill,
+                  {
+                    top: space[4],
+                    bottom: space[4],
+                    left: space[12],
+                    right: space[12],
+                    borderRadius: radius.card,
+                    backgroundColor: colors.primarySoft,
+                  },
+                ]}
+              />
+            ) : null}
             {Icon ? (
               <View
                 style={[
@@ -120,7 +140,7 @@ function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
                     width: sizes.brandMark,
                     height: sizes.tabIndicatorHeight,
                     borderRadius: radius.pill,
-                    backgroundColor: selected
+                    backgroundColor: selected && !showAccountSelection
                       ? colors.primarySoft
                       : colors.transparent,
                   },

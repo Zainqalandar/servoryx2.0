@@ -136,7 +136,11 @@ export function createModels(connection: Connection): Models {
         const version = Number(stored.authVersion ?? 0);
         if (this.get('authVersion') !== version)
           integrity('authVersion', 'server_managed_field');
-        if (stored.status !== 'BLOCKED' && this.get('status') === 'BLOCKED')
+        if (
+          (stored.status !== 'BLOCKED' && this.get('status') === 'BLOCKED') ||
+          (this.isModified('credentialHash') &&
+            this.get('credentialHash') !== stored.credentialHash)
+        )
           this.set('authVersion', version + 1);
       }
       for (const field of immutableFields[name] ?? []) {

@@ -6,6 +6,8 @@ import {
   roles,
   stringField,
   enumField,
+  mediaSchema,
+  restrictedImage,
 } from '../../shared/persistence/values';
 
 export const account = defineRecord(
@@ -16,6 +18,7 @@ export const account = defineRecord(
     status: z.enum(['ACTIVE', 'BLOCKED']),
     credentialHash: text(255),
     authVersion: z.number().int().nonnegative(),
+    photo: restrictedImage.optional(),
   }),
   {
     name: stringField(120),
@@ -24,6 +27,7 @@ export const account = defineRecord(
     status: enumField(['ACTIVE', 'BLOCKED'], 'ACTIVE'),
     authVersion: { type: Number, default: 0, required: true },
     credentialHash: { ...stringField(255), select: false },
+    photo: mediaSchema,
   },
   [[{ normalizedEmail: 1 }, { unique: true, name: 'account_email_unique' }]],
 );

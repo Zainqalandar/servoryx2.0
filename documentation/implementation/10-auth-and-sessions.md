@@ -33,8 +33,10 @@ signing key server-side. Credentials and tokens are excluded from request logs.
 | `POST /api/v1/auth/login` | Normalizes email and verifies the password and audience. Returns a session DTO. |
 | `POST /api/v1/auth/refresh` | Requires current refresh token, installation ID and audience. Atomically replaces the token and returns the next session DTO. |
 | `POST /api/v1/auth/logout` | Ends the session family using the refresh credential and its installation ID/audience. Idempotent 204. |
-| `GET /api/v1/me` | Returns the authenticated account projection with name, email, role, ID and UTC creation date. |
+| `GET /api/v1/me` | Returns the authenticated account projection with name, email, role, ID, UTC creation date and an optional restricted Customer photo reference. |
 | `PATCH /api/v1/me` | Updates the authenticated account name. The request schema rejects extra fields. |
+| `PUT /api/v1/me/photo` | Attaches the signed-in Customer's staged `ACCOUNT_PHOTO` using `{"assetId":"<staged-asset-id>"}`. Repeating the current asset succeeds. Replacement revokes the previous asset. |
+| `PUT /api/v1/me/password` | Accepts `currentPassword` and a different `newPassword` of 12–128 characters for the signed-in Customer. A bad current password returns 400 `CURRENT_PASSWORD_INCORRECT`. Success returns 204 and ends all account sessions. |
 
 Company sign-in accepts Owner, Manager or Admin. Manager enrollment comes from
 P09 invitations. Admin creation is a controlled server command. A new Owner
@@ -61,8 +63,12 @@ The session's P04 TTL retains replay history for at least 30 days after expiry.
 The API returns stable 401 codes for bad credentials, access expiry, ended
 sessions and replay. Blocked account and audience mismatch use 403. The
 [Postman collection](../../servoryx-api/postman/servoryx-foundation.postman_collection.json)
-includes all six operations. Set request variables locally and run requests
-in order against the development replica. Use a fresh email for registration
+includes the authentication operations and a Customer account updates folder.
+Sign in as a disposable Customer first. Select a JPEG, PNG or WebP for the
+photo request and set its UUID in `accountPhotoRequestKey` before sending it.
+Keep the same key for a transfer retry. Use the returned asset ID in the
+attach request. Set `accountNewPassword` locally and update `authPassword` after
+a successful password change to sign in again. Use a fresh email for registration
 or an existing one for login. Session variables live in the run's local scope.
 OpenAPI includes the input/output DTOs and Bearer scheme.
 
@@ -107,7 +113,11 @@ and [React Native Config](https://github.com/react-native-config/react-native-co
 
 The configured audience controls the registration choice. Verified server
 roles open the appropriate typed Customer, Owner, Manager or Admin shell.
-The account tab shows real profile data and sign out. Admin uses More.
+The Customer Account tab shows the signed-in identity, a photo picker and
+preview, password change, notifications, reports and sign out. The moon or
+sun icon persists the selected appearance on this device. The password flow
+invalidates the old sessions and clears local credentials before showing sign-in.
+Admin uses More.
 Development can still open the component gallery from sign-in.
 
 TanStack Query owns profile data, Zustand holds session status/role and the
@@ -141,6 +151,7 @@ Worklets plugin remains last. [Babel transform](https://babeljs.io/docs/babel-pl
 and Node crypto. Password hashing and session rotation design references are
 [OWASP password storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
 and [RFC 9700 refresh token guidance](https://www.rfc-editor.org/rfc/rfc9700.html).
+Current-password verification follows the [OWASP change password guidance](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#change-password-feature).
 
 Android ARM64 debug compilation and Android/iOS JavaScript bundles passed.
 Device runtime and the iOS native build remain pending. See [progress](PROGRESS.md)

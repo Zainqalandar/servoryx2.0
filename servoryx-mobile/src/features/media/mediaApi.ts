@@ -3,7 +3,7 @@ import { send } from '../../services/http';
 import { authorized } from '../../services/session';
 
 export type MediaScope =
-  | { purpose: 'COMPANY_LOGO' | 'COMPANY_COVER' | 'VERIFICATION_DOCUMENT' }
+  | { purpose: 'COMPANY_LOGO' | 'COMPANY_COVER' | 'VERIFICATION_DOCUMENT' | 'ACCOUNT_PHOTO' }
   | {
       purpose: 'SERVICE_IMAGE' | 'PRODUCT_IMAGE';
       businessId: string;
@@ -25,6 +25,13 @@ export type SelectedFile = {
   size?: number;
 };
 
+export function isSupportedPhoto(file: SelectedFile) {
+  return (
+    (file.size ?? 0) <= 5 * 1024 * 1024 &&
+    ['image/jpeg', 'image/png', 'image/webp'].includes(file.type)
+  );
+}
+
 const mime = z.enum(['image/webp', 'application/pdf']);
 export const mediaReferenceSchema = z.object({
   assetId: z.string().regex(/^[A-Za-z0-9_-]{1,200}$/),
@@ -41,6 +48,7 @@ const uploaded = z.object({
     'PRODUCT_IMAGE',
     'PORTFOLIO_MEDIA',
     'CHAT_IMAGE',
+    'ACCOUNT_PHOTO',
   ]),
   mimeType: mime,
   bytes: z

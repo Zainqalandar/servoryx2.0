@@ -375,6 +375,18 @@
     {
       "key": "moderationReporterToken",
       "value": ""
+    },
+    {
+      "key": "accountPhotoRequestKey",
+      "value": ""
+    },
+    {
+      "key": "accountPhotoAssetId",
+      "value": ""
+    },
+    {
+      "key": "accountNewPassword",
+      "value": ""
     }
   ],
   "item": [
@@ -832,6 +844,185 @@
                 "exec": [
                   "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));",
                   "if (pm.response.code === 204) { [\"accessToken\", \"refreshToken\", \"installationId\"].forEach(key => pm.variables.unset(key)); }"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Customer account updates",
+      "description": "Sign in with a test Customer first. Set a UUID in accountPhotoRequestKey and select a local image. Keep this key when retrying the same file. Run the password request last because it ends all sessions.",
+      "item": [
+        {
+          "name": "Stage Customer profile photo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/media",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "media"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "purpose",
+                  "value": "ACCOUNT_PHOTO",
+                  "type": "text"
+                },
+                {
+                  "key": "requestKey",
+                  "value": "{{accountPhotoRequestKey}}",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Photo accepted\", () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+                  "if ([200, 201].includes(pm.response.code)) pm.variables.set(\"accountPhotoAssetId\", pm.response.json().data.ref.assetId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Customer profile photo",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/me/photo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "me",
+                "photo"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assetId\": \"{{accountPhotoAssetId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const values = JSON.parse(pm.request.body.raw);",
+                  "Object.keys(values).forEach(key => { values[key] = pm.variables.replaceIn(values[key]); });",
+                  "pm.request.body.update(JSON.stringify(values));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Change Customer password",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/me/password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "me",
+                "password"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"{{authPassword}}\",\n  \"newPassword\": \"{{accountNewPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const values = JSON.parse(pm.request.body.raw);",
+                  "Object.keys(values).forEach(key => { values[key] = pm.variables.replaceIn(values[key]); });",
+                  "pm.request.body.update(JSON.stringify(values));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
                 ]
               }
             }

@@ -32,3 +32,8 @@ export { default as MapPinIcon } from 'lucide-react-native/icons/map-pin';
 export { default as LocateFixedIcon } from 'lucide-react-native/icons/locate-fixed';
 export { default as ListIcon } from 'lucide-react-native/icons/list';
 export { default as SlidersHorizontalIcon } from 'lucide-react-native/icons/sliders-horizontal';
+export { default as BellIcon } from 'lucide-react-native/icons/bell';
+export { default as CameraIcon } from 'lucide-react-native/icons/camera';
+export { default as ChevronRightIcon } from 'lucide-react-native/icons/chevron-right';
+export { default as LogOutIcon } from 'lucide-react-native/icons/log-out';
+export { default as UserPenIcon } from 'lucide-react-native/icons/user-pen';

@@ -38,6 +38,10 @@ export function mediaAccess(models: Models) {
   ) {
     if (!(await policy.currentRole(actor, actor.role, session)))
       throw forbidden();
+    if (input.purpose === 'ACCOUNT_PHOTO') {
+      if (actor.role !== 'CUSTOMER') throw forbidden();
+      return {};
+    }
     if (input.purpose === 'CHAT_IMAGE') {
       if (input.inquiryId) {
         const inquiry = await models.inquiries
@@ -230,6 +234,20 @@ export function mediaAccess(models: Models) {
       return showcaseDelivery(actor, asset);
     if (await isPublished(asset)) return;
     if (!actor || actor.status !== 'ACTIVE') throw missing();
+    if (asset.purpose === 'ACCOUNT_PHOTO' && asset.status === 'ATTACHED') {
+      if (
+        !sameId(actor._id, asset.uploaderId) ||
+        !sameId(actor._id, asset.targetId) ||
+        !(await models.accounts.exists({
+          _id: actor._id,
+          role: 'CUSTOMER',
+          status: 'ACTIVE',
+          'photo.assetId': asset.assetId,
+        }))
+      )
+        throw missing();
+      return;
+    }
     if (
       asset.status === 'ATTACHED' &&
       asset.targetId &&

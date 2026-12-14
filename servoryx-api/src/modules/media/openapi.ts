@@ -157,7 +157,7 @@ export const mediaPaths = {
       operationId: 'uploadMedia',
       summary: 'Stage one upload',
       description:
-        'Content is inspected and images are normalized to WebP. PDF is limited to 1–30 static pages for verification. Owner may upload before company creation. Catalogue uploads require business scope. Chat requires exactly one of inquiryId or branchServiceId. Server derives tenant and uploader.',
+        'Content is inspected and images are normalized to WebP. PDF is limited to 1–30 static pages for verification. Owner may upload before company creation. Catalogue uploads require business scope. Chat requires exactly one of inquiryId or branchServiceId. ACCOUNT_PHOTO takes no scope IDs and is restricted to the signed-in Customer. Server derives tenant and uploader.',
       security,
       requestBody: {
         required: true,
@@ -181,7 +181,7 @@ export const mediaPaths = {
       operationId: 'getMediaAccess',
       summary: 'Authorize a 60-second download',
       description:
-        'Published public media is accessible without a session. Staged and restricted media require the authorized account. Missing or inaccessible media returns 404. A supplied bearer token must be valid.',
+        'Published public media is accessible without a session. Staged and restricted media require the authorized account. An attached ACCOUNT_PHOTO must be the signed-in Customer’s current photo. Missing or inaccessible media returns 404. A supplied bearer token must be valid.',
       security: [{}, ...security],
       parameters,
       responses: {

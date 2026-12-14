@@ -1,5 +1,9 @@
 import { z } from 'zod';
-import { roles } from '../../shared/persistence/values';
+import {
+  assetIdentifier,
+  roles,
+  type MediaRef,
+} from '../../shared/persistence/values';
 
 export const audience = z.enum(['CUSTOMER', 'COMPANY']);
 export type Audience = z.infer<typeof audience>;
@@ -26,12 +30,22 @@ export const refreshInput = z.strictObject({
   refreshToken: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
 });
 export const profileInput = z.strictObject({ name });
+export const accountPhotoInput = z.strictObject({ assetId: assetIdentifier });
+export const changePasswordInput = z
+  .strictObject({
+    currentPassword: loginInput.shape.password,
+    newPassword: password,
+  })
+  .refine(input => input.currentPassword !== input.newPassword, {
+    path: ['newPassword'],
+  });
 export type AccountDto = {
   id: string;
   name: string;
   email: string;
   role: (typeof roles)[number];
   createdAt: string;
+  photo?: MediaRef;
 };
 export function roleAudience(role: AccountDto['role']): Audience {
   return role === 'CUSTOMER' ? 'CUSTOMER' : 'COMPANY';

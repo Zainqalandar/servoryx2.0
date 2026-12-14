@@ -200,6 +200,40 @@ describe(
       );
     });
 
+    test('password change checks the current password and revokes every device on success', async () => {
+      const client = api();
+      const customer = await register(client);
+      const login = { email: customer.account.email, password: fixturePassword, audience: 'CUSTOMER' };
+      const other = (await post(client, 'login', login).expect(200)).body.data;
+      const owner = await register(client, { email: 'owner@example.test', role: 'OWNER', audience: 'COMPANY' });
+      const newPassword = 'updated disposable test password';
+      const change = (token: string, currentPassword: string, next = newPassword) =>
+        client.put('/api/v1/me/password')
+          .set('Authorization', 'Bearer ' + token)
+          .send({ currentPassword, newPassword: next });
+      await change(owner.accessToken, fixturePassword).expect(403);
+      await change(customer.accessToken, fixturePassword, fixturePassword).expect(400);
+      const rejected = await change(customer.accessToken, 'wrong').expect(400);
+      assert.equal(rejected.body.error.code, 'CURRENT_PASSWORD_INCORRECT');
+      await me(client, other.accessToken).expect(200);
+
+      const changed = await Promise.all([
+        change(customer.accessToken, fixturePassword),
+        change(other.accessToken, fixturePassword),
+      ]);
+      assert.deepEqual(changed.map(row => row.status).sort(), [204, 401]);
+      for (const stale of [customer, other]) {
+        await me(client, stale.accessToken).expect(401);
+        await post(client, 'refresh', refreshBody(stale)).expect(401);
+      }
+      await me(client, owner.accessToken).expect(200);
+      await post(client, 'login', login).expect(401);
+      await post(client, 'login', { ...login, password: newPassword }).expect(200);
+      assert.equal(await db.models.authSessions.countDocuments({
+        accountId: customer.account.id, status: 'REVOKED',
+      }), 2);
+    });
+
     test('two concurrent refreshes never leave two active tokens and reuse revokes the winner', async () => {
       const client = api();
       const original = await register(client);

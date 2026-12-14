@@ -55,6 +55,12 @@ and the [Upload API](https://cloudinary.com/documentation/image_upload_api_refer
   applicable live read permission. Report-bound Admin chat access belongs to
   a later phase. Missing and forbidden media resolve to `404` for an otherwise
   valid requester.
+- An active Customer stages `ACCOUNT_PHOTO` without scope IDs and attaches it
+  with `PUT /api/v1/me/photo`. The upload stays restricted. Only the Customer
+  whose account references that photo can request its signed download. Photo
+  replacement revokes the old reference in the same database transaction.
+  Superseded provider objects remain authenticated and can be reconciled
+  through the managed `REVOKED` records.
 - `DELETE /api/v1/media/{assetId}` marks the caller's staged upload revoked before
   deleting it from storage. The same call retries provider failures. Attached
   media removal requires the parent workflow. Provider outages may leave

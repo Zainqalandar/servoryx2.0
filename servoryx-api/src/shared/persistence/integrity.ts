@@ -55,6 +55,7 @@ export const mediaTargets = {
   PORTFOLIO_MEDIA: ['PORTFOLIO', 'media'],
   VERIFICATION_DOCUMENT: ['VERIFICATION', 'documents'],
   CHAT_IMAGE: ['MESSAGE', 'attachments'],
+  ACCOUNT_PHOTO: ['ACCOUNT', 'photo'],
 } as const;
 
 const eventCollections: Record<string, string> = {
@@ -222,6 +223,11 @@ export async function validateReferences(
   }
   switch (collection) {
     case 'accounts':
+      if (value('photo')) {
+        if (value('role') !== 'CUSTOMER')
+          integrity('photo', 'account_role_mismatch');
+        await media(value('photo') as MediaRef, 'ACCOUNT_PHOTO', document._id);
+      }
       break;
     case 'companies': {
       await actor(value('ownerId'), 'OWNER');
@@ -614,6 +620,12 @@ export async function validateReferences(
     }
     case 'mediaAssets': {
       const uploader = await actor(value('uploaderId'));
+      if (
+        value('purpose') === 'ACCOUNT_PHOTO' &&
+        (uploader.role !== 'CUSTOMER' ||
+          (value('targetId') && !same(value('targetId'), uploader._id)))
+      )
+        integrity('uploaderId', 'media_uploader_mismatch');
       if (value('companyId')) {
         const companyRow = await company();
         const member = await models

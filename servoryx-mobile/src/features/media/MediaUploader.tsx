@@ -6,6 +6,7 @@ import { onSessionEnd } from '../../services/queryClient';
 import { requestKey } from '../../services/requestKey';
 import {
   discardMedia,
+  isSupportedPhoto,
   uploadMedia,
   type MediaScope,
   type SelectedFile,
@@ -75,7 +76,7 @@ export function MediaUploader({
   const active = useRef<AbortController | null>(null);
   const selected = useRef<InputState | null>(null);
   const acceptsPdf = scope.purpose === 'VERIFICATION_DOCUMENT';
-  const isPrivate = acceptsPdf || scope.purpose === 'CHAT_IMAGE';
+  const isPrivate = acceptsPdf || ['CHAT_IMAGE', 'ACCOUNT_PHOTO'].includes(scope.purpose);
   const scopeKey = JSON.stringify(scope);
   const busy = picking || removing || state.kind === 'sending';
 
@@ -112,16 +113,10 @@ export function MediaUploader({
     try {
       const file = await picker();
       if (!file || operation.signal.aborted) return;
-      const limit = file.type === 'application/pdf' ? 10 : 5;
-      if (
-        (file.size ?? 0) > limit * 1024 * 1024 ||
-        ![
-          'image/jpeg',
-          'image/png',
-          'image/webp',
-          ...(acceptsPdf ? ['application/pdf'] : []),
-        ].includes(file.type)
-      ) {
+      const allowed = file.type === 'application/pdf'
+        ? acceptsPdf && (file.size ?? 0) <= 10 * 1024 * 1024
+        : isSupportedPhoto(file);
+      if (!allowed) {
         selected.current = null;
         setState({
           kind: 'failed',

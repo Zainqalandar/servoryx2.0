@@ -7,6 +7,13 @@ export const account = z.strictObject({
   email: z.email(),
   role: z.enum(['CUSTOMER', 'OWNER', 'MANAGER', 'ADMIN']),
   createdAt: z.iso.datetime({ precision: 3 }),
+  photo: z
+    .strictObject({
+      assetId: z.string().regex(/^[A-Za-z0-9_-]{1,200}$/),
+      resourceType: z.literal('image'),
+      visibility: z.literal('RESTRICTED'),
+    })
+    .optional(),
 });
 export type Account = z.infer<typeof account>;
 export const credentials = z.strictObject({

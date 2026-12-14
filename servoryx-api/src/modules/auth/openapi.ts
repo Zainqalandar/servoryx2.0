@@ -20,6 +20,7 @@ const email = {
 };
 const name = string(2, 120);
 const password = { ...string(12, 128), format: 'password', writeOnly: true };
+const photoAssetId = { type: 'string', pattern: '^[A-Za-z0-9_-]{1,200}$' };
 const refreshToken = { type: 'string', pattern: '^[A-Za-z0-9_-]{43}$' };
 const responseEnvelope = (data: string) =>
   object({
@@ -54,13 +55,24 @@ export const authSchemas = {
     audience,
   }),
   ProfileInput: object({ name }),
+  AccountPhotoInput: object({ assetId: photoAssetId }),
+  AccountPhotoRef: object({
+    assetId: photoAssetId,
+    resourceType: { type: 'string', enum: ['image'] },
+    visibility: { type: 'string', enum: ['RESTRICTED'] },
+  }),
+  ChangePasswordInput: object({
+    currentPassword: { ...password, minLength: 1 },
+    newPassword: password,
+  }),
   Account: object({
     id: { type: 'string', pattern: '^[a-f0-9]{24}$' },
     name,
     email,
     role: { type: 'string', enum: ['CUSTOMER', 'OWNER', 'MANAGER', 'ADMIN'] },
     createdAt: schema('UtcDate'),
-  }),
+    photo: schema('AccountPhotoRef'),
+  }, ['id', 'name', 'email', 'role', 'createdAt']),
   Session: object({
     account: schema('Account'),
     installationId,
@@ -165,6 +177,28 @@ export const authPaths = {
       'ProfileInput',
       'AccountResponse',
       200,
+      true,
+    ),
+  },
+  '/api/v1/me/photo': {
+    put: operation(
+      'setAccountPhoto',
+      'Set the signed-in Customer’s profile photo',
+      'Use the ID of a restricted ACCOUNT_PHOTO image staged by this account. Repeating the current asset is idempotent. Replacing it revokes access to the previous asset.',
+      'AccountPhotoInput',
+      'AccountResponse',
+      200,
+      true,
+    ),
+  },
+  '/api/v1/me/password': {
+    put: operation(
+      'changeAccountPassword',
+      'Change the signed-in Customer’s password',
+      'An incorrect current password returns 400 CURRENT_PASSWORD_INCORRECT. The new password must be different. Success revokes all sessions and requires sign-in with the new password.',
+      'ChangePasswordInput',
+      null,
+      204,
       true,
     ),
   },
