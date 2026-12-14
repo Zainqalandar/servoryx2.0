@@ -72,6 +72,7 @@ export const review = defineRecord(
     [{ inquiryId: 1 }, { unique: true, name: 'one_review_per_inquiry' }],
     [{ companyId: 1, moderationStatus: 1, createdAt: -1, _id: -1 }],
     [{ businessId: 1, moderationStatus: 1, createdAt: -1, _id: -1 }],
+    [{ companyId: 1, businessId: 1, moderationStatus: 1, createdAt: -1 }],
     [{ branchId: 1, moderationStatus: 1, createdAt: -1, _id: -1 }],
     [{ companyId: 1, moderationStatus: 1, stars: 1 }],
     [{ businessId: 1, moderationStatus: 1, companyId: 1, stars: 1 }],
@@ -169,6 +170,18 @@ export const portfolio = defineRecord(
     [...publicationKey],
   ],
 );
+export const viewTypes = [
+  'COMPANY_VIEW',
+  'BUSINESS_VIEW',
+  'BRANCH_VIEW',
+  'SERVICE_VIEW',
+  'BRANCH_SERVICE_VIEW',
+  'PRODUCT_VIEW',
+  'PORTFOLIO_VIEW',
+] as const;
+const sourceTypes = ['INQUIRY_CREATED', 'REVIEW_CREATED'] as const;
+const activityTypes = [...viewTypes, ...sourceTypes] as const;
+
 export const activity = defineRecord(
   z
     .strictObject({
@@ -176,42 +189,36 @@ export const activity = defineRecord(
       businessId: objectId.optional(),
       branchId: objectId.optional(),
       subjectId: objectId,
-      type: z.enum([
-        'COMPANY_VIEW',
-        'BRANCH_VIEW',
-        'SERVICE_VIEW',
-        'PRODUCT_VIEW',
-        'PORTFOLIO_VIEW',
-        'INQUIRY_CREATED',
-        'REVIEW_CREATED',
-      ]),
+      type: z.enum(activityTypes),
       occurredAt: date,
       sourceEventId: objectId.optional(),
     })
     .refine(
       value =>
-        !['INQUIRY_CREATED', 'REVIEW_CREATED'].includes(value.type) ||
-        !!value.sourceEventId,
+        ['INQUIRY_CREATED', 'REVIEW_CREATED'].includes(value.type) ===
+        Boolean(value.sourceEventId),
     ),
   {
     companyId: idField('companies'),
     businessId: optionalId('businesses'),
     branchId: optionalId('branches'),
     subjectId: { type: Schema.Types.ObjectId, required: true },
-    type: enumField([
-      'COMPANY_VIEW',
-      'BRANCH_VIEW',
-      'SERVICE_VIEW',
-      'PRODUCT_VIEW',
-      'PORTFOLIO_VIEW',
-      'INQUIRY_CREATED',
-      'REVIEW_CREATED',
-    ]),
+    type: enumField(activityTypes),
     occurredAt: { type: Date, required: true, default: Date.now },
     sourceEventId: optionalId('pendingEvents'),
   },
   [
+    [{ companyId: 1, type: 1, occurredAt: -1 }],
+    [{ companyId: 1, businessId: 1, type: 1, occurredAt: -1 }],
     [{ companyId: 1, businessId: 1, branchId: 1, type: 1, occurredAt: -1 }],
+    [
+      { type: 1, subjectId: 1 },
+      {
+        unique: true,
+        name: 'activity_source_subject_unique',
+        partialFilterExpression: { sourceEventId: { $type: 'objectId' } },
+      },
+    ],
     [
       { type: 1, sourceEventId: 1 },
       {

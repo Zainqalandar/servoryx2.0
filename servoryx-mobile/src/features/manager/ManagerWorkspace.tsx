@@ -49,6 +49,7 @@ import {
 } from './accessApi';
 import { hasGrant, operatingBranches } from './grants';
 import { ShowcaseLink } from '../showcase/ShowcaseLink';
+import { AnalyticsLink } from '../analytics/AnalyticsLink';
 import { FeedbackLink } from '../reviews/ReviewLinks';
 import { useManagerAccess } from './ManagerAccessProvider';
 
@@ -143,6 +144,10 @@ export function ManagerOverview({
 }: BottomTabScreenProps<CompanyTabs, 'Overview'>) {
   const access = useManagerAccess();
   const online = useSession(state => state.online);
+  const analyticsGrants = access.grants.filter(grant =>
+    grant.active && grant.actions.includes('ANALYTICS_READ'),
+  );
+  const analyticsGrant = analyticsGrants.find(grant => grant.scope === 'BUSINESS') ?? analyticsGrants[0];
   return (
     <Screen bottomInset={false}>
       <AppHeader title="Overview" />
@@ -159,6 +164,9 @@ export function ManagerOverview({
             </AppText>
           </Card>
           <AccessStatus />
+          {analyticsGrant ? (
+            <AnalyticsLink target={{ scope: analyticsGrant.scope, id: analyticsGrant.targetId }} />
+          ) : null}
           {access.grantsQuery.isSuccess && access.businesses.length ? (
             <Card>
               <SectionHeader title="Your permissions" />

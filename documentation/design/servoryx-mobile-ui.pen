@@ -29166,6 +29166,1621 @@
           ]
         }
       ]
+    },
+    {
+      "type": "page",
+      "id": "wLP4G",
+      "name": "Scoped analytics dashboards",
+      "children": [
+        {
+          "type": "frame",
+          "id": "IYx7Y",
+          "x": 0,
+          "y": 0,
+          "name": "Owner analytics dashboard",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "yfCz7",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Status bar",
+              "width": "fill_container",
+              "height": 46
+            },
+            {
+              "type": "frame",
+              "id": "fah1m",
+              "name": "Content",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 12,
+              "padding": [
+                12,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "h1U553",
+                  "name": "Screen title",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "‹   Analytics",
+                  "fontFamily": "Inter",
+                  "fontSize": 23,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "PO2Yp",
+                  "name": "Filters",
+                  "width": "fill_container",
+                  "fill": "$primarySoft",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "CzrGv",
+                      "name": "Scope",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Harbour Plumbing · Company",
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "ryB1H",
+                      "name": "Period",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "8–14 Dec 2026 · UTC",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Fnpd4",
+                      "name": "Filter actions",
+                      "width": "fill_container",
+                      "gap": 8,
+                      "children": [
+                        {
+                          "id": "r5A03",
+                          "type": "ref",
+                          "ref": "sv0006",
+                          "name": "Change scope",
+                          "width": 153,
+                          "descendants": {
+                            "sv0007": {
+                              "content": "Change scope"
+                            }
+                          }
+                        },
+                        {
+                          "id": "LFowu",
+                          "type": "ref",
+                          "ref": "sv0006",
+                          "name": "Change period",
+                          "width": 153,
+                          "descendants": {
+                            "sv0007": {
+                              "content": "Change period"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "T3rNX",
+                  "name": "Inquiry and offering metrics",
+                  "width": "fill_container",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "G4UviO",
+                      "name": "Inquiries",
+                      "width": 171,
+                      "fill": "$surface",
+                      "cornerRadius": 16,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "padding": 14,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "y4hOk3",
+                          "name": "Label",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Inquiries",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "V38GIb",
+                          "name": "Value",
+                          "fill": "$primary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "8",
+                          "fontFamily": "Inter",
+                          "fontSize": 25,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "Dc1kK",
+                          "name": "Meaning",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Selected period",
+                          "fontFamily": "Inter",
+                          "fontSize": 12
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "PsAjH",
+                      "name": "Enabled services",
+                      "width": 171,
+                      "fill": "$surface",
+                      "cornerRadius": 16,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "padding": 14,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "YqYsy",
+                          "name": "Label",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Enabled services",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "VFMKv",
+                          "name": "Value",
+                          "fill": "$primary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "5",
+                          "fontFamily": "Inter",
+                          "fontSize": 25,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "KSXsO",
+                          "name": "Meaning",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Current branch offerings",
+                          "fontFamily": "Inter",
+                          "fontSize": 12
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ukS84",
+                  "name": "Review and view metrics",
+                  "width": "fill_container",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "oycNk",
+                      "name": "Rating",
+                      "width": 171,
+                      "fill": "$surface",
+                      "cornerRadius": 16,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "padding": 14,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "ivtex",
+                          "name": "Label",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Rating",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "yLSvC",
+                          "name": "Value",
+                          "fill": "$primary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "4.2 / 5",
+                          "fontFamily": "Inter",
+                          "fontSize": 25,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "Imlns",
+                          "name": "Meaning",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "5 visible reviews",
+                          "fontFamily": "Inter",
+                          "fontSize": 12
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "VikbX",
+                      "name": "Detail views",
+                      "width": 171,
+                      "fill": "$surface",
+                      "cornerRadius": 16,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "padding": 14,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "VqsTj",
+                          "name": "Label",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Detail views",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "eSfHw",
+                          "name": "Value",
+                          "fill": "$primary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "64",
+                          "fontFamily": "Inter",
+                          "fontSize": 25,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "VWtec",
+                          "name": "Meaning",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Successful detail requests",
+                          "fontFamily": "Inter",
+                          "fontSize": 12
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Ha6IX",
+                  "name": "Activity trend",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "xSO5Y",
+                      "name": "Chart title",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Daily activity",
+                      "fontFamily": "Inter",
+                      "fontSize": 18,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "jDi9O",
+                      "name": "Chart series",
+                      "fill": "$primary",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Detail views",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "BHNcP",
+                      "name": "View counts",
+                      "width": "fill_container",
+                      "height": 77,
+                      "gap": 10,
+                      "alignItems": "end",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "cornerRadius": 4,
+                          "id": "wbyrq",
+                          "name": "Day 1",
+                          "fill": "$accent",
+                          "width": 34,
+                          "height": 15
+                        },
+                        {
+                          "type": "rectangle",
+                          "cornerRadius": 4,
+                          "id": "RsL4z",
+                          "name": "Day 2",
+                          "fill": "$accent",
+                          "width": 34,
+                          "height": 33
+                        },
+                        {
+                          "type": "rectangle",
+                          "cornerRadius": 4,
+                          "id": "cnRD7",
+                          "name": "Day 3",
+                          "fill": "$accent",
+                          "width": 34,
+                          "height": 7
+                        },
+                        {
+                          "type": "rectangle",
+                          "cornerRadius": 4,
+                          "id": "ifdd2",
+                          "name": "Day 4",
+                          "fill": "$accent",
+                          "width": 34,
+                          "height": 55
+                        },
+                        {
+                          "type": "rectangle",
+                          "cornerRadius": 4,
+                          "id": "K4cbr",
+                          "name": "Day 5",
+                          "fill": "$accent",
+                          "width": 34,
+                          "height": 41
+                        },
+                        {
+                          "type": "rectangle",
+                          "cornerRadius": 4,
+                          "id": "liVOu",
+                          "name": "Day 6",
+                          "fill": "$primary",
+                          "width": 34,
+                          "height": 71
+                        },
+                        {
+                          "type": "rectangle",
+                          "cornerRadius": 4,
+                          "id": "wtlAw",
+                          "name": "Day 7",
+                          "fill": "$accent",
+                          "width": 34,
+                          "height": 38
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "p9lrh",
+                      "name": "Chart dates",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "8 Dec                                                14 Dec",
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "id": "E2r97Y",
+                      "type": "ref",
+                      "ref": "sv0006",
+                      "name": "View daily values",
+                      "width": "fill_container",
+                      "descendants": {
+                        "sv0007": {
+                          "content": "View daily values"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "XEzdz",
+          "x": 416,
+          "y": 0,
+          "name": "Analytics scope selection",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "WmQ5F",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Status bar",
+              "width": "fill_container",
+              "height": 46
+            },
+            {
+              "type": "frame",
+              "id": "SkEyj",
+              "name": "Content",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 12,
+              "padding": [
+                12,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "iAt5q",
+                  "name": "Screen title",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "‹   Choose scope",
+                  "fontFamily": "Inter",
+                  "fontSize": 23,
+                  "fontWeight": "700"
+                },
+                {
+                  "id": "r8tSkE",
+                  "type": "ref",
+                  "ref": "sv0006",
+                  "name": "Company",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0007": {
+                      "content": "Company"
+                    }
+                  }
+                },
+                {
+                  "id": "S8cQSu",
+                  "type": "ref",
+                  "ref": "sv0006",
+                  "name": "Business",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0007": {
+                      "content": "Business"
+                    }
+                  }
+                },
+                {
+                  "id": "I5rds",
+                  "type": "ref",
+                  "ref": "sv0004",
+                  "name": "Branch",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0005": {
+                      "content": "Branch"
+                    }
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "g88vk",
+                  "name": "Allowed branches",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "PobbM",
+                      "name": "Scope",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Harbour Plumbing · Plumbing",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "id": "W1eZF",
+                      "type": "ref",
+                      "ref": "sv0006",
+                      "name": "Clifton branch",
+                      "width": "fill_container",
+                      "descendants": {
+                        "sv0007": {
+                          "content": "Clifton branch"
+                        }
+                      }
+                    },
+                    {
+                      "id": "sLG96",
+                      "type": "ref",
+                      "ref": "sv0006",
+                      "name": "Garden branch",
+                      "width": "fill_container",
+                      "descendants": {
+                        "sv0007": {
+                          "content": "Garden branch"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "LEfqO",
+          "x": 832,
+          "y": 0,
+          "name": "Analytics period selection",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "Kuutx",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Status bar",
+              "width": "fill_container",
+              "height": 46
+            },
+            {
+              "type": "frame",
+              "id": "j9fuV",
+              "name": "Content",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 12,
+              "padding": [
+                12,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "lWWBl",
+                  "name": "Screen title",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "‹   Choose period",
+                  "fontFamily": "Inter",
+                  "fontSize": 23,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "eIfvI",
+                  "name": "Period choices",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "id": "p1H26w",
+                      "type": "ref",
+                      "ref": "sv0004",
+                      "name": "Last 7 days",
+                      "width": "fill_container",
+                      "descendants": {
+                        "sv0005": {
+                          "content": "Last 7 days"
+                        }
+                      }
+                    },
+                    {
+                      "id": "JH25V",
+                      "type": "ref",
+                      "ref": "sv0006",
+                      "name": "Last 30 days",
+                      "width": "fill_container",
+                      "descendants": {
+                        "sv0007": {
+                          "content": "Last 30 days"
+                        }
+                      }
+                    },
+                    {
+                      "id": "Kmpgm",
+                      "type": "ref",
+                      "ref": "sv0006",
+                      "name": "Last 90 days",
+                      "width": "fill_container",
+                      "descendants": {
+                        "sv0007": {
+                          "content": "Last 90 days"
+                        }
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "id": "iOoxx",
+                      "name": "Dates",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Periods use UTC calendar days.",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "Z1ME8",
+          "x": 1248,
+          "y": 0,
+          "name": "Analytics no data",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "ZInW5",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Status bar",
+              "width": "fill_container",
+              "height": 46
+            },
+            {
+              "type": "frame",
+              "id": "Ib3OR",
+              "name": "Content",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 12,
+              "padding": [
+                12,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "lenjd",
+                  "name": "Screen title",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "‹   Analytics",
+                  "fontFamily": "Inter",
+                  "fontSize": 23,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "ZwG3j",
+                  "name": "Filters",
+                  "width": "fill_container",
+                  "fill": "$primarySoft",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "WiWf0",
+                      "name": "Scope",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Garden branch · Branch",
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "XpmDP",
+                      "name": "Period",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "8–14 Dec 2026 · UTC",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "iu5ca",
+                      "name": "Filter actions",
+                      "width": "fill_container",
+                      "gap": 8,
+                      "children": [
+                        {
+                          "id": "a8hiYY",
+                          "type": "ref",
+                          "ref": "sv0006",
+                          "name": "Change scope",
+                          "width": 153,
+                          "descendants": {
+                            "sv0007": {
+                              "content": "Change scope"
+                            }
+                          }
+                        },
+                        {
+                          "id": "Ur9iv",
+                          "type": "ref",
+                          "ref": "sv0006",
+                          "name": "Change period",
+                          "width": 153,
+                          "descendants": {
+                            "sv0007": {
+                              "content": "Change period"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "L4cBg",
+                  "name": "Current and historical metrics",
+                  "width": "fill_container",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "UTe0z",
+                      "name": "Inquiries",
+                      "width": 171,
+                      "fill": "$surface",
+                      "cornerRadius": 16,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "padding": 14,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "MCc64",
+                          "name": "Label",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Inquiries",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "z2913",
+                          "name": "Value",
+                          "fill": "$primary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "0",
+                          "fontFamily": "Inter",
+                          "fontSize": 25,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "rz7vX",
+                          "name": "Meaning",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Selected period",
+                          "fontFamily": "Inter",
+                          "fontSize": 12
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "xq6ic",
+                      "name": "Enabled services",
+                      "width": 171,
+                      "fill": "$surface",
+                      "cornerRadius": 16,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "padding": 14,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "nQcOX",
+                          "name": "Label",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Enabled services",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "uPaX9",
+                          "name": "Value",
+                          "fill": "$primary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "3",
+                          "fontFamily": "Inter",
+                          "fontSize": 25,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "TZW9i",
+                          "name": "Meaning",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Current branch offerings",
+                          "fontFamily": "Inter",
+                          "fontSize": 12
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "DKfdw",
+                  "name": "Review and view metrics",
+                  "width": "fill_container",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "gayOI",
+                      "name": "Rating",
+                      "width": 171,
+                      "fill": "$surface",
+                      "cornerRadius": 16,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "padding": 14,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "p1x9i",
+                          "name": "Label",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Rating",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "w56ZN",
+                          "name": "Value",
+                          "fill": "$primary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Unrated",
+                          "fontFamily": "Inter",
+                          "fontSize": 25,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "ypl6v",
+                          "name": "Meaning",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "0 visible reviews",
+                          "fontFamily": "Inter",
+                          "fontSize": 12
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "bpkBh",
+                      "name": "Detail views",
+                      "width": 171,
+                      "fill": "$surface",
+                      "cornerRadius": 16,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "padding": 14,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "St6tt",
+                          "name": "Label",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Detail views",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "GLaqs",
+                          "name": "Value",
+                          "fill": "$primary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "0",
+                          "fontFamily": "Inter",
+                          "fontSize": 25,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "Nb4aY",
+                          "name": "Meaning",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Successful detail requests",
+                          "fontFamily": "Inter",
+                          "fontSize": 12
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "YleUH",
+                  "name": "No activity",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "nlrS1",
+                      "name": "Heading",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "No activity in this period",
+                      "fontFamily": "Inter",
+                      "fontSize": 18,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "skzif",
+                      "name": "Copy",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Choose another period to view earlier activity.",
+                      "fontFamily": "Inter",
+                      "fontSize": 14
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "PajLn",
+          "x": 1664,
+          "y": 0,
+          "name": "Analytics retry and access changed",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "qdJCd",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Status bar",
+              "width": "fill_container",
+              "height": 46
+            },
+            {
+              "type": "frame",
+              "id": "gLIc7",
+              "name": "Content",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 12,
+              "padding": [
+                12,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "yKEE1",
+                  "name": "Screen title",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "‹   Analytics",
+                  "fontFamily": "Inter",
+                  "fontSize": 23,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "d6Yc03",
+                  "name": "Filters",
+                  "width": "fill_container",
+                  "fill": "$primarySoft",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "bw38X",
+                      "name": "Scope",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Clifton branch · Branch",
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "wTGHP",
+                      "name": "Period",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "8–14 Dec 2026 · UTC",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "y0jGr",
+                      "name": "Filter actions",
+                      "width": "fill_container",
+                      "gap": 8,
+                      "children": [
+                        {
+                          "id": "pubiZ",
+                          "type": "ref",
+                          "ref": "sv0006",
+                          "name": "Change scope",
+                          "width": 153,
+                          "descendants": {
+                            "sv0007": {
+                              "content": "Change scope"
+                            }
+                          }
+                        },
+                        {
+                          "id": "nLzQJ",
+                          "type": "ref",
+                          "ref": "sv0006",
+                          "name": "Change period",
+                          "width": 153,
+                          "descendants": {
+                            "sv0007": {
+                              "content": "Change period"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "VUDlw",
+                  "name": "Retry state",
+                  "width": "fill_container",
+                  "fill": "$dangerSoft",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "gpI9p",
+                      "name": "Heading",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Could not load analytics",
+                      "fontFamily": "Inter",
+                      "fontSize": 18,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "sZs0Q",
+                      "name": "Copy",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Check your connection and try again.",
+                      "fontFamily": "Inter",
+                      "fontSize": 14
+                    },
+                    {
+                      "id": "k72n5e",
+                      "type": "ref",
+                      "ref": "sv0006",
+                      "name": "Try again",
+                      "width": "fill_container",
+                      "descendants": {
+                        "sv0007": {
+                          "content": "Try again"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "hyaND",
+                  "name": "Revoked scope",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "oDj9p",
+                      "name": "Heading",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Analytics access changed",
+                      "fontFamily": "Inter",
+                      "fontSize": 18,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Vn4X5",
+                      "name": "Copy",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Choose another scope you have permission to view.",
+                      "fontFamily": "Inter",
+                      "fontSize": 14
+                    },
+                    {
+                      "id": "FCcrs",
+                      "type": "ref",
+                      "ref": "sv0006",
+                      "name": "Change scope",
+                      "width": "fill_container",
+                      "descendants": {
+                        "sv0007": {
+                          "content": "Change scope"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "DtWOa",
+          "x": 2080,
+          "y": 0,
+          "name": "Analytics accessible daily values",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "q1LeJW",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Status bar",
+              "width": "fill_container",
+              "height": 46
+            },
+            {
+              "type": "frame",
+              "id": "VrcKP",
+              "name": "Content",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 12,
+              "padding": [
+                12,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "VZeB1",
+                  "name": "Screen title",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "‹   Daily values",
+                  "fontFamily": "Inter",
+                  "fontSize": 23,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "text",
+                  "id": "aGqAk",
+                  "name": "Series",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Detail views · 8–14 Dec 2026 UTC",
+                  "fontFamily": "Inter",
+                  "fontSize": 16,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "xBEQd",
+                  "name": "Daily value",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "pz9dO",
+                      "name": "Value",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "8 Dec · 4 views",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "600"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "M0Lmt",
+                  "name": "Daily value",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "nivha",
+                      "name": "Value",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "9 Dec · 7 views",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "600"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "W56S2",
+                  "name": "Daily value",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Mbtmw",
+                      "name": "Value",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "10 Dec · 2 views",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "600"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "EgmFp",
+                  "name": "Daily value",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "DFzXT",
+                      "name": "Value",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "11 Dec · 12 views",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "600"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "K4PNeX",
+                  "name": "Daily value",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "t0G7hW",
+                      "name": "Value",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "12 Dec · 8 views",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "600"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "jxj1M",
+                  "name": "Daily value",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "fXxT0",
+                      "name": "Value",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "13 Dec · 19 views",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "600"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Uytvl",
+                  "name": "Daily value",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "T4o9F",
+                      "name": "Value",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "14 Dec · 12 views",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "600"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "themes": {

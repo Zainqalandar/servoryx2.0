@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { recordId, success } from '../../shared/contracts';
 import { paginationSchema } from '../../shared/pagination';
 import { scopedPage } from '../discovery/contracts';
+import type { RecordView } from '../analytics/activity';
 import type { createAuthService } from '../auth/service';
 import {
   createPost,
@@ -24,6 +25,7 @@ function target(req: Request) {
 export function showcaseRoutes(
   service: ReturnType<typeof createShowcaseService>,
   authenticate: ReturnType<typeof createAuthService>['authenticate'],
+  recordView?: RecordView,
 ) {
   const router = Router();
   for (const view of ['public', 'company']) {
@@ -44,17 +46,15 @@ export function showcaseRoutes(
           scope.scope,
           scope.targetId,
         ]);
-        res.json(
-          success(
-            req,
-            await service.browse(
-              scope,
-              actor,
-              page,
-              detail ? id.parse({ id: req.params.id }).id : undefined,
-            ),
-          ),
+        const data = await service.browse(
+          scope,
+          actor,
+          page,
+          detail ? id.parse({ id: req.params.id }).id : undefined,
         );
+        if (view === 'public' && detail && req.method === 'GET' && recordView && 'item' in data)
+          await recordView(scope.kind === 'products' ? 'PRODUCT_VIEW' : 'PORTFOLIO_VIEW', data.item.id);
+        res.json(success(req, data));
       });
     }
   }

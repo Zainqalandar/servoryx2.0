@@ -114,7 +114,7 @@ Auth gate restores a secure session before private routes. Deep links hold their
 | Manager overview          | Exact current assignments and permitted actions, no companywide private totals                                       | P13              |
 | Manager workspace         | Assigned branch details, permitted service availability/pricing, explicit shared-catalogue access                    | P13              |
 | Product/post editors      | Required public media, business/branch/company scope according to permissions                                        | P19              |
-| Analytics                 | Period/scope picker, metrics, labelled activity/rating charts and no-data state                                      | P20              |
+| Analytics                 | Period/scope picker, rating and activity cards, labelled activity charts and accessible daily values                                      | P20              |
 | Admin overview            | Actual pending verification/report counts and operational queue links                                                | P21              |
 | Verification queue/detail | Submitted company data, restricted document preview, approve/reject/correction with note                             | P21              |
 | Report queue/detail       | Reason/target/reporter metadata, limited reported content, decision/note/history                                     | P21              |

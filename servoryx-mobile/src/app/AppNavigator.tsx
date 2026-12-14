@@ -1,3 +1,4 @@
+import { AnalyticsScreen } from '../features/analytics/AnalyticsScreen';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
@@ -265,6 +266,7 @@ export function AppNavigator({
                   component={ManageShowcaseScreen}
                 />
                 <Stack.Screen name="EditShowcase" component={ShowcaseEditor} />
+                <Stack.Screen name="Analytics" component={AnalyticsScreen} />
               </>
             ) : null}
           </Stack.Group>

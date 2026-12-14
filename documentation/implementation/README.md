@@ -42,6 +42,7 @@ Aap seedha `Prompt 01 implement karo` bhi keh sakte hain. Sirf yeh planning pack
 | [Notifications and device alerts](21-notifications-and-push.md) | P17 durable history, device bindings aur Android/iOS Firebase setup. |
 | [Inquiry reviews and ratings](22-reviews-and-ratings.md) | P18 review submission, scoped feedback aur source rating calculation. |
 | [Products and scoped portfolio](23-products-and-portfolio.md) | P19 informational catalogue, scope-specific posts, media aur visibility. |
+| [Scoped analytics](24-scoped-analytics.md) | P20 access, UTC date ranges, metric definitions aur dashboard. |
 | [Root AI rules](../../AGENTS.md)                       | Har AI contributor ke liye automatically discoverable working instructions.                   |
 | [API rules](../../servoryx-api/AGENTS.md)              | Backend aur database implementation rules.                                                    |
 | [Mobile rules](../../servoryx-mobile/AGENTS.md)        | React Native aur UI implementation rules.                                                     |

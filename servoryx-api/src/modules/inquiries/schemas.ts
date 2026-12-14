@@ -88,6 +88,7 @@ export const inquiry = defineRecord(
     [{ customerId: 1, createdAt: -1, _id: -1 }],
     [{ companyId: 1, createdAt: -1, _id: -1 }],
     [{ companyId: 1, businessId: 1, createdAt: -1, _id: -1 }],
+    [{ companyId: 1, businessId: 1, branchId: 1, createdAt: -1 }],
     [{ branchId: 1, createdAt: -1, _id: -1 }],
   ],
 );

@@ -14,6 +14,11 @@ const parentScope = {
   companyId: { $ifNull: ['$companyId', '$company._id'] },
   businessId: '$businessId',
 };
+export const visibleReviewFilter = {
+  moderationStatus: 'VISIBLE',
+  stars: { $in: [1, 2, 3, 4, 5] },
+} as const;
+
 function visibleReviews(scope: ReviewField) {
   const ownerScope =
     scope === 'companyId'
@@ -25,8 +30,7 @@ function visibleReviews(scope: ReviewField) {
             : []),
         ];
   return {
-    moderationStatus: 'VISIBLE',
-    stars: { $in: [1, 2, 3, 4, 5] },
+    ...visibleReviewFilter,
     ...(ownerScope.length ? { $expr: { $and: ownerScope } } : {}),
   };
 }

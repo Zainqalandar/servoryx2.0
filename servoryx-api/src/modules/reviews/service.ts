@@ -112,6 +112,16 @@ export function createReviewService(connection: Connection, models: Models) {
           inquiryId: inquiry._id,
           ...input,
         }).save({ session });
+        const event = await new models.pendingEvents({
+          type: 'REVIEW_CREATED',
+          subjectId: review._id,
+        }).save({ session });
+        await new models.activityEvents({
+          type: 'REVIEW_CREATED',
+          subjectId: review._id,
+          sourceEventId: event._id,
+          occurredAt: review.createdAt,
+        }).save({ session });
         return { created: true, data: submissionDto(review) };
       });
     } catch (error) {

@@ -319,6 +319,30 @@
       "key": "showcasePhotoId",
       "value": "",
       "type": "string"
+    },
+    {
+      "key": "analyticsAccessToken",
+      "value": ""
+    },
+    {
+      "key": "analyticsTargetId",
+      "value": ""
+    },
+    {
+      "key": "analyticsCursor",
+      "value": ""
+    },
+    {
+      "key": "analyticsScope",
+      "value": "BUSINESS"
+    },
+    {
+      "key": "analyticsFrom",
+      "value": "2026-12-08"
+    },
+    {
+      "key": "analyticsTo",
+      "value": "2026-12-15"
     }
   ],
   "item": [
@@ -5196,6 +5220,164 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Expected status\", () => pm.expect([204]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "P20 Scoped analytics",
+      "item": [
+        {
+          "name": "List permitted scopes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyticsAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/company/analytics/scopes?level={{analyticsScope}}&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "company",
+                "analytics",
+                "scopes"
+              ],
+              "query": [
+                {
+                  "key": "level",
+                  "value": "{{analyticsScope}}"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "cursor",
+                  "value": "{{analyticsCursor}}",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Use an active Owner or Manager token. Enable cursor to continue the same level with the same account."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected status\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Scope page\", () => pm.expect(pm.response.json().data.items).to.be.an(\"array\"));",
+                  "if (pm.response.code === 200) pm.variables.set(\"analyticsCursor\", pm.response.json().data.page.nextCursor || \"\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read scoped activity",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyticsAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/company/analytics/{{analyticsScope}}/{{analyticsTargetId}}?from={{analyticsFrom}}&to={{analyticsTo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "company",
+                "analytics",
+                "{{analyticsScope}}",
+                "{{analyticsTargetId}}"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "{{analyticsFrom}}"
+                },
+                {
+                  "key": "to",
+                  "value": "{{analyticsTo}}"
+                }
+              ]
+            },
+            "description": "Choose an ID returned for the selected level. The dates bound a half-open UTC period."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected status\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"UTC activity\", () => pm.expect(pm.response.json().data.period.timezone).to.equal(\"UTC\"));",
+                  "pm.test(\"Daily series\", () => pm.expect(pm.response.json().data.trend).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Manager cannot read company totals",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyticsAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/company/analytics/COMPANY/{{analyticsTargetId}}?from={{analyticsFrom}}&to={{analyticsTo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "company",
+                "analytics",
+                "COMPANY",
+                "{{analyticsTargetId}}"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "{{analyticsFrom}}"
+                },
+                {
+                  "key": "to",
+                  "value": "{{analyticsTo}}"
+                }
+              ]
+            },
+            "description": "Use a Manager token and the related company ID, even when the Manager has multiple branch grants."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected status\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Forbidden\", () => pm.expect(pm.response.json().error.code).to.equal(\"FORBIDDEN\"));"
                 ]
               }
             }

@@ -242,5 +242,28 @@ export function createAccessPolicy(models: Models) {
     return scoped;
   }
 
-  return { currentRole, ownedCompany, resolve, allows, branchFilter };
+  /** Effective direct grants across active memberships, before any scoped listing. */
+  async function currentGrants(actor: Actor, action: Action, session: ClientSession) {
+    if (!(await currentRole(actor, 'MANAGER', session))) throw accessDenied();
+    const memberships = await models.companyMemberships
+      .find({ accountId: actor._id, status: 'ACTIVE' }).session(session);
+    const companies = await models.companies.find({
+      _id: { $in: memberships.map(row => row.companyId) }, active: true,
+    }).select('name').session(session);
+    const names = new Map(companies.map(company => [String(company._id), company.name]));
+    const pairs = memberships.filter(row => names.has(String(row.companyId)))
+      .map(row => ({ membershipId: row._id, companyId: row.companyId }));
+    if (!pairs.length) return [];
+    const grants = await models.accessGrants.find({
+      $or: pairs, active: true, actions: action,
+    }).session(session);
+    return grants.map(grant => ({
+      scope: grant.scope,
+      targetId: grant.targetId,
+      companyId: grant.companyId,
+      companyName: names.get(String(grant.companyId))!,
+    }));
+  }
+
+  return { currentRole, ownedCompany, resolve, allows, branchFilter, currentGrants };
 }

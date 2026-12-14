@@ -1,4 +1,7 @@
 import { Router } from 'express';
+import { createActivityRecorder } from './modules/analytics/activity';
+import { analyticsRoutes } from './modules/analytics/routes';
+import { createAnalyticsService } from './modules/analytics/service';
 import { discoveryRoutes } from './modules/discovery/routes';
 import { createDiscoveryService } from './modules/discovery/service';
 import { createModels } from './shared/persistence/models';
@@ -149,6 +152,7 @@ export async function startServer(
         models.branchServices,
         models.serviceCategories,
         models.reviews,
+        models.activityEvents,
         models.productListings,
         models.portfolioPosts,
         models.managerInvitations,
@@ -187,9 +191,11 @@ export async function startServer(
         media,
       );
       realtime = createRealtimeGateway(config, auth, inquiries, logger);
-      routes.use(discoveryRoutes(createDiscoveryService(models)));
+      const recordView = createActivityRecorder(models, logger);
+      routes.use(analyticsRoutes(createAnalyticsService(database.connection, models), auth.authenticate));
+      routes.use(discoveryRoutes(createDiscoveryService(models), recordView));
       routes.use(reviewRoutes(createReviewService(database.connection, models), auth.authenticate));
-      routes.use(showcaseRoutes(createShowcaseService(database.connection, models, media), auth.authenticate));
+      routes.use(showcaseRoutes(createShowcaseService(database.connection, models, media), auth.authenticate, recordView));
       routes.use(authRoutes(auth, logger));
       routes.use(mediaRoutes(media, auth.authenticate, logger));
       routes.use(inquiryRoutes(inquiries, auth.authenticate, realtime.publish));
@@ -233,6 +239,7 @@ export async function startServer(
           '/notifications',
           '/notification-devices',
           '/company/feedback',
+          '/company/analytics',
           '/company/showcase',
           '/public',
           '/admin/verification-submissions',

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ShowcaseLink } from '../showcase/ShowcaseLink';
+import { AnalyticsLink } from '../analytics/AnalyticsLink';
 import { FeedbackLink } from '../reviews/ReviewLinks';
 import { StyleSheet, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -119,6 +120,9 @@ export function OwnerOverview({
                 targetId: company.id,
               }}
             />
+          ) : null}
+          {company?.active ? (
+            <AnalyticsLink target={{ scope: 'COMPANY', id: company.id }} label="View company analytics" />
           ) : null}
           {company?.active ? (
             <FeedbackLink

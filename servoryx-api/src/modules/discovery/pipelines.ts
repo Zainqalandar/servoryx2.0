@@ -75,8 +75,8 @@ function publicBusinessLookup(
 
 /** Every discovery and profile query uses the same tenant and price predicate. */
 function availableOfferings(
-  as: 'offerings' | 'preview',
-  limit: number,
+  as: 'offerings' | 'preview' | 'counts',
+  limit?: number,
   options: { cursor?: Cursor; serviceId?: Types.ObjectId } = {},
 ): PipelineStage.Lookup {
   return {
@@ -99,7 +99,7 @@ function availableOfferings(
           },
         },
         { $match: { $expr: sameScope } },
-        { $sort: newest },
+        ...(limit === undefined ? [] : [{ $sort: newest }]),
         {
           $lookup: {
             from: 'services',
@@ -159,17 +159,21 @@ function availableOfferings(
             },
           },
         },
-        { $limit: limit },
-        {
-          $project: {
-            _id: 1,
-            createdAt: 1,
-            serviceId: 1,
-            service: 1,
-            effectivePrice: 1,
-            priceSource: 1,
-          },
-        },
+        ...(limit === undefined
+          ? [{ $count: 'total' }]
+          : [
+              { $limit: limit },
+              {
+                $project: {
+                  _id: 1,
+                  createdAt: 1,
+                  serviceId: 1,
+                  service: 1,
+                  effectivePrice: 1,
+                  priceSource: 1,
+                },
+              },
+            ]),
       ],
     },
   };
@@ -381,4 +385,28 @@ export function branchProfile(
       { $project: { _id: 1, businessId: 1, companyId: 1, preview: 1 } },
     ];
   return [...pipeline, ratingFor('branchId'), { $project: publicBranchFields }];
+}
+
+/** Count currently available branch-service offerings using the public price predicate. */
+export function availableServiceCount(
+  scope: {
+    companyId: Types.ObjectId;
+    businessId?: Types.ObjectId;
+    branchId?: Types.ObjectId;
+  },
+): PipelineStage[] {
+  const { branchId, ...parents } = scope;
+  return [
+    {
+      $match: {
+        ...parents,
+        ...(branchId ? { _id: branchId } : {}),
+        ...validBranch,
+      },
+    },
+    ...publicCompanyLookup(),
+    ...publicBusinessLookup(),
+    availableOfferings('counts'),
+    { $group: { _id: null, total: { $sum: { $first: '$counts.total' } } } },
+  ];
 }

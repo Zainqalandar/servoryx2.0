@@ -1,6 +1,6 @@
 # Servoryx — implementation progress
 
-Last updated **14 December 2026**. P19 adds informational products and scoped portfolio galleries. The next prompt is **P20** in the [phase prompts](05-step-by-step-prompts.md).
+Last updated **14 December 2026**. P20 adds scoped analytics and activity dashboards. The next prompt is **P21** in the [phase prompts](05-step-by-step-prompts.md).
 
 ## Planning completed
 
@@ -37,7 +37,7 @@ Statuses: `PENDING`, `IN_PROGRESS`, `IMPLEMENTED_AWAITING_VERIFICATION`, `COMPLE
 | P17      | Durable notifications/push                      | IMPLEMENTED_AWAITING_VERIFICATION | Live FCM and signed iOS/APNs checks require configured Firebase apps and signing access. |
 | P18      | Reviews/ratings                                 | IMPLEMENTED_AWAITING_VERIFICATION | Review APIs and weighted ratings verified. Android Customer and Owner smoke checks pass. Native iOS requires macOS/Xcode. |
 | P19      | Products/portfolio                              | IMPLEMENTED_AWAITING_VERIFICATION | Scoped publishing, media and Customer galleries implemented. Live Cloudinary and native iOS verification remain open. |
-| P20      | Scoped analytics                                | PENDING  |                                            |
+| P20      | Scoped analytics                                | IMPLEMENTED_AWAITING_VERIFICATION | Real activity, grant-scoped dashboards, API and mobile interaction checks pass. Android Owner dashboard and scope switching verified. Native iOS requires macOS/Xcode. |
 | P21      | Complete Admin/reporting                        | PENDING  |                                            |
 | P22      | System quality/acceptance                       | PENDING  |                                            |
 | P23      | App audiences/deployment/release                | PENDING  |                                            |
@@ -1042,3 +1042,37 @@ updates and reconnect behavior.
 | Native iOS | Requires macOS/Xcode. |
 
 **Next prompt: P20 — Scoped analytics and useful dashboards.**
+
+
+## 14 December 2026 — P20 Scoped analytics and useful dashboards
+
+- Saved six Pen.dev screens covering the dashboard, scope and period selection,
+  daily text values, no activity, retry and access changes.
+- Successful public detail requests collect anonymous view events with derived
+  scope. Inquiry and review events commit with their source and deduplicate
+  retries. The dashboard counts committed inquiries and currently visible
+  reviews from their source collections.
+- Added account-scoped company, business and branch data with a bounded UTC
+  period and daily totals. Every read applies current Owner or Manager policy
+  before aggregation. Multiple branch grants retain separate branch totals.
+  The enabled-services card shows currently available branch-service offerings.
+- Linked analytics from Owner and Manager Overview. Added a paginated scope
+  selector, three period presets, SVG activity charts, text values and empty,
+  offline, retry and access-changed states. Analytics selectors and daily values
+  use native modal panels. Updated OpenAPI, Postman and the
+  [analytics contract](24-scoped-analytics.md). No new dependencies.
+
+### Verification
+
+| Command or check | Result |
+| --- | --- |
+| API `npm run build`, `npm run test:types`, `npm run openapi:validate` | Pass. OpenAPI 3.0.3 has 73 paths. |
+| API `./node_modules/.bin/tsx --test tests/analytics.test.ts` | 4 tests passed on isolated MongoDB replica sets. Covered UTC edges, tenant/scope isolation, grant revocation, raw view attribution, eligible ratings and authoritative event deduplication. |
+| API `./node_modules/.bin/tsx --test --test-concurrency=2 tests/inquiries.test.ts tests/reviews.test.ts tests/showcase.test.ts tests/runtime.test.ts` | 23 regression tests passed. The broader suite was interrupted by the command runner before completion. |
+| Mobile `npm run typecheck`, `npm run lint`, `npm test -- --runInBand --silent --testTimeout=30000` | TypeScript and lint passed. All 65 tests across 17 suites passed with the native analytics panels. |
+| Pen.dev and contracts | All six frames reported zero layout issues. Three Postman operations match OpenAPI and their test scripts parse. Updated Markdown links and fences validated. |
+| Android `./gradlew --offline :app:assembleDebug -PreactNativeArchitectures=arm64-v8a --max-workers=2` | Passed with a disposable Company app ID and the existing native SVG module. |
+| Android 14 USB device V2409 | Owner sign-in, company metrics, a source rating, scoped branch selection, daily text values and Android Back verified against an isolated API and replica set. The analytics panels were switched to native modals after the shared sheet did not open in the USB test. |
+| Native iOS | Requires macOS/Xcode. |
+
+**Next prompt: P21 — Complete mobile Admin and reporting.**

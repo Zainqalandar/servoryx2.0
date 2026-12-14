@@ -10,6 +10,7 @@ import {
   scopedPage,
   serviceParams,
 } from './contracts';
+import type { RecordView } from '../analytics/activity';
 import type { createDiscoveryService } from './service';
 
 const empty = z.strictObject({});
@@ -18,16 +19,21 @@ const businesses = '/public/businesses';
 
 export function discoveryRoutes(
   service: ReturnType<typeof createDiscoveryService>,
+  recordView?: RecordView,
 ) {
   const router = Router();
-  function endpoint(
-    work: (req: Request) => Promise<unknown>,
+  function endpoint<T>(
+    work: (req: Request) => Promise<T>,
     query = false,
+    activity?: (data: T) => Parameters<RecordView>,
   ): RequestHandler {
     return async (req, res) => {
       if (!query) empty.parse(req.query);
       if (req.body !== undefined) empty.parse(req.body);
-      res.json(success(req, await work(req)));
+      const data = await work(req);
+      if (req.method === 'GET' && activity && recordView)
+        await recordView(...activity(data));
+      res.json(success(req, data));
     };
   }
 
@@ -37,13 +43,13 @@ export function discoveryRoutes(
   );
   router.get(
     '/public/companies/:companyId',
-    endpoint(req => service.company(companyParams.parse(req.params).companyId)),
+    endpoint(req => service.company(companyParams.parse(req.params).companyId),
+      false, data => ['COMPANY_VIEW', data.id]),
   );
   router.get(
     businesses + '/:businessId',
-    endpoint(req =>
-      service.business(businessParams.parse(req.params).businessId),
-    ),
+    endpoint(req => service.business(businessParams.parse(req.params).businessId),
+      false, data => ['BUSINESS_VIEW', data.id]),
   );
   router.get(
     businesses + '/:businessId/branches',
@@ -60,7 +66,8 @@ export function discoveryRoutes(
   );
   router.get(
     branches + '/:branchId',
-    endpoint(req => service.branch(branchParams.parse(req.params).branchId)),
+    endpoint(req => service.branch(branchParams.parse(req.params).branchId),
+      false, data => ['BRANCH_VIEW', data.id]),
   );
   router.get(
     branches + '/:branchId/services',
@@ -80,7 +87,7 @@ export function discoveryRoutes(
     endpoint(req => {
       const { branchId, serviceId } = serviceParams.parse(req.params);
       return service.service(branchId, serviceId);
-    }),
+    }, false, data => ['BRANCH_SERVICE_VIEW', data.branchServiceId]),
   );
   return router;
 }

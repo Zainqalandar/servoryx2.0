@@ -199,7 +199,10 @@ P18 uses source aggregation and scoped newest-first review indexes. The
 [review and feedback contract](22-reviews-and-ratings.md) documents canonical
 replays, historical eligibility and current visibility for public and private lists.
 
-Analytics event definitions must distinguish impressions/views from unique users; do not label raw events as unique visitors. Authoritative inquiry/review events are deduplicated by source ID. All aggregates apply scope and date filter before grouping. Multiple currencies are not summed as money; this release has no payment/revenue data.
+P20 counts successful public detail requests as views. Inquiry and review activity
+events are recorded transactionally and deduplicated by source event and subject.
+Dashboard inquiry and feedback totals use the canonical records. All historical
+metrics apply scope and date bounds before grouping. [Analytics contract](24-scoped-analytics.md)
 
 Soft-deactivate branches/services and preserve reference/context for accepted history. Store a minimal immutable display snapshot with inquiry if profile renames would otherwise make past context misleading. Removed public media/content is excluded from discovery; report evidence and retention policy remain explicit. Test/seed cleanup touches only a declared disposable database or seed namespace, never arbitrary existing records.
 

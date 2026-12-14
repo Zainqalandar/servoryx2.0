@@ -7,6 +7,7 @@ import type {
   ShowcaseRecord,
   ShowcaseTarget,
 } from '../../features/showcase/api';
+import type { AnalyticsTarget } from '../../features/analytics/api';
 import type { ReviewTarget } from '../../features/reviews/reviewApi';
 
 export type CustomerTabs = {
@@ -38,6 +39,7 @@ export type AppStack = {
   InquiryReview: { inquiryId: string };
   PublicReviews: ReviewTarget;
   CompanyFeedback: ReviewTarget;
+  Analytics: AnalyticsTarget | undefined;
   PublicShowcase: ShowcaseTarget;
   ShowcaseDetail: ShowcaseRecord;
   ManageShowcase: ShowcaseTarget;

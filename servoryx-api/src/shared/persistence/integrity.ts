@@ -515,21 +515,19 @@ export async function validateReferences(
       const type = String(value('type'));
       const typeTargets: Record<string, string> = {
         COMPANY_VIEW: 'COMPANY',
+        BUSINESS_VIEW: 'BUSINESS',
         BRANCH_VIEW: 'BRANCH',
         SERVICE_VIEW: 'SERVICE',
+        BRANCH_SERVICE_VIEW: 'BRANCH_SERVICE',
         PRODUCT_VIEW: 'PRODUCT',
         PORTFOLIO_VIEW: 'PORTFOLIO',
         INQUIRY_CREATED: 'INQUIRY',
         REVIEW_CREATED: 'REVIEW',
       };
       const subject = await target(typeTargets[type], value('subjectId'));
-      derive(
-        'companyId',
-        type === 'COMPANY_VIEW' ? subject._id : subject.companyId,
-      );
-      if (subject.businessId) derive('businessId', subject.businessId);
-      if (subject.branchId) derive('branchId', subject.branchId);
-      if (type === 'BRANCH_VIEW') derive('branchId', subject._id);
+      derive('companyId', subject.companyId);
+      derive('businessId', subject.businessId);
+      derive('branchId', subject.branchId);
       if (value('businessId')) await business();
       if (value('branchId')) await branch();
       if (value('sourceEventId')) {

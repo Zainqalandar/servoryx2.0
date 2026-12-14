@@ -246,11 +246,18 @@ export function createInquiryService(
         message._id,
         session,
       );
-    await new models.pendingEvents({
+    const event = await new models.pendingEvents({
       companyId: inquiry.companyId,
       type: firstMessageId ? 'INQUIRY_CREATED' : 'MESSAGE_CREATED',
       subjectId: firstMessageId ? inquiry._id : message._id,
     }).save({ session });
+    if (firstMessageId)
+      await new models.activityEvents({
+        type: 'INQUIRY_CREATED',
+        subjectId: inquiry._id,
+        sourceEventId: event._id,
+        occurredAt: inquiry.createdAt,
+      }).save({ session });
     return message;
   }
 
