@@ -127,6 +127,8 @@ export const mediaAsset = defineRecord(
       uploadKey: z.uuid().optional(),
       fingerprint: hash.optional(),
       businessId: objectId.optional(),
+      portfolioScope: z.enum(['COMPANY', 'BUSINESS', 'BRANCH']).optional(),
+      portfolioTargetId: objectId.optional(),
       inquiryId: objectId.optional(),
       branchServiceId: objectId.optional(),
       providerDeletedAt: date.optional(),
@@ -157,15 +159,14 @@ export const mediaAsset = defineRecord(
     )
     .refine(value => {
       if (!value.providerPublicId) return true;
-      const catalogue = [
-        'SERVICE_IMAGE',
-        'PRODUCT_IMAGE',
-        'PORTFOLIO_MEDIA',
-      ].includes(value.purpose);
+      const portfolio = value.purpose === 'PORTFOLIO_MEDIA';
+      const scopedPortfolio = portfolio && !!value.portfolioScope && !!value.portfolioTargetId;
+      const catalogue = ['SERVICE_IMAGE', 'PRODUCT_IMAGE'].includes(value.purpose);
       const chat = value.purpose === 'CHAT_IMAGE';
       return (
-        !!value.businessId === catalogue &&
-        ((!catalogue && !chat) || !!value.companyId) &&
+        (!!value.businessId === (catalogue || (portfolio && value.portfolioScope !== 'COMPANY'))) &&
+        (scopedPortfolio || (!value.portfolioScope && !value.portfolioTargetId)) &&
+        ((!catalogue && !chat && !portfolio) || !!value.companyId) &&
         (chat
           ? !!value.inquiryId !== !!value.branchServiceId
           : !value.inquiryId && !value.branchServiceId) &&
@@ -188,6 +189,8 @@ export const mediaAsset = defineRecord(
     uploadKey: String,
     fingerprint: String,
     businessId: optionalId('businesses'),
+    portfolioScope: { type: String, enum: ['COMPANY', 'BUSINESS', 'BRANCH'] },
+    portfolioTargetId: Schema.Types.ObjectId,
     inquiryId: optionalId('inquiries'),
     branchServiceId: optionalId('branchServices'),
     providerDeletedAt: Date,

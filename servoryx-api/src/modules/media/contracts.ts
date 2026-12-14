@@ -7,6 +7,8 @@ const id = z.string().regex(/^[a-f0-9]{24}$/);
 const scopes = {
   purpose: z.enum(mediaPurposes),
   businessId: id.optional(),
+  portfolioScope: z.enum(['COMPANY', 'BUSINESS', 'BRANCH']).optional(),
+  portfolioTargetId: id.optional(),
   inquiryId: id.optional(),
   branchServiceId: id.optional(),
 };
@@ -14,17 +16,26 @@ function validateScope(
   input: z.infer<z.ZodObject<typeof scopes>>,
   ctx: z.RefinementCtx,
 ) {
-  const catalogue = [
-    'SERVICE_IMAGE',
-    'PRODUCT_IMAGE',
-    'PORTFOLIO_MEDIA',
-  ].includes(input.purpose);
+  const catalogue = ['SERVICE_IMAGE', 'PRODUCT_IMAGE'].includes(input.purpose);
+  const portfolio = input.purpose === 'PORTFOLIO_MEDIA';
   const chat = input.purpose === 'CHAT_IMAGE';
-  if (catalogue ? !input.businessId : Boolean(input.businessId))
+  if (catalogue ? !input.businessId : Boolean(input.businessId && !portfolio))
     ctx.addIssue({
       code: 'custom',
       path: ['businessId'],
       message: 'Invalid business scope.',
+    });
+  if (
+    portfolio
+      ? input.businessId
+        ? Boolean(input.portfolioScope || input.portfolioTargetId)
+        : !input.portfolioScope || !input.portfolioTargetId
+      : Boolean(input.portfolioScope || input.portfolioTargetId)
+  )
+    ctx.addIssue({
+      code: 'custom',
+      path: ['portfolioTargetId'],
+      message: 'Choose one exact portfolio scope.',
     });
   if (
     chat

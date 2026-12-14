@@ -1,4 +1,6 @@
 import React from 'react';
+import { ShowcaseLink } from '../showcase/ShowcaseLink';
+
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import type { AppStack } from '../../app/navigation/types';
 import type { ReviewTarget } from '../reviews/reviewApi';
@@ -161,6 +163,14 @@ export function CompanyProfileScreen({
               }
             />
           ))}
+          <ShowcaseLink
+            label="View company portfolio"
+            target={{
+              kind: 'portfolio',
+              scope: 'COMPANY',
+              targetId: company.id,
+            }}
+          />
           <Reviews
             rating={company.rating}
             target={{ scope: 'COMPANY', id: company.id }}
@@ -281,13 +291,21 @@ export function BusinessProfileScreen({
                 page.fetchNextPage();
               }}
             />
-            <SectionHeader
-              title="Products"
-              description="No product listings to show."
+            <ShowcaseLink
+              label="View products"
+              target={{
+                kind: 'products',
+                scope: 'BUSINESS',
+                targetId: business.id,
+              }}
             />
-            <SectionHeader
-              title="Portfolio"
-              description="No portfolio posts to show."
+            <ShowcaseLink
+              label="View portfolio"
+              target={{
+                kind: 'portfolio',
+                scope: 'BUSINESS',
+                targetId: business.id,
+              }}
             />
             <Reviews
               rating={business.rating}
@@ -440,6 +458,14 @@ export function BranchProfileScreen({
               <SectionHeader title="Branch contact" />
               <PublicContact phone={branch.contactPhone} />
             </Card>
+            <ShowcaseLink
+              label="View branch portfolio"
+              target={{
+                kind: 'portfolio',
+                scope: 'BRANCH',
+                targetId: branch.id,
+              }}
+            />
             <Reviews
               rating={branch.rating}
               target={{ scope: 'BRANCH', id: branch.id }}

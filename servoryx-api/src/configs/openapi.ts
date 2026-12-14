@@ -11,6 +11,7 @@ import { authPaths, authSchemas } from '../modules/auth/openapi';
 import { inquiryPaths, inquirySchemas } from '../modules/inquiries/openapi';
 import { notificationPaths, notificationSchemas } from '../modules/notifications/openapi';
 import { reviewPaths, reviewSchemas } from '../modules/reviews/openapi';
+import { showcasePaths, showcaseSchemas } from '../modules/showcase/openapi';
 
 const ref = (name: string) => ({ $ref: `#/components/schemas/${name}` });
 const json = (schema: object, example?: object) => ({
@@ -57,6 +58,7 @@ export const openApiDocument = {
     { name: 'Inquiries' },
     { name: 'Notifications' },
     { name: 'Reviews' },
+    { name: 'Showcase' },
     { name: 'Test', description: 'Preserved legacy smoke contract' },
     { name: 'Documentation' },
   ],
@@ -71,6 +73,7 @@ export const openApiDocument = {
     ...inquiryPaths,
     ...notificationPaths,
     ...reviewPaths,
+    ...showcasePaths,
     '/api/test': {
       get: {
         tags: ['Test'],
@@ -235,6 +238,7 @@ export const openApiDocument = {
       ...inquirySchemas,
       ...notificationSchemas,
       ...reviewSchemas,
+      ...showcaseSchemas,
       MediaRef: {
         type: 'object',
         additionalProperties: false,

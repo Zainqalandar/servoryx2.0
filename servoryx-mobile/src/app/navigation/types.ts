@@ -2,6 +2,11 @@ import type { NavigatorScreenParams } from '@react-navigation/native';
 import type { OwnerStack } from '../../features/owner/navigation';
 import type { ExploreStack } from '../../features/discovery/navigation';
 import type { InquiryStack } from '../../features/inquiries/navigation';
+import type {
+  ShowcaseDraft,
+  ShowcaseRecord,
+  ShowcaseTarget,
+} from '../../features/showcase/api';
 import type { ReviewTarget } from '../../features/reviews/reviewApi';
 
 export type CustomerTabs = {
@@ -33,5 +38,9 @@ export type AppStack = {
   InquiryReview: { inquiryId: string };
   PublicReviews: ReviewTarget;
   CompanyFeedback: ReviewTarget;
+  PublicShowcase: ShowcaseTarget;
+  ShowcaseDetail: ShowcaseRecord;
+  ManageShowcase: ShowcaseTarget;
+  EditShowcase: ShowcaseDraft;
   Development: undefined;
 };

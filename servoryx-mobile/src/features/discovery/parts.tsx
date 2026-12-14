@@ -33,6 +33,7 @@ import {
 } from '../../components/States';
 import { useAppTheme } from '../../theme/ThemeProvider';
 import { ApiError } from '../../services/http';
+import { useSession } from '../../services/session';
 import { fetchMediaTicket, type MediaRef } from '../media/mediaApi';
 import type {
   BusinessType,
@@ -114,9 +115,11 @@ export function TypeChoices({
 export function PublicPhoto({
   media,
   title,
+  showFailure = false,
 }: {
   media: MediaRef | null;
   title: string;
+  showFailure?: boolean;
 }) {
   const { colors, radius, space, sizes } = useAppTheme();
   const [failed, setFailed] = useState(false);
@@ -126,16 +129,18 @@ export function PublicPhoto({
     queryFn: ({ signal }) => fetchMediaTicket(media!, signal, true),
     staleTime: 30000,
   });
+  const online = useSession(state => state.online);
   useEffect(() => setFailed(false), [media?.assetId, ticket.data?.url]);
   const url =
     ticket.data?.mimeType === 'image/webp' &&
     Date.parse(ticket.data.expiresAt) > Date.now()
       ? ticket.data.url
       : undefined;
+  const unavailable = showFailure && (failed || ticket.isError);
   return (
     <View
       style={[
-        styles.photo,
+        !unavailable ? styles.photo : undefined,
         {
           backgroundColor: colors.feature,
           borderRadius: radius.feature,
@@ -151,6 +156,20 @@ export function PublicPhoto({
           accessibilityLabel={title}
           onError={() => setFailed(true)}
         />
+      ) : unavailable ? (
+        <View style={[styles.photoMessage, { gap: space[8] }]}>
+          <AppText color="onFeature">Photo unavailable</AppText>
+          <Button
+            label="Retry photo"
+            variant="secondary"
+            disabled={!online}
+            loading={ticket.isFetching}
+            onPress={() => {
+              setFailed(false);
+              ticket.refetch();
+            }}
+          />
+        </View>
       ) : (
         <ImageIcon
           size={sizes.avatar}
@@ -430,4 +449,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   list: { alignSelf: 'center' },
+  photoMessage: { alignItems: 'center' },
 });

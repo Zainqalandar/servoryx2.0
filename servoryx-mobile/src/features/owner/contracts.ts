@@ -58,7 +58,7 @@ export const business = identity.extend({
   active: z.boolean(),
 });
 export const currency = z.enum(['PKR', 'USD', 'GBP', 'EUR', 'AED', 'SAR']);
-const money = z.object({
+export const money = z.object({
   amount: z.string().regex(/^(0|[1-9]\d{0,11})\.\d{2}$/),
   currencyCode: currency,
 });

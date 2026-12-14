@@ -49,6 +49,13 @@ import {
   PublicReviewsScreen,
 } from '../features/reviews/FeedbackScreen';
 
+import { ShowcaseEditor } from '../features/showcase/ShowcaseEditor';
+import {
+  ManageShowcaseScreen,
+  PublicShowcaseScreen,
+  ShowcaseDetailScreen,
+} from '../features/showcase/ShowcaseScreens';
+
 const Stack = createNativeStackNavigator<AppStack>();
 
 export function AppNavigator({
@@ -237,13 +244,28 @@ export function AppNavigator({
                   name="PublicReviews"
                   component={PublicReviewsScreen}
                 />
+                <Stack.Screen
+                  name="PublicShowcase"
+                  component={PublicShowcaseScreen}
+                />
+                <Stack.Screen
+                  name="ShowcaseDetail"
+                  component={ShowcaseDetailScreen}
+                />
               </>
             ) : null}
             {session.role === 'OWNER' || session.role === 'MANAGER' ? (
-              <Stack.Screen
-                name="CompanyFeedback"
-                component={CompanyFeedbackScreen}
-              />
+              <>
+                <Stack.Screen
+                  name="CompanyFeedback"
+                  component={CompanyFeedbackScreen}
+                />
+                <Stack.Screen
+                  name="ManageShowcase"
+                  component={ManageShowcaseScreen}
+                />
+                <Stack.Screen name="EditShowcase" component={ShowcaseEditor} />
+              </>
             ) : null}
           </Stack.Group>
         ) : (

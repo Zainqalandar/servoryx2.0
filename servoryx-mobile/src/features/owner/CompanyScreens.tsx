@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ShowcaseLink } from '../showcase/ShowcaseLink';
 import { FeedbackLink } from '../reviews/ReviewLinks';
 import { StyleSheet, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -108,6 +109,17 @@ export function OwnerOverview({
             </AppText>
           </Card>
           {company ? <CompanyStatus company={company} /> : null}
+          {verified && company ? (
+            <ShowcaseLink
+              manage
+              label="Manage company portfolio"
+              target={{
+                kind: 'portfolio',
+                scope: 'COMPANY',
+                targetId: company.id,
+              }}
+            />
+          ) : null}
           {company?.active ? (
             <FeedbackLink
               target={{ scope: 'COMPANY', id: company.id }}

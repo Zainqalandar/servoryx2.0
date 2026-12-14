@@ -74,6 +74,9 @@ export function createMediaService(
           input.inquiryId,
           input.branchServiceId,
           file.mimetype,
+          ...(input.portfolioScope
+            ? [input.portfolioScope, input.portfolioTargetId]
+            : []),
         ]),
       )
       .update(file.buffer)
@@ -177,6 +180,14 @@ export function createMediaService(
         status: 'UPLOADED',
         purpose: input.scope.purpose,
         providerPublicId: { $type: 'string' },
+        ...(input.scope.purpose === 'PORTFOLIO_MEDIA'
+          ? {
+              portfolioScope: input.scope.portfolioScope ?? { $exists: false },
+              portfolioTargetId: input.scope.portfolioTargetId ?? {
+                $exists: false,
+              },
+            }
+          : {}),
         ...('businessId' in scope && scope.businessId
           ? { businessId: scope.businessId }
           : {}),

@@ -58,7 +58,16 @@ export const mediaSchemas = {
       businessId: {
         ...targetId,
         description:
-          'Required for service images, product images and portfolio media.',
+          'Required for service and product images. Legacy business-only portfolio uploads can also use this field.',
+      },
+      portfolioScope: {
+        type: 'string',
+        enum: ['COMPANY', 'BUSINESS', 'BRANCH'],
+        description: 'Exact scope for PORTFOLIO_MEDIA.',
+      },
+      portfolioTargetId: {
+        ...targetId,
+        description: 'Required with portfolioScope.',
       },
       inquiryId: {
         ...targetId,
@@ -117,11 +126,21 @@ export const mediaPaths = {
       security,
       parameters: [
         { name: 'purpose', in: 'query', required: true, schema: purpose },
-        ...['businessId', 'inquiryId', 'branchServiceId'].map(name => ({
+        ...[
+          'businessId',
+          'inquiryId',
+          'branchServiceId',
+          'portfolioTargetId',
+        ].map(name => ({
           name,
           in: 'query',
           schema: targetId,
         })),
+        {
+          name: 'portfolioScope',
+          in: 'query',
+          schema: { type: 'string', enum: ['COMPANY', 'BUSINESS', 'BRANCH'] },
+        },
         { $ref: '#/components/parameters/Limit' },
         { $ref: '#/components/parameters/Cursor' },
       ],

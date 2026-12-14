@@ -48,6 +48,7 @@ import {
   type ServiceOption,
 } from './accessApi';
 import { hasGrant, operatingBranches } from './grants';
+import { ShowcaseLink } from '../showcase/ShowcaseLink';
 import { FeedbackLink } from '../reviews/ReviewLinks';
 import { useManagerAccess } from './ManagerAccessProvider';
 
@@ -377,6 +378,28 @@ function AssignedHome({ navigation }: Props<'AssignedHome'>) {
               onPress={() => navigation.push('AssignedCatalogue')}
             />
           ) : null}
+          {hasGrant(grants, 'PRODUCT_MANAGE', business.id) ? (
+            <ShowcaseLink
+              manage
+              label="Manage products"
+              target={{
+                kind: 'products',
+                scope: 'BUSINESS',
+                targetId: business.id,
+              }}
+            />
+          ) : null}
+          {hasGrant(grants, 'POST_MANAGE', business.id) ? (
+            <ShowcaseLink
+              manage
+              label="Manage business portfolio"
+              target={{
+                kind: 'portfolio',
+                scope: 'BUSINESS',
+                targetId: business.id,
+              }}
+            />
+          ) : null}
           <SectionHeader
             title="Assigned branches"
             description="Only branches with current read access are listed."
@@ -497,6 +520,17 @@ function AssignedBranch({ navigation, route }: Props<'AssignedBranch'>) {
               navigation.push('AssignedAvailability', { branchId })
             }
           />
+          {hasGrant(grants, 'POST_MANAGE', business.id, branchId) ? (
+            <ShowcaseLink
+              manage
+              label="Manage branch portfolio"
+              target={{
+                kind: 'portfolio',
+                scope: 'BRANCH',
+                targetId: branchId,
+              }}
+            />
+          ) : null}
           <Card>
             <SectionHeader title="Working hours" description={data.timezone} />
             {data.workingHours.map(day => (

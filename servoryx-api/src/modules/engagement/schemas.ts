@@ -16,7 +16,32 @@ import {
   mediaSchema,
   moneyMongoSchema,
   contentStates,
+  hash,
 } from '../../shared/persistence/values';
+const originalRequest = {
+  createdBy: objectId.optional(),
+  requestKey: z.uuid().optional(),
+  requestFingerprint: hash.optional(),
+};
+const publicationFields = {
+  active: { type: Boolean, default: true },
+  createdBy: optionalId('accounts'),
+  requestKey: String,
+  requestFingerprint: String,
+};
+const publicationKey = [
+  { createdBy: 1, requestKey: 1 } as const,
+  {
+    unique: true,
+    partialFilterExpression: { requestKey: { $type: 'string' } },
+  },
+] as const;
+const validPublicationKey = (
+  row: z.infer<z.ZodObject<typeof originalRequest>>,
+) =>
+  row.requestKey
+    ? Boolean(row.createdBy && row.requestFingerprint)
+    : !row.createdBy && !row.requestFingerprint;
 export const review = defineRecord(
   z.strictObject({
     inquiryId: objectId,
@@ -71,16 +96,21 @@ export const review = defineRecord(
   ],
 );
 export const product = defineRecord(
-  z.strictObject({
-    companyId: objectId,
-    businessId: objectId,
-    name: text(160),
-    description: text(4000),
-    image: publicImage,
-    price: moneyValue.optional(),
-    status: z.enum(contentStates),
-  }),
+  z
+    .strictObject({
+      ...originalRequest,
+      active: z.boolean().optional(),
+      companyId: objectId,
+      businessId: objectId,
+      name: text(160),
+      description: text(4000),
+      image: publicImage,
+      price: moneyValue.optional(),
+      status: z.enum(contentStates),
+    })
+    .refine(validPublicationKey),
   {
+    ...publicationFields,
     companyId: idField('companies'),
     businessId: idField('businesses'),
     name: stringField(160),
@@ -89,18 +119,34 @@ export const product = defineRecord(
     price: moneyMongoSchema,
     status: enumField(contentStates, 'ACTIVE'),
   },
-  [[{ companyId: 1, businessId: 1, status: 1, _id: 1 }]],
+  [
+    [{ companyId: 1, businessId: 1, createdAt: -1, _id: -1 }],
+    [{ companyId: 1, businessId: 1, status: 1, createdAt: -1, _id: -1 }],
+    [...publicationKey],
+  ],
 );
 export const portfolio = defineRecord(
-  z.strictObject({
-    companyId: objectId,
-    scope: z.enum(['COMPANY', 'BUSINESS', 'BRANCH']),
-    targetId: objectId,
-    caption: text(4000),
-    media: z.array(publicImage).min(1).max(10),
-    status: z.enum(contentStates),
-  }),
+  z
+    .strictObject({
+      ...originalRequest,
+      active: z.boolean().optional(),
+      companyId: objectId,
+      scope: z.enum(['COMPANY', 'BUSINESS', 'BRANCH']),
+      targetId: objectId,
+      caption: text(4000),
+      media: z
+        .array(publicImage)
+        .min(1)
+        .max(10)
+        .refine(
+          items =>
+            new Set(items.map(item => item.assetId)).size === items.length,
+        ),
+      status: z.enum(contentStates),
+    })
+    .refine(validPublicationKey),
   {
+    ...publicationFields,
     companyId: idField('companies'),
     scope: enumField(['COMPANY', 'BUSINESS', 'BRANCH']),
     targetId: { type: Schema.Types.ObjectId, required: true },
@@ -108,7 +154,20 @@ export const portfolio = defineRecord(
     media: { type: [mediaSchema], required: true, default: undefined },
     status: enumField(contentStates, 'ACTIVE'),
   },
-  [[{ companyId: 1, scope: 1, targetId: 1, status: 1, createdAt: -1 }]],
+  [
+    [{ companyId: 1, scope: 1, targetId: 1, createdAt: -1, _id: -1 }],
+    [
+      {
+        companyId: 1,
+        scope: 1,
+        targetId: 1,
+        status: 1,
+        createdAt: -1,
+        _id: -1,
+      },
+    ],
+    [...publicationKey],
+  ],
 );
 export const activity = defineRecord(
   z

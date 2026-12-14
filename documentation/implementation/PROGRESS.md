@@ -1,6 +1,6 @@
 # Servoryx — implementation progress
 
-Last updated **14 December 2026**. P18 adds inquiry reviews, public ratings and scoped company feedback. The next prompt is **P19** in the [phase prompts](05-step-by-step-prompts.md).
+Last updated **14 December 2026**. P19 adds informational products and scoped portfolio galleries. The next prompt is **P20** in the [phase prompts](05-step-by-step-prompts.md).
 
 ## Planning completed
 
@@ -36,7 +36,7 @@ Statuses: `PENDING`, `IN_PROGRESS`, `IMPLEMENTED_AWAITING_VERIFICATION`, `COMPLE
 | P16      | Secure real-time/reconnect                      | IMPLEMENTED_AWAITING_VERIFICATION | 104 API and 52 mobile tests pass. Live delivery and foreground recovery verified on Android 14. Native iOS verification requires macOS/Xcode. |
 | P17      | Durable notifications/push                      | IMPLEMENTED_AWAITING_VERIFICATION | Live FCM and signed iOS/APNs checks require configured Firebase apps and signing access. |
 | P18      | Reviews/ratings                                 | IMPLEMENTED_AWAITING_VERIFICATION | Review APIs and weighted ratings verified. Android Customer and Owner smoke checks pass. Native iOS requires macOS/Xcode. |
-| P19      | Products/portfolio                              | PENDING  |                                            |
+| P19      | Products/portfolio                              | IMPLEMENTED_AWAITING_VERIFICATION | Scoped publishing, media and Customer galleries implemented. Live Cloudinary and native iOS verification remain open. |
 | P20      | Scoped analytics                                | PENDING  |                                            |
 | P21      | Complete Admin/reporting                        | PENDING  |                                            |
 | P22      | System quality/acceptance                       | PENDING  |                                            |
@@ -1010,3 +1010,35 @@ updates and reconnect behavior.
 | Native iOS | Shares the React Native screens. A native build and device verification require macOS/Xcode. |
 
 **Next prompt: P19 — Informational products and scoped portfolio.**
+
+## 14 December 2026 — P19 Products and scoped portfolio
+
+- Saved six Pen.dev frames for product and post editors, scoped lists, Customer
+  galleries, and media failure, empty and access-changed states.
+- Added paginated business products and company/business/branch posts. Owner
+  and Manager routes recheck exact current grants. Customers see published
+  items under available profiles. Optional prices use Decimal128 and decimal
+  strings with explicit currency.
+- Added exact portfolio upload scopes and transactionally attached photos.
+  Repeated create requests converge on one saved item. Unpublish, moderation
+  and removal block new public reads and media tickets. Removal retains
+  IDs and media metadata for P21. No new dependencies.
+- Linked Owner and Manager editors from scoped workspaces and Customer
+  galleries from the corresponding public profiles. Updated OpenAPI, Postman
+  and the [publication contract](23-products-and-portfolio.md).
+
+### Verification
+
+| Command or check | Result |
+| --- | --- |
+| API `npm run test:types`, `npm run build`, and `npm run openapi:validate` | Pass. OpenAPI 3.0.3 with 71 documented paths. |
+| API `./node_modules/.bin/tsx --test --test-concurrency=1 tests/*.test.ts` | Pass, 118 tests. Four P19 replica-set cases cover staged media, provider failures, concurrent saves, grant inheritance/revocation, paging, public projections, Decimal128 zero, moderation and removal. |
+| API discovery, reviews and showcase regression tests | Pass, 16 tests on isolated replica sets. Checks the shared public-parent eligibility rules and existing source ratings. |
+| Mobile `npm run typecheck`, `npm run lint` and `npm test -- --runInBand --silent --testTimeout=30000` | Pass, 63 tests across 16 suites. P19 cases cover required media, draft and key preservation across retries, public photo failure and Manager denial during paging. |
+| Postman and Markdown | Pass. Ten examples match documented operations, scripts parse, and edited Markdown links and fences validate. |
+| Android `./gradlew --offline :app:assembleDebug -PreactNativeArchitectures=arm64-v8a --max-workers=2` | Pass for disposable Customer and Company app IDs. |
+| Android 14 USB device V2409 | Customer opened a real branch gallery and post and confirmed missing-photo retry against an isolated API and replica set with a controlled media adapter. Owner opened the scoped product list and editor. A device save was not confirmed after the phone reported offline. Product saves and edits passed in the API and mobile tests. |
+| Live Cloudinary | Unverified. This checkout has no configured Cloudinary credential set. Provider tests used a controlled adapter. |
+| Native iOS | Requires macOS/Xcode. |
+
+**Next prompt: P20 — Scoped analytics and useful dashboards.**

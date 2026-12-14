@@ -5,8 +5,13 @@ import { authorized } from '../../services/session';
 export type MediaScope =
   | { purpose: 'COMPANY_LOGO' | 'COMPANY_COVER' | 'VERIFICATION_DOCUMENT' }
   | {
-      purpose: 'SERVICE_IMAGE' | 'PRODUCT_IMAGE' | 'PORTFOLIO_MEDIA';
+      purpose: 'SERVICE_IMAGE' | 'PRODUCT_IMAGE';
       businessId: string;
+    }
+  | {
+      purpose: 'PORTFOLIO_MEDIA';
+      portfolioScope: 'COMPANY' | 'BUSINESS' | 'BRANCH';
+      portfolioTargetId: string;
     }
   | ({ purpose: 'CHAT_IMAGE' } & (
       | { inquiryId: string; branchServiceId?: never }

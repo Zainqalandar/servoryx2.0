@@ -144,6 +144,7 @@ Allowed Manager actions: `BRANCH_READ`, `BRANCH_UPDATE`, `BRANCH_SERVICE_MANAGE`
 - Branch-target operations may use a matching BRANCH grant or a parent BUSINESS grant with that exact action. A BUSINESS grant intentionally covers that business's current and future branches; show this in the Owner access editor.
 - A BRANCH grant never travels upward to private business/company aggregates or shared catalogue writes. Multiple branch grants do not combine into a full-business grant.
 - BUSINESS `POST_MANAGE` permits business posts and its child branch posts. BRANCH `POST_MANAGE` permits only that branch. COMPANY posts remain Owner-only.
+- The [P19 publication contract](23-products-and-portfolio.md) records exact media scopes, separate publication/moderation fields and retention after removal.
 - Write actions require corresponding minimum read access (`BRANCH_READ`, or `INQUIRY_READ` for reply). Validate dependent permissions when saving grants and show them in the editor; do not infer unrelated actions at request time.
 - Minimal parent names/IDs needed to display an assigned branch are a scoped DTO, not full private parent access.
 - Account must be active, company active, membership active and grant active at operation time. Operational writes also enforce the verification requirements of the operation. Existing-history access is distinct from new-offering eligibility.

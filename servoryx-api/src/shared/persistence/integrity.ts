@@ -630,6 +630,12 @@ export async function validateReferences(
         )
           integrity('uploaderId', 'media_company_mismatch');
       }
+      if (value('portfolioScope') && value('portfolioTargetId')) {
+        const parent = await target(value('portfolioScope'), value('portfolioTargetId'));
+        if (!same(parent.companyId, value('companyId')) ||
+            (parent.businessId && !same(parent.businessId, value('businessId'))))
+          integrity('portfolioTargetId', 'media_scope_mismatch');
+      }
       if (value('targetId')) {
         const subject = await target(value('targetType'), value('targetId'));
         if (subject.companyId) derive('companyId', subject.companyId);
@@ -648,6 +654,12 @@ export async function validateReferences(
             !same(value('businessId'), subject.businessId)
           )
             integrity('targetId', 'media_business_mismatch');
+          if (purpose === 'PORTFOLIO_MEDIA' &&
+              (value('portfolioScope')
+                ? value('portfolioScope') !== subject.scope ||
+                  !same(value('portfolioTargetId'), subject.targetId)
+                : subject.scope !== 'BUSINESS'))
+            integrity('targetId', 'media_scope_mismatch');
           if (
             purpose === 'VERIFICATION_DOCUMENT' &&
             !same(subject.submittedBy, uploader._id)

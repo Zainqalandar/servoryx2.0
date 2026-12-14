@@ -1,4 +1,5 @@
 import React from 'react';
+import { ShowcaseLink } from '../showcase/ShowcaseLink';
 import { FeedbackLink } from '../reviews/ReviewLinks';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useQueryClient } from '@tanstack/react-query';
@@ -418,6 +419,16 @@ function BusinessTools({
                   />
                 ) : null}
               </Card>
+              <ShowcaseLink
+                manage
+                label="Manage products"
+                target={{ kind: 'products', scope: 'BUSINESS', targetId: id }}
+              />
+              <ShowcaseLink
+                manage
+                label="Manage business portfolio"
+                target={{ kind: 'portfolio', scope: 'BUSINESS', targetId: id }}
+              />
               <FeedbackLink
                 target={{ scope: 'BUSINESS', id }}
                 label="View business feedback"

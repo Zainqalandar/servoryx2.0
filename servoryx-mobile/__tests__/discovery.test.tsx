@@ -209,7 +209,7 @@ test('opens the service in branch context and follows company/business links wit
   expect(await screen.findByText('19 employees')).toBeOnTheScreen();
   await press('Pipe maintenance · Plumbing');
   expect(
-    await screen.findByText('No portfolio posts to show.'),
+    await screen.findByRole('button', { name: 'View portfolio' }),
   ).toBeOnTheScreen();
   await press('Go back');
   expect(await screen.findByText('19 employees')).toBeOnTheScreen();

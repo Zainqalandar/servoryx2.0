@@ -21,6 +21,8 @@ import { notificationRoutes } from './modules/notifications/routes';
 import { createNotificationService } from './modules/notifications/service';
 import { reviewRoutes } from './modules/reviews/routes';
 import { createReviewService } from './modules/reviews/service';
+import { showcaseRoutes } from './modules/showcase/routes';
+import { createShowcaseService } from './modules/showcase/service';
 import { authRoutes } from './modules/auth/routes';
 import { createServer, type RequestListener, type Server } from 'node:http';
 import type { Logger } from 'pino';
@@ -147,6 +149,8 @@ export async function startServer(
         models.branchServices,
         models.serviceCategories,
         models.reviews,
+        models.productListings,
+        models.portfolioPosts,
         models.managerInvitations,
         models.companyMemberships,
         models.accessGrants,
@@ -185,6 +189,7 @@ export async function startServer(
       realtime = createRealtimeGateway(config, auth, inquiries, logger);
       routes.use(discoveryRoutes(createDiscoveryService(models)));
       routes.use(reviewRoutes(createReviewService(database.connection, models), auth.authenticate));
+      routes.use(showcaseRoutes(createShowcaseService(database.connection, models, media), auth.authenticate));
       routes.use(authRoutes(auth, logger));
       routes.use(mediaRoutes(media, auth.authenticate, logger));
       routes.use(inquiryRoutes(inquiries, auth.authenticate, realtime.publish));
@@ -228,6 +233,7 @@ export async function startServer(
           '/notifications',
           '/notification-devices',
           '/company/feedback',
+          '/company/showcase',
           '/public',
           '/admin/verification-submissions',
         ],

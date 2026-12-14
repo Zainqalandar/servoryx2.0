@@ -1,10 +1,11 @@
-import type { Types, ClientSession } from 'mongoose';
+import { Types, type ClientSession } from 'mongoose';
 import type { Models, Records } from '../../shared/persistence/models';
 import { mediaTargets } from '../../shared/persistence/integrity';
 import { AppError } from '../../shared/errors';
 import { createAccessPolicy, type Actor } from '../access/policy';
 import { discoverableCompany } from '../companies/eligibility';
 import { availableOffering, conversationAccess } from '../inquiries/access';
+import { publicShowcaseScope, showcaseAction } from '../showcase/scope';
 import type { UploadInput } from './contracts';
 
 export type { Actor } from '../access/policy';
@@ -53,6 +54,36 @@ export function mediaAccess(models: Models) {
       if (!link) throw forbidden();
       return { companyId: link.companyId, branchServiceId: link._id };
     }
+    if (
+      input.purpose === 'PORTFOLIO_MEDIA' &&
+      input.portfolioScope &&
+      input.portfolioTargetId
+    ) {
+      const target = {
+        scope: input.portfolioScope,
+        targetId: new Types.ObjectId(input.portfolioTargetId),
+      };
+      if (
+        !(await policy.allows(actor, target, ['POST_MANAGE'], {
+          session,
+          verified: true,
+          activeTarget: true,
+        }))
+      )
+        throw forbidden();
+      const scope = await policy.resolve(target, session);
+      if (!scope) throw forbidden();
+      return {
+        companyId: scope.companyId,
+        portfolioScope: target.scope,
+        portfolioTargetId: target.targetId,
+        ...(scope.scope === 'BRANCH'
+          ? { businessId: scope.businessId }
+          : scope.scope === 'BUSINESS'
+          ? { businessId: scope.targetId }
+          : {}),
+      };
+    }
     if (input.businessId) {
       const business = await models.businesses
         .findById(input.businessId)
@@ -91,7 +122,14 @@ export function mediaAccess(models: Models) {
       actor,
       {
         purpose: asset.purpose,
-        ...(asset.businessId ? { businessId: String(asset.businessId) } : {}),
+        ...(asset.portfolioScope && asset.portfolioTargetId
+          ? {
+              portfolioScope: asset.portfolioScope,
+              portfolioTargetId: String(asset.portfolioTargetId),
+            }
+          : asset.businessId
+          ? { businessId: String(asset.businessId) }
+          : {}),
         ...(asset.inquiryId ? { inquiryId: String(asset.inquiryId) } : {}),
         ...(asset.branchServiceId
           ? { branchServiceId: String(asset.branchServiceId) }
@@ -127,9 +165,7 @@ export function mediaAccess(models: Models) {
           sameId(asset.targetId, company._id) &&
           containsRef(company.cover, asset.assetId)
         );
-      case 'SERVICE_IMAGE':
-      case 'PRODUCT_IMAGE':
-      case 'PORTFOLIO_MEDIA': {
+      case 'SERVICE_IMAGE': {
         if (!asset.businessId) return false;
         const business = await models.businesses.exists({
           _id: asset.businessId,
@@ -137,51 +173,61 @@ export function mediaAccess(models: Models) {
           active: true,
         });
         if (!business) return false;
-        if (asset.purpose === 'SERVICE_IMAGE') {
-          const service = await models.services.findOne({
-            _id: asset.targetId,
-            businessId: asset.businessId,
-            companyId: company._id,
-            active: true,
-          });
-          return containsRef(service?.image, asset.assetId);
-        }
-        if (asset.purpose === 'PRODUCT_IMAGE') {
-          const product = await models.productListings.findOne({
-            _id: asset.targetId,
-            businessId: asset.businessId,
-            companyId: company._id,
-            status: 'ACTIVE',
-          });
-          return containsRef(product?.image, asset.assetId);
-        }
-        const post = await models.portfolioPosts.findOne({
+        const service = await models.services.findOne({
           _id: asset.targetId,
+          businessId: asset.businessId,
           companyId: company._id,
-          status: 'ACTIVE',
+          active: true,
         });
-        if (!post || !containsRef(post.media, asset.assetId)) return false;
-        if (post.scope === 'BUSINESS')
-          return sameId(post.targetId, asset.businessId);
-        return (
-          post.scope === 'BRANCH' &&
-          Boolean(
-            await models.branches.exists({
-              _id: post.targetId,
-              companyId: company._id,
-              businessId: asset.businessId,
-              active: true,
-            }),
-          )
-        );
+        return containsRef(service?.image, asset.assetId);
       }
       default:
         return false;
     }
   }
 
+  async function showcaseDelivery(actor: Actor | null, asset: Asset) {
+    if (!asset.targetId || !asset.companyId) throw missing();
+    const key = { _id: asset.targetId, companyId: asset.companyId };
+    const product =
+      asset.purpose === 'PRODUCT_IMAGE'
+        ? await models.productListings.findOne(key)
+        : null;
+    const post =
+      asset.purpose === 'PORTFOLIO_MEDIA'
+        ? await models.portfolioPosts.findOne(key)
+        : null;
+    const row = product ?? post;
+    if (
+      !row ||
+      row.status === 'REMOVED' ||
+      !containsRef(product?.image ?? post?.media, asset.assetId)
+    )
+      throw missing();
+    const target = product
+      ? { scope: 'BUSINESS' as const, targetId: product.businessId }
+      : { scope: post!.scope, targetId: post!.targetId };
+    if (row.status === 'ACTIVE' && row.active !== false) {
+      const [visible] = await publicShowcaseScope(models, target);
+      if (visible?.companyId.equals(row.companyId)) return;
+    }
+    if (
+      !actor ||
+      !(await policy.allows(actor, target, [
+        showcaseAction(product ? 'products' : 'portfolio'),
+      ]))
+    )
+      throw missing();
+  }
+
   async function deliver(actor: Actor | null, asset: Asset) {
     if (!asset.providerPublicId || asset.status === 'REVOKED') throw missing();
+    if (
+      asset.status === 'ATTACHED' &&
+      asset.targetId &&
+      (asset.purpose === 'PRODUCT_IMAGE' || asset.purpose === 'PORTFOLIO_MEDIA')
+    )
+      return showcaseDelivery(actor, asset);
     if (await isPublished(asset)) return;
     if (!actor || actor.status !== 'ACTIVE') throw missing();
     if (

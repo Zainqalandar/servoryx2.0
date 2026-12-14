@@ -228,7 +228,7 @@ export function discoveryQuery(filters: LocationFilters, page: PublicPage) {
   return { hint, pipeline };
 }
 
-export function companyProfile(id: Types.ObjectId): PipelineStage[] {
+export function availableCompanyProfile(id: Types.ObjectId): PipelineStage[] {
   return [
     { $match: { _id: id, ...discoverableCompany } },
     {
@@ -246,6 +246,12 @@ export function companyProfile(id: Types.ObjectId): PipelineStage[] {
       },
     },
     { $match: { 'businesses.0': { $exists: true } } },
+  ];
+}
+
+export function companyProfile(id: Types.ObjectId): PipelineStage[] {
+  return [
+    ...availableCompanyProfile(id),
     ratingFor('companyId'),
     {
       $project: {
@@ -293,15 +299,19 @@ function businessAvailability(): (
   ];
 }
 
-export function businessProfile(
-  id: Types.ObjectId,
-  page?: PublicPage,
-): PipelineStage[] {
-  const pipeline: PipelineStage[] = [
+export function availableBusinessProfile(id: Types.ObjectId): PipelineStage[] {
+  return [
     { $match: { _id: id, active: true, type: { $in: businessTypes } } },
     ...publicCompanyLookup(),
     ...businessAvailability(),
   ];
+}
+
+export function businessProfile(
+  id: Types.ObjectId,
+  page?: PublicPage,
+): PipelineStage[] {
+  const pipeline = availableBusinessProfile(id);
   if (page)
     return [
       ...pipeline,
@@ -338,18 +348,25 @@ export function businessProfile(
   ];
 }
 
-export function branchProfile(
+export function availableBranchProfile(
   id: Types.ObjectId,
-  page?: PublicPage,
   serviceId?: Types.ObjectId,
 ): PipelineStage[] {
-  const pipeline: PipelineStage[] = [
+  return [
     { $match: { _id: id, ...validBranch } },
     ...publicBusinessLookup(),
     ...publicCompanyLookup(),
     availableOfferings('preview', 1, serviceId ? { serviceId } : {}),
     { $match: { 'preview.0': { $exists: true } } },
   ];
+}
+
+export function branchProfile(
+  id: Types.ObjectId,
+  page?: PublicPage,
+  serviceId?: Types.ObjectId,
+): PipelineStage[] {
+  const pipeline = availableBranchProfile(id, serviceId);
   if (page)
     return [
       ...pipeline,

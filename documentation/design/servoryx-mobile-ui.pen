@@ -28906,6 +28906,7 @@
                   "fill": {
                     "type": "image",
                     "enabled": true,
+                    "url": "generated-1.png",
                     "mode": "cover"
                   },
                   "width": "fill_container",

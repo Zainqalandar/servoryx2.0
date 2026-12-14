@@ -284,6 +284,41 @@
       "key": "reviewCursor",
       "value": "",
       "type": "string"
+    },
+    {
+      "key": "showcaseKind",
+      "value": "products",
+      "type": "string"
+    },
+    {
+      "key": "showcaseScope",
+      "value": "BUSINESS",
+      "type": "string"
+    },
+    {
+      "key": "showcaseTargetId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "showcaseId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "showcaseUploadKey",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "showcaseSaveKey",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "showcasePhotoId",
+      "value": "",
+      "type": "string"
     }
   ],
   "item": [
@@ -4687,6 +4722,480 @@
                   "  const cursor = pm.response.json().data.page.nextCursor;",
                   "  if (cursor) pm.variables.set(\"reviewCursor\", cursor);",
                   "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "P19 Products and scoped portfolio",
+      "description": "Set target, matching kind/scope, local Company access token, and fresh UUID keys. Use one synthetic image per upload and keep provider URLs local.",
+      "item": [
+        {
+          "name": "Stage product photo",
+          "request": {
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{inquiryCompanyToken}}"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "requestKey",
+                  "type": "text",
+                  "value": "{{showcaseUploadKey}}"
+                },
+                {
+                  "key": "purpose",
+                  "type": "text",
+                  "value": "PRODUCT_IMAGE"
+                },
+                {
+                  "key": "businessId",
+                  "type": "text",
+                  "value": "{{showcaseTargetId}}"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/media",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "media"
+              ]
+            },
+            "description": "Select a file. A product always targets a BUSINESS."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected status\", () => pm.expect([200,201]).to.include(pm.response.code));",
+                  "if ([200,201].includes(pm.response.code)) pm.variables.set(\"showcasePhotoId\", pm.response.json().data.ref.assetId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Stage portfolio photo",
+          "request": {
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{inquiryCompanyToken}}"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "requestKey",
+                  "type": "text",
+                  "value": "{{showcaseUploadKey}}"
+                },
+                {
+                  "key": "purpose",
+                  "type": "text",
+                  "value": "PORTFOLIO_MEDIA"
+                },
+                {
+                  "key": "portfolioScope",
+                  "type": "text",
+                  "value": "{{showcaseScope}}"
+                },
+                {
+                  "key": "portfolioTargetId",
+                  "type": "text",
+                  "value": "{{showcaseTargetId}}"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/media",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "media"
+              ]
+            },
+            "description": "Use a fresh UUID and the exact branch, business or company scope."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected status\", () => pm.expect([200,201]).to.include(pm.response.code));",
+                  "if ([200,201].includes(pm.response.code)) pm.variables.set(\"showcasePhotoId\", pm.response.json().data.ref.assetId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create informational product",
+          "request": {
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{inquiryCompanyToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Brass shut-off valve\",\n  \"description\": \"Quarter-turn copper supply fitting.\",\n  \"imageAssetId\": \"{{showcasePhotoId}}\",\n  \"price\": {\n    \"amount\": \"0.00\",\n    \"currencyCode\": \"PKR\"\n  },\n  \"requestKey\": \"{{showcaseSaveKey}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/company/showcase/{{showcaseKind}}/{{showcaseScope}}/{{showcaseTargetId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "company",
+                "showcase",
+                "{{showcaseKind}}",
+                "{{showcaseScope}}",
+                "{{showcaseTargetId}}"
+              ]
+            },
+            "description": "Set kind=products and scope=BUSINESS. Repeat the same key and body after a lost response."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected status\", () => pm.expect([200,201]).to.include(pm.response.code));",
+                  "if ([200,201].includes(pm.response.code)) pm.variables.set(\"showcaseId\", pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create scoped portfolio post",
+          "request": {
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{inquiryCompanyToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"caption\": \"Completed utility-room pipework.\",\n  \"mediaAssetIds\": [\n    \"{{showcasePhotoId}}\"\n  ],\n  \"requestKey\": \"{{showcaseSaveKey}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/company/showcase/{{showcaseKind}}/{{showcaseScope}}/{{showcaseTargetId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "company",
+                "showcase",
+                "{{showcaseKind}}",
+                "{{showcaseScope}}",
+                "{{showcaseTargetId}}"
+              ]
+            },
+            "description": "Set kind=portfolio and use the exact scope of the staged photo."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected status\", () => pm.expect([200,201]).to.include(pm.response.code));",
+                  "if ([200,201].includes(pm.response.code)) pm.variables.set(\"showcaseId\", pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List managed content",
+          "request": {
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{inquiryCompanyToken}}"
+              }
+            ],
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/company/showcase/{{showcaseKind}}/{{showcaseScope}}/{{showcaseTargetId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "company",
+                "showcase",
+                "{{showcaseKind}}",
+                "{{showcaseScope}}",
+                "{{showcaseTargetId}}"
+              ]
+            },
+            "description": "Paginate with limit and cursor under the same session and scope."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected status\", () => pm.expect([200]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Edit product",
+          "request": {
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{inquiryCompanyToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PUT",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Brass shut-off valve\",\n  \"description\": \"Quarter-turn copper supply fitting.\",\n  \"imageAssetId\": \"{{showcasePhotoId}}\",\n  \"price\": null\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/company/showcase/{{showcaseKind}}/{{showcaseScope}}/{{showcaseTargetId}}/{{showcaseId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "company",
+                "showcase",
+                "{{showcaseKind}}",
+                "{{showcaseScope}}",
+                "{{showcaseTargetId}}",
+                "{{showcaseId}}"
+              ]
+            },
+            "description": "Retain the existing photo by supplying its asset ID. Set price to null to clear it."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected status\", () => pm.expect([200]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List published content",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/public/showcase/{{showcaseKind}}/{{showcaseScope}}/{{showcaseTargetId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "public",
+                "showcase",
+                "{{showcaseKind}}",
+                "{{showcaseScope}}",
+                "{{showcaseTargetId}}"
+              ]
+            },
+            "description": "Anonymous newest-first gallery for an available scope."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected status\", () => pm.expect([200]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "View published item",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/public/showcase/{{showcaseKind}}/{{showcaseScope}}/{{showcaseTargetId}}/{{showcaseId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "public",
+                "showcase",
+                "{{showcaseKind}}",
+                "{{showcaseScope}}",
+                "{{showcaseTargetId}}",
+                "{{showcaseId}}"
+              ]
+            },
+            "description": "Anonymous product or post details."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected status\", () => pm.expect([200]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unpublish an item",
+          "request": {
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{inquiryCompanyToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PATCH",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"active\": false\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/company/showcase/{{showcaseKind}}/{{showcaseScope}}/{{showcaseTargetId}}/{{showcaseId}}/visibility",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "company",
+                "showcase",
+                "{{showcaseKind}}",
+                "{{showcaseScope}}",
+                "{{showcaseTargetId}}",
+                "{{showcaseId}}",
+                "visibility"
+              ]
+            },
+            "description": "Publish again with active=true. Moderation status is separately enforced."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected status\", () => pm.expect([204]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remove an item",
+          "request": {
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{inquiryCompanyToken}}"
+              }
+            ],
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/company/showcase/{{showcaseKind}}/{{showcaseScope}}/{{showcaseTargetId}}/{{showcaseId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "company",
+                "showcase",
+                "{{showcaseKind}}",
+                "{{showcaseScope}}",
+                "{{showcaseTargetId}}",
+                "{{showcaseId}}"
+              ]
+            },
+            "description": "Use a disposable item. The record is retained with REMOVED status."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected status\", () => pm.expect([204]).to.include(pm.response.code));"
                 ]
               }
             }
