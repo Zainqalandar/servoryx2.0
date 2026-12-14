@@ -1,0 +1,248 @@
+import React, { useState } from 'react';
+import { View } from 'react-native';
+import { useQuery } from '@tanstack/react-query';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { AppText } from '../../components/AppText';
+import { SelectField } from '../../components/SelectField';
+import {
+  EmptyState,
+  OfflineBanner,
+  UnavailableState,
+} from '../../components/States';
+import { useSession } from '../../services/session';
+import { useAppTheme } from '../../theme/ThemeProvider';
+import {
+  discoveryApi,
+  type PublicBranch,
+  type PublicService,
+} from '../discovery/discoveryApi';
+import type { ExploreStack } from '../discovery/navigation';
+import {
+  BackHeader,
+  BranchCard,
+  PageFooter,
+  PublicList,
+  RequestState,
+  ServiceCard,
+  isUnavailable,
+} from '../discovery/parts';
+import { usePublicBranch, usePublicPage } from '../discovery/queries';
+import type { InquirySelection } from './inquiryApi';
+
+export function selectedOffering(
+  branch: PublicBranch,
+  service: PublicService,
+): InquirySelection {
+  return {
+    companyId: branch.company.id,
+    businessId: branch.business.id,
+    branchId: branch.id,
+    serviceId: service.serviceId,
+    branchServiceId: service.branchServiceId,
+    offering: {
+      companyName: branch.company.name,
+      businessName: branch.business.name,
+      branchName: branch.name,
+      serviceName: service.name,
+      price: service.effectivePrice,
+    },
+  };
+}
+
+export function InquiryBranches({
+  route,
+  navigation,
+}: NativeStackScreenProps<ExploreStack, 'InquiryBranches'>) {
+  const { companyId } = route.params;
+  const [selected, setSelected] = useState('');
+  const { space } = useAppTheme();
+  const online = useSession(state => state.online);
+  const company = useQuery({
+    queryKey: ['discovery', 'company', companyId],
+    queryFn: ({ signal }) => discoveryApi.company(companyId, signal),
+  });
+  const published = isUnavailable(company.error) ? undefined : company.data;
+  const businesses = published?.businesses ?? [];
+  const business =
+    businesses.find(item => item.id === selected) ?? businesses[0];
+  const page = usePublicPage(
+    ['business-branches', business?.id],
+    (cursor, signal) =>
+      discoveryApi.businessBranches(business!.id, cursor, signal),
+    !!business,
+  );
+  const branches = isUnavailable(page.error)
+    ? []
+    : page.items.filter(
+        item =>
+          item.company.id === companyId && item.business.id === business?.id,
+      );
+  function refresh() {
+    company.refetch();
+    if (business) page.refetch();
+  }
+  return (
+    <PublicList
+      items={branches}
+      identify={item => item.id}
+      header={
+        <View style={{ gap: space[12] }}>
+          <BackHeader title="Choose a branch" onBack={navigation.goBack} />
+          {!online ? <OfflineBanner /> : null}
+          {published ? (
+            <AppText variant="subtitle">{published.name}</AppText>
+          ) : null}
+          {business ? (
+            <SelectField
+              label="Business"
+              value={business.id}
+              onChange={setSelected}
+              options={businesses.map(item => ({
+                value: item.id,
+                label: item.name,
+              }))}
+            />
+          ) : null}
+          <RequestState
+            label="available branches"
+            pending={online && (business ? page.isPending : company.isPending)}
+            error={
+              company.error ?? (page.isFetchNextPageError ? null : page.error)
+            }
+            retry={refresh}
+          />
+        </View>
+      }
+      render={({ item }) => (
+        <BranchCard
+          branch={item}
+          action="Select branch"
+          open={() =>
+            navigation.push('InquiryServices', {
+              companyId,
+              businessId: item.business.id,
+              branchId: item.id,
+            })
+          }
+        />
+      )}
+      empty={
+        (published && !businesses.length) ||
+        (page.isSuccess && !branches.length) ? (
+          <EmptyState
+            title="No available branches"
+            message="Choose another business or company."
+          />
+        ) : undefined
+      }
+      footer={
+        <PageFooter
+          more={page.hasNextPage}
+          pending={page.isFetchingNextPage}
+          failed={page.isFetchNextPageError}
+          load={() => {
+            page.fetchNextPage();
+          }}
+        />
+      }
+    />
+  );
+}
+
+export function InquiryServices({
+  route,
+  navigation,
+}: NativeStackScreenProps<ExploreStack, 'InquiryServices'>) {
+  const { branchId, companyId, businessId } = route.params;
+  const { space } = useAppTheme();
+  const online = useSession(state => state.online);
+  const profile = usePublicBranch(branchId);
+  const branch =
+    !isUnavailable(profile.error) &&
+    profile.data?.company.id === companyId &&
+    profile.data.business.id === businessId
+      ? profile.data
+      : undefined;
+  const page = usePublicPage(
+    ['branch-services', branchId],
+    (cursor, signal) => discoveryApi.branchServices(branchId, cursor, signal),
+    !!branch,
+  );
+  const services =
+    branch && !isUnavailable(page.error)
+      ? page.items.filter(
+          item =>
+            item.companyId === companyId &&
+            item.businessId === businessId &&
+            item.branchId === branchId,
+        )
+      : [];
+  return (
+    <PublicList
+      items={services}
+      identify={item => item.branchServiceId}
+      header={
+        <View style={{ gap: space[12] }}>
+          <BackHeader title="Choose a service" onBack={navigation.goBack} />
+          {!online ? <OfflineBanner /> : null}
+          {branch ? (
+            <>
+              <AppText variant="subtitle">{branch.name}</AppText>
+              <AppText color="muted">
+                {branch.company.name} · {branch.business.name}
+              </AppText>
+            </>
+          ) : null}
+          <RequestState
+            label="available services"
+            pending={
+              online && (profile.isPending || (!!branch && page.isPending))
+            }
+            error={
+              profile.error ?? (page.isFetchNextPageError ? null : page.error)
+            }
+            retry={() => {
+              profile.refetch();
+              if (branch) page.refetch();
+            }}
+          />
+          {profile.isSuccess && !branch ? (
+            <UnavailableState
+              title="Branch unavailable"
+              message="Choose a current branch from the company’s public profile."
+            />
+          ) : null}
+        </View>
+      }
+      render={({ item }) =>
+        branch ? (
+          <ServiceCard
+            service={item}
+            action="Select service"
+            open={() =>
+              navigation.push('NewInquiry', selectedOffering(branch, item))
+            }
+          />
+        ) : null
+      }
+      empty={
+        branch && page.isSuccess && !services.length ? (
+          <EmptyState
+            title="No available services"
+            message="Choose another branch to start an inquiry."
+          />
+        ) : undefined
+      }
+      footer={
+        <PageFooter
+          more={!!branch && page.hasNextPage}
+          pending={page.isFetchingNextPage}
+          failed={page.isFetchNextPageError}
+          load={() => {
+            page.fetchNextPage();
+          }}
+        />
+      }
+    />
+  );
+}

@@ -6,14 +6,11 @@ import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
 import { ArrowRightIcon } from '../../components/icons';
 import { Screen } from '../../components/Screen';
-import {
-  EmptyState,
-  OfflineBanner,
-  UnavailableState,
-} from '../../components/States';
+import { EmptyState, OfflineBanner } from '../../components/States';
 import { Card, SectionHeader, StatusBadge } from '../../components/Surfaces';
 import { useAppTheme } from '../../theme/ThemeProvider';
 import { useSession } from '../../services/session';
+import { selectedOffering } from '../inquiries/InquiryChooser';
 import { discoveryApi, type PublicBranch, type Rating } from './discoveryApi';
 import type { ExploreStack } from './navigation';
 import {
@@ -132,6 +129,10 @@ export function CompanyProfileScreen({
               {company.employeeCount === 1 ? 'employee' : 'employees'}
             </AppText>
             <AppText color="muted">{company.description}</AppText>
+            <Button
+              label="Contact company"
+              onPress={() => navigation.push('InquiryBranches', { companyId })}
+            />
           </Card>
           <Card>
             <SectionHeader title="Contact" />
@@ -360,6 +361,16 @@ export function BranchProfileScreen({
                     })
                   }
                 />
+                <Button
+                  label="Choose a service"
+                  onPress={() =>
+                    navigation.push('InquiryServices', {
+                      companyId: branch.company.id,
+                      businessId: branch.business.id,
+                      branchId,
+                    })
+                  }
+                />
               </Card>
               <SectionHeader title="Available services" />
             </>
@@ -483,10 +494,16 @@ export function ServiceDetailScreen({
           </Card>
           <SectionHeader title="About this service" />
           <AppText>{service.description}</AppText>
-          <UnavailableState
-            title="Inquiries coming in a later update"
-            message="You can browse this service and its selected branch today."
-          />
+          {service.companyId === branch.company.id &&
+          service.businessId === branch.business.id &&
+          service.branchId === branch.id ? (
+            <Button
+              label="Contact company"
+              onPress={() =>
+                navigation.push('NewInquiry', selectedOffering(branch, service))
+              }
+            />
+          ) : null}
         </>
       ) : null}
     </Screen>

@@ -61,11 +61,21 @@ export function Screen({
   );
 }
 
-export function KeyboardForm({ children, ...props }: ScreenProps) {
+export function KeyboardForm({
+  children,
+  avoidAndroidKeyboard = false,
+  ...props
+}: ScreenProps & { avoidAndroidKeyboard?: boolean }) {
   return (
     <KeyboardAvoidingView
       style={styles.flex}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior={
+        Platform.OS === 'ios'
+          ? 'padding'
+          : avoidAndroidKeyboard
+          ? 'height'
+          : undefined
+      }
     >
       <Screen {...props}>{children}</Screen>
     </KeyboardAvoidingView>

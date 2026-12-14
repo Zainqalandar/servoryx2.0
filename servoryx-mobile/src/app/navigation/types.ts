@@ -1,16 +1,18 @@
 import type { NavigatorScreenParams } from '@react-navigation/native';
 import type { OwnerStack } from '../../features/owner/navigation';
+import type { ExploreStack } from '../../features/discovery/navigation';
+import type { InquiryStack } from '../../features/inquiries/navigation';
 
 export type CustomerTabs = {
-  Explore: undefined;
-  Inquiries: undefined;
+  Explore: NavigatorScreenParams<ExploreStack> | undefined;
+  Inquiries: NavigatorScreenParams<InquiryStack> | undefined;
   Account: undefined;
 };
 export type CompanyTabs = {
   Overview: undefined;
   Workspace: NavigatorScreenParams<OwnerStack> | undefined;
   Assigned: undefined;
-  Inquiries: undefined;
+  Inquiries: NavigatorScreenParams<InquiryStack> | undefined;
   Account: undefined;
   Verification: undefined;
   Reports: undefined;

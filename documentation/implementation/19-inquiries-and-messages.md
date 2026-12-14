@@ -65,3 +65,23 @@ an enabled public `branchServiceId` from the discovery response and supply
 fresh UUIDs for the initial create and message examples. Run the matching and
 changed-content retry requests against the same UUID. Stage an image before
 using the optional image example. Keep tokens and signed media URLs local.
+
+## Mobile consumer
+
+Open **Contact company** from a company or service profile. From the company
+profile, select a business, then an available branch and service. The composer
+keeps the selected offering visible and requires a problem description. An
+optional image uploads against the branch-service before the inquiry is sent.
+
+Open **Inquiries** in the Customer or Company app. Manager inboxes use the
+selected company and business plus the live inquiry grants. History pages
+can be loaded from the top of a conversation. Use **Refresh messages** to check
+for new saved replies. An image opens through a fresh restricted media ticket.
+The mobile inbox shows the server's creation time. Search filters the loaded
+pages by company, business, branch or service.
+
+If a send cannot be confirmed, retry with the same key and payload. The app
+keeps that draft in memory while the screen is open and uses the server's saved
+message ID to merge retries and history pages. A reopened conversation loads
+the server's saved history. Draft text and private data are scoped to the active
+session.

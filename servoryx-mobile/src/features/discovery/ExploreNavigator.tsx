@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useReducedMotion } from '../../theme/useReducedMotion';
+import { InquiryBranches, InquiryServices } from '../inquiries/InquiryChooser';
+import { NewInquiryScreen } from '../inquiries/NewInquiryScreen';
+import { ExploreConversation } from '../inquiries/ExploreConversation';
 import { ExploreScreen, FiltersScreen, ResultsScreen } from './SearchScreens';
 import {
   BranchProfileScreen,
@@ -37,6 +40,13 @@ export function ExploreNavigator() {
         />
         <Stack.Screen name="BranchProfile" component={BranchProfileScreen} />
         <Stack.Screen name="ServiceDetail" component={ServiceDetailScreen} />
+        <Stack.Screen name="InquiryBranches" component={InquiryBranches} />
+        <Stack.Screen name="InquiryServices" component={InquiryServices} />
+        <Stack.Screen name="NewInquiry" component={NewInquiryScreen} />
+        <Stack.Screen
+          name="InquiryConversation"
+          component={ExploreConversation}
+        />
       </Stack.Navigator>
     </FiltersContext.Provider>
   );

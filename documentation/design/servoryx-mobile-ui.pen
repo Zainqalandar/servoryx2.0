@@ -21855,6 +21855,3518 @@
           ]
         }
       ]
+    },
+    {
+      "type": "page",
+      "id": "okYQ4",
+      "name": "Inquiry inbox and chat",
+      "children": [
+        {
+          "type": "frame",
+          "id": "A6s5x",
+          "x": 0,
+          "y": 0,
+          "name": "Choose an inquiry branch",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "WlwTB",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Device status",
+              "width": "fill_container",
+              "height": 46
+            },
+            {
+              "type": "frame",
+              "id": "YijlP",
+              "name": "Screen content",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                16,
+                20,
+                20,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "PJ4YA",
+                  "name": "Title bar",
+                  "width": "fill_container",
+                  "height": 44,
+                  "gap": 12,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "E7Akp",
+                      "name": "Back",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "arrow-left",
+                      "library": "lucide",
+                      "fill": "$primary"
+                    },
+                    {
+                      "type": "text",
+                      "id": "kWwI6",
+                      "name": "Screen title",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Choose a branch",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 26,
+                      "fontWeight": "700"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "WOyXd",
+                  "name": "Company name",
+                  "fill": "$primary",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Harbour Plumbing",
+                  "lineHeight": 1.28,
+                  "fontFamily": "Roboto",
+                  "fontSize": 18,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "text",
+                  "id": "OE5kA",
+                  "name": "Instruction",
+                  "fill": "$muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Select the branch you want to contact.",
+                  "lineHeight": 1.28,
+                  "fontFamily": "Roboto",
+                  "fontSize": 15
+                },
+                {
+                  "type": "frame",
+                  "id": "u7k9S",
+                  "name": "Clifton branch",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "N34cS",
+                      "name": "Row identity",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "hIum9",
+                          "name": "Branch or service",
+                          "width": 20,
+                          "height": 20,
+                          "icon": "wrench",
+                          "library": "lucide",
+                          "fill": "$primary"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "imtvh",
+                          "name": "Row text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "kG9vX",
+                              "name": "Name",
+                              "fill": "$ink",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Clifton branch",
+                              "lineHeight": 1.28,
+                              "fontFamily": "Roboto",
+                              "fontSize": 17,
+                              "fontWeight": "700"
+                            },
+                            {
+                              "type": "text",
+                              "id": "zT1jY",
+                              "name": "Context",
+                              "fill": "$muted",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Plumbing · Karachi, PK",
+                              "lineHeight": 1.28,
+                              "fontFamily": "Roboto",
+                              "fontSize": 14
+                            }
+                          ]
+                        },
+                        {
+                          "type": "icon",
+                          "id": "YXAWA",
+                          "name": "Open details",
+                          "width": 20,
+                          "height": 20,
+                          "icon": "chevron-right",
+                          "library": "lucide",
+                          "fill": "$primary"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "MfnAg",
+                  "name": "DHA branch",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "AF8Ee",
+                      "name": "Row identity",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "Z2vpEV",
+                          "name": "Branch or service",
+                          "width": 20,
+                          "height": 20,
+                          "icon": "wrench",
+                          "library": "lucide",
+                          "fill": "$primary"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "isrPp",
+                          "name": "Row text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "o68QX",
+                              "name": "Name",
+                              "fill": "$ink",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "DHA branch",
+                              "lineHeight": 1.28,
+                              "fontFamily": "Roboto",
+                              "fontSize": 17,
+                              "fontWeight": "700"
+                            },
+                            {
+                              "type": "text",
+                              "id": "t0gfny",
+                              "name": "Context",
+                              "fill": "$muted",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Plumbing · Karachi, PK",
+                              "lineHeight": 1.28,
+                              "fontFamily": "Roboto",
+                              "fontSize": 14
+                            }
+                          ]
+                        },
+                        {
+                          "type": "icon",
+                          "id": "hgmua",
+                          "name": "Open details",
+                          "width": 20,
+                          "height": 20,
+                          "icon": "chevron-right",
+                          "library": "lucide",
+                          "fill": "$primary"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "B6R0mw",
+                  "name": "Gulshan branch",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "slrAG",
+                      "name": "Row identity",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "z2ncIo",
+                          "name": "Branch or service",
+                          "width": 20,
+                          "height": 20,
+                          "icon": "wrench",
+                          "library": "lucide",
+                          "fill": "$primary"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "GeHPr",
+                          "name": "Row text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "m8JKP",
+                              "name": "Name",
+                              "fill": "$ink",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Gulshan branch",
+                              "lineHeight": 1.28,
+                              "fontFamily": "Roboto",
+                              "fontSize": 17,
+                              "fontWeight": "700"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Psmgw",
+                              "name": "Context",
+                              "fill": "$muted",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Electrical · Karachi, PK",
+                              "lineHeight": 1.28,
+                              "fontFamily": "Roboto",
+                              "fontSize": 14
+                            }
+                          ]
+                        },
+                        {
+                          "type": "icon",
+                          "id": "m0mzD",
+                          "name": "Open details",
+                          "width": 20,
+                          "height": 20,
+                          "icon": "chevron-right",
+                          "library": "lucide",
+                          "fill": "$primary"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "wzLId",
+                  "type": "ref",
+                  "ref": "sv0006",
+                  "name": "Load more branches",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0007": {
+                      "content": "Load more branches"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "F2ARp",
+          "x": 414,
+          "y": 0,
+          "name": "Choose an inquiry service",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "IpEU2",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Device status",
+              "width": "fill_container",
+              "height": 46
+            },
+            {
+              "type": "frame",
+              "id": "Ut5ob",
+              "name": "Screen content",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                16,
+                20,
+                20,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "WzPPk",
+                  "name": "Title bar",
+                  "width": "fill_container",
+                  "height": 44,
+                  "gap": 12,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "w16rip",
+                      "name": "Back",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "arrow-left",
+                      "library": "lucide",
+                      "fill": "$primary"
+                    },
+                    {
+                      "type": "text",
+                      "id": "k2H3I",
+                      "name": "Screen title",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Choose a service",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 26,
+                      "fontWeight": "700"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Us3ND",
+                  "name": "Offering context",
+                  "width": "fill_container",
+                  "fill": "$feature",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "gap": 5,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "UwQHu",
+                      "name": "Company",
+                      "fill": "$featureMuted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Harbour Plumbing",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 13,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "F079W",
+                      "name": "Branch",
+                      "fill": "$onFeature",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Clifton branch",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 22,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "tztpU",
+                      "name": "Context",
+                      "fill": "$featureMuted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Plumbing · Karachi",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "q3Q1S0",
+                  "name": "Kitchen leak inspection",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "B22yF",
+                      "name": "Row identity",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "vuw4p",
+                          "name": "Branch or service",
+                          "width": 20,
+                          "height": 20,
+                          "icon": "wrench",
+                          "library": "lucide",
+                          "fill": "$primary"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "oBsNg",
+                          "name": "Row text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "D34RAi",
+                              "name": "Name",
+                              "fill": "$ink",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Kitchen leak inspection",
+                              "lineHeight": 1.28,
+                              "fontFamily": "Roboto",
+                              "fontSize": 17,
+                              "fontWeight": "700"
+                            },
+                            {
+                              "type": "text",
+                              "id": "wHl7j",
+                              "name": "Context",
+                              "fill": "$muted",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Available at Clifton branch",
+                              "lineHeight": 1.28,
+                              "fontFamily": "Roboto",
+                              "fontSize": 14
+                            }
+                          ]
+                        },
+                        {
+                          "type": "icon",
+                          "id": "uEz5N",
+                          "name": "Open details",
+                          "width": 20,
+                          "height": 20,
+                          "icon": "chevron-right",
+                          "library": "lucide",
+                          "fill": "$primary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "gZj0y",
+                      "name": "Price",
+                      "fill": "$primary",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "PKR 1,500.00",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14,
+                      "fontWeight": "700"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Gxm6A",
+                  "name": "Tap replacement",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "i0eWS",
+                      "name": "Row identity",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "dO6bH",
+                          "name": "Branch or service",
+                          "width": 20,
+                          "height": 20,
+                          "icon": "wrench",
+                          "library": "lucide",
+                          "fill": "$primary"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "YeIzi",
+                          "name": "Row text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "UsITi",
+                              "name": "Name",
+                              "fill": "$ink",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Tap replacement",
+                              "lineHeight": 1.28,
+                              "fontFamily": "Roboto",
+                              "fontSize": 17,
+                              "fontWeight": "700"
+                            },
+                            {
+                              "type": "text",
+                              "id": "b92yQ",
+                              "name": "Context",
+                              "fill": "$muted",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Available at Clifton branch",
+                              "lineHeight": 1.28,
+                              "fontFamily": "Roboto",
+                              "fontSize": 14
+                            }
+                          ]
+                        },
+                        {
+                          "type": "icon",
+                          "id": "TNg9B",
+                          "name": "Open details",
+                          "width": 20,
+                          "height": 20,
+                          "icon": "chevron-right",
+                          "library": "lucide",
+                          "fill": "$primary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "Fjo9Z",
+                      "name": "Price",
+                      "fill": "$primary",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "PKR 2,300.00",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14,
+                      "fontWeight": "700"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "JrrmC",
+          "x": 828,
+          "y": 0,
+          "name": "New inquiry composer",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "i74nU",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Device status",
+              "width": "fill_container",
+              "height": 46
+            },
+            {
+              "type": "frame",
+              "id": "II9ry",
+              "name": "Screen content",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                16,
+                20,
+                20,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "pzCeY",
+                  "name": "Title bar",
+                  "width": "fill_container",
+                  "height": 44,
+                  "gap": 12,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "NLArx",
+                      "name": "Back",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "arrow-left",
+                      "library": "lucide",
+                      "fill": "$primary"
+                    },
+                    {
+                      "type": "text",
+                      "id": "pMyIN",
+                      "name": "Screen title",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "New inquiry",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 26,
+                      "fontWeight": "700"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "sAQOu",
+                  "name": "Offering context",
+                  "width": "fill_container",
+                  "fill": "$feature",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "gap": 5,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "i6r5A",
+                      "name": "Company",
+                      "fill": "$featureMuted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Harbour Plumbing",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 13,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Dz91w",
+                      "name": "Branch",
+                      "fill": "$onFeature",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Kitchen leak inspection",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 22,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "cKtUr",
+                      "name": "Context",
+                      "fill": "$featureMuted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Plumbing · Clifton branch",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14
+                    },
+                    {
+                      "type": "text",
+                      "id": "RLfqv",
+                      "name": "Listed price",
+                      "fill": "$onFeature",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Listed price · PKR 1,500.00",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14,
+                      "fontWeight": "700"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "WMzYC",
+                  "name": "Describe the problem",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "EhdQQ",
+                      "name": "Field label",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Describe the problem",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 13,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "fSqtm",
+                      "name": "Input surface",
+                      "width": "fill_container",
+                      "height": 112,
+                      "fill": "$surface",
+                      "cornerRadius": 12,
+                      "stroke": "$controlBorder",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "layout": "vertical",
+                      "gap": 10,
+                      "padding": 12,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "g5WuS",
+                          "name": "Field value",
+                          "fill": "$ink",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "There is a leak under the kitchen sink. Can you estimate an inspection?",
+                          "lineHeight": 1.28,
+                          "fontFamily": "Roboto",
+                          "fontSize": 16
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "i63Z7T",
+                  "type": "ref",
+                  "ref": "sv0006",
+                  "name": "Add photo",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0007": {
+                      "content": "Add photo"
+                    }
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "U8qKsh",
+                  "name": "Photo is optional",
+                  "width": "fill_container",
+                  "fill": "$primarySoft",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "gap": 4,
+                  "padding": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "DphJv",
+                      "name": "Photo is optional",
+                      "fill": "$primary",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Photo is optional",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "TTFjZ",
+                      "name": "Guidance",
+                      "fill": "$primary",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "The company can see the attached photo in this conversation.",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14
+                    }
+                  ]
+                },
+                {
+                  "id": "PjDim",
+                  "type": "ref",
+                  "ref": "sv0004",
+                  "name": "Send inquiry",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0005": {
+                      "content": "Send inquiry"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "r3ufI",
+          "x": 1242,
+          "y": 0,
+          "name": "Customer inbox",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "PSMKJ",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Device status",
+              "width": "fill_container",
+              "height": 46
+            },
+            {
+              "type": "frame",
+              "id": "KGUFh",
+              "name": "Screen content",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                16,
+                20,
+                20,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "C1LIlQ",
+                  "name": "Title bar",
+                  "width": "fill_container",
+                  "height": 44,
+                  "gap": 12,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "kUHHg",
+                      "name": "Screen title",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Inquiries",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 26,
+                      "fontWeight": "700"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "chOf2",
+                  "name": "Inbox introduction",
+                  "fill": "$muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Your conversations with service companies.",
+                  "lineHeight": 1.28,
+                  "fontFamily": "Roboto",
+                  "fontSize": 16
+                },
+                {
+                  "type": "frame",
+                  "id": "YbKtO",
+                  "name": "Kitchen leak inspection",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "iaWxu",
+                      "name": "Row identity",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "ST2kj",
+                          "name": "Branch or service",
+                          "width": 20,
+                          "height": 20,
+                          "icon": "wrench",
+                          "library": "lucide",
+                          "fill": "$primary"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "CSwIm",
+                          "name": "Row text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "ySkM5",
+                              "name": "Name",
+                              "fill": "$ink",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Kitchen leak inspection",
+                              "lineHeight": 1.28,
+                              "fontFamily": "Roboto",
+                              "fontSize": 17,
+                              "fontWeight": "700"
+                            },
+                            {
+                              "type": "text",
+                              "id": "YHco0",
+                              "name": "Context",
+                              "fill": "$muted",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Harbour Plumbing · Clifton branch",
+                              "lineHeight": 1.28,
+                              "fontFamily": "Roboto",
+                              "fontSize": 14
+                            }
+                          ]
+                        },
+                        {
+                          "type": "icon",
+                          "id": "lVKXE",
+                          "name": "Open details",
+                          "width": 20,
+                          "height": 20,
+                          "icon": "chevron-right",
+                          "library": "lucide",
+                          "fill": "$primary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "f7RDrG",
+                      "name": "Price",
+                      "fill": "$primary",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Started 14 Dec, 10:42 AM",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14,
+                      "fontWeight": "700"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "hogF7",
+                  "name": "Socket inspection",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "C7ZlLY",
+                      "name": "Row identity",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "v2c01v",
+                          "name": "Branch or service",
+                          "width": 20,
+                          "height": 20,
+                          "icon": "wrench",
+                          "library": "lucide",
+                          "fill": "$primary"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "SMhRT",
+                          "name": "Row text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "jhC3T",
+                              "name": "Name",
+                              "fill": "$ink",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Socket inspection",
+                              "lineHeight": 1.28,
+                              "fontFamily": "Roboto",
+                              "fontSize": 17,
+                              "fontWeight": "700"
+                            },
+                            {
+                              "type": "text",
+                              "id": "TWinl",
+                              "name": "Context",
+                              "fill": "$muted",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Northline Electrical · Gulshan branch",
+                              "lineHeight": 1.28,
+                              "fontFamily": "Roboto",
+                              "fontSize": 14
+                            }
+                          ]
+                        },
+                        {
+                          "type": "icon",
+                          "id": "Y3kRe",
+                          "name": "Open details",
+                          "width": 20,
+                          "height": 20,
+                          "icon": "chevron-right",
+                          "library": "lucide",
+                          "fill": "$primary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "Mz6OG",
+                      "name": "Price",
+                      "fill": "$primary",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Started 9 Dec, 3:18 PM",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14,
+                      "fontWeight": "700"
+                    }
+                  ]
+                },
+                {
+                  "id": "kJItO",
+                  "type": "ref",
+                  "ref": "sv0006",
+                  "name": "Refresh inquiries",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0007": {
+                      "content": "Refresh inquiries"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "TB5KP",
+              "name": "Main navigation",
+              "width": "fill_container",
+              "height": 64,
+              "fill": "$surface",
+              "stroke": "$border",
+              "strokeWidth": {
+                "top": 1
+              },
+              "gap": 12,
+              "padding": [
+                0,
+                16
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "d3acR",
+                  "name": "Explore",
+                  "layout": "vertical",
+                  "gap": 5,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "xzJxF",
+                      "name": "Explore",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "compass",
+                      "library": "lucide",
+                      "fill": "$muted"
+                    },
+                    {
+                      "type": "text",
+                      "id": "HA4gr",
+                      "name": "Tab label",
+                      "fill": "$muted",
+                      "content": "Explore",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 12,
+                      "fontWeight": "500"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "j9FdwY",
+                  "name": "Inquiries",
+                  "layout": "vertical",
+                  "gap": 5,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "ftn4x",
+                      "name": "Inquiries",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "message-square",
+                      "library": "lucide",
+                      "fill": "$primary"
+                    },
+                    {
+                      "type": "text",
+                      "id": "v8KwH",
+                      "name": "Tab label",
+                      "fill": "$primary",
+                      "content": "Inquiries",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 12,
+                      "fontWeight": "700"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "CLBuO",
+                  "name": "Account",
+                  "layout": "vertical",
+                  "gap": 5,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "sNKty",
+                      "name": "Account",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "user-round",
+                      "library": "lucide",
+                      "fill": "$muted"
+                    },
+                    {
+                      "type": "text",
+                      "id": "DroiY",
+                      "name": "Tab label",
+                      "fill": "$muted",
+                      "content": "Account",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 12,
+                      "fontWeight": "500"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "Y8NxZo",
+          "x": 1656,
+          "y": 0,
+          "name": "Company scoped inbox",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "A046du",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Device status",
+              "width": "fill_container",
+              "height": 46
+            },
+            {
+              "type": "frame",
+              "id": "iGOkP",
+              "name": "Screen content",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                16,
+                20,
+                20,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "x8GML8",
+                  "name": "Title bar",
+                  "width": "fill_container",
+                  "height": 44,
+                  "gap": 12,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "tquBg",
+                      "name": "Screen title",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Inquiries",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 26,
+                      "fontWeight": "700"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "EudwX",
+                  "name": "Company",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "F29Ybk",
+                      "name": "Field label",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Company",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 13,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "TOb8G",
+                      "name": "Input surface",
+                      "width": "fill_container",
+                      "height": 48,
+                      "fill": "$surface",
+                      "cornerRadius": 12,
+                      "stroke": "$controlBorder",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "layout": "vertical",
+                      "gap": 10,
+                      "padding": 12,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "p5w8g",
+                          "name": "Field value",
+                          "fill": "$ink",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Harbour Plumbing",
+                          "lineHeight": 1.28,
+                          "fontFamily": "Roboto",
+                          "fontSize": 16
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "W4uzR",
+                  "name": "Business",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "jIGV2",
+                      "name": "Field label",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Business",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 13,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "O9Q2UL",
+                      "name": "Input surface",
+                      "width": "fill_container",
+                      "height": 48,
+                      "fill": "$surface",
+                      "cornerRadius": 12,
+                      "stroke": "$controlBorder",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "layout": "vertical",
+                      "gap": 10,
+                      "padding": 12,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "y4du1i",
+                          "name": "Field value",
+                          "fill": "$ink",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Plumbing",
+                          "lineHeight": 1.28,
+                          "fontFamily": "Roboto",
+                          "fontSize": 16
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "GyDLR",
+                  "name": "Kitchen leak inspection",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "m6fRHG",
+                      "name": "Row identity",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "mmo0H",
+                          "name": "Branch or service",
+                          "width": 20,
+                          "height": 20,
+                          "icon": "wrench",
+                          "library": "lucide",
+                          "fill": "$primary"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "upvhY",
+                          "name": "Row text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "vrzIc",
+                              "name": "Name",
+                              "fill": "$ink",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Kitchen leak inspection",
+                              "lineHeight": 1.28,
+                              "fontFamily": "Roboto",
+                              "fontSize": 17,
+                              "fontWeight": "700"
+                            },
+                            {
+                              "type": "text",
+                              "id": "V8FIKF",
+                              "name": "Context",
+                              "fill": "$muted",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Clifton branch · Harbour Plumbing",
+                              "lineHeight": 1.28,
+                              "fontFamily": "Roboto",
+                              "fontSize": 14
+                            }
+                          ]
+                        },
+                        {
+                          "type": "icon",
+                          "id": "m2coS",
+                          "name": "Open details",
+                          "width": 20,
+                          "height": 20,
+                          "icon": "chevron-right",
+                          "library": "lucide",
+                          "fill": "$primary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "MR4M5",
+                      "name": "Price",
+                      "fill": "$primary",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Started 14 Dec, 10:42 AM",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14,
+                      "fontWeight": "700"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Gfrxh",
+                  "name": "Tap replacement",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "fYwjH",
+                      "name": "Row identity",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "h9NeF",
+                          "name": "Branch or service",
+                          "width": 20,
+                          "height": 20,
+                          "icon": "wrench",
+                          "library": "lucide",
+                          "fill": "$primary"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Vqsae",
+                          "name": "Row text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "p6ZV3M",
+                              "name": "Name",
+                              "fill": "$ink",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Tap replacement",
+                              "lineHeight": 1.28,
+                              "fontFamily": "Roboto",
+                              "fontSize": 17,
+                              "fontWeight": "700"
+                            },
+                            {
+                              "type": "text",
+                              "id": "c13XZ",
+                              "name": "Context",
+                              "fill": "$muted",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "DHA branch · Harbour Plumbing",
+                              "lineHeight": 1.28,
+                              "fontFamily": "Roboto",
+                              "fontSize": 14
+                            }
+                          ]
+                        },
+                        {
+                          "type": "icon",
+                          "id": "qoTUc",
+                          "name": "Open details",
+                          "width": 20,
+                          "height": 20,
+                          "icon": "chevron-right",
+                          "library": "lucide",
+                          "fill": "$primary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "lARnL",
+                      "name": "Price",
+                      "fill": "$primary",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Started 12 Dec, 2:08 PM",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14,
+                      "fontWeight": "700"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "y5hAzw",
+              "name": "Main navigation",
+              "width": "fill_container",
+              "height": 64,
+              "fill": "$surface",
+              "stroke": "$border",
+              "strokeWidth": {
+                "top": 1
+              },
+              "gap": 12,
+              "padding": [
+                0,
+                16
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "vmJyN",
+                  "name": "Overview",
+                  "layout": "vertical",
+                  "gap": 5,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "R42Bwn",
+                      "name": "Overview",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "layout-dashboard",
+                      "library": "lucide",
+                      "fill": "$muted"
+                    },
+                    {
+                      "type": "text",
+                      "id": "IK4Wc",
+                      "name": "Tab label",
+                      "fill": "$muted",
+                      "content": "Overview",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 12,
+                      "fontWeight": "500"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "m76KIA",
+                  "name": "Assigned",
+                  "layout": "vertical",
+                  "gap": 5,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "qg3wQ",
+                      "name": "Assigned",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "layout-grid",
+                      "library": "lucide",
+                      "fill": "$muted"
+                    },
+                    {
+                      "type": "text",
+                      "id": "R2ns7G",
+                      "name": "Tab label",
+                      "fill": "$muted",
+                      "content": "Assigned",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 12,
+                      "fontWeight": "500"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "K3ihYf",
+                  "name": "Inquiries",
+                  "layout": "vertical",
+                  "gap": 5,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "tokUh",
+                      "name": "Inquiries",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "message-square",
+                      "library": "lucide",
+                      "fill": "$primary"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Q7W4J",
+                      "name": "Tab label",
+                      "fill": "$primary",
+                      "content": "Inquiries",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 12,
+                      "fontWeight": "700"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Mfo6k",
+                  "name": "Account",
+                  "layout": "vertical",
+                  "gap": 5,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "aCd6I",
+                      "name": "Account",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "user-round",
+                      "library": "lucide",
+                      "fill": "$muted"
+                    },
+                    {
+                      "type": "text",
+                      "id": "y0hKF",
+                      "name": "Tab label",
+                      "fill": "$muted",
+                      "content": "Account",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 12,
+                      "fontWeight": "500"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "M6JAIa",
+          "x": 0,
+          "y": 906,
+          "name": "Conversation and quotation",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "qHx0L",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Device status",
+              "width": "fill_container",
+              "height": 46
+            },
+            {
+              "type": "frame",
+              "id": "EMgDE",
+              "name": "Screen content",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                16,
+                20,
+                20,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "YtOWL",
+                  "name": "Title bar",
+                  "width": "fill_container",
+                  "height": 44,
+                  "gap": 12,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "v1bm2d",
+                      "name": "Back",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "arrow-left",
+                      "library": "lucide",
+                      "fill": "$primary"
+                    },
+                    {
+                      "type": "text",
+                      "id": "FUGRZ",
+                      "name": "Screen title",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Conversation",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 26,
+                      "fontWeight": "700"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "KHlw8",
+                  "name": "Offering context",
+                  "width": "fill_container",
+                  "fill": "$feature",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "gap": 5,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "vJ8Hg",
+                      "name": "Company",
+                      "fill": "$featureMuted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Harbour Plumbing",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 13,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "ebs9M",
+                      "name": "Branch",
+                      "fill": "$onFeature",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Kitchen leak inspection",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 22,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "oaip4",
+                      "name": "Context",
+                      "fill": "$featureMuted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Plumbing · Clifton branch",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14
+                    },
+                    {
+                      "type": "text",
+                      "id": "Mo1PP",
+                      "name": "Listed price",
+                      "fill": "$onFeature",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Listed price · PKR 1,500.00",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14,
+                      "fontWeight": "700"
+                    }
+                  ]
+                },
+                {
+                  "id": "KsZAP",
+                  "type": "ref",
+                  "ref": "sv0006",
+                  "name": "Load older messages",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0007": {
+                      "content": "Load older messages"
+                    }
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "K31zE",
+                  "name": "You message",
+                  "width": "fill_container",
+                  "fill": "$primarySoft",
+                  "cornerRadius": 16,
+                  "layout": "vertical",
+                  "gap": 6,
+                  "padding": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "vwXrB",
+                      "name": "Sender",
+                      "fill": "$primary",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "You",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 13,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "D61ST",
+                      "name": "Message body",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Can you estimate an inspection?",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 16
+                    },
+                    {
+                      "type": "text",
+                      "id": "BYrSB",
+                      "name": "Server time",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "10:42 AM",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 13
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "y1gkl",
+                  "name": "Estimated quotation",
+                  "width": "fill_container",
+                  "fill": "$primarySoft",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "o83Z6D",
+                      "name": "Kind",
+                      "fill": "$primary",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Estimated quotation",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "CCd77",
+                      "name": "Amount",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "PKR 2,500.00",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 24,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "OSQwS",
+                      "name": "Estimate",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Inspect supply fittings and replace the worn washer.",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 15
+                    },
+                    {
+                      "type": "text",
+                      "id": "bZoiT",
+                      "name": "Validity",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Estimate valid for 7 days.",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "q8V1GS",
+                  "name": "Message",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "JgyIF",
+                      "name": "Field label",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Message",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 13,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "iwspc",
+                      "name": "Input surface",
+                      "width": "fill_container",
+                      "height": 48,
+                      "fill": "$surface",
+                      "cornerRadius": 12,
+                      "stroke": "$controlBorder",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "layout": "vertical",
+                      "gap": 10,
+                      "padding": 12,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "a4BGc",
+                          "name": "Field value",
+                          "fill": "$ink",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Write a reply",
+                          "lineHeight": 1.28,
+                          "fontFamily": "Roboto",
+                          "fontSize": 16
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "V8g1dt",
+                  "type": "ref",
+                  "ref": "sv0004",
+                  "name": "Send message",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0005": {
+                      "content": "Send message"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "lztpn",
+          "x": 414,
+          "y": 906,
+          "name": "Company quotation composer",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "O7iRr",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Device status",
+              "width": "fill_container",
+              "height": 46
+            },
+            {
+              "type": "frame",
+              "id": "FQGzk",
+              "name": "Screen content",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                16,
+                20,
+                20,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "RRhtN",
+                  "name": "Title bar",
+                  "width": "fill_container",
+                  "height": 44,
+                  "gap": 12,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "DyiO9",
+                      "name": "Back",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "arrow-left",
+                      "library": "lucide",
+                      "fill": "$primary"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Ez5Ce",
+                      "name": "Screen title",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "New quotation",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 26,
+                      "fontWeight": "700"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "uhXbL",
+                  "name": "Offering context",
+                  "width": "fill_container",
+                  "fill": "$feature",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "gap": 5,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "ybemf",
+                      "name": "Company",
+                      "fill": "$featureMuted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Harbour Plumbing",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 13,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "KOood",
+                      "name": "Branch",
+                      "fill": "$onFeature",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Kitchen leak inspection",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 22,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "L8ypR6",
+                      "name": "Context",
+                      "fill": "$featureMuted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Plumbing · Clifton branch",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14
+                    },
+                    {
+                      "type": "text",
+                      "id": "UTAxT",
+                      "name": "Listed price",
+                      "fill": "$onFeature",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Listed price · PKR 1,500.00",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14,
+                      "fontWeight": "700"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "TgT0c",
+                  "name": "Estimate amount",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "G9rmgs",
+                      "name": "Field label",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Estimate amount",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 13,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ck2NX",
+                      "name": "Input surface",
+                      "width": "fill_container",
+                      "height": 48,
+                      "fill": "$surface",
+                      "cornerRadius": 12,
+                      "stroke": "$controlBorder",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "layout": "vertical",
+                      "gap": 10,
+                      "padding": 12,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "tm5fd",
+                          "name": "Field value",
+                          "fill": "$ink",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "2500.00",
+                          "lineHeight": 1.28,
+                          "fontFamily": "Roboto",
+                          "fontSize": 16
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "XQhQz",
+                  "name": "Currency",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "LY6MV",
+                      "name": "Field label",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Currency",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 13,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "dqJFB",
+                      "name": "Input surface",
+                      "width": "fill_container",
+                      "height": 48,
+                      "fill": "$surface",
+                      "cornerRadius": 12,
+                      "stroke": "$controlBorder",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "layout": "vertical",
+                      "gap": 10,
+                      "padding": 12,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "iG7hx",
+                          "name": "Field value",
+                          "fill": "$ink",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "PKR",
+                          "lineHeight": 1.28,
+                          "fontFamily": "Roboto",
+                          "fontSize": 16
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "yGGNo",
+                  "name": "What does the estimate cover?",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "q7Orrm",
+                      "name": "Field label",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "What does the estimate cover?",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 13,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "jjjSe",
+                      "name": "Input surface",
+                      "width": "fill_container",
+                      "height": 112,
+                      "fill": "$surface",
+                      "cornerRadius": 12,
+                      "stroke": "$controlBorder",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "layout": "vertical",
+                      "gap": 10,
+                      "padding": 12,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "XVtLu",
+                          "name": "Field value",
+                          "fill": "$ink",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Inspect fittings and replace the washer.",
+                          "lineHeight": 1.28,
+                          "fontFamily": "Roboto",
+                          "fontSize": 16
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "wFK3g",
+                  "name": "Validity note (optional)",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "b2F5Y",
+                      "name": "Field label",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Validity note (optional)",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 13,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "u92O6G",
+                      "name": "Input surface",
+                      "width": "fill_container",
+                      "height": 48,
+                      "fill": "$surface",
+                      "cornerRadius": 12,
+                      "stroke": "$controlBorder",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "layout": "vertical",
+                      "gap": 10,
+                      "padding": 12,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "wNvgK",
+                          "name": "Field value",
+                          "fill": "$ink",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Estimate valid for 7 days.",
+                          "lineHeight": 1.28,
+                          "fontFamily": "Roboto",
+                          "fontSize": 16
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "vY8aR",
+                  "type": "ref",
+                  "ref": "sv0004",
+                  "name": "Send quotation",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0005": {
+                      "content": "Send quotation"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "bOjBh",
+          "x": 828,
+          "y": 906,
+          "name": "Pending and failed send",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "aN1Fy",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Device status",
+              "width": "fill_container",
+              "height": 46
+            },
+            {
+              "type": "frame",
+              "id": "G825fn",
+              "name": "Screen content",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                16,
+                20,
+                20,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "UO7WC",
+                  "name": "Title bar",
+                  "width": "fill_container",
+                  "height": 44,
+                  "gap": 12,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "FOuno",
+                      "name": "Back",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "arrow-left",
+                      "library": "lucide",
+                      "fill": "$primary"
+                    },
+                    {
+                      "type": "text",
+                      "id": "e6ULmk",
+                      "name": "Screen title",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Conversation",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 26,
+                      "fontWeight": "700"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "b281J",
+                  "name": "Offering context",
+                  "width": "fill_container",
+                  "fill": "$feature",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "gap": 5,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "BbhFR",
+                      "name": "Company",
+                      "fill": "$featureMuted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Harbour Plumbing",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 13,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Y5ZuF",
+                      "name": "Branch",
+                      "fill": "$onFeature",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Kitchen leak inspection",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 22,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Y0TuB",
+                      "name": "Context",
+                      "fill": "$featureMuted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Plumbing · Clifton branch",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14
+                    },
+                    {
+                      "type": "text",
+                      "id": "U9877Y",
+                      "name": "Listed price",
+                      "fill": "$onFeature",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Listed price · PKR 1,500.00",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14,
+                      "fontWeight": "700"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "trRgD",
+                  "name": "Company message",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "layout": "vertical",
+                  "gap": 6,
+                  "padding": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "PMDzB",
+                      "name": "Sender",
+                      "fill": "$primary",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Company",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 13,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "V5ITi3",
+                      "name": "Message body",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Please describe where you first noticed the leak.",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 16
+                    },
+                    {
+                      "type": "text",
+                      "id": "NEPqE",
+                      "name": "Server time",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "10:43 AM",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 13
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "xMPdy",
+                  "name": "Send not confirmed",
+                  "width": "fill_container",
+                  "fill": "$warningSoft",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "gap": 4,
+                  "padding": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "W1WEA7",
+                      "name": "Send not confirmed",
+                      "fill": "$warningInk",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Send not confirmed",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "FUydF",
+                      "name": "Guidance",
+                      "fill": "$warningInk",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Your reply is still here. Retry to check and finish sending it.",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "vKegd",
+                  "name": "Message",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "J8Xwdu",
+                      "name": "Field label",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Message",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 13,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "c6Jiig",
+                      "name": "Input surface",
+                      "width": "fill_container",
+                      "height": 112,
+                      "fill": "$surface",
+                      "cornerRadius": 12,
+                      "stroke": "$controlBorder",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "layout": "vertical",
+                      "gap": 10,
+                      "padding": 12,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "bzeYa",
+                          "name": "Field value",
+                          "fill": "$ink",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "The leak is under the left fitting.",
+                          "lineHeight": 1.28,
+                          "fontFamily": "Roboto",
+                          "fontSize": 16
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "NzQIa",
+                  "type": "ref",
+                  "ref": "sv0004",
+                  "name": "Retry send",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0005": {
+                      "content": "Retry send"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "SbBmI",
+          "x": 1242,
+          "y": 906,
+          "name": "Chat photo unavailable",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "AoMB1",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Device status",
+              "width": "fill_container",
+              "height": 46
+            },
+            {
+              "type": "frame",
+              "id": "C9euM",
+              "name": "Screen content",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                16,
+                20,
+                20,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "u6JfI",
+                  "name": "Title bar",
+                  "width": "fill_container",
+                  "height": 44,
+                  "gap": 12,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "aUXso",
+                      "name": "Back",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "arrow-left",
+                      "library": "lucide",
+                      "fill": "$primary"
+                    },
+                    {
+                      "type": "text",
+                      "id": "kxL9M",
+                      "name": "Screen title",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Chat photo",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 26,
+                      "fontWeight": "700"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "YPWf4",
+                  "name": "Private photo",
+                  "width": "fill_container",
+                  "fill": "$primarySoft",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "h4b1ds",
+                      "name": "Photo",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "image",
+                      "library": "lucide",
+                      "fill": "$primary"
+                    },
+                    {
+                      "type": "text",
+                      "id": "c8yaGE",
+                      "name": "Title",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Photo couldn’t load",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 22,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "glZFC",
+                      "name": "Help",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Check the connection and try opening it again.",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 15
+                    },
+                    {
+                      "id": "zWL8b",
+                      "type": "ref",
+                      "ref": "sv0006",
+                      "name": "Retry viewing photo",
+                      "width": "fill_container",
+                      "descendants": {
+                        "sv0007": {
+                          "content": "Retry viewing photo"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "U1IZc",
+          "x": 1656,
+          "y": 906,
+          "name": "Inquiry permission changed",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "pyDpy",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Device status",
+              "width": "fill_container",
+              "height": 46
+            },
+            {
+              "type": "frame",
+              "id": "hChPX",
+              "name": "Screen content",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                16,
+                20,
+                20,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "L5ETJ",
+                  "name": "Title bar",
+                  "width": "fill_container",
+                  "height": 44,
+                  "gap": 12,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "hNirA",
+                      "name": "Screen title",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Inquiries",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 26,
+                      "fontWeight": "700"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "MpMBX",
+                  "name": "Access changed",
+                  "width": "fill_container",
+                  "fill": "$warningSoft",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "gap": 4,
+                  "padding": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "QxdqC",
+                      "name": "Access changed",
+                      "fill": "$warningInk",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Access changed",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "EsixQ",
+                      "name": "Guidance",
+                      "fill": "$warningInk",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Refresh to see inquiries for your current company and branch assignments.",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14
+                    }
+                  ]
+                },
+                {
+                  "id": "DUiLj",
+                  "type": "ref",
+                  "ref": "sv0004",
+                  "name": "Refresh access",
+                  "width": "fill_container",
+                  "descendants": {
+                    "sv0005": {
+                      "content": "Refresh access"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "cgcIx",
+              "name": "Main navigation",
+              "width": "fill_container",
+              "height": 64,
+              "fill": "$surface",
+              "stroke": "$border",
+              "strokeWidth": {
+                "top": 1
+              },
+              "gap": 12,
+              "padding": [
+                0,
+                16
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "VbPT2",
+                  "name": "Overview",
+                  "layout": "vertical",
+                  "gap": 5,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "jJwcA",
+                      "name": "Overview",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "layout-dashboard",
+                      "library": "lucide",
+                      "fill": "$muted"
+                    },
+                    {
+                      "type": "text",
+                      "id": "u3LKen",
+                      "name": "Tab label",
+                      "fill": "$muted",
+                      "content": "Overview",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 12,
+                      "fontWeight": "500"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "g3Cifx",
+                  "name": "Assigned",
+                  "layout": "vertical",
+                  "gap": 5,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "cNSmj",
+                      "name": "Assigned",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "layout-grid",
+                      "library": "lucide",
+                      "fill": "$muted"
+                    },
+                    {
+                      "type": "text",
+                      "id": "C4plVZ",
+                      "name": "Tab label",
+                      "fill": "$muted",
+                      "content": "Assigned",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 12,
+                      "fontWeight": "500"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "AD2mK",
+                  "name": "Inquiries",
+                  "layout": "vertical",
+                  "gap": 5,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "pqG68",
+                      "name": "Inquiries",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "message-square",
+                      "library": "lucide",
+                      "fill": "$primary"
+                    },
+                    {
+                      "type": "text",
+                      "id": "JnNMQ",
+                      "name": "Tab label",
+                      "fill": "$primary",
+                      "content": "Inquiries",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 12,
+                      "fontWeight": "700"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "LoLAd",
+                  "name": "Account",
+                  "layout": "vertical",
+                  "gap": 5,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "L2MzRe",
+                      "name": "Account",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "user-round",
+                      "library": "lucide",
+                      "fill": "$muted"
+                    },
+                    {
+                      "type": "text",
+                      "id": "y3dFfH",
+                      "name": "Tab label",
+                      "fill": "$muted",
+                      "content": "Account",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 12,
+                      "fontWeight": "500"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "DuU0L",
+          "x": 0,
+          "y": 1812,
+          "name": "Pending send",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "ZwM3u",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Device status",
+              "width": "fill_container",
+              "height": 46
+            },
+            {
+              "type": "frame",
+              "id": "j22CjQ",
+              "name": "Screen content",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                16,
+                20,
+                20,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "RAHVS",
+                  "name": "Title bar",
+                  "width": "fill_container",
+                  "height": 44,
+                  "gap": 12,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "ND85o",
+                      "name": "Back",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "arrow-left",
+                      "library": "lucide",
+                      "fill": "$primary"
+                    },
+                    {
+                      "type": "text",
+                      "id": "v9quw",
+                      "name": "Screen title",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Conversation",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 26,
+                      "fontWeight": "700"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "xstQ3",
+                  "name": "Offering context",
+                  "width": "fill_container",
+                  "fill": "$feature",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "gap": 5,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "gM5C8",
+                      "name": "Company",
+                      "fill": "$featureMuted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Harbour Plumbing",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 13,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "i1ZBC",
+                      "name": "Branch",
+                      "fill": "$onFeature",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Kitchen leak inspection",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 22,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "v7neJE",
+                      "name": "Context",
+                      "fill": "$featureMuted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Plumbing · Clifton branch",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14
+                    },
+                    {
+                      "type": "text",
+                      "id": "V01AOq",
+                      "name": "Listed price",
+                      "fill": "$onFeature",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Listed price · PKR 1,500.00",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14,
+                      "fontWeight": "700"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "SVbiz",
+                  "name": "Company message",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "layout": "vertical",
+                  "gap": 6,
+                  "padding": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "C03wX",
+                      "name": "Sender",
+                      "fill": "$primary",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Company",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 13,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "b4FJT",
+                      "name": "Message body",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Please describe where you first noticed the leak.",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 16
+                    },
+                    {
+                      "type": "text",
+                      "id": "ri1k2",
+                      "name": "Server time",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "10:43 AM",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 13
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "zCNnW",
+                  "x": 20,
+                  "y": 340,
+                  "name": "Send not confirmed",
+                  "enabled": false,
+                  "width": 350,
+                  "fill": "$warningSoft",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "gap": 4,
+                  "padding": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "mr8LX",
+                      "name": "Send not confirmed",
+                      "fill": "$warningInk",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Send not confirmed",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "DJpNi",
+                      "name": "Guidance",
+                      "fill": "$warningInk",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Your reply is still here. Retry to check and finish sending it.",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "yXEJX",
+                  "name": "Message",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "w7gFU",
+                      "name": "Field label",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Message",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 13,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "miaj3",
+                      "name": "Input surface",
+                      "width": "fill_container",
+                      "height": 112,
+                      "fill": "$surface",
+                      "cornerRadius": 12,
+                      "stroke": "$controlBorder",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "layout": "vertical",
+                      "gap": 10,
+                      "padding": 12,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Y9tLo",
+                          "name": "Field value",
+                          "fill": "$ink",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "The leak is under the left fitting.",
+                          "lineHeight": 1.28,
+                          "fontFamily": "Roboto",
+                          "fontSize": 16
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "gAYux",
+                  "type": "ref",
+                  "ref": "sv0004",
+                  "name": "Retry send",
+                  "enabled": false,
+                  "width": 350,
+                  "descendants": {
+                    "sv0005": {
+                      "content": "Retry send"
+                    }
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "zIy1i",
+                  "name": "Sending…",
+                  "width": "fill_container",
+                  "fill": "$primarySoft",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "gap": 4,
+                  "padding": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "MT16U",
+                      "name": "Sending…",
+                      "fill": "$primary",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Sending…",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "r4ETHC",
+                      "name": "Guidance",
+                      "fill": "$primary",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Waiting for the server to confirm.",
+                      "lineHeight": 1.28,
+                      "fontFamily": "Roboto",
+                      "fontSize": 14
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "themes": {

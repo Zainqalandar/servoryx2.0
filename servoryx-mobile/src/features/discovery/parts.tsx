@@ -165,9 +165,11 @@ export function PublicPhoto({
 export function BranchCard({
   branch,
   open,
+  action = 'View branch',
 }: {
   branch: PublicBranch;
   open: () => void;
+  action?: string;
 }) {
   const { colors, sizes, radius, space } = useAppTheme();
   const plumbing = branch.business.type === 'PLUMBING';
@@ -208,8 +210,8 @@ export function BranchCard({
         {formattedPrice(branch.servicePreview.effectivePrice)}
       </AppText>
       <Button
-        label="View branch"
-        accessibilityLabel={`View branch ${branch.name}`}
+        label={action}
+        accessibilityLabel={`${action} ${branch.name}`}
         variant="secondary"
         icon={ArrowRightIcon}
         onPress={open}
@@ -221,9 +223,11 @@ export function BranchCard({
 export function ServiceCard({
   service,
   open,
+  action = 'View service',
 }: {
   service: PublicService;
   open: () => void;
+  action?: string;
 }) {
   return (
     <Card>
@@ -232,8 +236,8 @@ export function ServiceCard({
         {formattedPrice(service.effectivePrice)}
       </AppText>
       <Button
-        label="View service"
-        accessibilityLabel={`View service ${service.name}`}
+        label={action}
+        accessibilityLabel={`${action} ${service.name}`}
         variant="secondary"
         icon={ArrowRightIcon}
         onPress={open}

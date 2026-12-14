@@ -1,0 +1,133 @@
+import { z } from 'zod';
+import { authorized } from '../../services/session';
+import { currency, recordId } from '../owner/contracts';
+import type { Money } from '../discovery/discoveryApi';
+
+const utc = z.iso.datetime({ precision: 3 });
+const money = z.object({
+  amount: z.string().regex(/^(0|[1-9]\d{0,11})\.\d{2}$/),
+  currencyCode: currency,
+});
+const chatImage = z.object({
+  assetId: z.string().regex(/^[A-Za-z0-9_-]{1,200}$/),
+  resourceType: z.literal('image'),
+  visibility: z.literal('RESTRICTED'),
+});
+const offering = z.object({
+  companyName: z.string().min(1),
+  businessName: z.string().min(1),
+  branchName: z.string().min(1),
+  serviceName: z.string().min(1),
+  price: money,
+});
+const inquiry = z.object({
+  id: recordId,
+  customerId: recordId,
+  companyId: recordId,
+  businessId: recordId,
+  branchId: recordId,
+  serviceId: recordId,
+  branchServiceId: recordId,
+  offering,
+  createdAt: utc,
+});
+const message = z.object({
+  id: recordId,
+  inquiryId: recordId,
+  senderId: recordId,
+  senderSide: z.enum(['CUSTOMER', 'COMPANY']),
+  kind: z.enum(['TEXT', 'IMAGE', 'QUOTATION']),
+  body: z.string().max(5000).nullable(),
+  attachments: z.array(chatImage).max(5),
+  quotation: z
+    .object({
+      price: money,
+      estimateText: z.string().min(1).max(2000),
+      validityNote: z.string().max(500).nullable(),
+    })
+    .nullable(),
+  createdAt: utc,
+});
+const created = z.object({ inquiry, firstMessage: message });
+export type Inquiry = z.infer<typeof inquiry>;
+export type Message = z.infer<typeof message>;
+export type OfferingContext = z.infer<typeof offering>;
+export type InquirySelection = {
+  companyId: string;
+  businessId: string;
+  branchId: string;
+  serviceId: string;
+  branchServiceId: string;
+  offering: OfferingContext;
+};
+
+export type OpenInquiry = {
+  branchServiceId: string;
+  body: string;
+  attachmentAssetIds?: string[];
+};
+export type SendMessage =
+  | { kind: 'TEXT'; body: string }
+  | { kind: 'IMAGE'; body?: string; attachmentAssetIds: string[] }
+  | {
+      kind: 'QUOTATION';
+      quotation: { price: Money; estimateText: string; validityNote?: string };
+    };
+
+function page<T>(item: z.ZodType<T>) {
+  return z.object({
+    items: z.array(item).max(50),
+    page: z.object({
+      nextCursor: z
+        .string()
+        .regex(/^[A-Za-z0-9_-]{1,256}$/)
+        .nullable(),
+      hasMore: z.boolean(),
+      limit: z.number().int().min(1).max(50),
+    }),
+  });
+}
+
+const root = '/inquiries';
+const route = (id: string) => root + '/' + recordId.parse(id);
+const inquiryPage = page(inquiry);
+const messagePage = page(message);
+export const inquiryApi = {
+  list: (
+    businessId: string | undefined,
+    cursor: string | null,
+    signal: AbortSignal,
+  ) =>
+    authorized(inquiryPage, {
+      url: root,
+      params: { businessId, cursor },
+      signal,
+    }),
+  detail: (id: string, signal: AbortSignal) =>
+    authorized(inquiry, { url: route(id), signal }),
+  history: (id: string, cursor: string | null, signal: AbortSignal) =>
+    authorized(messagePage, {
+      url: route(id) + '/messages',
+      params: { cursor },
+      signal,
+    }),
+  create: (input: OpenInquiry, requestKey: string, signal: AbortSignal) =>
+    authorized(created, {
+      url: root,
+      method: 'POST',
+      data: { ...input, requestKey },
+      signal,
+    }),
+  send: (
+    id: string,
+    input: SendMessage,
+    requestKey: string,
+    signal: AbortSignal,
+  ) =>
+    authorized(message, {
+      url: route(id) + '/messages',
+      method: 'POST',
+      data: { ...input, requestKey },
+      signal,
+    }),
+};

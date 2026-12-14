@@ -1,0 +1,382 @@
+import React from 'react';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { launchImageLibrary } from 'react-native-image-picker';
+import type { AxiosRequestConfig } from 'axios';
+import { renderUI } from './support/render';
+import { NewInquiryScreen } from '../src/features/inquiries/NewInquiryScreen';
+import { ExploreConversation } from '../src/features/inquiries/ExploreConversation';
+import {
+  ManagerInbox,
+  OwnerInbox,
+} from '../src/features/inquiries/InboxNavigator';
+import { ManagerAccessProvider } from '../src/features/manager/ManagerAccessProvider';
+import type { ExploreStack } from '../src/features/discovery/navigation';
+import type {
+  Inquiry,
+  InquirySelection,
+  Message,
+} from '../src/features/inquiries/inquiryApi';
+import { ApiError } from '../src/services/http';
+import { queryClient } from '../src/services/queryClient';
+import { authorized, useSession } from '../src/services/session';
+
+jest.mock('../src/services/session', () => ({
+  ...jest.requireActual('../src/services/session'),
+  authorized: jest.fn(),
+  restoreSession: jest.fn().mockResolvedValue(undefined),
+}));
+
+const Stack = createNativeStackNavigator<ExploreStack>();
+const transport = jest.mocked(authorized);
+const id = (value: string) => value.repeat(24);
+const utc = '2026-12-14T04:00:00.000Z';
+const customerId = id('a');
+const ownerId = id('b');
+const managerId = id('c');
+const selection: InquirySelection = {
+  companyId: id('1'),
+  businessId: id('2'),
+  branchId: id('3'),
+  serviceId: id('4'),
+  branchServiceId: id('5'),
+  offering: {
+    companyName: 'Harbour Plumbing',
+    branchName: 'Clifton branch',
+    businessName: 'Pipe Services',
+    serviceName: 'Kitchen leak inspection',
+    price: { amount: '1500.00', currencyCode: 'PKR' },
+  },
+};
+const inquiry: Inquiry = {
+  ...selection,
+  id: id('6'),
+  customerId,
+  createdAt: utc,
+};
+const opening: Message = {
+  id: id('7'),
+  inquiryId: inquiry.id,
+  senderId: customerId,
+  senderSide: 'CUSTOMER',
+  kind: 'TEXT',
+  body: 'Please inspect the leak.',
+  quotation: null,
+  attachments: [],
+  createdAt: utc,
+};
+const thread = '/inquiries/' + inquiry.id;
+const page = (items: unknown[], nextCursor: string | null = null) => ({
+  items,
+  page: { limit: 20, hasMore: !!nextCursor, nextCursor },
+});
+const newChat = () =>
+  renderUI(
+    <NavigationContainer>
+      <Stack.Navigator
+        initialRouteName="NewInquiry"
+        screenOptions={{ headerShown: false, animation: 'none' }}
+      >
+        <Stack.Screen
+          name="NewInquiry"
+          component={NewInquiryScreen}
+          initialParams={selection}
+        />
+        <Stack.Screen
+          name="InquiryConversation"
+          component={ExploreConversation}
+        />
+      </Stack.Navigator>
+    </NavigationContainer>,
+  );
+const authorizedMock = (respond: (request: AxiosRequestConfig) => unknown) =>
+  transport.mockImplementation(async (schema, request) =>
+    schema.parse(await respond(request)),
+  );
+async function press(name: string) {
+  const button = await screen.findByRole('button', { name }, { timeout: 4000 });
+  await act(async () => fireEvent.press(button));
+}
+
+beforeEach(() => {
+  queryClient.clear();
+  transport.mockReset();
+  useSession.setState({
+    session: { state: 'active', role: 'CUSTOMER', accountId: customerId },
+    online: true,
+  });
+});
+afterEach(() => queryClient.clear());
+
+test('keeps the initial draft and key after a lost response, then opens the one accepted conversation', async () => {
+  const writes: unknown[] = [];
+  authorizedMock(req => {
+    if (req.url === '/inquiries' && req.method === 'POST') {
+      writes.push(req.data);
+      if (writes.length === 1) throw new ApiError('NETWORK');
+      return { inquiry, firstMessage: opening };
+    }
+    if (req.url === thread) return inquiry;
+    if (req.url === thread + '/messages') return page([opening, opening]);
+    throw new Error('Unexpected API request');
+  });
+  await newChat();
+  await press('Send inquiry');
+  expect(screen.getByText(/Enter a message to start/)).toBeOnTheScreen();
+  expect(writes).toHaveLength(0);
+  await act(async () =>
+    fireEvent.changeText(
+      screen.getByLabelText('Describe the problem'),
+      '  ' + opening.body + '  ',
+    ),
+  );
+  await press('Send inquiry');
+  expect(
+    await screen.findByText(/Send could not be confirmed/),
+  ).toBeOnTheScreen();
+  expect(screen.getByLabelText('Describe the problem')).toHaveDisplayValue(
+    '  ' + opening.body + '  ',
+  );
+  expect(screen.queryByText('Conversation')).toBeNull();
+  await press('Retry send');
+  expect(await screen.findByText(opening.body!)).toBeOnTheScreen();
+  expect(screen.getAllByText(opening.body!)).toHaveLength(1);
+  expect(writes).toHaveLength(2);
+  expect(writes[0]).toEqual(writes[1]);
+  expect(writes[0]).toEqual({
+    branchServiceId: selection.branchServiceId,
+    body: opening.body,
+    requestKey: expect.any(String),
+  });
+  expect(screen.queryByRole('button', { name: 'New quotation' })).toBeNull();
+});
+
+test('keeps required text while a private photo upload fails and retries with the same upload key', async () => {
+  const uploads: string[] = [];
+  let payload: unknown;
+  jest.mocked(launchImageLibrary).mockResolvedValueOnce({
+    assets: [
+      {
+        uri: 'file:///fixture.png',
+        type: 'image/png',
+        fileName: 'fixture.png',
+        fileSize: 400,
+      },
+    ],
+  });
+  const ref = {
+    assetId: 'fixture_asset',
+    resourceType: 'image',
+    visibility: 'RESTRICTED',
+  };
+  authorizedMock(req => {
+    if (req.url === '/media') {
+      const data = req.data as FormData;
+      uploads.push(String(data.getAll('requestKey')[0]));
+      expect(data.getAll('branchServiceId')).toEqual([
+        selection.branchServiceId,
+      ]);
+      if (uploads.length === 1) throw new ApiError('MEDIA_UNAVAILABLE', 503);
+      return {
+        ref,
+        purpose: 'CHAT_IMAGE',
+        mimeType: 'image/webp',
+        bytes: 400,
+        status: 'UPLOADED',
+      };
+    }
+    if (req.url === '/inquiries') {
+      payload = req.data;
+      return {
+        inquiry,
+        firstMessage: { ...opening, kind: 'IMAGE', attachments: [ref] },
+      };
+    }
+    if (req.url === thread) return inquiry;
+    if (req.url === thread + '/messages')
+      return page([{ ...opening, kind: 'IMAGE', attachments: [ref] }]);
+    if (req.url === '/media/fixture_asset/access')
+      throw new ApiError('NOT_FOUND', 404);
+    throw new Error('Unexpected API request');
+  });
+  await newChat();
+  await act(async () =>
+    fireEvent.changeText(
+      screen.getByLabelText('Describe the problem'),
+      opening.body!,
+    ),
+  );
+  await press('Add photo');
+  await press('Choose photo');
+  await press('Upload file');
+  expect(await screen.findByText('Upload failed')).toBeOnTheScreen();
+  expect(screen.getByLabelText('Describe the problem')).toHaveDisplayValue(
+    opening.body!,
+  );
+  expect(screen.getByRole('button', { name: 'Send inquiry' })).toBeDisabled();
+  expect(payload).toBeUndefined();
+  await press('Retry upload');
+  expect(await screen.findByText('Ready · Private')).toBeOnTheScreen();
+  expect(uploads).toHaveLength(2);
+  expect(uploads[0]).toBe(uploads[1]);
+  await press('Send inquiry');
+  expect(await screen.findByText('Conversation')).toBeOnTheScreen();
+  expect(payload).toEqual(
+    expect.objectContaining({
+      attachmentAssetIds: [ref.assetId],
+      body: opening.body,
+    }),
+  );
+  await press('View photo');
+  expect(await screen.findByText('Photo couldn’t load')).toBeOnTheScreen();
+});
+
+test('Owner inbox loads older pages and sends an explicit decimal quotation', async () => {
+  useSession.setState({
+    session: { state: 'active', role: 'OWNER', accountId: ownerId },
+  });
+  const older = {
+    ...opening,
+    id: id('8'),
+    body: 'Earlier message',
+    createdAt: '2026-12-13T04:00:00.000Z',
+  };
+  let quote: Message | undefined;
+  let submitted: unknown;
+  authorizedMock(req => {
+    if (req.url === '/inquiries') return page([inquiry]);
+    if (req.url === thread) return inquiry;
+    if (req.url === thread + '/messages') {
+      if (req.method === 'POST') {
+        submitted = req.data;
+        quote = {
+          ...opening,
+          id: id('9'),
+          senderSide: 'COMPANY',
+          senderId: ownerId,
+          body: null,
+          kind: 'QUOTATION',
+          quotation: { ...req.data.quotation, validityNote: null },
+        };
+        return quote;
+      }
+      return req.params.cursor
+        ? page([opening, older])
+        : page(quote ? [quote, opening] : [opening], 'older');
+    }
+    throw new Error('Unexpected API request');
+  });
+  await renderUI(
+    <NavigationContainer>
+      <OwnerInbox />
+    </NavigationContainer>,
+  );
+  await press('Open conversation for Kitchen leak inspection');
+  expect(await screen.findByText(opening.body!)).toBeOnTheScreen();
+  await press('Load older messages');
+  expect(await screen.findByText(older.body!)).toBeOnTheScreen();
+  expect(screen.getAllByText(opening.body!)).toHaveLength(1);
+  await press('New quotation');
+  await act(async () =>
+    fireEvent.changeText(screen.getByLabelText('Estimate amount'), '2500,5'),
+  );
+  await act(async () =>
+    fireEvent.changeText(
+      screen.getByLabelText('What does the estimate cover?'),
+      'Inspect valve and supply line.',
+    ),
+  );
+  await press('Send quotation');
+  expect(
+    await screen.findByText('Inspect valve and supply line.'),
+  ).toBeOnTheScreen();
+  expect(screen.getByText('PKR 2,500.50')).toBeOnTheScreen();
+  expect(submitted).toEqual(
+    expect.objectContaining({
+      kind: 'QUOTATION',
+      quotation: {
+        price: { amount: '2500.50', currencyCode: 'PKR' },
+        estimateText: 'Inspect valve and supply line.',
+      },
+    }),
+  );
+});
+
+test('Manager inbox applies selected business, hides a wrong branch, and drops inaccessible conversation routes', async () => {
+  useSession.setState({
+    session: { state: 'active', role: 'MANAGER', accountId: managerId },
+  });
+  const memberId = id('d');
+  let revoked = false;
+  const neighbor = {
+    ...inquiry,
+    id: id('e'),
+    branchId: id('f'),
+    offering: { ...inquiry.offering, serviceName: 'Wrong branch service' },
+  };
+  authorizedMock(req => {
+    if (req.url === '/manager/memberships')
+      return page([
+        {
+          id: memberId,
+          companyId: selection.companyId,
+          companyName: selection.offering.companyName,
+          accountId: managerId,
+          status: 'ACTIVE',
+          createdAt: utc,
+        },
+      ]);
+    if (req.url === '/manager/memberships/' + memberId + '/grants')
+      return page(
+        revoked
+          ? []
+          : [
+              {
+                id: id('0'),
+                scope: 'BRANCH',
+                targetId: selection.branchId,
+                actions: ['INQUIRY_READ'],
+                active: true,
+                businessId: selection.businessId,
+                businessType: 'PLUMBING',
+                businessName: 'Pipe Services',
+                targetName: 'Clifton branch',
+                targetAvailable: false,
+              },
+            ],
+      );
+    if (req.url === '/inquiries') {
+      expect(req.params.businessId).toBe(selection.businessId);
+      return page([inquiry, neighbor]);
+    }
+    if (req.url === thread) {
+      if (revoked) throw new ApiError('NOT_FOUND', 404);
+      return inquiry;
+    }
+    if (req.url === thread + '/messages') return page([opening]);
+    throw new Error('Unexpected API request');
+  });
+  await renderUI(
+    <NavigationContainer>
+      <ManagerAccessProvider>
+        <ManagerInbox />
+      </ManagerAccessProvider>
+    </NavigationContainer>,
+  );
+  await press('Open conversation for Kitchen leak inspection');
+  expect(await screen.findByText(opening.body!)).toBeOnTheScreen();
+  expect(screen.queryByText('Wrong branch service')).toBeNull();
+  expect(screen.getByText(/access allows you to read/)).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Send message' })).toBeNull();
+  revoked = true;
+  await press('Refresh messages');
+  expect(await screen.findByText('Access changed')).toBeOnTheScreen();
+  expect(screen.queryByText(opening.body!)).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Go back' })).toBeNull();
+  await waitFor(() =>
+    expect(
+      queryClient.getQueriesData({ queryKey: ['inquiries', managerId] }),
+    ).toHaveLength(0),
+  );
+});

@@ -5,6 +5,7 @@ import {
   type BottomTabBarProps,
 } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
 import {
   CompassIcon,
   MessageSquareIcon,
@@ -29,6 +30,11 @@ import {
 import { OwnerNavigator } from '../../features/owner/OwnerNavigator';
 import { OwnerOverview } from '../../features/owner/CompanyScreens';
 import { ExploreNavigator } from '../../features/discovery/ExploreNavigator';
+import {
+  CustomerInbox,
+  ManagerInbox,
+  OwnerInbox,
+} from '../../features/inquiries/InboxNavigator';
 import { useAppTheme } from '../../theme/ThemeProvider';
 import type { CompanyRole, CompanyTabs, CustomerTabs } from './types';
 
@@ -49,6 +55,13 @@ const icons: Record<string, LucideIcon> = {
 function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   const { colors, space, sizes, motion, radius } = useAppTheme();
   const insets = useSafeAreaInsets();
+  const active = getFocusedRouteNameFromRoute(state.routes[state.index]);
+  if (
+    active === 'Conversation' ||
+    active === 'InquiryConversation' ||
+    active === 'NewInquiry'
+  )
+    return null;
   return (
     <View
       style={[
@@ -210,7 +223,7 @@ export function CustomerNavigator({
       />
       <Customer.Screen
         name="Inquiries"
-        component={Profile ? SignedInShell : ShellScreen}
+        component={Profile ? CustomerInbox : ShellScreen}
       />
       <Customer.Screen name="Account" component={Profile ?? ShellScreen} />
     </Customer.Navigator>
@@ -272,7 +285,13 @@ function CompanyShell({ role, profile: Profile }: CompanyProps) {
       ) : (
         <Company.Screen
           name="Inquiries"
-          component={Profile ? SignedInShell : ShellScreen}
+          component={
+            Profile
+              ? role === 'MANAGER'
+                ? ManagerInbox
+                : OwnerInbox
+              : ShellScreen
+          }
         />
       )}
       {role === 'ADMIN' ? (

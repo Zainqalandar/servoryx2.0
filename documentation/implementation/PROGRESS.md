@@ -1,6 +1,6 @@
 # Servoryx — implementation progress
 
-Last updated **12 December 2026**. P14 inquiry and message REST workflows are complete, with 96 API tests passing. The next prompt is **P15** in the [phase prompts](05-step-by-step-prompts.md).
+Last updated **14 December 2026**. P15 adds the Customer and Company inquiry and chat flows using P14 REST. The next prompt is **P16** in the [phase prompts](05-step-by-step-prompts.md).
 
 ## Planning completed
 
@@ -32,7 +32,7 @@ Statuses: `PENDING`, `IN_PROGRESS`, `IMPLEMENTED_AWAITING_VERIFICATION`, `COMPLE
 | P12      | Owner operations mobile                         | IMPLEMENTED_AWAITING_VERIFICATION | P07/P08 integration, Android build and USB workflow pass. Live Cloudinary, configured map pin and iOS runtime checks remain open. |
 | P13      | Manager access/workspace mobile                 | IMPLEMENTED_AWAITING_VERIFICATION | Android build, enrollment, scoped pricing and revocation/Back smoke pass. Native iOS verification remains open. |
 | P14      | Atomic inquiries/messages REST                  | COMPLETE | Scoped inbox/history, atomic writes and retry recovery. Nine P14 tests and 96 passing API tests overall. |
-| P15      | Inquiry/chat mobile                             | PENDING  |                                            |
+| P15      | Inquiry/chat mobile                             | IMPLEMENTED_AWAITING_VERIFICATION | Pen.dev, 50 mobile tests and Android Customer–Owner exchange pass. Native iOS verification requires macOS/Xcode. |
 | P16      | Secure real-time/reconnect                      | PENDING  |                                            |
 | P17      | Durable notifications/push                      | PENDING  |                                            |
 | P18      | Reviews/ratings                                 | PENDING  |                                            |
@@ -864,3 +864,50 @@ Socket delivery and pending-event processing belong to P16 and P17. The
 mobile consumer belongs to P15.
 
 **Next prompt: P15 — Inquiry composer, inbox and chat mobile UI.**
+
+## 14 December 2026 — P15 Pen.dev design blocked
+
+- Reviewed the mobile chat specifications, the P14 REST contract and the
+  existing discovery, navigation, access and media components.
+- Opened the existing mobile canvas. The Pen.dev skill reported the
+  account's MCP design usage limit for the current billing period. P15
+  requires editable Pen.dev designs before React Native changes.
+- After the account update, Pen.dev MCP listed the canvas pages and
+  created and removed a temporary test frame in one operation. Design
+  access is restored. Resume P15 at the design step. P16 follows P15.
+
+## 14 December 2026 — P15 Inquiry inbox and chat on mobile
+
+- Created and reviewed eleven editable Pen.dev frames on **Inquiry inbox
+  and chat** before React Native implementation. The frames cover branch
+  and service choice, both inboxes, inquiry and quotation forms,
+  conversation, pending/retry, photo failure and changed access.
+- Wired public profile entry points to branch/service selection and the
+  initial composer. The selected scope stays visible, and attachment upload
+  uses the correct branch-service or inquiry scope from P14.
+- Added Customer, Owner and Manager inboxes, paginated message history,
+  restricted photo viewing and company quotation estimates. Manager
+  history follows active inquiry grants, including authorized historical
+  branches. Permission changes retire private routes and scoped queries.
+- An unconfirmed draft keeps the same request key and payload through
+  retry. Server-confirmed records merge by their saved ID. The draft lives
+  in memory while its screen stays open. The
+  [P14 contracts and mobile usage](19-inquiries-and-messages.md) guide covers
+  REST refresh and historical context.
+
+### Verification
+
+| Command or check | Result |
+| --- | --- |
+| Mobile `npm run typecheck`, `npm run lint`, and `npm test -- --runInBand --silent --testTimeout=30000` | Pass, 50 tests across 11 suites. Tests cover chooser/back navigation, pending and retry deduplication, photo upload retry and delivery denial, paginated history, Owner quotation and Manager scope revocation. |
+| API `./node_modules/.bin/tsx --test --test-concurrency=1 tests/inquiries.test.ts` | Pass, 9 P14 tests on an isolated replica set. The real HTTP smoke also verified Customer create/replay, Owner inbox/history and quotation, Customer receipt, and wrong-account denial. |
+| API `npm run openapi:validate` | Pass. OpenAPI 3.0.3 with 57 paths. The mobile consumer uses the existing P14 contracts. |
+| Android debug builds | Pass for CUSTOMER and COMPANY, using `./gradlew --offline :app:assembleDebug -PreactNativeArchitectures=arm64-v8a --max-workers=2` and separate disposable app IDs. |
+| Android 14 USB device exchange | Pass on V2409. Customer opened the service, entered an inquiry and saw its confirmed conversation. Owner opened the same inquiry and sent a PKR 2,500.50 quotation. Customer refreshed and saw the saved quotation. Both apps used the same isolated REST server. A freshly served bundle verified the compact Pen.dev header, keyboard input and accessible send. |
+| iOS native | Requires macOS/Xcode. iOS source uses the shared React Native screens and existing permission configuration. |
+
+Image failure and retry ran against controlled test responses. Live Cloudinary
+delivery remains subject to configured provider access. P16 owns real-time
+updates and reconnect behavior.
+
+**Next prompt: P16 — Secure real-time updates and reconnect.**

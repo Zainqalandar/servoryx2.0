@@ -200,10 +200,10 @@ test('opens the service in branch context and follows company/business links wit
   await press('View service Leak inspection');
   expect(await screen.findByText('PKR 0.00')).toBeOnTheScreen();
   expect(screen.getByText('Garden Branch · Harbor Services')).toBeOnTheScreen();
-  expect(
-    screen.getByText('Inquiries coming in a later update'),
-  ).toBeOnTheScreen();
-  expect(screen.queryByRole('button', { name: /inquiry/i })).toBeNull();
+  await press('Contact company');
+  expect(await screen.findByText('New inquiry')).toBeOnTheScreen();
+  expect(screen.getByLabelText('Describe the problem')).toBeOnTheScreen();
+  await press('Go back');
   await press('Go back');
   await press('View company Harbor Services');
   expect(await screen.findByText('19 employees')).toBeOnTheScreen();
@@ -213,6 +213,13 @@ test('opens the service in branch context and follows company/business links wit
   ).toBeOnTheScreen();
   await press('Go back');
   expect(await screen.findByText('19 employees')).toBeOnTheScreen();
+  await press('Contact company');
+  expect(await screen.findByText('Choose a branch')).toBeOnTheScreen();
+  await press('Select branch Garden Branch');
+  expect(await screen.findByText('Choose a service')).toBeOnTheScreen();
+  await press('Select service Leak inspection');
+  expect(await screen.findByText('New inquiry')).toBeOnTheScreen();
+  expect(screen.getByText('Listed price · PKR 0.00')).toBeOnTheScreen();
 });
 
 test('keeps the real result list accessible when maps are missing', async () => {

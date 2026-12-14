@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react';
 import type { SearchFilters } from './discoveryApi';
+import type { InquirySelection } from '../inquiries/inquiryApi';
 
 export type ExploreStack = {
   Discovery: undefined;
@@ -9,6 +10,10 @@ export type ExploreStack = {
   BusinessProfile: { businessId: string };
   BranchProfile: { branchId: string };
   ServiceDetail: { branchId: string; serviceId: string };
+  InquiryBranches: { companyId: string };
+  InquiryServices: { companyId: string; businessId: string; branchId: string };
+  NewInquiry: InquirySelection;
+  InquiryConversation: { inquiryId: string };
 };
 
 export const initialFilters: SearchFilters = {
