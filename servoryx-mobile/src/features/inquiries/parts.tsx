@@ -1,3 +1,4 @@
+import { MessageReportLink } from '../admin/ReportLinks';
 import React, { useEffect, useState } from 'react';
 import { Image, Modal, StyleSheet, View } from 'react-native';
 import { AppText } from '../../components/AppText';
@@ -132,10 +133,12 @@ export function MessageBubble({
   message,
   mine,
   showPhoto,
+  inquiryId,
 }: {
   message: Message;
   mine: boolean;
   showPhoto: (ref: MediaRef) => void;
+  inquiryId: string;
 }) {
   const { space, colors } = useAppTheme();
   const sender = mine
@@ -181,6 +184,7 @@ export function MessageBubble({
       <AppText variant="meta" color="muted">
         {messageTime(message.createdAt)}
       </AppText>
+      {!mine ? <MessageReportLink messageId={message.id} senderId={message.senderId} inquiryId={inquiryId} /> : null}
     </Card>
   );
 }

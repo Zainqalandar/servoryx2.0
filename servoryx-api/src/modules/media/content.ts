@@ -45,6 +45,8 @@ async function verifyPdf(bytes: Buffer) {
   const valid = await new Promise<boolean>(resolve => {
     const worker = new Worker(source, {
       eval: true,
+      // The parser is plain CommonJS and does not need server or test preloads.
+      execArgv: [],
       workerData: { library: require.resolve('pdf-lib'), bytes },
       resourceLimits: { maxOldGenerationSizeMb: 96, stackSizeMb: 4 },
     });

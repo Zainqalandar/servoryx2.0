@@ -197,6 +197,8 @@ export const immutableFields: Record<string, readonly string[]> = {
     'targetType',
     'targetId',
     'reason',
+    'requestKey',
+    'requestFingerprint',
     'evidenceMessageIds',
   ],
   authSessions: [

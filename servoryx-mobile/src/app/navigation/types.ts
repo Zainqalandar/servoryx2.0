@@ -1,3 +1,4 @@
+import type { RecordListTarget, RecordTarget, ReportTarget } from '../../features/admin/api';
 import type { NavigatorScreenParams } from '@react-navigation/native';
 import type { OwnerStack } from '../../features/owner/navigation';
 import type { ExploreStack } from '../../features/discovery/navigation';
@@ -44,5 +45,12 @@ export type AppStack = {
   ShowcaseDetail: ShowcaseRecord;
   ManageShowcase: ShowcaseTarget;
   EditShowcase: ShowcaseDraft;
+  SubmitReport: ReportTarget;
+  YourReports: undefined;
+  AdminVerificationDetail: { id: string };
+  AdminReportDetail: { id: string };
+  AdminRecords: RecordListTarget | undefined;
+  AdminRecordDetail: RecordTarget;
+  AdminCategory: { id?: string } | undefined;
   Development: undefined;
 };

@@ -10,10 +10,12 @@ export function MediaPreview({
   media,
   online,
   anonymous = false,
+  loadTicket,
 }: {
   media: MediaRef;
   online: boolean;
   anonymous?: boolean;
+  loadTicket?: (ref: MediaRef, signal: AbortSignal) => Promise<MediaTicket>;
 }) {
   const { radius, space } = useAppTheme();
   const active = useRef<AbortController | null>(null);
@@ -53,7 +55,9 @@ export function MediaPreview({
     setFailed(false);
     setBusy(true);
     try {
-      const result = await fetchMediaTicket(media, operation.signal, anonymous);
+      const result = await (loadTicket
+        ? loadTicket(media, operation.signal)
+        : fetchMediaTicket(media, operation.signal, anonymous));
       if (operation.signal.aborted) return;
       if (Date.parse(result.expiresAt) <= Date.now())
         throw new Error('LINK_EXPIRED');

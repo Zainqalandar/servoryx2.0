@@ -37,6 +37,7 @@ export const targetTypes = [
   'MEDIA',
   'SESSION',
   'REPORT',
+  'CATEGORY',
 ] as const;
 export const objectId = z
   .union([z.instanceof(Types.ObjectId), z.string().regex(/^[a-f0-9]{24}$/)])

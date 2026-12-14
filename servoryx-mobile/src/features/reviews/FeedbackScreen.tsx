@@ -1,3 +1,4 @@
+import { ReportLink } from '../admin/ReportLinks';
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
@@ -157,6 +158,7 @@ function FeedbackScreen({
           <AppText variant="meta" color="muted">
             {reviewDate.format(new Date(item.createdAt))}
           </AppText>
+          <ReportLink target={{ targetType: 'REVIEW', targetId: item.id, title: 'Report this review' }} />
         </Card>
       )}
       empty={

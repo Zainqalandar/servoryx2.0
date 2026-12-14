@@ -1,3 +1,6 @@
+import { AdminVerificationDetail } from '../features/admin/AdminQueues';
+import { AdminReportDetail, ReportFormScreen, YourReports } from '../features/admin/ReportScreens';
+import { AdminCategory, AdminRecordDetail, AdminRecords } from '../features/admin/RecordScreens';
 import { AnalyticsScreen } from '../features/analytics/AnalyticsScreen';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -269,6 +272,20 @@ export function AppNavigator({
                 <Stack.Screen name="Analytics" component={AnalyticsScreen} />
               </>
             ) : null}
+            {session.role === 'ADMIN' ? (
+              <>
+                <Stack.Screen name="AdminVerificationDetail" component={AdminVerificationDetail} />
+                <Stack.Screen name="AdminReportDetail" component={AdminReportDetail} />
+                <Stack.Screen name="AdminRecords" component={AdminRecords} />
+                <Stack.Screen name="AdminRecordDetail" component={AdminRecordDetail} />
+                <Stack.Screen name="AdminCategory" component={AdminCategory} />
+              </>
+            ) : (
+              <>
+                <Stack.Screen name="SubmitReport" component={ReportFormScreen} />
+                <Stack.Screen name="YourReports" component={YourReports} />
+              </>
+            )}
           </Stack.Group>
         ) : (
           <>

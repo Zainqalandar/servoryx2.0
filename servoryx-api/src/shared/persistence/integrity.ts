@@ -45,6 +45,7 @@ const targetCollections: Record<string, string> = {
   MEDIA: 'mediaAssets',
   SESSION: 'authSessions',
   REPORT: 'reports',
+  CATEGORY: 'serviceCategories',
 };
 export const mediaTargets = {
   COMPANY_LOGO: ['COMPANY', 'logo'],
@@ -547,11 +548,13 @@ export async function validateReferences(
         const message = await load('messages', id);
         if (
           value('targetType') !== 'MESSAGE' ||
-          !same(message.inquiryId, subject.inquiryId)
+          (document.isNew
+            ? !same(message._id, subject._id)
+            : !same(message.inquiryId, subject.inquiryId))
         )
           integrity('evidenceMessageIds', 'unrelated_evidence');
       }
-      if (value('targetType') === 'MESSAGE') {
+      if (document.isNew && value('targetType') === 'MESSAGE') {
         const inquiry = await load('inquiries', subject.inquiryId);
         const companyRow = await load('companies', inquiry.companyId);
         const member = await models

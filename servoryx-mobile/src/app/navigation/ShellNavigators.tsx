@@ -1,3 +1,5 @@
+import { AdminOverview, VerificationQueue } from '../../features/admin/AdminQueues';
+import { ReportQueue } from '../../features/admin/ReportScreens';
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import {
@@ -202,10 +204,6 @@ function ShellScreen({
   );
 }
 
-function SignedInShell(props: { route: { name: keyof typeof copy.shells } }) {
-  return <ShellScreen {...props} authenticated />;
-}
-
 // React Navigation calls this render callback directly; hooks belong to TabBar.
 const renderTabBar = (props: BottomTabBarProps) => <TabBar {...props} />;
 
@@ -244,9 +242,7 @@ function CompanyShell({ role, profile: Profile }: CompanyProps) {
   return (
     <Company.Navigator
       key={role}
-      initialRouteName={
-        Profile ? (role === 'ADMIN' ? 'More' : 'Overview') : undefined
-      }
+      initialRouteName={Profile ? 'Overview' : undefined}
       tabBar={renderTabBar}
       screenOptions={{ headerShown: false }}
     >
@@ -254,6 +250,8 @@ function CompanyShell({ role, profile: Profile }: CompanyProps) {
         <Company.Screen name="Overview" component={OwnerOverview} />
       ) : role === 'MANAGER' && Profile ? (
         <Company.Screen name="Overview" component={ManagerOverview} />
+      ) : role === 'ADMIN' && Profile ? (
+        <Company.Screen name="Overview" component={AdminOverview} />
       ) : (
         <Company.Screen name="Overview">
           {props => (
@@ -274,13 +272,13 @@ function CompanyShell({ role, profile: Profile }: CompanyProps) {
       ) : (
         <Company.Screen
           name="Verification"
-          component={Profile ? SignedInShell : ShellScreen}
+          component={Profile ? VerificationQueue : ShellScreen}
         />
       )}
       {role === 'ADMIN' ? (
         <Company.Screen
           name="Reports"
-          component={Profile ? SignedInShell : ShellScreen}
+          component={Profile ? ReportQueue : ShellScreen}
         />
       ) : (
         <Company.Screen

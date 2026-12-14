@@ -235,6 +235,7 @@ function ConversationContent({
             message={item}
             mine={item.senderId === account}
             showPhoto={setPhoto}
+            inquiryId={id}
           />
         )}
         style={[styles.root, styles.width, { maxWidth: sizes.content }]}

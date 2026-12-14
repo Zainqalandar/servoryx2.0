@@ -185,7 +185,7 @@ describe('media access and lifecycle on isolated MongoDB', () => {
       .set('Authorization', 'Bearer ' + person.body.data.accessToken)
       .field('requestKey', randomUUID())
       .field('purpose', 'VERIFICATION_DOCUMENT')
-      .attach('file', pdf, 'fixture.pdf')
+      .attach('file', pdf, { filename: 'fixture.pdf', contentType: 'application/pdf' })
       .expect(201);
     const { ref } = first.body.data;
     assert.deepEqual(Object.keys(ref).sort(), [
@@ -221,7 +221,7 @@ describe('media access and lifecycle on isolated MongoDB', () => {
       .set('Authorization', 'Bearer ' + person.body.data.accessToken)
       .field('requestKey', randomUUID())
       .field('purpose', 'VERIFICATION_DOCUMENT')
-      .attach('file', png, 'fixture.png')
+      .attach('file', png, { filename: 'fixture.png', contentType: 'image/png' })
       .expect(201);
     const list = () =>
       request(app)

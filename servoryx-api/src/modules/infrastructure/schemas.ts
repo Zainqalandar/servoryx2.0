@@ -242,6 +242,10 @@ export const auditActions = [
   'MEMBERSHIP_REVOKED',
   'ACCOUNT_STATUS_CHANGED',
   'CONTENT_MODERATED',
+  'REPORT_REVIEW_STARTED',
+  'REPORT_DECIDED',
+  'CATEGORY_CREATED',
+  'CATEGORY_UPDATED',
   'ADMIN_PROVISIONED',
   'SESSION_REVOKED',
   'MEDIA_REVOKED',
@@ -289,6 +293,7 @@ export const audit = defineRecord(
     previousState: state.optional(),
     newState: state.optional(),
     requestId: z.uuid(),
+    note: text(1000).optional(),
   }),
   {
     actorId: idField('accounts'),
@@ -301,10 +306,11 @@ export const audit = defineRecord(
     previousState: { type: String, enum: [...auditStates] },
     newState: { type: String, enum: [...auditStates] },
     requestId: stringField(36),
+    note: { type: String, maxlength: 1000 },
   },
   [
     [{ actorId: 1, createdAt: -1 }],
-    [{ targetType: 1, targetId: 1, createdAt: -1 }],
+    [{ targetType: 1, targetId: 1, createdAt: -1, _id: -1 }],
     [{ companyId: 1, createdAt: -1 }],
   ],
 );

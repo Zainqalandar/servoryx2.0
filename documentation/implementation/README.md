@@ -5,7 +5,7 @@ Planning baseline: **11 December 2026**. Yeh pack Chapters 1–3, database diagr
 ## Kaise use karna hai
 
 1. Pehle [project review](00-project-review.md) aur [master plan](01-master-plan.md) parh lein.
-2. Current phase [progress](PROGRESS.md) se dekhein. Agla prompt **P20** hai. Outstanding native requirements progress mein recorded hain.
+2. Current phase [progress](PROGRESS.md) se dekhein. Agla prompt **P22** hai. Outstanding native requirements progress mein recorded hain.
 3. AI us phase ka code, required dependency installation, configuration aur checks karega aur [progress tracker](PROGRESS.md) update karega.
    Mobile UI change ho to AI pehle [Pen.dev canvas](../design/servoryx-mobile-ui.pen) par editable design aur states banayega, phir React Native mein apply karega.
 4. Result dekhne ke baad agla prompt dein. Har prompt ke liye context dobara likhne ki zaroorat nahi; rules aur progress files continuity rakhein gi.
@@ -43,6 +43,7 @@ Aap seedha `Prompt 01 implement karo` bhi keh sakte hain. Sirf yeh planning pack
 | [Inquiry reviews and ratings](22-reviews-and-ratings.md) | P18 review submission, scoped feedback aur source rating calculation. |
 | [Products and scoped portfolio](23-products-and-portfolio.md) | P19 informational catalogue, scope-specific posts, media aur visibility. |
 | [Scoped analytics](24-scoped-analytics.md) | P20 access, UTC date ranges, metric definitions aur dashboard. |
+| [Admin and moderation](25-admin-and-moderation.md) | P21 verification, platform records, reports aur restricted evidence. |
 | [Root AI rules](../../AGENTS.md)                       | Har AI contributor ke liye automatically discoverable working instructions.                   |
 | [API rules](../../servoryx-api/AGENTS.md)              | Backend aur database implementation rules.                                                    |
 | [Mobile rules](../../servoryx-mobile/AGENTS.md)        | React Native aur UI implementation rules.                                                     |

@@ -225,10 +225,7 @@ export function createMediaService(
     };
   }
 
-  async function link(actor: Actor | null, assetId: string) {
-    const asset = await models.mediaAssets.findOne({ assetId });
-    if (!asset) throw missing();
-    await access.deliver(actor, asset);
+  function issueTicket(asset: Asset) {
     const expiresAt = new Date(
       Math.floor(Date.now() / 1000) * 1000 + accessSeconds * 1000,
     );
@@ -241,6 +238,13 @@ export function createMediaService(
     } catch {
       throw providerUnavailable();
     }
+  }
+
+  async function link(actor: Actor | null, assetId: string) {
+    const asset = await models.mediaAssets.findOne({ assetId });
+    if (!asset) throw missing();
+    await access.deliver(actor, asset);
+    return issueTicket(asset);
   }
 
   async function discard(actor: Actor, assetId: string) {
@@ -271,5 +275,5 @@ export function createMediaService(
     await asset.save();
   }
 
-  return { upload, staged, link, discard, attach: access.attach };
+  return { upload, staged, link, issueTicket, discard, attach: access.attach };
 }

@@ -318,6 +318,14 @@ export function createRealtimeGateway(
         else if (state.joining) state.epoch++;
       }
     },
+    moderationChanged(accountId: string | null, companyId: string | null) {
+      for (const socket of io.sockets.sockets.values()) {
+        const state = connections.get(socket);
+        if (!state) continue;
+        if (accountId && state.accountId === accountId) end(socket, 'ACCOUNT_BLOCKED');
+        else if (companyId && state.current?.companyId === companyId) changed(socket, state);
+      }
+    },
     sessionRevoked(familyId: string) {
       for (const socket of io.sockets.sockets.values())
         if (connections.get(socket)?.familyId === familyId)

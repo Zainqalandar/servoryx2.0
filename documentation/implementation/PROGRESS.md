@@ -1,6 +1,6 @@
 # Servoryx — implementation progress
 
-Last updated **14 December 2026**. P20 adds scoped analytics and activity dashboards. The next prompt is **P21** in the [phase prompts](05-step-by-step-prompts.md).
+Last updated **14 December 2026**. P21 adds Mobile Admin workflows and report-bound moderation. The next prompt is **P22** in the [phase prompts](05-step-by-step-prompts.md).
 
 ## Planning completed
 
@@ -38,7 +38,7 @@ Statuses: `PENDING`, `IN_PROGRESS`, `IMPLEMENTED_AWAITING_VERIFICATION`, `COMPLE
 | P18      | Reviews/ratings                                 | IMPLEMENTED_AWAITING_VERIFICATION | Review APIs and weighted ratings verified. Android Customer and Owner smoke checks pass. Native iOS requires macOS/Xcode. |
 | P19      | Products/portfolio                              | IMPLEMENTED_AWAITING_VERIFICATION | Scoped publishing, media and Customer galleries implemented. Live Cloudinary and native iOS verification remain open. |
 | P20      | Scoped analytics                                | IMPLEMENTED_AWAITING_VERIFICATION | Real activity, grant-scoped dashboards, API and mobile interaction checks pass. Android Owner dashboard and scope switching verified. Native iOS requires macOS/Xcode. |
-| P21      | Complete Admin/reporting                        | PENDING  |                                            |
+| P21      | Complete Admin/reporting                        | IMPLEMENTED_AWAITING_VERIFICATION | Admin/reporter workflows implemented. 26 API and 68 mobile tests pass. Android Admin correction and report resolution verified. Live provider and native iOS verification remain open. |
 | P22      | System quality/acceptance                       | PENDING  |                                            |
 | P23      | App audiences/deployment/release                | PENDING  |                                            |
 | P24      | Documentation/demo/handover                     | PENDING  |                                            |
@@ -1076,3 +1076,42 @@ updates and reconnect behavior.
 | Native iOS | Requires macOS/Xcode. |
 
 **Next prompt: P21 — Complete mobile Admin and reporting.**
+
+
+## 14 December 2026 — P21 Mobile Admin and reporting
+
+- Saved twelve Pen.dev frames for workload, verification, restricted previews,
+  reports, case actions, record inspection, categories and decision history.
+- Added Company Admin Overview and paginated queues. The verification UI uses
+  the submitted profile and exact revision, existing pending-state decisions
+  and context-bound document tickets. Platform records support inspection,
+  audited state changes and service category create, rename and deactivate.
+- Added Customer/Company report actions for reviews, listings and permitted
+  conversation content, stable request keys and report receipts. Admin case
+  decisions check the expected state and save the audit and target change
+  together. Private message evidence is limited to the reported message and
+  its exact attachment while the case is under review.
+- Review decisions immediately change source ratings. Blocking invalidates
+  existing sessions and disconnects affected sockets. Blocking an Owner also
+  deactivates public company operations. Unblocking preserves verification and
+  requires an explicit company reactivation.
+- Kept PDF validation bounded and isolated from server and test preloads. The
+  existing positive upload fixture now sends explicit file MIME types. Adjusted
+  the analytics regression assertion to wait for cache removal.
+- Updated OpenAPI, Postman and the [moderation contract](25-admin-and-moderation.md).
+  Used existing navigation, media and native tooling.
+
+### Verification
+
+| Command or check | Result |
+| --- | --- |
+| API `npm run build`, `npm run test:types`, `npm run openapi:validate` | Passed. OpenAPI 3.0.3 has 85 paths. |
+| API `./node_modules/.bin/tsx --test --test-concurrency=2 tests/moderation.test.ts tests/companies.test.ts tests/media.test.ts tests/reviews.test.ts tests/showcase.test.ts` | All 26 passed, including four P21 cases covering decision races, report retries, exact attachment authorization, revoked access, rating changes, account blocking and category rules. The six media tests also passed separately after the PDF worker fix. |
+| Mobile `npm run typecheck`, `npm run lint` and `npm test -- --runInBand --silent --testTimeout=30000` | Passed. 68 tests across 18 suites. The three P21 cases cover report validation and stable retry, report-bound preview and failure, and retaining a verification note after a stale decision. |
+| Pen.dev and Postman | Twelve frames reported zero clipping. All 14 Postman operations match OpenAPI and their scripts parse. |
+| Android Company debug `./gradlew --offline :app:assembleDebug -PreactNativeArchitectures=arm64-v8a --max-workers=2` | Passed with a disposable app ID. Existing Gradle deprecation warnings remain. |
+| Android 14 USB device V2409 | Signed in as Admin against an isolated API and replica set, read workload and opened the submitted profile. Saved a verification correction, opened the exact reported message, then saved and confirmed the case decision. |
+| Media delivery | Isolated tests use a controlled provider adapter. Live Cloudinary remains unverified. |
+| Native iOS | Requires macOS/Xcode. |
+
+**Next prompt: P22 — Full-system quality and measured acceptance.**

@@ -30781,6 +30781,2624 @@
           ]
         }
       ]
+    },
+    {
+      "type": "page",
+      "id": "nRfLM",
+      "name": "Admin queues and reporting",
+      "children": [
+        {
+          "type": "frame",
+          "id": "yJnBI",
+          "x": 0,
+          "y": 0,
+          "name": "Admin overview",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "o0XfKF",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Status bar",
+              "width": "fill_container",
+              "height": 46
+            },
+            {
+              "type": "frame",
+              "id": "OD1OH",
+              "name": "Screen content",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 11,
+              "padding": [
+                12,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "FxuzJ",
+                  "name": "Screen title",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Administration",
+                  "fontFamily": "Inter",
+                  "fontSize": 26,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "FJ6IH",
+                  "name": "Review workload",
+                  "width": "fill_container",
+                  "fill": "#142D3E",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 9,
+                  "padding": 15,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "QXnBC",
+                      "name": "Open work",
+                      "fill": "#C0D2D7",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Review workload",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "tpuiO",
+                      "name": "Verification count",
+                      "fill": "#FFFFFF",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "4 pending verifications",
+                      "fontFamily": "Inter",
+                      "fontSize": 25,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "fY6sV",
+                      "name": "Report count",
+                      "fill": "#C0D2D7",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "2 reports awaiting review",
+                      "fontFamily": "Inter",
+                      "fontSize": 16
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "pgmkU",
+                  "name": "Verification queue",
+                  "width": "fill_container",
+                  "height": 49,
+                  "fill": "$primary",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "cuSL0",
+                      "name": "Verification queue label",
+                      "fill": "#FFFFFF",
+                      "content": "Verification queue",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "650"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "mECaZ",
+                  "name": "Reported content",
+                  "width": "fill_container",
+                  "height": 49,
+                  "fill": "$surface",
+                  "cornerRadius": 12,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "O4ARXx",
+                      "name": "Reported content label",
+                      "fill": "$primary",
+                      "content": "Reported content",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "650"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "QbL1K",
+                  "name": "Platform records",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Platform records",
+                  "fontFamily": "Inter",
+                  "fontSize": 20,
+                  "fontWeight": "650"
+                },
+                {
+                  "type": "frame",
+                  "id": "XgjL4",
+                  "name": "Accounts and listings",
+                  "width": "fill_container",
+                  "height": 49,
+                  "fill": "$surface",
+                  "cornerRadius": 12,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "d9MPdQ",
+                      "name": "Accounts and listings label",
+                      "fill": "$primary",
+                      "content": "Accounts and listings",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "650"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "L8YqO",
+                  "name": "Service categories",
+                  "width": "fill_container",
+                  "height": 49,
+                  "fill": "$surface",
+                  "cornerRadius": 12,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Q32rLA",
+                      "name": "Service categories label",
+                      "fill": "$primary",
+                      "content": "Service categories",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "650"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "X0m8u",
+          "x": 430,
+          "y": 0,
+          "name": "Verification queue",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "jel90",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Status bar",
+              "width": "fill_container",
+              "height": 46
+            },
+            {
+              "type": "frame",
+              "id": "JgMsD",
+              "name": "Screen content",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 11,
+              "padding": [
+                12,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "FTpU7",
+                  "name": "Screen title",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Verification",
+                  "fontFamily": "Inter",
+                  "fontSize": 26,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "text",
+                  "id": "xz6iS",
+                  "name": "Pending submissions",
+                  "fill": "$muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Pending submissions",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "500"
+                },
+                {
+                  "type": "frame",
+                  "id": "dSl8i",
+                  "name": "Harbour Plumbing",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 9,
+                  "padding": 15,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "i8Pgj",
+                      "name": "Harbour Plumbing",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Harbour Plumbing",
+                      "fontFamily": "Inter",
+                      "fontSize": 20,
+                      "fontWeight": "650"
+                    },
+                    {
+                      "type": "text",
+                      "id": "hNG4D",
+                      "name": "Revision 2 · 14 Dec, 10:18",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Revision 2 · 14 Dec, 10:18",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "text",
+                      "id": "GuBWV",
+                      "name": "Status",
+                      "fill": "#795000",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Pending review",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "650"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "jD8JT",
+                  "name": "Northline Electrical",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 9,
+                  "padding": 15,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "PFAAV",
+                      "name": "Northline Electrical",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Northline Electrical",
+                      "fontFamily": "Inter",
+                      "fontSize": 20,
+                      "fontWeight": "650"
+                    },
+                    {
+                      "type": "text",
+                      "id": "q3GJJ",
+                      "name": "Revision 1 · 13 Dec, 16:42",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Revision 1 · 13 Dec, 16:42",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "text",
+                      "id": "sa0Iv",
+                      "name": "Status",
+                      "fill": "#795000",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Pending review",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "650"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "jNrNq",
+                  "name": "Load more",
+                  "width": "fill_container",
+                  "height": 49,
+                  "fill": "$surface",
+                  "cornerRadius": 12,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "MB0My",
+                      "name": "Load more label",
+                      "fill": "$primary",
+                      "content": "Load more",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "650"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "BSr9y",
+          "x": 860,
+          "y": 0,
+          "name": "Verification details",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "tZkLk",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Status bar",
+              "width": "fill_container",
+              "height": 46
+            },
+            {
+              "type": "frame",
+              "id": "jR19a",
+              "name": "Screen content",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 11,
+              "padding": [
+                12,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "V7cJl",
+                  "name": "Screen title",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Review submission",
+                  "fontFamily": "Inter",
+                  "fontSize": 26,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "IzYRs",
+                  "name": "Harbour Plumbing",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 9,
+                  "padding": 15,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "rei0s",
+                      "name": "Harbour Plumbing",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Harbour Plumbing",
+                      "fontFamily": "Inter",
+                      "fontSize": 20,
+                      "fontWeight": "650"
+                    },
+                    {
+                      "type": "text",
+                      "id": "mGF95",
+                      "name": "Revision 2 · Submitted 14 Dec, 10:18",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Revision 2 · Submitted 14 Dec, 10:18",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "text",
+                      "id": "R551G",
+                      "name": "Status",
+                      "fill": "#795000",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Pending review",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "650"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "dw6Yn",
+                  "name": "Submitted profile",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 9,
+                  "padding": 15,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "lBsnG",
+                      "name": "Submitted company",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Submitted company",
+                      "fontFamily": "Inter",
+                      "fontSize": 20,
+                      "fontWeight": "650"
+                    },
+                    {
+                      "type": "text",
+                      "id": "t51KEV",
+                      "name": "12 employees · Karachi",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "12 employees · Karachi",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "text",
+                      "id": "i97td",
+                      "name": "Contact",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "dispatch@example.test",
+                      "fontFamily": "Inter",
+                      "fontSize": 15
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "T7pABZ",
+                  "name": "Restricted evidence",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 9,
+                  "padding": 15,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "m96nP",
+                      "name": "Evidence",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Evidence",
+                      "fontFamily": "Inter",
+                      "fontSize": 20,
+                      "fontWeight": "650"
+                    },
+                    {
+                      "type": "text",
+                      "id": "gAwRF",
+                      "name": "Access is limited to this submission.",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Access is limited to this submission.",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "klEI0",
+                      "name": "Preview registration document",
+                      "width": "fill_container",
+                      "height": 49,
+                      "fill": "$surface",
+                      "cornerRadius": 12,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "bwiMn",
+                          "name": "Preview registration document label",
+                          "fill": "$primary",
+                          "content": "Preview registration document",
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "650"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "fQcky",
+                  "name": "Decision note",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 9,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "l9LwCw",
+                      "name": "Decision note",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Decision note",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "cOzfx",
+                      "name": "Decision note input",
+                      "width": "fill_container",
+                      "fill": "$surface",
+                      "cornerRadius": 12,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "gap": 9,
+                      "padding": 15,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "cMebf",
+                          "name": "Entered value",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Registration address matches the profile.",
+                          "fontFamily": "Inter",
+                          "fontSize": 15
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "PoJ2C",
+                  "name": "Approve submission",
+                  "width": "fill_container",
+                  "height": 49,
+                  "fill": "$primary",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "q3Bg7O",
+                      "name": "Approve submission label",
+                      "fill": "#FFFFFF",
+                      "content": "Approve submission",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "650"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Ld5yR",
+                  "name": "Request correction",
+                  "width": "fill_container",
+                  "height": 49,
+                  "fill": "$surface",
+                  "cornerRadius": 12,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "mOcLV",
+                      "name": "Request correction label",
+                      "fill": "$primary",
+                      "content": "Request correction",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "650"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "tPTJy",
+                  "name": "Reject submission",
+                  "width": "fill_container",
+                  "height": 49,
+                  "fill": "#B42335",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "k7yGiQ",
+                      "name": "Reject submission label",
+                      "fill": "#FFFFFF",
+                      "content": "Reject submission",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "650"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "qFEg5",
+          "x": 1290,
+          "y": 0,
+          "name": "Protected document preview",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "PyoDw",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Status bar",
+              "width": "fill_container",
+              "height": 46
+            },
+            {
+              "type": "frame",
+              "id": "hZxqa",
+              "name": "Screen content",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 11,
+              "padding": [
+                12,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "EnTqO",
+                  "name": "Screen title",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Registration document",
+                  "fontFamily": "Inter",
+                  "fontSize": 26,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "wN4Lf",
+                  "name": "Protected file",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 9,
+                  "padding": 15,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "S7FAZ",
+                      "name": "Restricted evidence",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Restricted evidence",
+                      "fontFamily": "Inter",
+                      "fontSize": 20,
+                      "fontWeight": "650"
+                    },
+                    {
+                      "type": "text",
+                      "id": "HLVKm",
+                      "name": "Harbour Plumbing · Revision 2",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Harbour Plumbing · Revision 2",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "text",
+                      "id": "zDlyE",
+                      "name": "Delivery instructions",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Open the original with your device’s document viewer.",
+                      "fontFamily": "Inter",
+                      "fontSize": 15
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "h6H0P",
+                  "name": "Open secured document",
+                  "width": "fill_container",
+                  "height": 49,
+                  "fill": "$primary",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "pZaLm",
+                      "name": "Open secured document label",
+                      "fill": "#FFFFFF",
+                      "content": "Open secured document",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "650"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "F1hoz",
+                  "name": "Access expires shortly after it is issued.",
+                  "fill": "$muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Access expires shortly after it is issued.",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "500"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "Tn4p7",
+          "x": 1720,
+          "y": 0,
+          "name": "Report form",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "tcSAS",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Status bar",
+              "width": "fill_container",
+              "height": 46
+            },
+            {
+              "type": "frame",
+              "id": "J6qMC",
+              "name": "Screen content",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 11,
+              "padding": [
+                12,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "GdYZT",
+                  "name": "Screen title",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Report content",
+                  "fontFamily": "Inter",
+                  "fontSize": 26,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "Jdjd7",
+                  "name": "Selected target",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 9,
+                  "padding": 15,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "AVtDy",
+                      "name": "Status",
+                      "fill": "#795000",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Conversation message",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "650"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Hm5Za",
+                      "name": "Report this message",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Report this message",
+                      "fontFamily": "Inter",
+                      "fontSize": 20,
+                      "fontWeight": "650"
+                    },
+                    {
+                      "type": "text",
+                      "id": "ucb9E",
+                      "name": "The submitted case will contain this message.",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "The submitted case will contain this message.",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "X0QL4",
+                  "name": "Reason",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 9,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "C74YH4",
+                      "name": "Reason",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Reason",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "R9rDg6",
+                      "name": "Reason input",
+                      "width": "fill_container",
+                      "fill": "$surface",
+                      "cornerRadius": 12,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "gap": 9,
+                      "padding": 15,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "pYubJ",
+                          "name": "Entered value",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "The message included an inappropriate request.",
+                          "fontFamily": "Inter",
+                          "fontSize": 15
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "qkvef",
+                  "name": "Describe what happened. Avoid including contact details or other sensitive information.",
+                  "fill": "$muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Describe what happened. Avoid including contact details or other sensitive information.",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "500"
+                },
+                {
+                  "type": "frame",
+                  "id": "tNwBm",
+                  "name": "Submit report",
+                  "width": "fill_container",
+                  "height": 49,
+                  "fill": "$primary",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Tta2Y",
+                      "name": "Submit report label",
+                      "fill": "#FFFFFF",
+                      "content": "Submit report",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "650"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "RnI20",
+                  "name": "Cancel",
+                  "width": "fill_container",
+                  "height": 49,
+                  "fill": "$surface",
+                  "cornerRadius": 12,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "seyxE",
+                      "name": "Cancel label",
+                      "fill": "$primary",
+                      "content": "Cancel",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "650"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "wbBjd",
+          "x": 2150,
+          "y": 0,
+          "name": "Report receipt and history",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "bFqoA",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Status bar",
+              "width": "fill_container",
+              "height": 46
+            },
+            {
+              "type": "frame",
+              "id": "J77vY",
+              "name": "Screen content",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 11,
+              "padding": [
+                12,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "dSTin",
+                  "name": "Screen title",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Your report",
+                  "fontFamily": "Inter",
+                  "fontSize": 26,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "K9cwOn",
+                  "name": "Receipt",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 9,
+                  "padding": 15,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "GIYxO",
+                      "name": "Status",
+                      "fill": "#146C43",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Submitted",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "650"
+                    },
+                    {
+                      "type": "text",
+                      "id": "utUzo",
+                      "name": "Report received",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Report received",
+                      "fontFamily": "Inter",
+                      "fontSize": 20,
+                      "fontWeight": "650"
+                    },
+                    {
+                      "type": "text",
+                      "id": "x2IA5d",
+                      "name": "Conversation message · 14 Dec, 11:16",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Conversation message · 14 Dec, 11:16",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "text",
+                      "id": "QKRV2",
+                      "name": "Receipt explanation",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Track the case from Your reports.",
+                      "fontFamily": "Inter",
+                      "fontSize": 15
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "J3ihzr",
+                  "name": "View your reports",
+                  "width": "fill_container",
+                  "height": 49,
+                  "fill": "$primary",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "zjhxG",
+                      "name": "View your reports label",
+                      "fill": "#FFFFFF",
+                      "content": "View your reports",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "650"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "hF4Xw",
+                  "name": "Return",
+                  "width": "fill_container",
+                  "height": 49,
+                  "fill": "$surface",
+                  "cornerRadius": 12,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "JmWxz",
+                      "name": "Return label",
+                      "fill": "$primary",
+                      "content": "Return",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "650"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "pZIfg",
+          "x": 0,
+          "y": 886,
+          "name": "Moderation queue",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "Y9XyFl",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Status bar",
+              "width": "fill_container",
+              "height": 46
+            },
+            {
+              "type": "frame",
+              "id": "iwkVv",
+              "name": "Screen content",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 11,
+              "padding": [
+                12,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "M0mhSh",
+                  "name": "Screen title",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Reports",
+                  "fontFamily": "Inter",
+                  "fontSize": 26,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "text",
+                  "id": "D518A",
+                  "name": "Case status",
+                  "fill": "$muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Case status",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "500"
+                },
+                {
+                  "type": "frame",
+                  "id": "H869pi",
+                  "name": "Open reports",
+                  "width": "fill_container",
+                  "height": 49,
+                  "fill": "$primary",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "QwCzu",
+                      "name": "Open reports label",
+                      "fill": "#FFFFFF",
+                      "content": "Open reports",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "650"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "yJ747",
+                  "name": "Conversation message",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 9,
+                  "padding": 15,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "DFAyU",
+                      "name": "Conversation message",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Conversation message",
+                      "fontFamily": "Inter",
+                      "fontSize": 20,
+                      "fontWeight": "650"
+                    },
+                    {
+                      "type": "text",
+                      "id": "u21Jg",
+                      "name": "Submitted 14 Dec, 11:16 · Customer",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Submitted 14 Dec, 11:16 · Customer",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "text",
+                      "id": "kYegF",
+                      "name": "Status",
+                      "fill": "#795000",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Open",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "650"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ihxFQ",
+                  "name": "Published review",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 9,
+                  "padding": 15,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "e40Fl2",
+                      "name": "Published review",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Published review",
+                      "fontFamily": "Inter",
+                      "fontSize": 20,
+                      "fontWeight": "650"
+                    },
+                    {
+                      "type": "text",
+                      "id": "wQll1",
+                      "name": "Submitted 13 Dec, 15:08 · Owner",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Submitted 13 Dec, 15:08 · Owner",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "text",
+                      "id": "T5N3Aw",
+                      "name": "Status",
+                      "fill": "#795000",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Open",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "650"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "rEaIB",
+                  "name": "Load more",
+                  "width": "fill_container",
+                  "height": 49,
+                  "fill": "$surface",
+                  "cornerRadius": 12,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "iuGyZ",
+                      "name": "Load more label",
+                      "fill": "$primary",
+                      "content": "Load more",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "650"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "Z9EPPY",
+          "x": 430,
+          "y": 886,
+          "name": "Moderation evidence and decision",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "apDVD",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Status bar",
+              "width": "fill_container",
+              "height": 46
+            },
+            {
+              "type": "frame",
+              "id": "Wre7d",
+              "name": "Screen content",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 11,
+              "padding": [
+                12,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "Z99lTN",
+                  "name": "Screen title",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Review report",
+                  "fontFamily": "Inter",
+                  "fontSize": 26,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "yxaRd",
+                  "name": "Conversation message",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 9,
+                  "padding": 15,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "R4G2zF",
+                      "name": "Conversation message",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Conversation message",
+                      "fontFamily": "Inter",
+                      "fontSize": 20,
+                      "fontWeight": "650"
+                    },
+                    {
+                      "type": "text",
+                      "id": "z2rCs5",
+                      "name": "Reported 14 Dec, 11:16",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Reported 14 Dec, 11:16",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "text",
+                      "id": "ModYF",
+                      "name": "Status",
+                      "fill": "#795000",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Under review",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "650"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "gL3g4",
+                  "name": "Reporter reason",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 9,
+                  "padding": 15,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "k0bku",
+                      "name": "Reason",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Reason",
+                      "fontFamily": "Inter",
+                      "fontSize": 20,
+                      "fontWeight": "650"
+                    },
+                    {
+                      "type": "text",
+                      "id": "b2GibG",
+                      "name": "Reason supplied",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "The message included an inappropriate request.",
+                      "fontFamily": "Inter",
+                      "fontSize": 15
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "fuB55",
+                  "name": "Bounded evidence",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 9,
+                  "padding": 15,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "zBK7S",
+                      "name": "Reported message",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Reported message",
+                      "fontFamily": "Inter",
+                      "fontSize": 20,
+                      "fontWeight": "650"
+                    },
+                    {
+                      "type": "text",
+                      "id": "WUxS5",
+                      "name": "Message · 14 Dec, 11:12",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Message · 14 Dec, 11:12",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "text",
+                      "id": "sMAXO",
+                      "name": "Evidence scope",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Only the message linked to this report is shown.",
+                      "fontFamily": "Inter",
+                      "fontSize": 15
+                    },
+                    {
+                      "type": "frame",
+                      "id": "xr6Ll",
+                      "name": "Preview reported attachment",
+                      "width": "fill_container",
+                      "height": 49,
+                      "fill": "$surface",
+                      "cornerRadius": 12,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "p5tnb",
+                          "name": "Preview reported attachment label",
+                          "fill": "$primary",
+                          "content": "Preview reported attachment",
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "650"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "DHZWV",
+                  "name": "Decision note",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 9,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "TaoUX",
+                      "name": "Decision note",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Decision note",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Opmkr",
+                      "name": "Decision note input",
+                      "width": "fill_container",
+                      "fill": "$surface",
+                      "cornerRadius": 12,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "gap": 9,
+                      "padding": 15,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Bpmmi",
+                          "name": "Entered value",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Reviewed the reported evidence.",
+                          "fontFamily": "Inter",
+                          "fontSize": 15
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ZkiJq",
+                  "name": "Resolve report",
+                  "width": "fill_container",
+                  "height": 49,
+                  "fill": "$primary",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "bEmCw",
+                      "name": "Resolve report label",
+                      "fill": "#FFFFFF",
+                      "content": "Resolve report",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "650"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "f483Z",
+                  "name": "Dismiss report",
+                  "width": "fill_container",
+                  "height": 49,
+                  "fill": "$surface",
+                  "cornerRadius": 12,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "f8SN4",
+                      "name": "Dismiss report label",
+                      "fill": "$primary",
+                      "content": "Dismiss report",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "650"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "oVjaB",
+          "x": 860,
+          "y": 886,
+          "name": "Account and listing moderation",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "SAWGF",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Status bar",
+              "width": "fill_container",
+              "height": 46
+            },
+            {
+              "type": "frame",
+              "id": "DVs1t",
+              "name": "Screen content",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 11,
+              "padding": [
+                12,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "X96d0",
+                  "name": "Screen title",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Platform records",
+                  "fontFamily": "Inter",
+                  "fontSize": 26,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "text",
+                  "id": "Nyw0E",
+                  "name": "Record type",
+                  "fill": "$muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Record type",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "500"
+                },
+                {
+                  "type": "frame",
+                  "id": "ui1L2",
+                  "name": "Accounts",
+                  "width": "fill_container",
+                  "height": 49,
+                  "fill": "$primary",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "z9ECyL",
+                      "name": "Accounts label",
+                      "fill": "#FFFFFF",
+                      "content": "Accounts",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "650"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "S8hYrP",
+                  "name": "Companies",
+                  "width": "fill_container",
+                  "height": 49,
+                  "fill": "$surface",
+                  "cornerRadius": 12,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Knpes",
+                      "name": "Companies label",
+                      "fill": "$primary",
+                      "content": "Companies",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "650"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "AkzvP",
+                  "name": "Businesses",
+                  "width": "fill_container",
+                  "height": 49,
+                  "fill": "$surface",
+                  "cornerRadius": 12,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "UYO69",
+                      "name": "Businesses label",
+                      "fill": "$primary",
+                      "content": "Businesses",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "650"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "SlO7f",
+                  "name": "Branches",
+                  "width": "fill_container",
+                  "height": 49,
+                  "fill": "$surface",
+                  "cornerRadius": 12,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "uqYIX",
+                      "name": "Branches label",
+                      "fill": "$primary",
+                      "content": "Branches",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "650"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Hv1ON",
+                  "name": "Services",
+                  "width": "fill_container",
+                  "height": 49,
+                  "fill": "$surface",
+                  "cornerRadius": 12,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "BqLJb",
+                      "name": "Services label",
+                      "fill": "$primary",
+                      "content": "Services",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "650"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "SlzHG",
+                  "name": "Products and portfolio",
+                  "width": "fill_container",
+                  "height": 49,
+                  "fill": "$surface",
+                  "cornerRadius": 12,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "uPf4x",
+                      "name": "Products and portfolio label",
+                      "fill": "$primary",
+                      "content": "Products and portfolio",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "650"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Jbhb7",
+                  "name": "Harbour Plumbing",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 9,
+                  "padding": 15,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "e92Nf",
+                      "name": "Harbour Plumbing",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Harbour Plumbing",
+                      "fontFamily": "Inter",
+                      "fontSize": 20,
+                      "fontWeight": "650"
+                    },
+                    {
+                      "type": "text",
+                      "id": "g8lJX",
+                      "name": "Owner account",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Owner account",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "text",
+                      "id": "rqviz",
+                      "name": "Status",
+                      "fill": "#795000",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Active",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "650"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "egYMW",
+                  "name": "Inspect account",
+                  "width": "fill_container",
+                  "height": 49,
+                  "fill": "$surface",
+                  "cornerRadius": 12,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Wk1gF",
+                      "name": "Inspect account label",
+                      "fill": "$primary",
+                      "content": "Inspect account",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "650"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "CWHhI",
+          "x": 1290,
+          "y": 886,
+          "name": "Categories",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "O1Z3G",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Status bar",
+              "width": "fill_container",
+              "height": 46
+            },
+            {
+              "type": "frame",
+              "id": "FUitm",
+              "name": "Screen content",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 11,
+              "padding": [
+                12,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "FcQni",
+                  "name": "Screen title",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Service categories",
+                  "fontFamily": "Inter",
+                  "fontSize": 26,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "fpmjv",
+                  "name": "Supported types",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 9,
+                  "padding": 15,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "tFBEv",
+                      "name": "Supported business types",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Supported business types",
+                      "fontFamily": "Inter",
+                      "fontSize": 20,
+                      "fontWeight": "650"
+                    },
+                    {
+                      "type": "text",
+                      "id": "s0LGK",
+                      "name": "Types",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Plumbing · Electrical",
+                      "fontFamily": "Inter",
+                      "fontSize": 15
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "AoJIn",
+                  "name": "Leak inspection",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 9,
+                  "padding": 15,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "isH3t",
+                      "name": "Leak inspection",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Leak inspection",
+                      "fontFamily": "Inter",
+                      "fontSize": 20,
+                      "fontWeight": "650"
+                    },
+                    {
+                      "type": "text",
+                      "id": "fseOZ",
+                      "name": "Plumbing",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Plumbing",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Pkzla",
+                      "name": "Status",
+                      "fill": "#795000",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Active",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "650"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "C0Brds",
+                  "name": "Panel inspection",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 9,
+                  "padding": 15,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "YiEDB",
+                      "name": "Panel inspection",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Panel inspection",
+                      "fontFamily": "Inter",
+                      "fontSize": 20,
+                      "fontWeight": "650"
+                    },
+                    {
+                      "type": "text",
+                      "id": "jWhXx",
+                      "name": "Electrical",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Electrical",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "text",
+                      "id": "lFO05",
+                      "name": "Status",
+                      "fill": "#795000",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Active",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "650"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "MXMZw",
+                  "name": "Add category",
+                  "width": "fill_container",
+                  "height": 49,
+                  "fill": "$primary",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "g2wjA",
+                      "name": "Add category label",
+                      "fill": "#FFFFFF",
+                      "content": "Add category",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "650"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "HDFCv",
+                  "name": "Edit category",
+                  "width": "fill_container",
+                  "height": 49,
+                  "fill": "$surface",
+                  "cornerRadius": 12,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "TaaaL",
+                      "name": "Edit category label",
+                      "fill": "$primary",
+                      "content": "Edit category",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "650"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "IOwOK",
+          "x": 1720,
+          "y": 886,
+          "name": "Stale decision",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "Qguww",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Status bar",
+              "width": "fill_container",
+              "height": 46
+            },
+            {
+              "type": "frame",
+              "id": "dipXt",
+              "name": "Screen content",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 11,
+              "padding": [
+                12,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "pWqUs",
+                  "name": "Screen title",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Decision changed",
+                  "fontFamily": "Inter",
+                  "fontSize": 26,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "NluKI",
+                  "name": "State changed",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 9,
+                  "padding": 15,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Hwl2H",
+                      "name": "Status",
+                      "fill": "#B42335",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Review updated",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "650"
+                    },
+                    {
+                      "type": "text",
+                      "id": "T7tndq",
+                      "name": "This case has changed",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "This case has changed",
+                      "fontFamily": "Inter",
+                      "fontSize": 20,
+                      "fontWeight": "650"
+                    },
+                    {
+                      "type": "text",
+                      "id": "M6SD6f",
+                      "name": "Reload instructions",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Reload the case to see the saved decision before trying again.",
+                      "fontFamily": "Inter",
+                      "fontSize": 15
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "xhklA",
+                  "name": "Reload case",
+                  "width": "fill_container",
+                  "height": 49,
+                  "fill": "$primary",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "cYQj9",
+                      "name": "Reload case label",
+                      "fill": "#FFFFFF",
+                      "content": "Reload case",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "650"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "skLe3",
+                  "name": "Return to queue",
+                  "width": "fill_container",
+                  "height": 49,
+                  "fill": "$surface",
+                  "cornerRadius": 12,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "GseAm",
+                      "name": "Return to queue label",
+                      "fill": "$primary",
+                      "content": "Return to queue",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "650"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "aRNUH",
+          "x": 2150,
+          "y": 886,
+          "name": "Moderation history",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "yDKeV",
+              "type": "ref",
+              "ref": "sv000e",
+              "name": "Status bar",
+              "width": "fill_container",
+              "height": 46
+            },
+            {
+              "type": "frame",
+              "id": "z0rsk",
+              "name": "Screen content",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 11,
+              "padding": [
+                12,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "reUCB",
+                  "name": "Screen title",
+                  "fill": "$ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Decision history",
+                  "fontFamily": "Inter",
+                  "fontSize": 26,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "zA1lc",
+                  "name": "Resolved decision",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 16,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 9,
+                  "padding": 15,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "yGs0n",
+                      "name": "Status",
+                      "fill": "#146C43",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Resolved",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "650"
+                    },
+                    {
+                      "type": "text",
+                      "id": "J5Ci2",
+                      "name": "Review hidden",
+                      "fill": "$ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Review hidden",
+                      "fontFamily": "Inter",
+                      "fontSize": 20,
+                      "fontWeight": "650"
+                    },
+                    {
+                      "type": "text",
+                      "id": "kdznJ",
+                      "name": "Admin · 14 Dec, 11:24",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Admin · 14 Dec, 11:24",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "text",
+                      "id": "K4rz7",
+                      "name": "Decision note",
+                      "fill": "$muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Reviewed the reported content and applied moderation.",
+                      "fontFamily": "Inter",
+                      "fontSize": 15
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ImCst",
+                  "name": "Back to reports",
+                  "width": "fill_container",
+                  "height": 49,
+                  "fill": "$surface",
+                  "cornerRadius": 12,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "HQdcr",
+                      "name": "Back to reports label",
+                      "fill": "$primary",
+                      "content": "Back to reports",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "650"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "themes": {

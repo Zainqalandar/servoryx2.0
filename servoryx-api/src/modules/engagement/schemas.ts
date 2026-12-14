@@ -231,6 +231,8 @@ export const activity = defineRecord(
 );
 export const reportTargets = [
   'COMPANY',
+  'BUSINESS',
+  'BRANCH',
   'SERVICE',
   'PRODUCT',
   'PORTFOLIO',
@@ -238,6 +240,7 @@ export const reportTargets = [
   'MESSAGE',
   'ACCOUNT',
 ] as const;
+export const reportStatuses = ['OPEN', 'UNDER_REVIEW', 'RESOLVED', 'DISMISSED'] as const;
 export const report = defineRecord(
   z
     .strictObject({
@@ -245,12 +248,17 @@ export const report = defineRecord(
       targetType: z.enum(reportTargets),
       targetId: objectId,
       reason: text(2000),
-      status: z.enum(['OPEN', 'UNDER_REVIEW', 'RESOLVED', 'DISMISSED']),
+      status: z.enum(reportStatuses),
+      requestKey: z.uuid().optional(),
+      requestFingerprint: hash.optional(),
+      resultingTargetState: z.enum(['ACTIVE', 'BLOCKED', 'DISABLED', 'VISIBLE', 'HIDDEN', 'REMOVED']).optional(),
       reviewerId: objectId.optional(),
       decision: text(2000).optional(),
       decidedAt: date.optional(),
       evidenceMessageIds: z.array(objectId).max(20),
     })
+    .refine(value => Boolean(value.requestKey) === Boolean(value.requestFingerprint))
+    .refine(value => !value.resultingTargetState || value.status === 'RESOLVED')
     .refine(value =>
       ['RESOLVED', 'DISMISSED'].includes(value.status)
         ? !!value.reviewerId && !!value.decision && !!value.decidedAt
@@ -261,10 +269,10 @@ export const report = defineRecord(
     targetType: enumField(reportTargets),
     targetId: { type: Schema.Types.ObjectId, required: true },
     reason: stringField(2000),
-    status: enumField(
-      ['OPEN', 'UNDER_REVIEW', 'RESOLVED', 'DISMISSED'],
-      'OPEN',
-    ),
+    status: enumField(reportStatuses, 'OPEN'),
+    requestKey: String,
+    requestFingerprint: String,
+    resultingTargetState: String,
     reviewerId: optionalId('accounts'),
     decision: { type: String, maxlength: 2000 },
     decidedAt: Date,
@@ -276,8 +284,13 @@ export const report = defineRecord(
     },
   },
   [
-    [{ status: 1, createdAt: 1 }],
+    [{ status: 1, createdAt: -1, _id: -1 }],
+    [{ createdAt: -1, _id: -1 }],
+    [
+      { reporterId: 1, requestKey: 1 },
+      { unique: true, name: 'report_request_unique', partialFilterExpression: { requestKey: { $type: 'string' } } },
+    ],
     [{ targetType: 1, targetId: 1 }],
-    [{ reporterId: 1, createdAt: -1 }],
+    [{ reporterId: 1, createdAt: -1, _id: -1 }],
   ],
 );

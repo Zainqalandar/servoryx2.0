@@ -1,7 +1,7 @@
 import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { act, fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import type { AppStack } from '../src/app/navigation/types';
 import { AnalyticsScreen } from '../src/features/analytics/AnalyticsScreen';
 import { ApiError } from '../src/services/http';
@@ -146,9 +146,9 @@ test('retries transient failures, removes revoked scope data and opens a current
   });
   expect(await screen.findByText('Analytics access changed')).toBeTruthy();
   expect(screen.queryByText('Clifton branch')).toBeNull();
-  expect(queryClient.getQueriesData({ queryKey: ['analytics'] })).toHaveLength(
-    0,
-  );
+  await waitFor(() => {
+    expect(queryClient.getQueriesData({ queryKey: ['analytics'] })).toHaveLength(0);
+  });
   await press('Refresh access');
   expect(
     await screen.findByRole('radio', {

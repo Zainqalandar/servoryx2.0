@@ -50,7 +50,7 @@ const uploaded = z.object({
     .max(10 * 1024 * 1024),
   status: z.enum(['UPLOADED', 'ATTACHED']),
 });
-const ticket = z.object({
+export const mediaTicketSchema = z.object({
   url: z
     .string()
     .regex(
@@ -62,7 +62,7 @@ const ticket = z.object({
 
 export type UploadedMedia = z.infer<typeof uploaded>;
 export type MediaRef = z.infer<typeof mediaReferenceSchema>;
-export type MediaTicket = z.infer<typeof ticket>;
+export type MediaTicket = z.infer<typeof mediaTicketSchema>;
 
 export function uploadMedia(
   scope: MediaScope,
@@ -102,8 +102,8 @@ export function fetchMediaTicket(
     signal,
   };
   return anonymous && ref.visibility === 'PUBLIC'
-    ? send(ticket, config)
-    : authorized(ticket, config);
+    ? send(mediaTicketSchema, config)
+    : authorized(mediaTicketSchema, config);
 }
 
 export function discardMedia(ref: MediaRef, signal?: AbortSignal) {

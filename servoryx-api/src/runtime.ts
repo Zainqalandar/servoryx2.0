@@ -1,3 +1,6 @@
+import { createAdminRecords } from './modules/moderation/records';
+import { createReports } from './modules/moderation/reports';
+import { moderationRoutes } from './modules/moderation/routes';
 import { Router } from 'express';
 import { createActivityRecorder } from './modules/analytics/activity';
 import { analyticsRoutes } from './modules/analytics/routes';
@@ -152,6 +155,7 @@ export async function startServer(
         models.branchServices,
         models.serviceCategories,
         models.reviews,
+        models.reports,
         models.activityEvents,
         models.productListings,
         models.portfolioPosts,
@@ -199,12 +203,11 @@ export async function startServer(
       routes.use(authRoutes(auth, logger));
       routes.use(mediaRoutes(media, auth.authenticate, logger));
       routes.use(inquiryRoutes(inquiries, auth.authenticate, realtime.publish));
-      routes.use(
-        companyRoutes(
-          createCompanyService(database.connection, models, media),
-          auth.authenticate,
-        ),
-      );
+      const companies = createCompanyService(database.connection, models, media);
+      routes.use(companyRoutes(companies, auth.authenticate));
+      const records = createAdminRecords(database.connection, models, realtime.moderationChanged);
+      const reports = createReports(database.connection, models, records, media);
+      routes.use(moderationRoutes(records, reports, companies, media, auth.authenticate));
       const catalogue = createCatalogueService(
         database.connection,
         models,
@@ -242,7 +245,8 @@ export async function startServer(
           '/company/analytics',
           '/company/showcase',
           '/public',
-          '/admin/verification-submissions',
+          '/reports',
+          '/admin',
         ],
         (_req, _res, next) =>
           next(

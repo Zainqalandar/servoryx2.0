@@ -1,3 +1,4 @@
+import { ReportLink } from '../admin/ReportLinks';
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
@@ -328,6 +329,11 @@ export function ShowcaseDetailScreen({
               />
             </Card>
           ))}
+          <ReportLink target={{
+            targetType: target.kind === 'products' ? 'PRODUCT' : 'PORTFOLIO',
+            targetId: item.id,
+            title: 'name' in item ? item.name : 'Report this portfolio post',
+          }} />
         </>
       ) : online ? (
         <LoadingState label="Loading listing…" />

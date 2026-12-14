@@ -1,3 +1,4 @@
+import { YourReportsLink } from '../admin/ReportLinks';
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { z } from 'zod';
@@ -141,6 +142,7 @@ export function ProfileScreen() {
   return (
     <KeyboardForm topInset bottomInset={false}>
       <AppHeader title="Your profile" />
+      <YourReportsLink />
       <Button
         label="Notifications"
         variant="secondary"

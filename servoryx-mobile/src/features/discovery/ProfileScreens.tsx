@@ -1,3 +1,4 @@
+import { ReportLink } from '../admin/ReportLinks';
 import React from 'react';
 import { ShowcaseLink } from '../showcase/ShowcaseLink';
 
@@ -175,6 +176,7 @@ export function CompanyProfileScreen({
             rating={company.rating}
             target={{ scope: 'COMPANY', id: company.id }}
           />
+          <ReportLink target={{ targetType: 'COMPANY', targetId: company.id, title: company.name }} />
         </>
       ) : null}
     </Screen>
@@ -311,6 +313,7 @@ export function BusinessProfileScreen({
               rating={business.rating}
               target={{ scope: 'BUSINESS', id: business.id }}
             />
+            <ReportLink target={{ targetType: 'BUSINESS', targetId: business.id, title: business.name }} />
           </View>
         ) : undefined
       }
@@ -470,6 +473,7 @@ export function BranchProfileScreen({
               rating={branch.rating}
               target={{ scope: 'BRANCH', id: branch.id }}
             />
+            <ReportLink target={{ targetType: 'BRANCH', targetId: branch.id, title: branch.name }} />
           </View>
         ) : undefined
       }
@@ -546,6 +550,7 @@ export function ServiceDetailScreen({
               }
             />
           ) : null}
+          <ReportLink target={{ targetType: 'SERVICE', targetId: serviceId, contextId: branchId, title: service.name }} />
         </>
       ) : null}
     </Screen>

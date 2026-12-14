@@ -1,3 +1,4 @@
+import { moderationPaths, moderationSchemas } from '../modules/moderation/openapi';
 import { analyticsPaths, analyticsSchemas } from '../modules/analytics/openapi';
 import { discoveryPaths, discoverySchemas } from '../modules/discovery/openapi';
 import { accessSchemas, managerAccessPaths } from '../modules/access/openapi';
@@ -61,6 +62,7 @@ export const openApiDocument = {
     { name: 'Reviews' },
     { name: 'Showcase' },
     { name: 'Analytics' },
+    { name: 'Moderation' },
     { name: 'Test', description: 'Preserved legacy smoke contract' },
     { name: 'Documentation' },
   ],
@@ -77,6 +79,7 @@ export const openApiDocument = {
     ...reviewPaths,
     ...showcasePaths,
     ...analyticsPaths,
+    ...moderationPaths,
     '/api/test': {
       get: {
         tags: ['Test'],
@@ -243,6 +246,7 @@ export const openApiDocument = {
       ...reviewSchemas,
       ...showcaseSchemas,
       ...analyticsSchemas,
+      ...moderationSchemas,
       MediaRef: {
         type: 'object',
         additionalProperties: false,
