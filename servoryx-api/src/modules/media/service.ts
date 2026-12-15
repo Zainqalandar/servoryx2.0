@@ -23,6 +23,7 @@ import {
 } from './access';
 import { validateContent } from './content';
 import { restrictedMediaPurposes } from '../infrastructure/schemas';
+import type { createDemoMediaReader } from './demo-media';
 
 function storedObject(asset: Asset): StoredObject {
   if (!asset.providerPublicId) throw missing();
@@ -51,6 +52,7 @@ export function createMediaService(
   models: Models,
   provider: MediaProvider | null,
   logger: Logger,
+  demoMedia?: ReturnType<typeof createDemoMediaReader>,
 ) {
   const access = mediaAccess(models);
   function configured() {
@@ -224,10 +226,14 @@ export function createMediaService(
     };
   }
 
-  function issueTicket(asset: Asset) {
-    const expiresAt = new Date(
+  function ticketExpiry() {
+    return new Date(
       Math.floor(Date.now() / 1000) * 1000 + accessSeconds * 1000,
     );
+  }
+
+  function issueTicket(asset: Asset) {
+    const expiresAt = ticketExpiry();
     try {
       return {
         url: configured().signedDownload(storedObject(asset), expiresAt),
@@ -239,9 +245,34 @@ export function createMediaService(
     }
   }
 
+  async function readDemoAsset(asset: Asset) {
+    if (
+      !demoMedia || asset.providerPublicId || asset.resourceType !== 'image' ||
+      asset.mimeType !== 'image/webp' ||
+      (asset.purpose !== 'COMPANY_LOGO' && asset.purpose !== 'SERVICE_IMAGE') ||
+      !(await access.isPublished(asset))
+    ) return null;
+    return demoMedia(asset.assetId, asset.bytes);
+  }
+
+  async function demoImage(assetId: string) {
+    if (!demoMedia) throw missing();
+    const asset = await models.mediaAssets.findOne({ assetId });
+    const content = asset && await readDemoAsset(asset);
+    if (!content) throw missing();
+    return content;
+  }
+
   async function link(actor: Actor | null, assetId: string) {
     const asset = await models.mediaAssets.findOne({ assetId });
     if (!asset) throw missing();
+    if (await readDemoAsset(asset)) {
+      return {
+        url: `/api/v1/media/${assetId}/demo-image`,
+        expiresAt: ticketExpiry().toISOString(),
+        mimeType: 'image/webp' as const,
+      };
+    }
     await access.deliver(actor, asset);
     return issueTicket(asset);
   }
@@ -274,5 +305,5 @@ export function createMediaService(
     await asset.save();
   }
 
-  return { upload, staged, link, issueTicket, discard, attach: access.attach };
+  return { upload, staged, link, demoImage, issueTicket, discard, attach: access.attach };
 }

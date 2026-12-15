@@ -95,6 +95,7 @@ const environmentSchema = z
       .regex(/^\d{6,30}$/)
       .optional(),
     CLOUDINARY_API_SECRET: z.string().min(12).max(256).optional(),
+    DEMO_MEDIA_DIRECTORY: z.string().min(1).max(4096).optional(),
     FCM_PROJECT_ID: z.preprocess(
       value => (value === '' ? undefined : value),
       z

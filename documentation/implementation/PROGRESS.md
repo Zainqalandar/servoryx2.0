@@ -1208,3 +1208,20 @@ P22 participant tasks, timed performance runs and cross-platform accessibility/r
 | iOS JavaScript production bundle | Passed. Metro generated the bundle and copied the Explore hero asset. Native build/runtime needs macOS and Xcode. |
 
 **Next outstanding numbered prompt** P22, full-system quality and measured acceptance.
+
+## 15 December 2026 — Meridian catalogue images in the local demo
+
+- Enabled public WebP delivery from the generated Meridian image directory for
+  the local `servoryx_demo` API. The server verifies the current company or
+  service attachment on every download. The debug mobile client resolves the
+  returned image path against its configured API origin. The OpenAPI contract
+  and Postman collection include the local download endpoint.
+- Compared all 13 live downloads against their workspace files. On the USB
+  Android Customer app, confirmed the logos on both new Plumbing branch cards
+  and the photo on the Rawalpindi Exposed pipe joint repair service detail.
+- All eight isolated media tests passed, including public demo attachment
+  revocation. Mobile typecheck, lint, and the ten Media and Discovery tests
+  passed. API build, test typecheck and OpenAPI validation with 88 paths passed.
+  Live Cloudinary and native iOS checks remain open.
+
+**Next outstanding numbered prompt** P22, full-system quality and measured acceptance.

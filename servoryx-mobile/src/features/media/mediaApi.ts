@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { send } from '../../services/http';
 import { authorized } from '../../services/session';
+import { publicConfig } from '../../config/publicConfig';
 
 export type MediaScope =
   | { purpose: 'COMPANY_LOGO' | 'COMPANY_COVER' | 'VERIFICATION_DOCUMENT' | 'ACCOUNT_PHOTO' }
@@ -104,14 +105,23 @@ export function fetchMediaTicket(
   signal: AbortSignal,
   anonymous = false,
 ) {
+  const demoPath = `/api/v1/media/${ref.assetId}/demo-image`;
+  const schema = __DEV__ && ref.visibility === 'PUBLIC' &&
+    ref.resourceType === 'image' && /^demo_meridian_[a-z0-9_]+$/.test(ref.assetId)
+    ? mediaTicketSchema.or(z.object({
+        url: z.literal(demoPath).transform(path => publicConfig.apiOrigin + path),
+        expiresAt: z.iso.datetime({ precision: 3 }),
+        mimeType: z.literal('image/webp'),
+      }))
+    : mediaTicketSchema;
   const config = {
     method: 'POST',
     url: '/media/' + encodeURIComponent(ref.assetId) + '/access',
     signal,
   };
   return anonymous && ref.visibility === 'PUBLIC'
-    ? send(mediaTicketSchema, config)
-    : authorized(mediaTicketSchema, config);
+    ? send(schema, config)
+    : authorized(schema, config);
 }
 
 export function discardMedia(ref: MediaRef, signal?: AbortSignal) {

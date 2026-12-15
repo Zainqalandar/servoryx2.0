@@ -144,6 +144,12 @@ export function mediaRoutes(
       ),
     );
   });
+  router.get('/media/:assetId/demo-image', async (req, res) => {
+    empty.parse(req.query);
+    if (req.body !== undefined) empty.parse(req.body);
+    const content = await service.demoImage(assetParams.parse(req.params).assetId);
+    res.type('image/webp').send(content);
+  });
   router.delete('/media/:assetId', async (req, res) => {
     const actor = await authenticate(req.get('authorization'));
     empty.parse(req.query);

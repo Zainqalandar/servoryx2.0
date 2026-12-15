@@ -90,8 +90,11 @@ export const mediaSchemas = {
   MediaTicket: object({
     url: {
       type: 'string',
-      format: 'uri',
-      description: 'Short-lived bearer download URL. Do not persist or log it.',
+      description: 'Short-lived Cloudinary bearer URL, or a same-origin WebP path for public images on the configured local demo. Do not persist or log bearer URLs.',
+      oneOf: [
+        { type: 'string', format: 'uri', pattern: '^https://api\\.cloudinary\\.com/' },
+        { type: 'string', pattern: '^/api/v1/media/demo_meridian_[a-z0-9_]+/demo-image$' },
+      ],
     },
     expiresAt: schema('UtcDate'),
     mimeType,
@@ -190,6 +193,27 @@ export const mediaPaths = {
           'No-store, signed download URL and UTC expiry.',
           'MediaTicketResponse',
         ),
+      },
+    },
+  },
+  '/api/v1/media/{assetId}/demo-image': {
+    get: {
+      tags: ['Media'],
+      operationId: 'getLocalDemoImage',
+      summary: 'Read a published image on the local demo',
+      description: 'Available on the configured servoryx_demo development server. Each download rechecks the current public company or service reference.',
+      security: [],
+      parameters,
+      responses: {
+        200: {
+          description: 'Public demo WebP image.',
+          headers,
+          content: { 'image/webp': { schema: { type: 'string', format: 'binary' } } },
+        },
+        400: errors[400],
+        404: errors[404],
+        429: errors[429],
+        500: errors[500],
       },
     },
   },

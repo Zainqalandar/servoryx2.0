@@ -326,5 +326,5 @@ export function mediaAccess(models: Models) {
     };
   }
 
-  return { upload, deliver, attach, liveUploader };
+  return { upload, deliver, attach, liveUploader, isPublished };
 }

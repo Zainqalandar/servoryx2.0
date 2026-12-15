@@ -36,6 +36,7 @@ import type { Environment } from './configs/environment';
 import { createDatabase, type Database } from './configs/database';
 import { createApp } from './app';
 import { AppError } from './shared/errors';
+import { createDemoMediaReader } from './modules/media/demo-media';
 
 /** HTTP ownership and bounded draining, also usable with a real listener in tests. */
 export async function listenHttp(
@@ -188,6 +189,7 @@ export async function startServer(
         models,
         createCloudinaryProvider(config),
         logger,
+        createDemoMediaReader(config, database.connection.name),
       );
       const inquiries = createInquiryService(
         database.connection,

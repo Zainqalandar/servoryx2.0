@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
 import { randomUUID } from 'node:crypto';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { Router } from 'express';
 import request from 'supertest';
 import sharp from 'sharp';
@@ -12,6 +15,7 @@ import {
 } from '../src/integrations/cloudinary';
 import { mediaRoutes } from '../src/modules/media/routes';
 import { createMediaService } from '../src/modules/media/service';
+import { createDemoMediaReader } from '../src/modules/media/demo-media';
 import { createAuthService } from '../src/modules/auth/service';
 import { authRoutes } from '../src/modules/auth/routes';
 import { inTransaction } from '../src/shared/persistence/models';
@@ -36,6 +40,48 @@ describe('media access and lifecycle on isolated MongoDB', () => {
     pdf = Buffer.from(await document.save());
   });
   after(async () => db?.close());
+
+  test('local demo images are served only while their public attachment is eligible', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'servoryx-demo-media-'));
+    try {
+      const { owner, company } = await graph(db.models);
+      const bytes = await sharp(png).webp().toBuffer();
+      await writeFile(join(directory, 'company-logo.webp'), bytes);
+      const assetId = 'demo_meridian_company_logo';
+      const ref = { assetId, resourceType: 'image' as const, visibility: 'PUBLIC' as const };
+      const asset = await db.models.mediaAssets.create({
+        ...ref, purpose: 'COMPANY_LOGO', uploaderId: owner._id,
+        companyId: company._id, mimeType: 'image/webp', bytes: bytes.length,
+      });
+      company.logo = ref;
+      await company.save();
+      asset.set({ status: 'ATTACHED', targetType: 'COMPANY', targetId: company._id });
+      await asset.save();
+
+      const routes = Router();
+      const { app, config, logger } = fixture(routes, {
+        NODE_ENV: 'development', DEMO_MEDIA_DIRECTORY: directory,
+        MONGODB_URI: 'mongodb://127.0.0.1:27018/servoryx_demo?replicaSet=servoryx-rs',
+      });
+      assert.equal(createDemoMediaReader({ ...config, NODE_ENV: 'production' }, 'servoryx_demo'), undefined);
+      assert.equal(createDemoMediaReader(config, 'servoryx_dev'), undefined);
+      const reader = createDemoMediaReader(config, 'servoryx_demo');
+      assert.ok(reader);
+      const media = createMediaService(db.models, null, logger, reader);
+      routes.use(mediaRoutes(media, async () => { throw new Error('Unexpected authentication'); }, logger));
+      const url = `/api/v1/media/${assetId}`;
+      const ticket = await request(app).post(`${url}/access`).expect(200);
+      assert.equal(ticket.body.data.url, `${url}/demo-image`);
+      const image = await request(app).get(ticket.body.data.url).expect('Content-Type', /image\/webp/).expect('Cache-Control', 'no-store').expect(200);
+      assert.deepEqual(image.body, bytes);
+      company.active = false;
+      await company.save();
+      await request(app).get(ticket.body.data.url).expect(404);
+      await request(app).post(`${url}/access`).expect(404);
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
 
   function setup() {
     const storage = new Map<string, Buffer>();
