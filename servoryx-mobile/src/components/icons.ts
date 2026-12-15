@@ -44,3 +44,5 @@ export { default as SendIcon } from 'lucide-react-native/icons/send';
 export { default as MapIcon } from 'lucide-react-native/icons/map';
 export { default as BadgeCheckIcon } from 'lucide-react-native/icons/badge-check';
 export { default as ClockIcon } from 'lucide-react-native/icons/clock';
+export { default as MailIcon } from 'lucide-react-native/icons/mail';
+export { default as PhoneIcon } from 'lucide-react-native/icons/phone';

@@ -185,6 +185,14 @@ export function mediaAccess(models: Models) {
         });
         return containsRef(service?.image, asset.assetId);
       }
+      case 'PORTFOLIO_MEDIA':
+        try {
+          await showcaseDelivery(null, asset);
+          return true;
+        } catch (error) {
+          if (error instanceof AppError && error.status === 404) return false;
+          throw error;
+        }
       default:
         return false;
     }

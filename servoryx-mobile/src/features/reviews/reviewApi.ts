@@ -55,11 +55,12 @@ export const reviewApi = {
     { scope, id }: ReviewTarget,
     cursor: string | null,
     signal: AbortSignal,
+    limit?: number,
   ) =>
     send(publishedPage, {
       url:
         '/public/' + collections[scope] + '/' + recordId.parse(id) + '/reviews',
-      params: { cursor },
+      params: { cursor, ...(limit === undefined ? {} : { limit }) },
       signal,
     }),
   feedback: (

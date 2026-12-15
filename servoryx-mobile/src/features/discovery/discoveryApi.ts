@@ -102,6 +102,7 @@ export const searchFilters = z.object({
 });
 export type SearchFilters = z.infer<typeof searchFilters>;
 export type PublicBranch = z.infer<typeof branch>;
+export type PublicCompany = z.infer<typeof company>;
 export type PublicService = z.infer<typeof service>;
 export type Money = z.infer<typeof money>;
 export type Rating = z.infer<typeof rating>;

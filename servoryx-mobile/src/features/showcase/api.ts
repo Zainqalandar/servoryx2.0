@@ -80,7 +80,13 @@ export const showcaseApi = {
     target: ShowcaseTarget,
     cursor: string | null,
     signal: AbortSignal,
-  ) => send(list, { url: path(target, false), params: { cursor }, signal }),
+    limit?: number,
+  ) =>
+    send(list, {
+      url: path(target, false),
+      params: { cursor, ...(limit === undefined ? {} : { limit }) },
+      signal,
+    }),
   managedList: (
     target: ShowcaseTarget,
     cursor: string | null,

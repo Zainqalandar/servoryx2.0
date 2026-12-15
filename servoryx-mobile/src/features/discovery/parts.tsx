@@ -19,7 +19,9 @@ import {
   ChevronRightIcon,
   DropletIcon,
   ImageIcon,
+  MailIcon,
   MapPinIcon,
+  PhoneIcon,
   StarIcon,
   ZapIcon,
   WrenchIcon,
@@ -160,6 +162,7 @@ export function PublicPhoto({
   fit = 'cover',
   thumbnailSize,
   aspectRatio,
+  edgeToEdge = false,
   placeholder: Placeholder = ImageIcon,
 }: {
   media: MediaRef | null;
@@ -169,6 +172,7 @@ export function PublicPhoto({
   fit?: 'cover' | 'contain';
   thumbnailSize?: number;
   aspectRatio?: number;
+  edgeToEdge?: boolean;
   placeholder?: LucideIcon;
 }) {
   const { colors, radius, space, sizes } = useAppTheme();
@@ -204,6 +208,7 @@ export function PublicPhoto({
           borderRadius: thumbnail ? radius.control : radius.feature,
           padding: thumbnail ? space[8] : space[16],
         },
+        edgeToEdge && styles.edgeToEdge,
       ]}
     >
       {url && !failed ? (
@@ -469,12 +474,14 @@ export function ServiceCard({
 export function PublicContact({
   phone,
   email,
+  compact = false,
 }: {
   phone: string | null;
   email?: string | null;
+  compact?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
-  const { space } = useAppTheme();
+  const { colors, sizes, space } = useAppTheme();
   async function contact(uri: string) {
     setFailed(false);
     try {
@@ -483,25 +490,62 @@ export function PublicContact({
       setFailed(true);
     }
   }
+  const rows = [
+    ...(phone
+      ? [
+          {
+            icon: PhoneIcon,
+            value: phone,
+            label: `Call ${phone}`,
+            uri: 'tel:' + phone,
+          },
+        ]
+      : []),
+    ...(email
+      ? [
+          {
+            icon: MailIcon,
+            value: email,
+            label: `Email ${email}`,
+            uri: 'mailto:' + encodeURIComponent(email),
+          },
+        ]
+      : []),
+  ];
   return (
     <View style={{ gap: space[8] }}>
-      {phone ? (
-        <Button
-          variant="secondary"
-          label={phone}
-          accessibilityLabel={`Call ${phone}`}
-          onPress={() => contact('tel:' + phone)}
-        />
-      ) : null}
-      {email ? (
-        <Button
-          variant="secondary"
-          label={email}
-          accessibilityLabel={`Email ${email}`}
-          onPress={() => contact('mailto:' + encodeURIComponent(email))}
-        />
-      ) : null}
-      {!phone && !email ? (
+      {rows.map(({ icon: Icon, label, value, uri }) =>
+        compact ? (
+          <Pressable
+            key={uri}
+            accessibilityRole="button"
+            accessibilityLabel={label}
+            onPress={() => contact(uri)}
+            style={[
+              styles.contactRow,
+              { minHeight: sizes.touch, gap: space[8] },
+            ]}
+          >
+            <Icon
+              color={colors.primary}
+              size={sizes.smallIcon}
+              accessible={false}
+            />
+            <AppText variant="label" style={styles.rowContent}>
+              {value}
+            </AppText>
+          </Pressable>
+        ) : (
+          <Button
+            key={uri}
+            variant="secondary"
+            label={value}
+            accessibilityLabel={label}
+            onPress={() => contact(uri)}
+          />
+        ),
+      )}
+      {!rows.length ? (
         <AppText color="muted">No public contact details.</AppText>
       ) : null}
       {failed ? (
@@ -678,6 +722,8 @@ export function NoBranches({ edit }: { edit?: () => void }) {
 }
 
 const styles = StyleSheet.create({
+  edgeToEdge: { borderRadius: 0 },
+  contactRow: { flexDirection: 'row', alignItems: 'center' },
   start: { alignSelf: 'flex-start' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
   center: { textAlign: 'center' },

@@ -6,7 +6,6 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import type { AppStack } from '../../app/navigation/types';
 import { AppText } from '../../components/AppText';
-import { StarIcon } from '../../components/icons';
 import { Card } from '../../components/Surfaces';
 import {
   EmptyState,
@@ -22,41 +21,7 @@ import { ChatHeader } from '../inquiries/parts';
 import { denied, useInquiryAccount } from '../inquiries/queries';
 import { reviewApi, type ReviewListPage, type ReviewTarget } from './reviewApi';
 
-const reviewDate = new Intl.DateTimeFormat(undefined, {
-  year: 'numeric',
-  month: 'short',
-  day: 'numeric',
-});
-
-function RatingStars({ value, size }: { value: number; size: number }) {
-  const { colors, space } = useAppTheme();
-  return (
-    <View
-      accessible
-      accessibilityLabel={`${value} out of 5`}
-      style={[styles.ratingLine, { gap: space[4] }]}
-    >
-      {[0, 1, 2, 3, 4].map(index => {
-        const fill = Math.min(1, Math.max(0, value - index));
-        return (
-          <View key={index}>
-            <StarIcon size={size} color={colors.primary} accessible={false} />
-            {fill > 0 ? (
-              <View style={[styles.starFill, { width: size * fill }]}>
-                <StarIcon
-                  size={size}
-                  color={colors.primary}
-                  fill={colors.primary}
-                  accessible={false}
-                />
-              </View>
-            ) : null}
-          </View>
-        );
-      })}
-    </View>
-  );
-}
+import { RatingStars, reviewDate } from './reviewPresentation';
 
 export function PublicReviewsScreen({
   navigation,
@@ -267,12 +232,10 @@ function FeedbackScreen({
 
 const styles = StyleSheet.create({
   score: { alignItems: 'center' },
-  ratingLine: { flexDirection: 'row' },
   reviewTop: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     flexWrap: 'wrap',
   },
-  starFill: { position: 'absolute', top: 0, left: 0, overflow: 'hidden' },
 });

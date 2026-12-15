@@ -74,6 +74,28 @@ describe('media access and lifecycle on isolated MongoDB', () => {
       assert.equal(ticket.body.data.url, `${url}/demo-image`);
       const image = await request(app).get(ticket.body.data.url).expect('Content-Type', /image\/webp/).expect('Cache-Control', 'no-store').expect(200);
       assert.deepEqual(image.body, bytes);
+
+      const postRef = { ...ref, assetId: 'demo_meridian_portfolio_example' };
+      await writeFile(join(directory, 'portfolio-example.webp'), bytes);
+      const postAsset = await db.models.mediaAssets.create({
+        ...postRef, purpose: 'PORTFOLIO_MEDIA', uploaderId: owner._id,
+        companyId: company._id, portfolioScope: 'COMPANY', portfolioTargetId: company._id,
+        mimeType: 'image/webp', bytes: bytes.length,
+      });
+      const post = await db.models.portfolioPosts.create({
+        companyId: company._id, scope: 'COMPANY', targetId: company._id,
+        caption: 'Local demo portfolio', media: [postRef],
+      });
+      postAsset.set({ status: 'ATTACHED', targetType: 'PORTFOLIO', targetId: post._id });
+      await postAsset.save();
+      const postUrl = `/api/v1/media/${postRef.assetId}`;
+      await request(app).post(`${postUrl}/access`).expect(200);
+      await request(app).get(`${postUrl}/demo-image`).expect(200);
+      post.active = false;
+      await post.save();
+      await request(app).post(`${postUrl}/access`).expect(404);
+      await request(app).get(`${postUrl}/demo-image`).expect(404);
+
       company.active = false;
       await company.save();
       await request(app).get(ticket.body.data.url).expect(404);

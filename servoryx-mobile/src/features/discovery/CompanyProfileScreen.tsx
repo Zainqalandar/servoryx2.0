@@ -1,6 +1,10 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View, type FlatList } from 'react-native';
-import { useNavigation, type NavigationProp } from '@react-navigation/native';
+import {
+  useIsFocused,
+  useNavigation,
+  type NavigationProp,
+} from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useQuery } from '@tanstack/react-query';
 import type { AppStack } from '../../app/navigation/types';
@@ -10,7 +14,6 @@ import {
   ArrowRightIcon,
   BadgeCheckIcon,
   DropletIcon,
-  ImageIcon,
   ListIcon,
   MapIcon,
   ZapIcon,
@@ -19,9 +22,14 @@ import { EmptyState, OfflineBanner } from '../../components/States';
 import { Card, SectionHeader } from '../../components/Surfaces';
 import { useSession } from '../../services/session';
 import { useAppTheme } from '../../theme/ThemeProvider';
-import { ReportLink } from '../admin/ReportLinks';
-import { ShowcaseLink } from '../showcase/ShowcaseLink';
+import { reviewApi } from '../reviews/reviewApi';
+import { showcaseApi, showcaseKey } from '../showcase/api';
 import { CompanyBranchMap } from './BranchMap';
+import {
+  CompanyAboutTab,
+  CompanyPortfolioTab,
+  CompanyReviewsTab,
+} from './CompanyProfileTabs';
 import {
   discoveryApi,
   type BusinessType,
@@ -34,7 +42,6 @@ import {
   DiscoveryRow,
   isUnavailable,
   PageFooter,
-  PublicContact,
   PublicList,
   PublicPhoto,
   RequestState,
@@ -44,6 +51,7 @@ import { useCompanyBranches } from './queries';
 
 const tabs = ['Branches', 'About', 'Reviews', 'Portfolio'] as const;
 type Tab = (typeof tabs)[number];
+const previewLimit = 3;
 
 function BusinessLabel({ type }: { type: BusinessType }) {
   const { colors, radius, sizes, space } = useAppTheme();
@@ -80,6 +88,7 @@ export function CompanyProfileScreen({
   const rootNavigation = useNavigation<NavigationProp<AppStack>>();
   const { colors, sizes, space, radius } = useAppTheme();
   const online = useSession(state => state.online);
+  const focused = useIsFocused();
   const list = useRef<FlatList<CompanyBranch>>(null);
   const [tab, setTab] = useState<Tab>('Branches');
   const [view, setView] = useState<'list' | 'map'>('list');
@@ -95,8 +104,30 @@ export function CompanyProfileScreen({
     companyId,
     category,
     selectedBranchId,
-    !!company && tab === 'Branches',
+    !!company && (tab === 'Branches' || tab === 'About'),
   );
+  const reviewTarget = { scope: 'COMPANY', id: companyId } as const;
+  const portfolioTarget = {
+    kind: 'portfolio',
+    scope: 'COMPANY',
+    targetId: companyId,
+  } as const;
+  const reviews = useQuery({
+    queryKey: ['discovery', 'reviews', 'COMPANY', companyId, 'preview'],
+    queryFn: ({ signal }) =>
+      reviewApi.published(reviewTarget, null, signal, previewLimit),
+    enabled: !!company && focused && online && tab === 'Reviews',
+  });
+  const portfolio = useQuery({
+    queryKey: [...showcaseKey(portfolioTarget, null), 'preview'],
+    queryFn: ({ signal }) =>
+      showcaseApi.publicList(portfolioTarget, null, signal, previewLimit),
+    enabled: !!company && focused && online && tab === 'Portfolio',
+  });
+  const reviewPreview = isUnavailable(reviews.error) ? undefined : reviews.data;
+  const portfolioPreview = isUnavailable(portfolio.error)
+    ? undefined
+    : portfolio.data;
   const page = isUnavailable(branches.error)
     ? undefined
     : branches.data?.pages.at(-1);
@@ -127,12 +158,21 @@ export function CompanyProfileScreen({
   }
 
   async function refresh() {
+    if (!online) return;
     setRefreshing(true);
     try {
-      await Promise.all([
-        profile.refetch(),
-        ...(company && tab === 'Branches' ? [branches.refetch()] : []),
-      ]);
+      const requests = [profile.refetch()];
+      if (company) {
+        const currentTab =
+          tab === 'Reviews'
+            ? reviews
+            : tab === 'Portfolio'
+            ? portfolio
+            : branches;
+        await Promise.all([...requests, currentTab.refetch()]);
+      } else {
+        await Promise.all(requests);
+      }
     } finally {
       setRefreshing(false);
     }
@@ -212,7 +252,13 @@ export function CompanyProfileScreen({
                 </View>
               </View>
               <View style={[styles.wrap, { gap: space[8] }]}>
-                <BranchRating rating={company.rating} />
+                <BranchRating
+                  rating={
+                    tab === 'Reviews' && reviewPreview
+                      ? reviewPreview.rating
+                      : company.rating
+                  }
+                />
                 <AppText variant="meta" color="muted">
                   {company.businesses
                     .map(item => typeLabels[item.type])
@@ -236,7 +282,14 @@ export function CompanyProfileScreen({
                     key={value}
                     accessibilityRole="tab"
                     accessibilityState={{ selected: value === tab }}
-                    onPress={() => setTab(value)}
+                    onPress={() => {
+                      if (value === tab) return;
+                      setTab(value);
+                      list.current?.scrollToOffset({
+                        offset: 0,
+                        animated: false,
+                      });
+                    }}
                     style={[
                       styles.control,
                       value === tab && styles.activeTab,
@@ -470,72 +523,67 @@ export function CompanyProfileScreen({
                 </>
               ) : null}
               {tab === 'About' ? (
-                <>
-                  <SectionHeader title="About this company" />
-                  <AppText color="muted">{company.description}</AppText>
-                  {company.businesses.map(item => (
-                    <DiscoveryRow
-                      key={item.id}
-                      title={item.name}
-                      label={`${item.name} · ${typeLabels[item.type]}`}
-                      onPress={() =>
-                        navigation.push('BusinessProfile', {
-                          businessId: item.id,
-                        })
-                      }
-                    >
-                      <BusinessLabel type={item.type} />
-                    </DiscoveryRow>
-                  ))}
-                  <Card>
-                    <SectionHeader title="Contact" />
-                    <AppText>{company.address}</AppText>
-                    <PublicContact
-                      phone={company.contactPhone}
-                      email={company.contactEmail}
-                    />
-                  </Card>
-                  <Button
-                    label="Contact company"
-                    onPress={() =>
-                      navigation.push('InquiryBranches', { companyId })
-                    }
-                  />
-                  <ReportLink
-                    target={{
-                      targetType: 'COMPANY',
-                      targetId: companyId,
-                      title: company.name,
-                    }}
-                  />
-                </>
+                <CompanyAboutTab
+                  company={company}
+                  counts={summary}
+                  openBusiness={businessId =>
+                    navigation.push('BusinessProfile', { businessId })
+                  }
+                  contact={() =>
+                    navigation.push('InquiryBranches', { companyId })
+                  }
+                />
               ) : null}
               {tab === 'Reviews' ? (
                 <>
                   <SectionHeader title="Company reviews" />
-                  <BranchRating rating={company.rating} />
-                  <Button
-                    label="View reviews"
-                    variant="secondary"
-                    onPress={() =>
-                      rootNavigation.navigate('PublicReviews', {
-                        scope: 'COMPANY',
-                        id: companyId,
-                      })
-                    }
+                  <RequestState
+                    label="company reviews"
+                    pending={online && reviews.isPending}
+                    error={reviews.error}
+                    retry={() => {
+                      reviews.refetch();
+                    }}
                   />
+                  {reviewPreview ? (
+                    <CompanyReviewsTab
+                      page={reviewPreview}
+                      openReviews={() =>
+                        rootNavigation.navigate('PublicReviews', reviewTarget)
+                      }
+                    />
+                  ) : null}
                 </>
               ) : null}
               {tab === 'Portfolio' ? (
-                <ShowcaseLink
-                  label="View company portfolio"
-                  icon={ImageIcon}
-                  target={{
-                    kind: 'portfolio',
-                    scope: 'COMPANY',
-                    targetId: companyId,
-                  }}
-                />
+                <>
+                  <RequestState
+                    label="company portfolio"
+                    pending={online && portfolio.isPending}
+                    error={portfolio.error}
+                    retry={() => {
+                      portfolio.refetch();
+                    }}
+                  />
+                  {portfolioPreview ? (
+                    <CompanyPortfolioTab
+                      items={portfolioPreview.items}
+                      hasMore={portfolioPreview.page.hasMore}
+                      openPortfolio={() =>
+                        rootNavigation.navigate(
+                          'PublicShowcase',
+                          portfolioTarget,
+                        )
+                      }
+                      openProject={id =>
+                        rootNavigation.navigate('ShowcaseDetail', {
+                          ...portfolioTarget,
+                          id,
+                        })
+                      }
+                    />
+                  ) : null}
+                </>
               ) : null}
             </>
           ) : null}

@@ -37,9 +37,9 @@ and the [Upload API](https://cloudinary.com/documentation/image_upload_api_refer
 
 On the local `servoryx_demo` API on MongoDB port `27018`, set
 `DEMO_MEDIA_DIRECTORY=../.cache/demo-meridian-media` in the ignored API `.env`
-when that directory holds the generated logo and service WebP files. Restart
-the API and reload the debug mobile app. This opt-in mode serves only published
-logo and service references from the demo catalogue. The image bytes come from
+when that directory holds the generated logo, service and portfolio WebP files.
+Restart the API and reload the debug mobile app. This opt-in mode serves
+published logo, service and Meridian portfolio references from the demo. The bytes come from
 the configured directory. The API rechecks the attachment and visibility on
 every download. Cloudinary still handles hosted media and uploads.
 

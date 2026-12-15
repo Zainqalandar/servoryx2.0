@@ -1252,3 +1252,47 @@ P22 participant tasks, timed performance runs and cross-platform accessibility/r
   build. Native iOS map and layout verification still requires macOS/Xcode.
 
 **Next outstanding numbered prompt** P22, full-system quality and measured acceptance.
+
+## 15 December 2026 — Demo Meridian About, Reviews and Portfolio
+
+- Enriched the company description and demo office address in the local
+  `servoryx_demo` database. Added five visible reviews backed by five synthetic
+  inquiry histories and three company-scope portfolio posts with five images.
+  Imported history is marked processed to avoid triggering live notifications.
+  Repeating the import created zero extra reviews or posts.
+- Live public company and review responses agreed on `4.6` across five reviews.
+  The public portfolio returned all three posts and five matching WebP files.
+  Local demo delivery rechecks the current published portfolio attachment on
+  every request. The eight isolated media tests passed, including rejection
+  after a demo portfolio post is unpublished. API test types and OpenAPI with
+  89 paths passed.
+- On the USB Android Customer app, reopened the company and checked the updated
+  About address, the five-review list, and a visible portfolio photo.
+- Prepared PNG proposals for [About](../design/company-profile-tabs/about.png),
+  [Reviews](../design/company-profile-tabs/reviews.png) and
+  [Portfolio](../design/company-profile-tabs/portfolio.png). About groups the
+  company description, businesses and contact. Reviews and Portfolio propose
+  recent content previews inside the tabs. The mockups are for design review.
+
+**Next outstanding numbered prompt** P22, full-system quality and measured acceptance.
+
+## 15 December 2026 — Company Profile About, Reviews and Portfolio tabs
+
+- Implemented the approved PNG layouts directly with the existing React Native
+  theme and components. About displays business branch counts and public contacts.
+  Reviews shows the public score and up to three recent reviews. Portfolio
+  features the latest published project and up to two compact project cards.
+- The previews use the existing public review and portfolio APIs with `limit=3`.
+  The full lists and project details use the existing routes. Portfolio cards
+  show a location only when a caption provides it. The layout wraps at larger
+  font sizes. The company profile handles loading, empty, retry and unavailable
+  states for both preview requests.
+- Passed all 20 targeted Discovery, Reviews, Showcase and Media tests. These
+  include preview request bounds, loading recovery, empty states and navigation
+  to the full lists and project detail. TypeScript and the iOS production
+  JavaScript bundle passed.
+- Verified the three tabs on the USB Android Customer app using Meridian data,
+  including its 4.6 rating, five-review list, project thumbnails, project
+  detail and the full gallery. Native iOS still requires a macOS/Xcode run.
+
+**Next outstanding numbered prompt** P22, full-system quality and measured acceptance.

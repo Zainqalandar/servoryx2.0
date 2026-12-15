@@ -26,6 +26,12 @@ existing feature pages in the same canvas.
 - **View services** opens the selected branch catalogue with its images and
   effective prices. From there, open a service detail to start an inquiry or
   open branch details for coverage, hours and contact information.
+- The company **About** tab groups the description, business branch counts and
+  public contacts. **Reviews** shows the published rating and up to three recent
+  reviews, with the full review list available from the tab. **Portfolio** shows
+  up to three published projects with their photos, opens an individual project,
+  and links to the full company gallery. The two previews use the existing
+  public endpoints with `limit=3` and fetch when their tabs are opened.
 - Results and profiles show currency codes with the original decimal strings,
   including zero prices. Profiles show public rating summaries and counts,
   verified company status, employee count, contact details, coverage and

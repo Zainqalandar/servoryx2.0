@@ -249,7 +249,8 @@ export function createMediaService(
     if (
       !demoMedia || asset.providerPublicId || asset.resourceType !== 'image' ||
       asset.mimeType !== 'image/webp' ||
-      (asset.purpose !== 'COMPANY_LOGO' && asset.purpose !== 'SERVICE_IMAGE') ||
+      (asset.purpose !== 'COMPANY_LOGO' && asset.purpose !== 'SERVICE_IMAGE' &&
+        !(asset.purpose === 'PORTFOLIO_MEDIA' && asset.assetId.startsWith('demo_meridian_portfolio_'))) ||
       !(await access.isPublished(asset))
     ) return null;
     return demoMedia(asset.assetId, asset.bytes);
