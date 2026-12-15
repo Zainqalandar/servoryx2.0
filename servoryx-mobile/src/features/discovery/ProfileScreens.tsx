@@ -36,7 +36,6 @@ import {
   BackHeader,
   BranchCard,
   BranchRating,
-  DiscoveryRow,
   formattedPrice,
   isUnavailable,
   PageFooter,
@@ -160,103 +159,7 @@ function Hours({ branch }: { branch: PublicBranch }) {
   );
 }
 
-export function CompanyProfileScreen({
-  navigation,
-  route,
-}: NativeStackScreenProps<ExploreStack, 'CompanyProfile'>) {
-  const { companyId } = route.params;
-  const query = useQuery({
-    queryKey: ['discovery', 'company', companyId],
-    queryFn: ({ signal }) => discoveryApi.company(companyId, signal),
-  });
-  const company = isUnavailable(query.error) ? undefined : query.data;
-  const online = useSession(state => state.online);
-  const { space } = useAppTheme();
-  return (
-    <Screen bottomInset={false} style={{ gap: space[16] }}>
-      <BackHeader
-        title={company ? undefined : 'Company profile'}
-        onBack={navigation.goBack}
-      />
-      {!online ? <OfflineBanner /> : null}
-      <RequestState
-        pending={online && query.isPending}
-        error={query.error}
-        retry={() => {
-          query.refetch();
-        }}
-        label="company profile"
-      />
-      {company ? (
-        <>
-          <PublicPhoto
-            key={company.cover?.assetId ?? company.logo?.assetId}
-            media={company.cover ?? company.logo}
-            title={company.name + ' company photo'}
-          />
-          <View style={{ gap: space[8] }}>
-            <AppText variant="display" accessibilityRole="header">
-              {company.name}
-            </AppText>
-            <StatusBadge label="Verified company" verified tone="success" />
-            <View style={[styles.links, { gap: space[12] }]}>
-              <BranchRating rating={company.rating} />
-              <AppText variant="meta" color="muted">
-                {company.employeeCount}{' '}
-                {company.employeeCount === 1 ? 'employee' : 'employees'}
-              </AppText>
-            </View>
-            <AppText color="muted">{company.description}</AppText>
-          </View>
-          <Button
-            label="Contact company"
-            icon={MessageSquareIcon}
-            onPress={() => navigation.push('InquiryBranches', { companyId })}
-          />
-          <SectionHeader title="Businesses" />
-          {company.businesses.map(value => (
-            <DiscoveryRow
-              key={value.id}
-              title={value.name}
-              label={`${value.name} · ${typeLabels[value.type]}`}
-              leading={<BusinessIcon type={value.type} />}
-              onPress={() =>
-                navigation.push('BusinessProfile', { businessId: value.id })
-              }
-            />
-          ))}
-          <ProfileLinks>
-            <ShowcaseLink
-              label="View company portfolio"
-              icon={ImageIcon}
-              target={{
-                kind: 'portfolio',
-                scope: 'COMPANY',
-                targetId: company.id,
-              }}
-            />
-            <Reviews target={{ scope: 'COMPANY', id: company.id }} />
-          </ProfileLinks>
-          <Card>
-            <SectionHeader title="Contact" />
-            <AppText>{company.address}</AppText>
-            <PublicContact
-              phone={company.contactPhone}
-              email={company.contactEmail}
-            />
-          </Card>
-          <ReportLink
-            target={{
-              targetType: 'COMPANY',
-              targetId: company.id,
-              title: company.name,
-            }}
-          />
-        </>
-      ) : null}
-    </Screen>
-  );
-}
+export { CompanyProfileScreen } from './CompanyProfileScreen';
 
 export function BusinessProfileScreen({
   navigation,
@@ -506,6 +409,7 @@ export function BranchProfileScreen({
                   onPress={() =>
                     navigation.push('CompanyProfile', {
                       companyId: branch.company.id,
+                      selectedBranchId: branch.id,
                     })
                   }
                 />

@@ -3729,6 +3729,33 @@
           ]
         },
         {
+          "name": "List company branches with the Explore selection",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "noauth" },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/public/companies/{{publicCompanyId}}/branches?selectedBranchId={{publicBranchId}}&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "public", "companies", "{{publicCompanyId}}", "branches"],
+              "query": [
+                { "key": "selectedBranchId", "value": "{{publicBranchId}}" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Company branch list preserves the selected public branch', () => { pm.response.to.have.status(200); const data = pm.response.json().data; pm.expect(data.items).to.be.an('array'); pm.expect(data.summary.total).to.be.at.least(data.items.length); pm.expect(data.selected.id).to.eql(pm.variables.get('publicBranchId')); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Read public business profile",
           "request": {
             "method": "GET",

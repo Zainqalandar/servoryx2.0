@@ -17,6 +17,15 @@ existing feature pages in the same canvas.
   so far. **Load more** follows the server cursor. Editing and applying
   filters starts a fresh search. Back from a profile returns to the prior
   list or map with the selected filters.
+- An Explore highlight, search result or selected map card opens the company
+  directly with the matching branch selected. The public company branch page
+  supplies counts across both businesses. **Branches**, **About**, **Reviews**
+  and **Portfolio** are available on the profile. Branches support company-wide
+  List and Map views with the same category filters and selection. If nearby
+  pins group at low zoom, the group opens a list of the affected branches.
+- **View services** opens the selected branch catalogue with its images and
+  effective prices. From there, open a service detail to start an inquiry or
+  open branch details for coverage, hours and contact information.
 - Results and profiles show currency codes with the original decimal strings,
   including zero prices. Profiles show public rating summaries and counts,
   verified company status, employee count, contact details, coverage and

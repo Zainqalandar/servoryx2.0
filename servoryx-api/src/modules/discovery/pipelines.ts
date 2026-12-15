@@ -48,7 +48,7 @@ function publicCompanyLookup(): PipelineStage[] {
 }
 function publicBusinessLookup(
   type?: LocationFilters['businessType'],
-): PipelineStage[] {
+): (PipelineStage.Lookup | PipelineStage.Unwind)[] {
   return [
     {
       $lookup: {
@@ -273,6 +273,79 @@ export function companyProfile(id: Types.ObjectId): PipelineStage[] {
   ];
 }
 
+type CompanyBranchFacet = PipelineStage.FacetPipelineStage;
+
+export function companyBranches(
+  companyId: Types.ObjectId,
+  page: PublicPage,
+  businessType?: LocationFilters['businessType'],
+  selectedBranchId?: Types.ObjectId,
+): PipelineStage[] {
+  const branchFields: CompanyBranchFacet[] = [
+    availableOfferings('counts'),
+    {
+      $project: {
+        name: 1,
+        city: 1,
+        countryCode: 1,
+        createdAt: 1,
+        location: 1,
+        business: 1,
+        serviceCount: { $arrayElemAt: ['$counts.total', 0] },
+      },
+    },
+  ];
+  return [
+    { $match: { _id: companyId, ...discoverableCompany } },
+    {
+      $lookup: {
+        from: 'branches',
+        localField: '_id',
+        foreignField: 'companyId',
+        as: 'catalogue',
+        pipeline: [
+          { $match: validBranch },
+          ...publicBusinessLookup(),
+          availableOfferings('preview', 1),
+          { $match: { 'preview.0': { $exists: true } } },
+          {
+            $facet: {
+              items: [
+                {
+                  $match: {
+                    ...(businessType ? { 'business.type': businessType } : {}),
+                    ...after(page.cursor),
+                  },
+                },
+                { $sort: newest },
+                { $limit: page.limit + 1 },
+                ...branchFields,
+              ],
+              selected: selectedBranchId
+                ? [{ $match: { _id: selectedBranchId } }, ...branchFields]
+                : [{ $match: { _id: null } }],
+              byType: [
+                { $group: { _id: '$business.type', count: { $sum: 1 } } },
+              ],
+              cities: [
+                {
+                  $group: {
+                    _id: { country: '$countryCode', city: '$cityKey' },
+                  },
+                },
+                { $count: 'count' },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    { $unwind: '$catalogue' },
+    { $match: { 'catalogue.byType.0': { $exists: true } } },
+    { $replaceWith: '$catalogue' },
+  ];
+}
+
 function businessAvailability(): (
   | PipelineStage.Lookup
   | PipelineStage.Match
@@ -388,13 +461,11 @@ export function branchProfile(
 }
 
 /** Count currently available branch-service offerings using the public price predicate. */
-export function availableServiceCount(
-  scope: {
-    companyId: Types.ObjectId;
-    businessId?: Types.ObjectId;
-    branchId?: Types.ObjectId;
-  },
-): PipelineStage[] {
+export function availableServiceCount(scope: {
+  companyId: Types.ObjectId;
+  businessId?: Types.ObjectId;
+  branchId?: Types.ObjectId;
+}): PipelineStage[] {
   const { branchId, ...parents } = scope;
   return [
     {

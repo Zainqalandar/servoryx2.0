@@ -1,9 +1,14 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { discoveryApi, type Page, type SearchFilters } from './discoveryApi';
+import {
+  discoveryApi,
+  type BusinessType,
+  type Page,
+  type SearchFilters,
+} from './discoveryApi';
 
-export function usePublicPage<T>(
+export function usePublicPage<Result extends Page<unknown>>(
   key: readonly unknown[],
-  fetchPage: (cursor: string | null, signal: AbortSignal) => Promise<Page<T>>,
+  fetchPage: (cursor: string | null, signal: AbortSignal) => Promise<Result>,
   enabled = true,
 ) {
   const query = useInfiniteQuery({
@@ -15,7 +20,8 @@ export function usePublicPage<T>(
   });
   return {
     ...query,
-    items: query.data?.pages.flatMap(page => page.items) ?? [],
+    items: (query.data?.pages.flatMap(page => page.items) ??
+      []) as Result['items'],
   };
 }
 
@@ -33,3 +39,21 @@ export const usePublicBranch = (branchId: string) =>
     queryKey: ['discovery', 'branch', branchId],
     queryFn: ({ signal }) => discoveryApi.branch(branchId, signal),
   });
+
+export const useCompanyBranches = (
+  companyId: string,
+  businessType?: BusinessType,
+  selectedBranchId?: string,
+  enabled = true,
+) =>
+  usePublicPage(
+    ['company-branches', companyId, businessType, selectedBranchId],
+    (cursor, signal) =>
+      discoveryApi.companyBranches(
+        companyId,
+        { businessType, selectedBranchId },
+        cursor,
+        signal,
+      ),
+    enabled,
+  );

@@ -4,6 +4,7 @@ import type { Models } from '../../shared/persistence/models';
 import {
   branchDto,
   businessDto,
+  companyBranchDto,
   companyDto,
   serviceDto,
   type BranchContext,
@@ -11,6 +12,7 @@ import {
   type BusinessProfile,
   type BusinessSummary,
   type CompanyProfile,
+  type CompanyBranch,
   type CompanySummary,
   type PublicOffering,
 } from './dto';
@@ -23,8 +25,10 @@ import {
   branchProfile,
   businessProfile,
   companyProfile,
+  companyBranches as companyBranchesPipeline,
   discoveryQuery,
 } from './pipelines';
+import type { LocationFilters } from './contracts';
 
 const missing = () =>
   new AppError(404, 'NOT_FOUND', 'This public listing is unavailable.');
@@ -57,6 +61,45 @@ export function createDiscoveryService(models: Models) {
       .exec();
     if (!row) throw missing();
     return businessDto(row);
+  }
+  async function companyBranches(
+    id: string,
+    page: PublicPage,
+    type?: LocationFilters['businessType'],
+    selectedId?: string,
+  ) {
+    const [row] = await models.companies
+      .aggregate<{
+        items: CompanyBranch[];
+        selected: CompanyBranch[];
+        byType: { _id: LocationFilters['businessType']; count: number }[];
+        cities: { count: number }[];
+      }>(
+        companyBranchesPipeline(
+          new Types.ObjectId(id),
+          page,
+          type,
+          selectedId ? new Types.ObjectId(selectedId) : undefined,
+        ),
+      )
+      .readConcern('snapshot')
+      .option({ maxTimeMS })
+      .exec();
+    if (!row) throw missing();
+    const electrical =
+      row.byType.find(group => group._id === 'ELECTRICAL')?.count ?? 0;
+    const plumbing =
+      row.byType.find(group => group._id === 'PLUMBING')?.count ?? 0;
+    return {
+      ...publicPageResult(row.items, page, companyBranchDto),
+      selected: row.selected[0] ? companyBranchDto(row.selected[0]) : null,
+      summary: {
+        total: electrical + plumbing,
+        electrical,
+        plumbing,
+        cities: row.cities[0]?.count ?? 0,
+      },
+    };
   }
   async function branches(id: string, page: PublicPage) {
     const [row] = await models.businesses
@@ -106,5 +149,14 @@ export function createDiscoveryService(models: Models) {
     if (!row?.preview[0]) throw missing();
     return serviceDto(row, row.preview[0]);
   }
-  return { search, company, business, branches, branch, services, service };
+  return {
+    search,
+    company,
+    companyBranches,
+    business,
+    branches,
+    branch,
+    services,
+    service,
+  };
 }

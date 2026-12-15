@@ -115,14 +115,21 @@ export function ExploreScreen({
       />
       <AppText variant="section" accessibilityRole="header">
         {filters.serviceArea || filters.city
-          ? 'Branches serving this area'
+          ? `Branches serving ${filters.serviceArea || filters.city}`
           : 'Available branches'}
       </AppText>
       {highlights.data?.items.map(branch => (
         <BranchCard
           key={branch.id}
           branch={branch}
-          open={() => navigation.push('BranchProfile', { branchId: branch.id })}
+          companyFirst
+          open={() =>
+            navigation.push('CompanyProfile', {
+              companyId: branch.company.id,
+              selectedBranchId: branch.id,
+              fromExplore: true,
+            })
+          }
         />
       ))}
       {!highlights.data?.items.length &&
@@ -263,8 +270,12 @@ function Results({
       ),
     [query.data],
   );
-  const open = (branchId: string) =>
-    navigation.push('BranchProfile', { branchId });
+  const open = (branch: (typeof items)[number]) =>
+    navigation.push('CompanyProfile', {
+      companyId: branch.company.id,
+      selectedBranchId: branch.id,
+      fromExplore: true,
+    });
   const editFilters = () =>
     navigation.push('Filters', { editingResults: true });
   const header = (
@@ -291,7 +302,11 @@ function Results({
           {view === 'map' ? (
             <BranchMap
               items={items}
-              open={open}
+              open={branchId => {
+                const branch = items.find(item => item.id === branchId);
+                if (branch) open(branch);
+              }}
+              companyFirst
               showList={() => setView('list')}
               online={online}
             />
@@ -317,7 +332,7 @@ function Results({
       items={view === 'list' ? items : []}
       identify={item => item.id}
       render={({ item }) => (
-        <BranchCard branch={item} open={() => open(item.id)} />
+        <BranchCard branch={item} open={() => open(item)} companyFirst />
       )}
       empty={
         !items.length ? (

@@ -73,6 +73,25 @@ const nextBranch = {
   name: 'Clifton Branch',
   location: { latitude: 24.82, longitude: 67.06 },
 };
+const electricBusiness = {
+  id: id('7'),
+  name: 'Wiring',
+  type: 'ELECTRICAL' as const,
+};
+const electricBranch = {
+  ...branch,
+  id: id('8'),
+  name: 'Islamabad Branch',
+  city: 'Islamabad',
+  location: { latitude: 33.69, longitude: 73.01 },
+  business: electricBusiness,
+};
+const cliftonService = {
+  ...service,
+  branchId: nextBranch.id,
+  branchServiceId: id('9'),
+  effectivePrice: { amount: '1500.00', currencyCode: 'PKR' },
+};
 const page = <T,>(items: T[], cursor: string | null = null) => ({
   items,
   page: { limit: 20, nextCursor: cursor, hasMore: !!cursor },
@@ -87,6 +106,12 @@ function response(config: AxiosRequestConfig) {
         : page([branch], 'more_data');
     case `/public/branches/${branch.id}`:
       return branch;
+    case `/public/branches/${nextBranch.id}`:
+      return nextBranch;
+    case `/public/branches/${nextBranch.id}/services`:
+      return page([cliftonService]);
+    case `/public/branches/${nextBranch.id}/services/${service.serviceId}`:
+      return cliftonService;
     case `/public/branches/${branch.id}/services`:
       return page([service]);
     case `/public/branches/${branch.id}/services/${service.serviceId}`:
@@ -100,9 +125,27 @@ function response(config: AxiosRequestConfig) {
         contactPhone: '+92211234567',
         description: 'Plumbing services across Karachi.',
         employeeCount: 19,
-        businesses: [business],
+        businesses: [business, electricBusiness],
         rating,
       };
+    case `/public/companies/${company.id}/branches`: {
+      const all = [branch, nextBranch, electricBranch].map(item => ({
+        ...item,
+        serviceCount: 1,
+      }));
+      return {
+        ...page(
+          all.filter(
+            item =>
+              !config.params.businessType ||
+              item.business.type === config.params.businessType,
+          ),
+        ),
+        selected:
+          all.find(item => item.id === config.params.selectedBranchId) ?? null,
+        summary: { total: 3, cities: 2, electrical: 1, plumbing: 2 },
+      };
+    }
     case `/public/businesses/${business.id}`:
       return { ...business, company, description: 'Leak repairs.', rating };
     case `/public/businesses/${business.id}/branches`:
@@ -132,6 +175,10 @@ const press = async (name: string | RegExp) => {
 };
 const choose = async (name: string) => {
   const item = await screen.findByRole('radio', { name });
+  await act(async () => fireEvent.press(item));
+};
+const tab = async (name: string) => {
+  const item = await screen.findByRole('tab', { name });
   await act(async () => fireEvent.press(item));
 };
 const openExplore = () =>
@@ -191,12 +238,15 @@ test('normalizes manual filters, validates input, paginates, and retains editabl
   ).toBeOnTheScreen();
 });
 
-test('opens the service in branch context and follows company/business links with native stack back', async () => {
+test('opens the company directly, preserves the entry branch, and keeps service and inquiry context on Back', async () => {
   await openExplore();
   await press('Search branches');
-  await press('View branch Garden Branch');
-  expect(await screen.findByText('22:00–02:00 (next day)')).toBeOnTheScreen();
-  expect(screen.getByText('Garden, Clifton')).toBeOnTheScreen();
+  await press('View company Harbor Services, Garden Branch');
+  expect(await screen.findByText('Selected from Explore')).toBeOnTheScreen();
+  expect(screen.getByText('3 branches across 2 cities')).toBeOnTheScreen();
+  expect(screen.getByText('19 employees')).toBeOnTheScreen();
+  await press('View services');
+  expect(await screen.findByText('Selected branch')).toBeOnTheScreen();
   await press('View service Leak inspection');
   expect(await screen.findByText('PKR 0.00')).toBeOnTheScreen();
   expect(screen.getByText('Garden Branch · Harbor Services')).toBeOnTheScreen();
@@ -205,8 +255,12 @@ test('opens the service in branch context and follows company/business links wit
   expect(screen.getByLabelText('Describe the problem')).toBeOnTheScreen();
   await press('Go back');
   await press('Go back');
-  await press('View company Harbor Services');
-  expect(await screen.findByText('19 employees')).toBeOnTheScreen();
+  await press('View branch details');
+  expect(await screen.findByText('22:00–02:00 (next day)')).toBeOnTheScreen();
+  expect(screen.getByText('Garden, Clifton')).toBeOnTheScreen();
+  await press('Go back');
+  await press('Go back');
+  await tab('About');
   await press('Pipe maintenance · Plumbing');
   expect(
     await screen.findByRole('button', { name: 'View portfolio' }),
@@ -222,6 +276,50 @@ test('opens the service in branch context and follows company/business links wit
   expect(screen.getByText('Listed price · PKR 0.00')).toBeOnTheScreen();
 });
 
+test('company map and list share selection, category and branch-specific prices', async () => {
+  publicConfig.mapsAvailable = true;
+  await openExplore();
+  await press('View company Harbor Services, Garden Branch');
+  await choose('Electrical, 1 branch');
+  expect(await screen.findByText('Islamabad Branch')).toBeOnTheScreen();
+  await choose('All, 3 branches');
+  await choose('Map');
+  const map = await screen.findByTestId('native-map');
+  expect(
+    screen
+      .getAllByTestId('saved-marker')
+      .map(marker => marker.props.coordinate),
+  ).toEqual([branch.location, nextBranch.location, electricBranch.location]);
+  await act(async () =>
+    fireEvent(map, Platform.OS === 'android' ? 'mapLoaded' : 'mapReady'),
+  );
+  await act(async () =>
+    fireEvent(map, 'regionChangeComplete', {
+      latitude: 29,
+      longitude: 70,
+      latitudeDelta: 12,
+      longitudeDelta: 10,
+    }),
+  );
+  const grouped = screen.getAllByTestId('saved-marker');
+  expect(grouped).toHaveLength(2);
+  await act(async () => fireEvent.press(grouped[0]));
+  expect(screen.getByText('Nearby locations')).toBeOnTheScreen();
+  await press('Clifton Branch');
+  await choose('List');
+  expect(await screen.findByText('Clifton Branch')).toBeOnTheScreen();
+  await press('View services');
+  expect(await screen.findByText('PKR 1,500.00')).toBeOnTheScreen();
+  await press('Go back');
+  expect(await screen.findByText('Clifton Branch')).toBeOnTheScreen();
+  await press('Go back');
+  expect(
+    await screen.findByRole('button', {
+      name: 'View company Harbor Services, Garden Branch',
+    }),
+  ).toBeOnTheScreen();
+});
+
 test('keeps the real result list accessible when maps are missing', async () => {
   await openExplore();
   await press('Search branches');
@@ -230,7 +328,9 @@ test('keeps the real result list accessible when maps are missing', async () => 
   expect(Geolocation.getCurrentPosition).not.toHaveBeenCalled();
   await press('Show branch list');
   expect(
-    await screen.findByRole('button', { name: 'View branch Garden Branch' }),
+    await screen.findByRole('button', {
+      name: 'View company Harbor Services, Garden Branch',
+    }),
   ).toBeOnTheScreen();
 });
 
@@ -269,7 +369,9 @@ test('uses each saved marker, requests location only on demand, and recovers fro
     fireEvent.press(screen.getAllByTestId('saved-marker')[1]),
   );
   expect(
-    await screen.findByRole('button', { name: 'View branch Clifton Branch' }),
+    await screen.findByRole('button', {
+      name: 'View company Harbor Services, Clifton Branch',
+    }),
   ).toBeOnTheScreen();
   await press('Use my location');
   expect(
@@ -282,7 +384,9 @@ test('uses each saved marker, requests location only on demand, and recovers fro
   else expect(Geolocation.getCurrentPosition).toHaveBeenCalledTimes(1);
   await choose('List');
   expect(
-    await screen.findByRole('button', { name: 'View branch Garden Branch' }),
+    await screen.findByRole('button', {
+      name: 'View company Harbor Services, Garden Branch',
+    }),
   ).toBeOnTheScreen();
 });
 
@@ -307,15 +411,15 @@ test('offers map retry and list navigation after the provider stops responding',
   }
 });
 
-test('recovers a failed search to an empty result and treats branch 404 as unavailable', async () => {
+test('recovers a failed search to an empty result and treats company 404 as unavailable', async () => {
   sendMock.mockImplementation(async (schema, config) => {
     if (config.params?.limit === 20) throw new ApiError('NETWORK');
-    if (config.url === `/public/branches/${branch.id}`)
+    if (config.url === `/public/companies/${company.id}`)
       throw new ApiError('NOT_FOUND', 404);
     return schema.parse(response(config));
   });
   await openExplore();
-  await press('View branch Garden Branch');
+  await press('View company Harbor Services, Garden Branch');
   expect(
     await screen.findByText('This listing is unavailable'),
   ).toBeOnTheScreen();

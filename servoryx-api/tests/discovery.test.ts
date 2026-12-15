@@ -216,6 +216,62 @@ describe('public discovery and profiles on isolated MongoDB', () => {
       { lat: 24.86 },
     ])
       await search(bad).expect(400);
+
+    const anotherCompany = await graph(db.models);
+    const secondPlumbing = await anotherBranch(plumbing, {
+      city: 'Second city',
+    });
+    const inactive = await anotherBranch(plumbing, { city: 'Hidden city' });
+    inactive.active = false;
+    await inactive.save();
+    const listing = () =>
+      request(app).get(`${root}/companies/${plumbing.company.id}/branches`);
+    const first = (
+      await listing()
+        .query({ limit: 1, selectedBranchId: electricBranch.id })
+        .expect(200)
+    ).body.data;
+    assert.deepEqual(first.summary, {
+      total: 3,
+      electrical: 1,
+      plumbing: 2,
+      cities: 2,
+    });
+    assert.equal(first.items[0].id, secondPlumbing.id);
+    assert.equal(first.selected.id, electricBranch.id);
+    assert.equal(first.selected.serviceCount, 1);
+    assert.deepEqual(first.selected.location, {
+      latitude: 24.86,
+      longitude: 67.01,
+    });
+    const continuation = (
+      await listing()
+        .query({ limit: 1, cursor: first.page.nextCursor })
+        .expect(200)
+    ).body.data;
+    assert.equal(continuation.items[0].id, electricBranch.id);
+    await listing()
+      .query({ businessType: 'PLUMBING', cursor: first.page.nextCursor })
+      .expect(400);
+    const allPlumbing = (
+      await listing()
+        .query({
+          businessType: 'PLUMBING',
+          selectedBranchId: anotherCompany.branch.id,
+        })
+        .expect(200)
+    ).body.data;
+    assert.deepEqual(
+      allPlumbing.items.map((item: { id: string }) => item.id),
+      [secondPlumbing.id, plumbing.branch.id],
+    );
+    assert.equal(allPlumbing.selected, null);
+    assert.deepEqual(allPlumbing.summary, first.summary);
+    await listing().query({ selectedBranchId: 'invalid' }).expect(400);
+    await listing()
+      .query({ selectedBranchId: inactive.id })
+      .expect(200)
+      .expect(({ body }) => assert.equal(body.data.selected, null));
   });
 
   test('uses stable keyset pages and binds cursors to the normalized filters or parent', async () => {

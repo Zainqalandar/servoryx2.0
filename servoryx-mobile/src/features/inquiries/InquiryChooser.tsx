@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AppText } from '../../components/AppText';
+import { Button } from '../../components/Button';
+import { MapPinIcon } from '../../components/icons';
 import { SelectField } from '../../components/SelectField';
 import { Card } from '../../components/Surfaces';
 import {
@@ -25,6 +27,7 @@ import {
   PublicList,
   RequestState,
   ServiceCard,
+  typeLabels,
   isUnavailable,
 } from '../discovery/parts';
 import { usePublicBranch, usePublicPage } from '../discovery/queries';
@@ -154,8 +157,8 @@ export function InquiryServices({
   route,
   navigation,
 }: NativeStackScreenProps<ExploreStack, 'InquiryServices'>) {
-  const { branchId, companyId, businessId } = route.params;
-  const { space } = useAppTheme();
+  const { branchId, companyId, businessId, browse } = route.params;
+  const { colors, sizes, space } = useAppTheme();
   const online = useSession(state => state.online);
   const profile = usePublicBranch(branchId);
   const branch =
@@ -182,17 +185,74 @@ export function InquiryServices({
     <PublicList
       items={services}
       identify={item => item.branchServiceId}
+      heading={
+        browse ? (
+          <BackHeader
+            title={branch?.company.name ?? 'Branch services'}
+            onBack={navigation.goBack}
+            inline
+          />
+        ) : undefined
+      }
       header={
         <View style={{ gap: space[12] }}>
-          <BackHeader title="Choose a service" onBack={navigation.goBack} />
+          {!browse ? (
+            <BackHeader title="Choose a service" onBack={navigation.goBack} />
+          ) : null}
+          {browse ? (
+            <AppText variant="title" accessibilityRole="header">
+              Choose a service
+            </AppText>
+          ) : null}
           {!online ? <OfflineBanner /> : null}
           {branch ? (
-            <Card>
-              <AppText variant="subtitle">{branch.name}</AppText>
-              <AppText color="muted" variant="meta">
-                {branch.company.name} · {branch.business.name}
-              </AppText>
+            <Card
+              style={
+                browse
+                  ? {
+                      backgroundColor: colors.primarySoft,
+                      borderColor: colors.primary,
+                    }
+                  : undefined
+              }
+            >
+              {browse ? (
+                <AppText variant="label" color="primary">
+                  Selected branch
+                </AppText>
+              ) : null}
+              <View style={[styles.row, { gap: space[8] }]}>
+                <View style={styles.fill}>
+                  <AppText variant="subtitle">{branch.name}</AppText>
+                  <AppText color="muted" variant="meta">
+                    {browse
+                      ? `${typeLabels[branch.business.type]} · ${
+                          branch.city
+                        }, ${branch.countryCode}`
+                      : `${branch.company.name} · ${branch.business.name}`}
+                  </AppText>
+                </View>
+                {browse ? (
+                  <MapPinIcon
+                    size={sizes.smallIcon}
+                    color={colors.primary}
+                    accessible={false}
+                  />
+                ) : null}
+              </View>
             </Card>
+          ) : null}
+          {browse && branch && services.length ? (
+            <View style={[styles.summaryRow, { gap: space[8] }]}>
+              <AppText variant="subtitle" accessibilityRole="header">
+                Available services
+              </AppText>
+              <AppText variant="meta" color="muted">
+                {services.length}{' '}
+                {services.length === 1 ? 'service' : 'services'}
+                {page.hasNextPage ? ' shown' : ''}
+              </AppText>
+            </View>
           ) : null}
           <RequestState
             label="available services"
@@ -219,10 +279,17 @@ export function InquiryServices({
         branch ? (
           <ServiceCard
             service={item}
-            action="Select service"
-            open={() =>
-              navigation.push('NewInquiry', selectedOffering(branch, item))
-            }
+            action={browse ? 'View service' : 'Select service'}
+            dense={browse}
+            open={() => {
+              if (browse)
+                navigation.push('ServiceDetail', {
+                  branchId,
+                  serviceId: item.serviceId,
+                });
+              else
+                navigation.push('NewInquiry', selectedOffering(branch, item));
+            }}
           />
         ) : null
       }
@@ -235,15 +302,35 @@ export function InquiryServices({
         ) : undefined
       }
       footer={
-        <PageFooter
-          more={!!branch && page.hasNextPage}
-          pending={page.isFetchingNextPage}
-          failed={page.isFetchNextPageError}
-          load={() => {
-            page.fetchNextPage();
-          }}
-        />
+        <View style={{ gap: space[8] }}>
+          <PageFooter
+            more={!!branch && page.hasNextPage}
+            pending={page.isFetchingNextPage}
+            failed={page.isFetchNextPageError}
+            load={() => {
+              page.fetchNextPage();
+            }}
+          />
+          {browse && branch ? (
+            <Button
+              label="View branch details"
+              variant="secondary"
+              onPress={() => navigation.push('BranchProfile', { branchId })}
+            />
+          ) : null}
+        </View>
       }
     />
   );
 }
+
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  row: { flexDirection: 'row', alignItems: 'center' },
+  summaryRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+});

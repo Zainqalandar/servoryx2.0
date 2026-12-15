@@ -1225,3 +1225,30 @@ P22 participant tasks, timed performance runs and cross-platform accessibility/r
   Live Cloudinary and native iOS checks remain open.
 
 **Next outstanding numbered prompt** P22, full-system quality and measured acceptance.
+
+## 15 December 2026 — Explore to Company Profile
+
+- Used the approved [Explore and Company Profile PNG](../design/company-first-explore/explore-to-profile.png)
+  and [map and service chooser PNG](../design/company-first-explore/map-to-services.png)
+  directly as the implementation reference. Explore highlights, result cards
+  and the selected result on the map open the company with the branch selected.
+- Added one cursor-paged public company branch route and OpenAPI/Postman examples.
+  It returns exact eligible branch, city and service counts and independently
+  validates the entry branch under the same company. No schema migration or
+  dependency installation was needed.
+- Reused the native maps, branch service details and inquiry routes. Company
+  List and Map share category and branch selection. Nearby map pins can be
+  opened as a group. Company Profile uses the available public logo and cover.
+  When the company has no cover, the compact identity header is used.
+- Android USB verification on V2409 covered Electrical Explore → Company
+  Profile with Karachi Saddar selected, the four eligible Meridian branches,
+  map fallback, Plumbing → Lahore Johar Town → Exposed pipe joint repair at
+  `PKR 1,800.00` with its photo, and Back to the Electrical search results.
+- All 7 isolated API Discovery tests and all 11 targeted mobile Discovery and
+  Media tests passed. The map test covers grouping and selecting nearby saved
+  locations. API build and test types, OpenAPI validation with 89 paths,
+  mobile typecheck and lint, and the iOS production JavaScript bundle passed.
+- Live Android map tiles still require the Maps SDK key in the Customer debug
+  build. Native iOS map and layout verification still requires macOS/Xcode.
+
+**Next outstanding numbered prompt** P22, full-system quality and measured acceptance.

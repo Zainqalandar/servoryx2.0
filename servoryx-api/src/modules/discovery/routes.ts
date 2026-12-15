@@ -6,6 +6,7 @@ import {
   branchParams,
   businessParams,
   companyParams,
+  companyBranchQuery,
   parseSearch,
   scopedPage,
   serviceParams,
@@ -43,13 +44,33 @@ export function discoveryRoutes(
   );
   router.get(
     '/public/companies/:companyId',
-    endpoint(req => service.company(companyParams.parse(req.params).companyId),
-      false, data => ['COMPANY_VIEW', data.id]),
+    endpoint(
+      req => service.company(companyParams.parse(req.params).companyId),
+      false,
+      data => ['COMPANY_VIEW', data.id],
+    ),
+  );
+  router.get(
+    '/public/companies/:companyId/branches',
+    endpoint(req => {
+      const { companyId } = companyParams.parse(req.params);
+      const { businessType, selectedBranchId, ...pagination } =
+        companyBranchQuery.parse(req.query);
+      return service.companyBranches(
+        companyId,
+        scopedPage(pagination, ['company branches', companyId, businessType]),
+        businessType,
+        selectedBranchId,
+      );
+    }, true),
   );
   router.get(
     businesses + '/:businessId',
-    endpoint(req => service.business(businessParams.parse(req.params).businessId),
-      false, data => ['BUSINESS_VIEW', data.id]),
+    endpoint(
+      req => service.business(businessParams.parse(req.params).businessId),
+      false,
+      data => ['BUSINESS_VIEW', data.id],
+    ),
   );
   router.get(
     businesses + '/:businessId/branches',
@@ -66,8 +87,11 @@ export function discoveryRoutes(
   );
   router.get(
     branches + '/:branchId',
-    endpoint(req => service.branch(branchParams.parse(req.params).branchId),
-      false, data => ['BRANCH_VIEW', data.id]),
+    endpoint(
+      req => service.branch(branchParams.parse(req.params).branchId),
+      false,
+      data => ['BRANCH_VIEW', data.id],
+    ),
   );
   router.get(
     branches + '/:branchId/services',
@@ -84,10 +108,14 @@ export function discoveryRoutes(
   );
   router.get(
     branches + '/:branchId/services/:serviceId',
-    endpoint(req => {
-      const { branchId, serviceId } = serviceParams.parse(req.params);
-      return service.service(branchId, serviceId);
-    }, false, data => ['BRANCH_SERVICE_VIEW', data.branchServiceId]),
+    endpoint(
+      req => {
+        const { branchId, serviceId } = serviceParams.parse(req.params);
+        return service.service(branchId, serviceId);
+      },
+      false,
+      data => ['BRANCH_SERVICE_VIEW', data.branchServiceId],
+    ),
   );
   return router;
 }

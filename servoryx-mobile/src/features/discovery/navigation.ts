@@ -6,12 +6,21 @@ export type ExploreStack = {
   Discovery: undefined;
   Filters: { editingResults: boolean };
   Results: { filters: SearchFilters };
-  CompanyProfile: { companyId: string };
+  CompanyProfile: {
+    companyId: string;
+    selectedBranchId?: string;
+    fromExplore?: boolean;
+  };
   BusinessProfile: { businessId: string };
   BranchProfile: { branchId: string };
   ServiceDetail: { branchId: string; serviceId: string };
   InquiryBranches: { companyId: string };
-  InquiryServices: { companyId: string; businessId: string; branchId: string };
+  InquiryServices: {
+    companyId: string;
+    businessId: string;
+    branchId: string;
+    browse?: boolean;
+  };
   NewInquiry: InquirySelection;
   InquiryConversation: { inquiryId: string };
 };

@@ -69,11 +69,27 @@ export const isUnavailable = (error: unknown) =>
 export function BackHeader({
   title,
   onBack,
+  inline = false,
 }: {
   title?: string;
   onBack: () => void;
+  inline?: boolean;
 }) {
   const { space } = useAppTheme();
+  if (inline) {
+    return (
+      <View style={[styles.wrap, { gap: space[8] }]}>
+        <IconButton label="Go back" icon={ArrowLeftIcon} onPress={onBack} />
+        <AppText
+          variant="subtitle"
+          accessibilityRole="header"
+          style={styles.rowContent}
+        >
+          {title}
+        </AppText>
+      </View>
+    );
+  }
   return (
     <View style={{ gap: space[12] }}>
       <View style={styles.start}>
@@ -142,6 +158,8 @@ export function PublicPhoto({
   showFailure = false,
   thumbnail = false,
   fit = 'cover',
+  thumbnailSize,
+  aspectRatio,
   placeholder: Placeholder = ImageIcon,
 }: {
   media: MediaRef | null;
@@ -149,6 +167,8 @@ export function PublicPhoto({
   showFailure?: boolean;
   thumbnail?: boolean;
   fit?: 'cover' | 'contain';
+  thumbnailSize?: number;
+  aspectRatio?: number;
   placeholder?: LucideIcon;
 }) {
   const { colors, radius, space, sizes } = useAppTheme();
@@ -172,8 +192,14 @@ export function PublicPhoto({
       style={[
         styles.photo,
         {
-          aspectRatio: unavailable ? undefined : thumbnail ? 1 : 1.7,
-          width: thumbnail ? sizes.avatar + space[24] : undefined,
+          aspectRatio: unavailable
+            ? undefined
+            : thumbnail
+            ? 1
+            : aspectRatio ?? 1.7,
+          width: thumbnail
+            ? thumbnailSize ?? sizes.avatar + space[24]
+            : undefined,
           backgroundColor: thumbnail ? colors.primarySoft : colors.feature,
           borderRadius: thumbnail ? radius.control : radius.feature,
           padding: thumbnail ? space[8] : space[16],
@@ -219,6 +245,7 @@ export function DiscoveryRow({
   hint,
   leading,
   onPress,
+  dense = false,
   children,
 }: React.PropsWithChildren<{
   title: string;
@@ -226,6 +253,7 @@ export function DiscoveryRow({
   hint?: string;
   leading?: React.ReactNode;
   onPress: () => void;
+  dense?: boolean;
 }>) {
   const { colors, sizes, radius, space } = useAppTheme();
   return (
@@ -237,8 +265,8 @@ export function DiscoveryRow({
       style={({ pressed }) => [
         styles.resultRow,
         {
-          gap: space[12],
-          padding: space[12],
+          gap: dense ? space[8] : space[12],
+          padding: dense ? space[8] : space[12],
           minHeight: sizes.control,
           borderColor: colors.border,
           borderRadius: radius.card,
@@ -248,7 +276,7 @@ export function DiscoveryRow({
     >
       {leading}
       <View style={[styles.rowContent, { gap: space[4] }]}>
-        <AppText variant="subtitle">{title}</AppText>
+        <AppText variant={dense ? 'label' : 'subtitle'}>{title}</AppText>
         {children}
       </View>
       <ChevronRightIcon
@@ -293,12 +321,56 @@ export function BranchCard({
   branch,
   open,
   action = 'View branch',
+  companyFirst = false,
 }: {
   branch: PublicBranch;
   open: () => void;
   action?: string;
+  companyFirst?: boolean;
 }) {
   const { colors, sizes, space } = useAppTheme();
+  if (companyFirst) {
+    const Placeholder =
+      branch.business.type === 'PLUMBING' ? WrenchIcon : ZapIcon;
+    return (
+      <DiscoveryRow
+        title={branch.company.name}
+        label={`View company ${branch.company.name}, ${branch.name}`}
+        hint={`Verified company, branch rating: ${ratingLabel(branch.rating)}.`}
+        onPress={open}
+        leading={
+          <PublicPhoto
+            media={branch.company.logo}
+            title={`${branch.company.name} logo`}
+            thumbnail
+            thumbnailSize={sizes.avatar}
+            fit="contain"
+            placeholder={Placeholder}
+          />
+        }
+      >
+        <View style={[styles.wrap, { gap: space[4] }]}>
+          <BadgeCheckIcon
+            size={sizes.smallIcon}
+            color={colors.success}
+            accessibilityLabel="Verified company"
+          />
+          <AppText variant="meta" color="muted">
+            {branch.name} · {typeLabels[branch.business.type]}
+          </AppText>
+        </View>
+        <View style={[styles.wrap, { gap: space[8] }]}>
+          <AppText variant="meta" color="muted">
+            {branch.servicePreview.name} ·{' '}
+            {formattedPrice(branch.servicePreview.effectivePrice)}
+          </AppText>
+          <AppText variant="label" color="primary">
+            View company
+          </AppText>
+        </View>
+      </DiscoveryRow>
+    );
+  }
   return (
     <DiscoveryRow
       title={branch.name}
@@ -353,11 +425,13 @@ export function ServiceCard({
   open,
   action = 'View service',
   compact = false,
+  dense = false,
 }: {
   service: PublicService;
   open: () => void;
   action?: string;
   compact?: boolean;
+  dense?: boolean;
 }) {
   const { colors, sizes } = useAppTheme();
   return (
@@ -366,6 +440,7 @@ export function ServiceCard({
       label={`${action} ${service.name}`}
       hint={formattedPrice(service.effectivePrice)}
       onPress={open}
+      dense={dense}
       leading={
         compact ? (
           <WrenchIcon
@@ -378,6 +453,7 @@ export function ServiceCard({
             media={service.image}
             title={service.name + ' photo'}
             thumbnail
+            thumbnailSize={dense ? sizes.brandMark : undefined}
             placeholder={WrenchIcon}
           />
         )
@@ -508,6 +584,8 @@ export function PublicList<T>({
   refreshing,
   onRefresh,
   dock,
+  listRef,
+  heading,
 }: {
   items: T[];
   identify: (item: T) => string;
@@ -519,6 +597,8 @@ export function PublicList<T>({
   refreshing?: boolean;
   onRefresh?: () => void;
   dock?: React.ReactElement;
+  listRef?: React.Ref<FlatList<T>>;
+  heading?: React.ReactElement;
 }) {
   const { colors, space, sizes } = useAppTheme();
   const insets = useSafeAreaInsets();
@@ -526,6 +606,7 @@ export function PublicList<T>({
   const gutter = width >= sizes.widePhone ? space[24] : space[20];
   const list = (
     <FlatList
+      ref={listRef}
       data={items}
       keyExtractor={identify}
       refreshing={refreshing}
@@ -546,14 +627,29 @@ export function PublicList<T>({
           width: Math.min(width, sizes.content),
           paddingLeft: Math.max(gutter, insets.left),
           paddingRight: Math.max(gutter, insets.right),
-          paddingTop: space[20] + insets.top,
+          paddingTop: heading ? space[8] : space[20] + insets.top,
           paddingBottom: space[24] + (bottomInset ? insets.bottom : 0),
         },
       ]}
     />
   );
-  return dock ? (
+  return dock || heading ? (
     <View style={[styles.flex, { backgroundColor: colors.canvas }]}>
+      {heading ? (
+        <View
+          style={[
+            styles.list,
+            {
+              width: Math.min(width, sizes.content),
+              paddingLeft: Math.max(gutter, insets.left),
+              paddingRight: Math.max(gutter, insets.right),
+              paddingTop: insets.top + space[8],
+            },
+          ]}
+        >
+          {heading}
+        </View>
+      ) : null}
       {list}
       {dock}
     </View>

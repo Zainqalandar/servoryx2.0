@@ -19,6 +19,10 @@ export const companyParams = z.strictObject({ companyId: recordId });
 export const businessParams = z.strictObject({ businessId: recordId });
 export const branchParams = z.strictObject({ branchId: recordId });
 export const serviceParams = branchParams.extend({ serviceId: recordId });
+export const companyBranchQuery = paginationSchema.extend({
+  businessType: z.enum(businessTypes).optional(),
+  selectedBranchId: recordId.optional(),
+});
 
 const key = text(120).transform(normalizedKey).pipe(text(120));
 const searchQuery = z.strictObject({

@@ -9,6 +9,7 @@ of these API requests.
 | --- | --- |
 | `GET /branches` | Search available branches using business type and location filters. |
 | `GET /companies/{companyId}` | Company name, description, public logo and cover refs, safe public contacts, employee count, rating and eligible business summaries. |
+| `GET /companies/{companyId}/branches` | Paginated public locations, company-wide branch and city counts, per-branch service counts and the optional selected branch. |
 | `GET /businesses/{businessId}` | Business description, type, company summary and rating. |
 | `GET /businesses/{businessId}/branches` | Paginated available branches for the business. |
 | `GET /branches/{branchId}` | Address, safe phone, coordinates, timezone, local hours, service areas, rating and newest available service preview. |
@@ -38,6 +39,13 @@ returns 200 with an empty page. Public detail and nested lists return 404
 when the requested entity is unavailable. A valid continuation past the
 last row returns an empty page. Each request reads one snapshot. Changes
 between page requests can remove records from subsequent pages.
+
+Company branch pages optionally filter by `businessType`. Their `summary`
+still counts every eligible branch of that company and distinct saved cities
+by normalized city and country. `selectedBranchId` returns its public branch
+summary in `selected` even when the row is outside the current category or
+page. A missing, unavailable or unrelated selection returns `selected: null`.
+The listing cursor binds to the company and category.
 
 ## Visibility and public fields
 

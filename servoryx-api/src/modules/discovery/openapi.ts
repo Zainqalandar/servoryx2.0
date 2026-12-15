@@ -33,6 +33,11 @@ const servicePreview = {
   effectivePrice: ref('Money'),
   priceSource: { type: 'string', enum: ['BASE', 'OVERRIDE'] },
 };
+const coordinates = object({
+  latitude: { type: 'number', minimum: -90, maximum: 90 },
+  longitude: { type: 'number', minimum: -180, maximum: 180 },
+});
+const count = { type: 'integer', minimum: 0 };
 function envelope(name: string) {
   return object({
     success: { type: 'boolean', enum: [true] },
@@ -100,10 +105,7 @@ export const discoverySchemas = {
       maxItems: 50,
       items: text(120),
     },
-    location: object({
-      latitude: { type: 'number', minimum: -90, maximum: 90 },
-      longitude: { type: 'number', minimum: -180, maximum: 180 },
-    }),
+    location: coordinates,
     timezone: text(100),
     priceCurrencyCode: { type: 'string', enum: currencies },
     workingHours: {
@@ -137,6 +139,26 @@ export const discoverySchemas = {
     image: nullableObject('PublicImage'),
   }),
   PublicBranchPage: page('PublicBranch'),
+  PublicCompanyBranch: object({
+    id,
+    name: text(160),
+    city: text(120),
+    countryCode: { type: 'string', pattern: '^[A-Z]{2}$' },
+    location: coordinates,
+    business: ref('PublicBusinessSummary'),
+    serviceCount: { type: 'integer', minimum: 1 },
+  }),
+  PublicCompanyBranchPage: object({
+    ...page('PublicCompanyBranch').properties,
+    selected: nullableObject('PublicCompanyBranch'),
+    summary: object({
+      total: count,
+      cities: count,
+      electrical: count,
+      plumbing: count,
+    }),
+  }),
+  PublicCompanyBranchPageResponse: envelope('PublicCompanyBranchPage'),
   PublicServicePage: page('PublicService'),
   PublicBranchPageResponse: envelope('PublicBranchPage'),
   PublicServicePageResponse: envelope('PublicServicePage'),
@@ -180,7 +202,12 @@ function operation(
   summary: string,
   description: string,
   schema: string,
-  options: { ids?: string[]; page?: boolean; location?: boolean } = {},
+  options: {
+    ids?: string[];
+    page?: boolean;
+    location?: boolean;
+    query?: object[];
+  } = {},
 ) {
   return {
     tags: ['Public discovery'],
@@ -198,6 +225,7 @@ function operation(
       })),
       ...(options.location ? location : []),
       ...(options.page ? pagination : []),
+      ...(options.query ?? []),
     ],
     responses: {
       ...errors,
@@ -234,6 +262,22 @@ export const discoveryPaths = {
       'Returns safe contacts, employee count and business summaries with available services. An unavailable company returns 404.',
       'PublicCompany',
       { ids: ['companyId'] },
+    ),
+  },
+  '/api/v1/public/companies/{companyId}/branches': {
+    get: operation(
+      'listPublicCompanyBranches',
+      'List available branches within a company',
+      'Includes saved locations, service counts and unfiltered totals by business type and city. An optional selected branch is returned only when publicly available in the same company, including when outside the current page or category.',
+      'PublicCompanyBranchPage',
+      {
+        ids: ['companyId'],
+        page: true,
+        query: [
+          { name: 'businessType', in: 'query', schema: businessType },
+          { name: 'selectedBranchId', in: 'query', schema: id },
+        ],
+      },
     ),
   },
   [business]: {

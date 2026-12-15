@@ -39,6 +39,14 @@ export type PublicOffering = Identified & {
 };
 export type BranchContext = Identified &
   Pick<Records['branches'], 'companyId' | 'businessId'>;
+export type CompanyBranch = Identified &
+  Pick<
+    Records['branches'],
+    'createdAt' | 'name' | 'city' | 'countryCode' | 'location'
+  > & {
+    business: BusinessSummary;
+    serviceCount: number;
+  };
 export type BranchProfile = BranchContext &
   Rated &
   Pick<
@@ -86,6 +94,20 @@ function companySummary(row: CompanySummary) {
 }
 function businessSummary(row: BusinessSummary) {
   return { id: String(row._id), name: row.name, type: row.type };
+}
+export function companyBranchDto(row: CompanyBranch) {
+  return {
+    id: String(row._id),
+    name: row.name,
+    city: row.city,
+    countryCode: row.countryCode,
+    location: {
+      latitude: row.location.latitude,
+      longitude: row.location.longitude,
+    },
+    business: businessSummary(row.business),
+    serviceCount: row.serviceCount,
+  };
 }
 export function companyDto(row: CompanyProfile) {
   return {

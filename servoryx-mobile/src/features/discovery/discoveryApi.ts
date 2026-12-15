@@ -125,11 +125,34 @@ function pageSchema<T>(item: z.ZodType<T>) {
 }
 const branches = pageSchema(branch);
 const services = pageSchema(service);
+const companyBranch = branch
+  .pick({
+    id: true,
+    name: true,
+    city: true,
+    countryCode: true,
+    location: true,
+    business: true,
+  })
+  .extend({ serviceCount: z.number().int().positive() });
+export type CompanyBranch = z.infer<typeof companyBranch>;
+const count = z.number().int().nonnegative();
+const companyBranches = pageSchema(companyBranch).extend({
+  selected: companyBranch.nullable(),
+  summary: z.object({
+    total: count,
+    cities: count,
+    electrical: count,
+    plumbing: count,
+  }),
+});
 const publicPath = '/public/';
 const branchPath = (branchId: string) =>
   publicPath + 'branches/' + id.parse(branchId);
 const businessPath = (businessId: string) =>
   publicPath + 'businesses/' + id.parse(businessId);
+const companyPath = (companyId: string) =>
+  publicPath + 'companies/' + id.parse(companyId);
 
 export const discoveryApi = {
   search(
@@ -153,8 +176,19 @@ export const discoveryApi = {
   },
   company: (companyId: string, signal: AbortSignal) =>
     send(company, {
-      url: publicPath + 'companies/' + id.parse(companyId),
+      url: companyPath(companyId),
       signal,
+    }),
+  companyBranches: (
+    companyId: string,
+    filters: { businessType?: BusinessType; selectedBranchId?: string },
+    cursor: string | null,
+    signal: AbortSignal,
+  ) =>
+    send(companyBranches, {
+      url: companyPath(companyId) + '/branches',
+      signal,
+      params: { ...filters, ...(cursor ? { cursor } : {}) },
     }),
   business: (businessId: string, signal: AbortSignal) =>
     send(business, { url: businessPath(businessId), signal }),
