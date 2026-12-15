@@ -13,6 +13,7 @@ import { IconButton } from './Button';
 
 export type TextFieldProps = TextInputProps & {
   label: string;
+  hideLabel?: boolean;
   hint?: string;
   error?: string;
   trailing?: React.ReactNode;
@@ -25,6 +26,7 @@ export const TextField = forwardRef<
 >(function FieldInput(
   {
     label,
+    hideLabel = false,
     hint,
     error,
     trailing,
@@ -43,9 +45,11 @@ export const TextField = forwardRef<
   const description = [hint, error].filter(Boolean).join(' ');
   return (
     <View style={{ gap: space[8] }}>
-      <AppText nativeID={`${id}-label`} variant="label">
-        {label}
-      </AppText>
+      {!hideLabel ? (
+        <AppText nativeID={`${id}-label`} variant="label">
+          {label}
+        </AppText>
+      ) : null}
       <View
         style={[
           styles.row,
@@ -70,7 +74,7 @@ export const TextField = forwardRef<
           allowFontScaling
           accessibilityLabel={props.accessibilityLabel ?? label}
           accessibilityLabelledBy={
-            Platform.OS === 'android' ? `${id}-label` : undefined
+            Platform.OS === 'android' && !hideLabel ? `${id}-label` : undefined
           }
           accessibilityHint={description || props.accessibilityHint}
           accessibilityState={{

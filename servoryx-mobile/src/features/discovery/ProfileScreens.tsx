@@ -1,5 +1,5 @@
 import { ReportLink } from '../admin/ReportLinks';
-import React from 'react';
+import React, { useState } from 'react';
 import { ShowcaseLink } from '../showcase/ShowcaseLink';
 
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
@@ -10,25 +10,39 @@ import { useQuery } from '@tanstack/react-query';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
-import { ArrowRightIcon } from '../../components/icons';
-import { Screen } from '../../components/Screen';
+import {
+  ChevronDownIcon,
+  ClockIcon,
+  DropletIcon,
+  ImageIcon,
+  MessageSquareIcon,
+  PackageIcon,
+  StarIcon,
+  ZapIcon,
+} from '../../components/icons';
+import { BottomActionBar, Screen } from '../../components/Screen';
 import { EmptyState, OfflineBanner } from '../../components/States';
 import { Card, SectionHeader, StatusBadge } from '../../components/Surfaces';
 import { useAppTheme } from '../../theme/ThemeProvider';
 import { useSession } from '../../services/session';
 import { selectedOffering } from '../inquiries/InquiryChooser';
-import { discoveryApi, type PublicBranch, type Rating } from './discoveryApi';
+import {
+  discoveryApi,
+  type BusinessType,
+  type PublicBranch,
+} from './discoveryApi';
 import type { ExploreStack } from './navigation';
 import {
   BackHeader,
   BranchCard,
+  BranchRating,
+  DiscoveryRow,
   formattedPrice,
   isUnavailable,
   PageFooter,
   PublicContact,
   PublicList,
   PublicPhoto,
-  ratingLabel,
   RequestState,
   ServiceCard,
   typeLabels,
@@ -45,35 +59,78 @@ const weekdays = [
   'Saturday',
 ];
 
-function Reviews({ rating, target }: { rating: Rating; target: ReviewTarget }) {
-  const { space } = useAppTheme();
+function BusinessIcon({ type }: { type: BusinessType }) {
+  const { colors, space, radius, sizes } = useAppTheme();
+  const plumbing = type === 'PLUMBING';
+  const Icon = plumbing ? DropletIcon : ZapIcon;
+  return (
+    <View
+      style={[
+        styles.iconTile,
+        {
+          backgroundColor: plumbing
+            ? colors.plumbingSoft
+            : colors.electricalSoft,
+          padding: space[8],
+          borderRadius: radius.control,
+        },
+      ]}
+    >
+      <Icon
+        size={sizes.icon}
+        color={plumbing ? colors.plumbing : colors.electrical}
+        accessible={false}
+      />
+    </View>
+  );
+}
+
+function Reviews({ target }: { target: ReviewTarget }) {
   const navigation = useNavigation<NavigationProp<AppStack>>();
   return (
-    <View style={{ gap: space[8] }}>
-      <SectionHeader title="Reviews" />
-      {rating.count === 0 ? (
-        <AppText color="muted">No published reviews yet.</AppText>
-      ) : null}
-      <Button
-        label="View reviews"
-        variant="secondary"
-        onPress={() => navigation.navigate('PublicReviews', target)}
-      />
+    <Button
+      label="View reviews"
+      variant="secondary"
+      icon={StarIcon}
+      onPress={() => navigation.navigate('PublicReviews', target)}
+    />
+  );
+}
+
+function ProfileLinks({ children }: React.PropsWithChildren) {
+  const { space } = useAppTheme();
+  return (
+    <View style={[styles.links, { gap: space[8] }]}>
+      {React.Children.map(children, child => (
+        <View style={styles.link}>{child}</View>
+      ))}
     </View>
   );
 }
 
 function Hours({ branch }: { branch: PublicBranch }) {
   const { space } = useAppTheme();
+  const [expanded, setExpanded] = useState(false);
+  const days = [...branch.workingHours].sort(
+    (first, second) => first.weekday - second.weekday,
+  );
+  const visibleDays = expanded
+    ? days
+    : days.filter(day => day.intervals.length > 0).slice(0, 2);
   return (
-    <Card>
-      <SectionHeader
-        title="Working hours"
-        description={branch.timezone + ' · Local time'}
+    <View style={{ gap: space[8] }}>
+      <Button
+        label="Working hours"
+        icon={expanded ? ChevronDownIcon : ClockIcon}
+        variant="secondary"
+        accessibilityState={{ expanded }}
+        onPress={() => setExpanded(value => !value)}
       />
-      {[...branch.workingHours]
-        .sort((a, b) => a.weekday - b.weekday)
-        .map(day => (
+      <AppText variant="meta" color="muted">
+        {branch.timezone} · Local time
+      </AppText>
+      {visibleDays.length ? (
+        visibleDays.map(day => (
           <View
             key={day.weekday}
             style={[styles.hours, { columnGap: space[16], rowGap: space[4] }]}
@@ -93,8 +150,13 @@ function Hours({ branch }: { branch: PublicBranch }) {
                 : 'Closed'}
             </AppText>
           </View>
-        ))}
-    </Card>
+        ))
+      ) : (
+        <AppText variant="meta" color="muted">
+          No opening hours listed.
+        </AppText>
+      )}
+    </View>
   );
 }
 
@@ -109,10 +171,11 @@ export function CompanyProfileScreen({
   });
   const company = isUnavailable(query.error) ? undefined : query.data;
   const online = useSession(state => state.online);
+  const { space } = useAppTheme();
   return (
-    <Screen bottomInset={false}>
+    <Screen bottomInset={false} style={{ gap: space[16] }}>
       <BackHeader
-        title={company?.name ?? 'Company profile'}
+        title={company ? undefined : 'Company profile'}
         onBack={navigation.goBack}
       />
       {!online ? <OfflineBanner /> : null}
@@ -131,19 +194,49 @@ export function CompanyProfileScreen({
             media={company.cover ?? company.logo}
             title={company.name + ' company photo'}
           />
-          <Card>
-            <StatusBadge label="Verified company" verified tone="success" />
-            <AppText color="primary">{ratingLabel(company.rating)}</AppText>
-            <AppText variant="subtitle">
-              {company.employeeCount}{' '}
-              {company.employeeCount === 1 ? 'employee' : 'employees'}
+          <View style={{ gap: space[8] }}>
+            <AppText variant="display" accessibilityRole="header">
+              {company.name}
             </AppText>
+            <StatusBadge label="Verified company" verified tone="success" />
+            <View style={[styles.links, { gap: space[12] }]}>
+              <BranchRating rating={company.rating} />
+              <AppText variant="meta" color="muted">
+                {company.employeeCount}{' '}
+                {company.employeeCount === 1 ? 'employee' : 'employees'}
+              </AppText>
+            </View>
             <AppText color="muted">{company.description}</AppText>
-            <Button
-              label="Contact company"
-              onPress={() => navigation.push('InquiryBranches', { companyId })}
+          </View>
+          <Button
+            label="Contact company"
+            icon={MessageSquareIcon}
+            onPress={() => navigation.push('InquiryBranches', { companyId })}
+          />
+          <SectionHeader title="Businesses" />
+          {company.businesses.map(value => (
+            <DiscoveryRow
+              key={value.id}
+              title={value.name}
+              label={`${value.name} · ${typeLabels[value.type]}`}
+              leading={<BusinessIcon type={value.type} />}
+              onPress={() =>
+                navigation.push('BusinessProfile', { businessId: value.id })
+              }
             />
-          </Card>
+          ))}
+          <ProfileLinks>
+            <ShowcaseLink
+              label="View company portfolio"
+              icon={ImageIcon}
+              target={{
+                kind: 'portfolio',
+                scope: 'COMPANY',
+                targetId: company.id,
+              }}
+            />
+            <Reviews target={{ scope: 'COMPANY', id: company.id }} />
+          </ProfileLinks>
           <Card>
             <SectionHeader title="Contact" />
             <AppText>{company.address}</AppText>
@@ -152,31 +245,13 @@ export function CompanyProfileScreen({
               email={company.contactEmail}
             />
           </Card>
-          <SectionHeader title="Businesses" />
-          {company.businesses.map(value => (
-            <Button
-              key={value.id}
-              label={`${value.name} · ${typeLabels[value.type]}`}
-              variant="secondary"
-              icon={ArrowRightIcon}
-              onPress={() =>
-                navigation.push('BusinessProfile', { businessId: value.id })
-              }
-            />
-          ))}
-          <ShowcaseLink
-            label="View company portfolio"
+          <ReportLink
             target={{
-              kind: 'portfolio',
-              scope: 'COMPANY',
+              targetType: 'COMPANY',
               targetId: company.id,
+              title: company.name,
             }}
           />
-          <Reviews
-            rating={company.rating}
-            target={{ scope: 'COMPANY', id: company.id }}
-          />
-          <ReportLink target={{ targetType: 'COMPANY', targetId: company.id, title: company.name }} />
         </>
       ) : null}
     </Screen>
@@ -216,7 +291,7 @@ export function BusinessProfileScreen({
       header={
         <View style={{ gap: space[16] }}>
           <BackHeader
-            title={business?.name ?? 'Business profile'}
+            title={business ? undefined : 'Business profile'}
             onBack={navigation.goBack}
           />
           {!online ? <OfflineBanner /> : null}
@@ -230,12 +305,26 @@ export function BusinessProfileScreen({
           />
           {business ? (
             <>
-              <Card>
-                <StatusBadge label={typeLabels[business.type]} />
-                <AppText color="primary">
-                  {ratingLabel(business.rating)}
+              <Card feature>
+                <BusinessIcon type={business.type} />
+                <AppText variant="meta" color="featureMuted">
+                  {typeLabels[business.type]}
                 </AppText>
-                <AppText color="muted">{business.description}</AppText>
+                <AppText
+                  variant="title"
+                  color="onFeature"
+                  accessibilityRole="header"
+                >
+                  {business.name}
+                </AppText>
+                <AppText variant="meta" color="onFeature">
+                  {business.rating.average === null
+                    ? 'Unrated'
+                    : `★ ${business.rating.average.toFixed(1)} (${
+                        business.rating.count
+                      })`}
+                </AppText>
+                <AppText color="featureMuted">{business.description}</AppText>
                 <Button
                   label={business.company.name}
                   accessibilityLabel={`View company ${business.company.name}`}
@@ -247,6 +336,27 @@ export function BusinessProfileScreen({
                   }
                 />
               </Card>
+              <ProfileLinks>
+                <ShowcaseLink
+                  label="View products"
+                  icon={PackageIcon}
+                  target={{
+                    kind: 'products',
+                    scope: 'BUSINESS',
+                    targetId: business.id,
+                  }}
+                />
+                <ShowcaseLink
+                  label="View portfolio"
+                  icon={ImageIcon}
+                  target={{
+                    kind: 'portfolio',
+                    scope: 'BUSINESS',
+                    targetId: business.id,
+                  }}
+                />
+                <Reviews target={{ scope: 'BUSINESS', id: business.id }} />
+              </ProfileLinks>
               <SectionHeader title="Available branches" />
             </>
           ) : null}
@@ -293,27 +403,13 @@ export function BusinessProfileScreen({
                 page.fetchNextPage();
               }}
             />
-            <ShowcaseLink
-              label="View products"
+            <ReportLink
               target={{
-                kind: 'products',
-                scope: 'BUSINESS',
+                targetType: 'BUSINESS',
                 targetId: business.id,
+                title: business.name,
               }}
             />
-            <ShowcaseLink
-              label="View portfolio"
-              target={{
-                kind: 'portfolio',
-                scope: 'BUSINESS',
-                targetId: business.id,
-              }}
-            />
-            <Reviews
-              rating={business.rating}
-              target={{ scope: 'BUSINESS', id: business.id }}
-            />
-            <ReportLink target={{ targetType: 'BUSINESS', targetId: business.id, title: business.name }} />
           </View>
         ) : undefined
       }
@@ -338,11 +434,29 @@ export function BranchProfileScreen({
   const branch = unavailable ? undefined : profile.data;
   return (
     <PublicList
+      dock={
+        branch ? (
+          <BottomActionBar bottomInset={false}>
+            <Button
+              label="Choose a service"
+              disabled={page.isSuccess && page.items.length === 0}
+              onPress={() =>
+                navigation.push('InquiryServices', {
+                  companyId: branch.company.id,
+                  businessId: branch.business.id,
+                  branchId,
+                })
+              }
+            />
+          </BottomActionBar>
+        ) : undefined
+      }
       items={branch ? page.items : []}
       identify={item => item.branchServiceId}
       render={({ item }) => (
         <ServiceCard
           service={item}
+          compact
           open={() =>
             navigation.push('ServiceDetail', {
               branchId,
@@ -368,13 +482,23 @@ export function BranchProfileScreen({
           />
           {branch ? (
             <>
+              <View style={{ gap: space[8] }}>
+                <View style={[styles.links, { gap: space[12] }]}>
+                  <StatusBadge
+                    label="Verified company"
+                    verified
+                    tone="success"
+                  />
+                  <BranchRating rating={branch.rating} />
+                </View>
+              </View>
               <Card>
-                <StatusBadge label="Verified company" verified tone="success" />
                 <AppText>{branch.address}</AppText>
                 <AppText variant="meta" color="muted">
                   {branch.city}, {branch.countryCode}
                 </AppText>
-                <AppText color="primary">{ratingLabel(branch.rating)}</AppText>
+              </Card>
+              <ProfileLinks>
                 <Button
                   label={branch.company.name}
                   accessibilityLabel={`View company ${branch.company.name}`}
@@ -395,16 +519,14 @@ export function BranchProfileScreen({
                     })
                   }
                 />
-                <Button
-                  label="Choose a service"
-                  onPress={() =>
-                    navigation.push('InquiryServices', {
-                      companyId: branch.company.id,
-                      businessId: branch.business.id,
-                      branchId,
-                    })
-                  }
-                />
+              </ProfileLinks>
+              <Card>
+                <SectionHeader title="Coverage" />
+                <AppText>{branch.serviceAreas.join(', ')}</AppText>
+                <Hours branch={branch} />
+                {branch.contactPhone ? (
+                  <PublicContact phone={branch.contactPhone} />
+                ) : null}
               </Card>
               <SectionHeader title="Available services" />
             </>
@@ -452,28 +574,25 @@ export function BranchProfileScreen({
                 page.fetchNextPage();
               }}
             />
-            <Card>
-              <SectionHeader title="Coverage" />
-              <AppText>{branch.serviceAreas.join(', ')}</AppText>
-            </Card>
-            <Hours branch={branch} />
-            <Card>
-              <SectionHeader title="Branch contact" />
-              <PublicContact phone={branch.contactPhone} />
-            </Card>
-            <ShowcaseLink
-              label="View branch portfolio"
+            <ProfileLinks>
+              <ShowcaseLink
+                label="View branch portfolio"
+                icon={ImageIcon}
+                target={{
+                  kind: 'portfolio',
+                  scope: 'BRANCH',
+                  targetId: branch.id,
+                }}
+              />
+              <Reviews target={{ scope: 'BRANCH', id: branch.id }} />
+            </ProfileLinks>
+            <ReportLink
               target={{
-                kind: 'portfolio',
-                scope: 'BRANCH',
+                targetType: 'BRANCH',
                 targetId: branch.id,
+                title: branch.name,
               }}
             />
-            <Reviews
-              rating={branch.rating}
-              target={{ scope: 'BRANCH', id: branch.id }}
-            />
-            <ReportLink target={{ targetType: 'BRANCH', targetId: branch.id, title: branch.name }} />
           </View>
         ) : undefined
       }
@@ -497,12 +616,16 @@ export function ServiceDetailScreen({
     : selectedService.error ?? selectedBranch.error;
   const service = isUnavailable(error) ? undefined : selectedService.data;
   const branch = isUnavailable(error) ? undefined : selectedBranch.data;
+  const { colors, space } = useAppTheme();
   return (
-    <Screen bottomInset={false}>
+    <Screen bottomInset={false} style={{ gap: space[16] }}>
       <BackHeader
         title={service?.name ?? 'Service details'}
         onBack={navigation.goBack}
       />
+      {isUnavailable(error) ? (
+        <Button label="Back to branch" onPress={navigation.goBack} />
+      ) : null}
       {!online ? <OfflineBanner /> : null}
       <RequestState
         pending={
@@ -524,11 +647,11 @@ export function ServiceDetailScreen({
             media={service.image}
             title={service.name + ' photo'}
           />
-          <Card>
+          <Card style={{ backgroundColor: colors.primarySoft }}>
             <AppText variant="label" color="primary">
-              Effective price
+              Branch price
             </AppText>
-            <AppText variant="title">
+            <AppText variant="display" color="primary">
               {formattedPrice(service.effectivePrice)}
             </AppText>
             <AppText color="muted">
@@ -545,12 +668,20 @@ export function ServiceDetailScreen({
           service.branchId === branch.id ? (
             <Button
               label="Contact company"
+              icon={MessageSquareIcon}
               onPress={() =>
                 navigation.push('NewInquiry', selectedOffering(branch, service))
               }
             />
           ) : null}
-          <ReportLink target={{ targetType: 'SERVICE', targetId: serviceId, contextId: branchId, title: service.name }} />
+          <ReportLink
+            target={{
+              targetType: 'SERVICE',
+              targetId: serviceId,
+              contextId: branchId,
+              title: service.name,
+            }}
+          />
         </>
       ) : null}
     </Screen>
@@ -558,6 +689,9 @@ export function ServiceDetailScreen({
 }
 
 const styles = StyleSheet.create({
+  iconTile: { alignSelf: 'flex-start' },
+  links: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
+  link: { flex: 1, flexBasis: 102 },
   hours: {
     flexDirection: 'row',
     flexWrap: 'wrap',

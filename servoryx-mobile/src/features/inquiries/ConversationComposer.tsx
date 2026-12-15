@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { AppText } from '../../components/AppText';
-import { Button } from '../../components/Button';
+import { Button, IconButton } from '../../components/Button';
+import { ImageIcon, SendIcon } from '../../components/icons';
 import { OfflineBanner } from '../../components/States';
 import { TextArea, TextField } from '../../components/TextField';
 import { ApiError } from '../../services/http';
@@ -129,39 +130,65 @@ export function ConversationComposer({
     submission.edit();
     setBody(value);
   };
+  function addPhoto() {
+    submission.edit();
+    setValidate(false);
+    setMode('IMAGE');
+    setModal(true);
+  }
+  const draft = (
+    <TextField
+      label="Message"
+      hideLabel={!company}
+      placeholder={company ? 'Write a reply' : 'Message'}
+      multiline
+      maxLength={5000}
+      value={body}
+      editable={!locked && mode === 'TEXT'}
+      style={{ maxHeight: space[40] * 2 }}
+      error={
+        validate && mode === 'TEXT' && !content
+          ? 'Enter text or attach a photo.'
+          : undefined
+      }
+      onChangeText={setDraft}
+    />
+  );
   return (
     <View style={{ gap: space[8] }}>
       {!online ? <OfflineBanner /> : null}
-      <TextField
-        label="Message"
-        placeholder="Write a reply"
-        multiline
-        maxLength={5000}
-        value={body}
-        editable={!locked && mode === 'TEXT'}
-        style={{ maxHeight: space[40] * 2 }}
-        error={
-          validate && mode === 'TEXT' && !content
-            ? 'Enter text or attach a photo.'
-            : undefined
-        }
-        onChangeText={setDraft}
-      />
-      <View style={[styles.actions, { gap: space[8] }]}>
-        {mode === 'TEXT' ? (
+      {company ? (
+        draft
+      ) : (
+        <View style={[styles.composer, { gap: space[8] }]}>
+          {mode === 'TEXT' ? (
+            <IconButton
+              label="Add photo"
+              icon={ImageIcon}
+              disabled={locked}
+              onPress={addPhoto}
+            />
+          ) : null}
+          <View style={styles.draft}>{draft}</View>
+          {mode === 'TEXT' && !error && !pending ? (
+            <IconButton
+              label="Send message"
+              icon={SendIcon}
+              primary
+              disabled={!online}
+              onPress={write}
+            />
+          ) : null}
+        </View>
+      )}
+      {company && mode === 'TEXT' ? (
+        <View style={[styles.actions, { gap: space[8] }]}>
           <Button
             label="Add photo"
             variant="secondary"
             disabled={locked}
-            onPress={() => {
-              submission.edit();
-              setValidate(false);
-              setMode('IMAGE');
-              setModal(true);
-            }}
+            onPress={addPhoto}
           />
-        ) : null}
-        {company && mode === 'TEXT' ? (
           <Button
             label="New quotation"
             variant="secondary"
@@ -173,11 +200,11 @@ export function ConversationComposer({
               setModal(true);
             }}
           />
-        ) : null}
-        {mode === 'TEXT' && !error && !pending ? (
-          <Button label="Send message" onPress={write} disabled={!online} />
-        ) : null}
-      </View>
+          {!error && !pending ? (
+            <Button label="Send message" onPress={write} disabled={!online} />
+          ) : null}
+        </View>
+      ) : null}
       {!modal && mode !== 'TEXT' ? (
         <Button
           label="Open draft"
@@ -281,5 +308,7 @@ export function ConversationComposer({
 }
 
 const styles = StyleSheet.create({
+  composer: { flexDirection: 'row', alignItems: 'flex-start' },
+  draft: { flex: 1 },
   actions: { flexDirection: 'row', flexWrap: 'wrap' },
 });

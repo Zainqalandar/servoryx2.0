@@ -5,6 +5,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { AppStack } from '../../app/navigation/types';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
+import { StarIcon } from '../../components/icons';
 import { KeyboardForm } from '../../components/Screen';
 import {
   ErrorState,
@@ -13,7 +14,7 @@ import {
   UnavailableState,
 } from '../../components/States';
 import { Card } from '../../components/Surfaces';
-import { TextField } from '../../components/TextField';
+import { TextArea } from '../../components/TextField';
 import { ApiError } from '../../services/http';
 import { useSession } from '../../services/session';
 import { useAppTheme } from '../../theme/ThemeProvider';
@@ -31,11 +32,11 @@ function RatingChoice({
   onChange: (value: number) => void;
   disabled: boolean;
 }) {
-  const { colors, space, radius, sizes } = useAppTheme();
+  const { colors, space, radius, sizes, motion } = useAppTheme();
   return (
     <View
       accessibilityRole="radiogroup"
-      style={[styles.choices, { gap: space[8] }]}
+      style={[styles.choices, { gap: space[4] }]}
     >
       {[1, 2, 3, 4, 5].map(star => (
         <Pressable
@@ -50,19 +51,18 @@ function RatingChoice({
             minHeight: sizes.touch,
             justifyContent: 'center',
             alignItems: 'center',
-            borderWidth: 1,
-            borderColor: colors.controlBorder,
             borderRadius: radius.control,
-            backgroundColor: star <= value ? colors.primarySoft : colors.canvas,
-            opacity: pressed ? 0.8 : 1,
+            backgroundColor:
+              star === value ? colors.warningSoft : colors.transparent,
+            opacity: pressed ? motion.pressedOpacity : 1,
           })}
         >
-          <AppText
-            variant="subtitle"
-            color={star <= value ? 'primary' : 'muted'}
-          >
-            {star <= value ? '★' : '☆'}
-          </AppText>
+          <StarIcon
+            size={sizes.icon}
+            color={star <= value ? colors.warningInk : colors.muted}
+            fill={star <= value ? colors.accent : undefined}
+            accessible={false}
+          />
         </Pressable>
       ))}
     </View>
@@ -80,7 +80,7 @@ export function InquiryReviewScreen({
   const { inquiryId } = route.params;
   const account = useInquiryAccount();
   const online = useSession(state => state.online);
-  const { colors } = useAppTheme();
+  const { colors, space } = useAppTheme();
   const client = useQueryClient();
   const [stars, setStars] = useState(0);
   const [text, setText] = useState('');
@@ -142,7 +142,7 @@ export function InquiryReviewScreen({
   const review = status.data?.review;
   const offering = inquiry.data?.offering;
   return (
-    <KeyboardForm avoidAndroidKeyboard>
+    <KeyboardForm avoidAndroidKeyboard style={{ gap: space[16] }}>
       <ChatHeader
         title={submitted ? 'Your review' : 'Write a review'}
         onBack={navigation.goBack}
@@ -174,7 +174,7 @@ export function InquiryReviewScreen({
       ) : (
         <>
           {offering ? (
-            <Card>
+            <Card style={{ backgroundColor: colors.primarySoft }}>
               <AppText variant="subtitle">{offering.serviceName}</AppText>
               <AppText color="muted">
                 {offering.companyName} · {offering.branchName}
@@ -203,7 +203,7 @@ export function InquiryReviewScreen({
           ) : (
             <>
               <Card>
-                <AppText variant="label">Your rating</AppText>
+                <AppText variant="subtitle">Your rating</AppText>
                 <RatingChoice
                   value={stars}
                   disabled={submitting}
@@ -217,7 +217,7 @@ export function InquiryReviewScreen({
                     {fields.stars[0]}
                   </AppText>
                 ) : null}
-                <TextField
+                <TextArea
                   label="Written feedback"
                   multiline
                   value={text}

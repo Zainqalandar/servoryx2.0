@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AppText } from '../../components/AppText';
 import { SelectField } from '../../components/SelectField';
+import { Card } from '../../components/Surfaces';
 import {
   EmptyState,
   OfflineBanner,
@@ -186,12 +187,12 @@ export function InquiryServices({
           <BackHeader title="Choose a service" onBack={navigation.goBack} />
           {!online ? <OfflineBanner /> : null}
           {branch ? (
-            <>
+            <Card>
               <AppText variant="subtitle">{branch.name}</AppText>
-              <AppText color="muted">
+              <AppText color="muted" variant="meta">
                 {branch.company.name} · {branch.business.name}
               </AppText>
-            </>
+            </Card>
           ) : null}
           <RequestState
             label="available services"

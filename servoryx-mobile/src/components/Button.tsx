@@ -91,11 +91,13 @@ export function IconButton({
   icon: Icon,
   onPress,
   disabled = false,
+  primary = false,
 }: {
   label: string;
   icon: LucideIcon;
   onPress: PressableProps['onPress'];
   disabled?: boolean;
+  primary?: boolean;
 }) {
   const { colors, sizes, radius, motion } = useAppTheme();
   return (
@@ -110,15 +112,26 @@ export function IconButton({
         {
           minHeight: sizes.touch,
           minWidth: sizes.touch,
-          borderRadius: radius.control,
-          backgroundColor: colors.primarySoft,
+          borderRadius: primary ? sizes.touch / 2 : radius.control,
+          backgroundColor:
+            disabled && primary
+              ? colors.disabledSurface
+              : primary
+              ? colors.primary
+              : colors.primarySoft,
           opacity: pressed ? motion.pressedOpacity : 1,
         },
       ]}
     >
       <Icon
         size={sizes.icon}
-        color={disabled ? colors.disabledInk : colors.primary}
+        color={
+          disabled
+            ? colors.disabledInk
+            : primary
+            ? colors.onPrimary
+            : colors.primary
+        }
         accessible={false}
       />
     </Pressable>

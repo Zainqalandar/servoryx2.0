@@ -15,10 +15,11 @@ import { AppText } from './AppText';
 import { Button, IconButton } from './Button';
 import { Card } from './Surfaces';
 
-type StateProps = { title: string; message: string };
+type StateProps = { title: string; message: string; centered?: boolean };
 function StatePanel({
   title,
   message,
+  centered,
   icon: Icon,
   alert = false,
   action,
@@ -29,7 +30,7 @@ function StatePanel({
 }) {
   const { colors, space, sizes, radius } = useAppTheme();
   return (
-    <Card>
+    <Card style={centered ? styles.centerPanel : undefined}>
       <View
         accessible={false}
         style={[
@@ -51,10 +52,13 @@ function StatePanel({
         variant="subtitle"
         accessibilityRole={alert ? 'alert' : 'header'}
         accessibilityLiveRegion={alert ? 'polite' : 'none'}
+        style={centered ? styles.centerText : undefined}
       >
         {title}
       </AppText>
-      <AppText color="muted">{message}</AppText>
+      <AppText color="muted" style={centered ? styles.centerText : undefined}>
+        {message}
+      </AppText>
       {action}
     </Card>
   );
@@ -206,6 +210,8 @@ export function Toast({
   );
 }
 const styles = StyleSheet.create({
+  centerPanel: { alignItems: 'center' },
+  centerText: { textAlign: 'center' },
   icon: { alignItems: 'center', alignSelf: 'flex-start' },
   loading: { alignItems: 'center' },
   banner: { flexDirection: 'row', alignItems: 'center' },

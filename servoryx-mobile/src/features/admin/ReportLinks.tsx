@@ -3,6 +3,7 @@ import { Alert } from 'react-native';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import type { AppStack } from '../../app/navigation/types';
 import { Button } from '../../components/Button';
+import { FlagIcon } from '../../components/icons';
 import { useSession } from '../../services/session';
 import type { ReportTarget } from './api';
 import { kindLabel } from './shared';
@@ -21,6 +22,7 @@ export function ReportLink({
     <Button
       label={label ?? 'Report ' + kindLabel[target.targetType].toLowerCase()}
       variant="ghost"
+      icon={FlagIcon}
       onPress={() => navigation.navigate('SubmitReport', target)}
     />
   );

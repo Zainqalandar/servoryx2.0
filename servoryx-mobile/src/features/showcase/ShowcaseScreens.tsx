@@ -1,6 +1,6 @@
 import { ReportLink } from '../admin/ReportLinks';
 import React, { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import {
@@ -11,6 +11,7 @@ import {
 import type { AppStack } from '../../app/navigation/types';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
+import { ChevronRightIcon, PackageIcon } from '../../components/icons';
 import { Screen } from '../../components/Screen';
 import { Card, StatusBadge } from '../../components/Surfaces';
 import {
@@ -23,6 +24,7 @@ import {
 import { useSession } from '../../services/session';
 import { useAppTheme } from '../../theme/ThemeProvider';
 import {
+  DiscoveryRow,
   formattedPrice,
   PageFooter,
   PublicList,
@@ -155,7 +157,13 @@ function ShowcaseList({
           <ChatHeader title={kindLabel(target)} onBack={navigation.goBack} />
           {!online ? <OfflineBanner /> : null}
           {first && !failed ? (
-            <ShowcaseScopeHeading target={target} name={first.scopeName} />
+            manage ? (
+              <ShowcaseScopeHeading target={target} name={first.scopeName} />
+            ) : (
+              <AppText variant="subtitle" color="muted">
+                {first.scopeName}
+              </AppText>
+            )
           ) : null}
           {manage && first && !failed ? (
             <Button
@@ -166,44 +174,39 @@ function ShowcaseList({
           ) : null}
         </View>
       }
-      render={({ item: { item, status } }) => (
-        <Card>
-          {!manage ? (
-            <PublicPhoto
-              media={'image' in item ? item.image : item.media[0] ?? null}
-              title={'name' in item ? item.name : 'Portfolio photo'}
-            />
-          ) : null}
-          <ItemSummary item={item} />
-          {status ? (
-            <StatusBadge
-              label={status}
-              tone={status === 'Published' ? 'success' : 'neutral'}
-            />
-          ) : null}
-          <Button
-            variant="secondary"
-            label={
-              manage
-                ? product
-                  ? 'Edit product'
-                  : 'Edit post'
-                : product
-                ? 'View product'
-                : 'View post'
-            }
-            accessibilityLabel={`${manage ? 'Edit' : 'View'} ${
-              'name' in item ? item.name : item.caption.slice(0, 96)
-            }`}
+      render={({ item: { item, status } }) =>
+        !manage ? (
+          <PublicShowcaseCard
+            item={item}
             onPress={() =>
-              navigation.navigate(manage ? 'EditShowcase' : 'ShowcaseDetail', {
-                ...target,
-                id: item.id,
-              })
+              navigation.navigate('ShowcaseDetail', { ...target, id: item.id })
             }
           />
-        </Card>
-      )}
+        ) : (
+          <Card>
+            <ItemSummary item={item} />
+            {status ? (
+              <StatusBadge
+                label={status}
+                tone={status === 'Published' ? 'success' : 'neutral'}
+              />
+            ) : null}
+            <Button
+              variant="secondary"
+              label={product ? 'Edit product' : 'Edit post'}
+              accessibilityLabel={`Edit ${
+                'name' in item ? item.name : item.caption.slice(0, 96)
+              }`}
+              onPress={() =>
+                navigation.navigate('EditShowcase', {
+                  ...target,
+                  id: item.id,
+                })
+              }
+            />
+          </Card>
+        )
+      }
       empty={
         forbidden ? (
           <UnavailableState
@@ -259,6 +262,79 @@ function ShowcaseList({
   );
 }
 
+function PublicShowcaseCard({
+  item,
+  onPress,
+}: {
+  item: ShowcaseItem;
+  onPress: () => void;
+}) {
+  const { colors, sizes, radius, space } = useAppTheme();
+  if ('name' in item) {
+    return (
+      <DiscoveryRow
+        title={item.name}
+        label={`View ${item.name}`}
+        hint={item.price ? formattedPrice(item.price) : undefined}
+        onPress={onPress}
+        leading={
+          <PublicPhoto
+            media={item.image}
+            title={item.name}
+            thumbnail
+            placeholder={PackageIcon}
+          />
+        }
+      >
+        {item.price ? (
+          <AppText variant="label" color="primary">
+            {formattedPrice(item.price)}
+          </AppText>
+        ) : null}
+        <AppText variant="label" color="primary">
+          View details
+        </AppText>
+      </DiscoveryRow>
+    );
+  }
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`View ${item.caption.slice(0, 96)}`}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.galleryCard,
+        {
+          gap: space[12],
+          padding: space[12],
+          borderRadius: radius.card,
+          borderColor: colors.border,
+          backgroundColor: pressed ? colors.primarySoft : colors.surface,
+        },
+      ]}
+    >
+      <PublicPhoto media={item.media[0] ?? null} title="Portfolio photo" />
+      <View style={[styles.caption, { gap: space[8] }]}>
+        <AppText
+          variant="subtitle"
+          style={styles.captionText}
+          numberOfLines={2}
+        >
+          {item.caption}
+        </AppText>
+        <ChevronRightIcon
+          size={sizes.smallIcon}
+          color={colors.muted}
+          accessible={false}
+        />
+      </View>
+      <AppText variant="meta" color="muted">
+        {date.format(new Date(item.createdAt))}
+      </AppText>
+    </Pressable>
+  );
+}
+
 function ItemSummary({ item }: { item: ShowcaseItem }) {
   return 'name' in item ? (
     <>
@@ -282,6 +358,7 @@ export function ShowcaseDetailScreen({
   route,
 }: NativeStackScreenProps<AppStack, 'ShowcaseDetail'>) {
   const target = route.params;
+  const { space } = useAppTheme();
   const online = useSession(state => state.online);
   const query = useQuery({
     queryKey: [...showcaseKey(target, null), target.id],
@@ -290,7 +367,7 @@ export function ShowcaseDetailScreen({
   });
   const item = !query.isError ? query.data?.item : undefined;
   return (
-    <Screen>
+    <Screen style={{ gap: space[16] }}>
       <ChatHeader
         title={
           target.kind === 'products' ? 'Product details' : 'Portfolio post'
@@ -313,27 +390,44 @@ export function ShowcaseDetailScreen({
         />
       ) : item && query.data ? (
         <>
-          <ShowcaseScopeHeading target={target} name={query.data.scopeName} />
-          <Card>
-            <ItemSummary item={item} />
-            {'description' in item ? (
+          {'name' in item ? (
+            <>
+              <PublicPhoto media={item.image} title={item.name} showFailure />
+              <AppText variant="display" accessibilityRole="header">
+                {item.name}
+              </AppText>
+              <AppText color="muted">{query.data.scopeName}</AppText>
+              <AppText
+                variant="section"
+                color={item.price ? 'primary' : 'muted'}
+              >
+                {item.price ? formattedPrice(item.price) : 'Price not listed'}
+              </AppText>
               <AppText>{item.description}</AppText>
-            ) : null}
-          </Card>
-          {('image' in item ? [item.image] : item.media).map(photo => (
-            <Card key={photo.assetId}>
-              <PublicPhoto
-                media={photo}
-                title={'name' in item ? item.name : 'Portfolio photo'}
-                showFailure
-              />
-            </Card>
-          ))}
-          <ReportLink target={{
-            targetType: target.kind === 'products' ? 'PRODUCT' : 'PORTFOLIO',
-            targetId: item.id,
-            title: 'name' in item ? item.name : 'Report this portfolio post',
-          }} />
+            </>
+          ) : (
+            <>
+              <AppText variant="subtitle" color="muted">
+                {query.data.scopeName}
+              </AppText>
+              {item.media.map(photo => (
+                <PublicPhoto
+                  key={photo.assetId}
+                  media={photo}
+                  title="Portfolio photo"
+                  showFailure
+                />
+              ))}
+              <ItemSummary item={item} />
+            </>
+          )}
+          <ReportLink
+            target={{
+              targetType: target.kind === 'products' ? 'PRODUCT' : 'PORTFOLIO',
+              targetId: item.id,
+              title: 'name' in item ? item.name : 'Report this portfolio post',
+            }}
+          />
         </>
       ) : online ? (
         <LoadingState label="Loading listing…" />
@@ -341,3 +435,9 @@ export function ShowcaseDetailScreen({
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  galleryCard: { borderWidth: 1 },
+  caption: { flexDirection: 'row', alignItems: 'center' },
+  captionText: { flex: 1 },
+});

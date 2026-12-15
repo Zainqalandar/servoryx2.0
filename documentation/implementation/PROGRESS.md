@@ -1,6 +1,6 @@
 # Servoryx — implementation progress
 
-Last updated **14 December 2026**. P24 handover is complete. Project release acceptance remains open. The outstanding numbered prompt is **P22** in the [phase prompts](05-step-by-step-prompts.md), with P23 platform and release checks still pending.
+Last updated **15 December 2026**. P24 handover is complete. Project release acceptance remains open. The outstanding numbered prompt is **P22** in the [phase prompts](05-step-by-step-prompts.md), with P23 platform and release checks still pending.
 
 ## Planning completed
 
@@ -1189,5 +1189,22 @@ P22 participant tasks, timed performance runs and cross-platform accessibility/r
 | Android ARM64 debug | Customer test build compiled and installed under a disposable application ID. Reviewed Account in light and dark on the USB device against an isolated API and replica set. Dark mode survived relaunch. Password change returned to sign-in and the account accepted the new password. |
 | Android photo picker | The native picker opened. The picker did not expose the synthetic test album by name, so selecting and saving a file in that device run remains unverified. Isolated API and mobile tests covered photo upload, retry, replacement and access with controlled provider responses. |
 | iOS and cloud | Parsed the updated Info.plist. Native iOS build/runtime requires macOS and Xcode. Cloudinary is unconfigured locally and live upload and delivery remain open. |
+
+**Next outstanding numbered prompt** P22, full-system quality and measured acceptance.
+
+## 15 December 2026 — Customer Explore redesign
+
+**Status** `IMPLEMENTED_AWAITING_VERIFICATION` for the final Android hero crop capture, native iOS and live map rendering.
+
+- Updated 27 editable Customer frames on the existing [Pen.dev canvas](../design/servoryx-mobile-ui.pen). The frames are on **Customer discovery and profiles**, **Inquiry inbox and chat**, **Inquiry reviews and ratings**, **Products and scoped portfolio**, and **Admin queues and reporting**. They cover the 23 approved screens and states plus dark, offline, denied location and quotation previews.
+- Implemented the Explore and List/Map layouts, profile actions and branch pricing, public reviews and galleries, service selection, new inquiry, Customer chat and report form in React Native. Search uses saved branch filters and coordinates. The app bundles the Explore hero and reads listing photos and company logos through the existing media contract.
+- Reused the existing route parameters, query keys, cursor paging, scoped visibility, inquiry submission keys, quotation behavior, moderation targets, anonymous public review data and native permissions. Updated the [Customer discovery runbook](16-customer-discovery-mobile.md).
+
+| Check | Result |
+| --- | --- |
+| Pen.dev visual review | Rendered the hero in light and dark, map, company and branch profiles, product detail, conversation and quotation. The individual frames keep editable controls and use project-relative image assets. |
+| Mobile TypeScript, ESLint and Jest | TypeScript and lint passed. All 19 mobile suites recorded passing results across runs. The six Discovery tests passed on the final rerun, including saved location labels, overnight hours, map fallback, cursor paging and branch/service links. |
+| Android USB on V2409, Android 14 | ARM64 Customer debug build passed. On the isolated test API, signed in, opened Explore, loaded branch results, recovered from the keyless Map to List, selected a branch and service, and sent a new inquiry. Confirmed the selected offering and first text message directly against the isolated API. The first device capture exposed the hero crop. The app now sizes the image to the measured card. Follow-up screenshot capture returned an empty file, so visual confirmation of the corrected crop remains open. |
+| iOS JavaScript production bundle | Passed. Metro generated the bundle and copied the Explore hero asset. Native build/runtime needs macOS and Xcode. |
 
 **Next outstanding numbered prompt** P22, full-system quality and measured acceptance.

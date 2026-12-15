@@ -14,7 +14,7 @@ import {
   FilterChip,
   SectionHeader,
 } from '../../components/Surfaces';
-import { TextField } from '../../components/TextField';
+import { TextArea } from '../../components/TextField';
 import { requestKey } from '../../services/requestKey';
 import { useSession } from '../../services/session';
 import { useAppTheme } from '../../theme/ThemeProvider';
@@ -48,6 +48,7 @@ export function ReportFormScreen({
   route,
 }: NativeStackScreenProps<AppStack, 'SubmitReport'>) {
   const target = route.params;
+  const { colors, space } = useAppTheme();
   const online = useSession(state => state.online);
   const client = useQueryClient();
   const operation = useOperation();
@@ -83,10 +84,10 @@ export function ReportFormScreen({
       </Screen>
     );
   return (
-    <KeyboardForm topInset>
+    <KeyboardForm topInset style={{ gap: space[16] }}>
       <ChatHeader title="Report content" onBack={navigation.goBack} />
       {!online ? <OfflineBanner /> : null}
-      <Card>
+      <Card style={{ backgroundColor: colors.primarySoft }}>
         <AppText variant="label" color="primary">
           {kindLabel[target.targetType]}
         </AppText>
@@ -97,8 +98,9 @@ export function ReportFormScreen({
           </AppText>
         ) : null}
       </Card>
-      <TextField
+      <TextArea
         label="Reason"
+        placeholder="Describe what happened"
         hint="Describe what happened. Avoid adding unrelated personal details."
         style={styles.reason}
         multiline

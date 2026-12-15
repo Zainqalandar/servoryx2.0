@@ -2,6 +2,7 @@ import React from 'react';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import type { AppStack } from '../../app/navigation/types';
 import { Button } from '../../components/Button';
+import { StarIcon } from '../../components/icons';
 import type { ReviewTarget } from './reviewApi';
 
 export function WriteReviewLink({ inquiryId }: { inquiryId: string }) {
@@ -9,6 +10,7 @@ export function WriteReviewLink({ inquiryId }: { inquiryId: string }) {
   return (
     <Button
       label="Review this inquiry"
+      icon={StarIcon}
       variant="ghost"
       onPress={() => navigation.navigate('InquiryReview', { inquiryId })}
     />

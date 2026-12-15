@@ -12,7 +12,8 @@ import { useFocusEffect } from '@react-navigation/native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '../../components/AppText';
-import { Button } from '../../components/Button';
+import { Button, IconButton } from '../../components/Button';
+import { DropletIcon, RotateCcwIcon } from '../../components/icons';
 import { Screen } from '../../components/Screen';
 import {
   EmptyState,
@@ -199,27 +200,62 @@ function ConversationContent({
         ]}
       >
         <ChatHeader title="Conversation" onBack={back} />
-        <AppText variant="subtitle">{row.offering.serviceName}</AppText>
-        <AppText color="muted" variant="meta">
-          {row.offering.companyName} · {row.offering.branchName}
-        </AppText>
+        <View
+          style={[styles.identity, { gap: space[8], paddingTop: space[8] }]}
+        >
+          {access.role === 'CUSTOMER' ? (
+            <View
+              style={{
+                backgroundColor: colors.primarySoft,
+                padding: space[8],
+                borderRadius: space[8],
+              }}
+            >
+              <DropletIcon
+                size={sizes.icon}
+                color={colors.primary}
+                accessible={false}
+              />
+            </View>
+          ) : null}
+          <View style={styles.identityText}>
+            <AppText variant="subtitle">{row.offering.serviceName}</AppText>
+            <AppText color="muted" variant="meta">
+              {row.offering.companyName} · {row.offering.branchName}
+            </AppText>
+          </View>
+          {access.role === 'CUSTOMER' ? (
+            <IconButton
+              label="Refresh messages"
+              icon={RotateCcwIcon}
+              disabled={!online || history.isRefetching}
+              onPress={() => {
+                refreshDetail();
+                refreshHistory();
+                live.resync();
+              }}
+            />
+          ) : null}
+        </View>
         <View style={styles.actions}>
           <Button
             label="Service details"
             variant="ghost"
             onPress={() => setContext(true)}
           />
-          <Button
-            label="Refresh messages"
-            variant="ghost"
-            disabled={!online}
-            loading={history.isRefetching}
-            onPress={() => {
-              refreshDetail();
-              refreshHistory();
-              live.resync();
-            }}
-          />
+          {access.role !== 'CUSTOMER' ? (
+            <Button
+              label="Refresh messages"
+              variant="ghost"
+              disabled={!online}
+              loading={history.isRefetching}
+              onPress={() => {
+                refreshDetail();
+                refreshHistory();
+                live.resync();
+              }}
+            />
+          ) : null}
           {access.role === 'CUSTOMER' ? (
             <WriteReviewLink inquiryId={id} />
           ) : null}
@@ -236,6 +272,7 @@ function ConversationContent({
             mine={item.senderId === account}
             showPhoto={setPhoto}
             inquiryId={id}
+            compact={access.role === 'CUSTOMER'}
           />
         )}
         style={[styles.root, styles.width, { maxWidth: sizes.content }]}
@@ -348,4 +385,6 @@ const styles = StyleSheet.create({
   width: { width: '100%', alignSelf: 'center' },
   dock: { borderTopWidth: 1 },
   actions: { flexDirection: 'row', flexWrap: 'wrap' },
+  identity: { flexDirection: 'row', alignItems: 'center' },
+  identityText: { flex: 1 },
 });

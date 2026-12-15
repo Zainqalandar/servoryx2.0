@@ -2,10 +2,12 @@ import React, { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Button } from '../../components/Button';
-import { KeyboardForm } from '../../components/Screen';
+import { BottomActionBar, KeyboardForm } from '../../components/Screen';
+import { ImageIcon, SendIcon } from '../../components/icons';
 import { OfflineBanner } from '../../components/States';
 import { TextArea } from '../../components/TextField';
 import { useSession } from '../../services/session';
+import { useAppTheme } from '../../theme/ThemeProvider';
 import type { ExploreStack } from '../discovery/navigation';
 import type { MediaRef } from '../media/mediaApi';
 import { inquiryApi, type OpenInquiry } from './inquiryApi';
@@ -18,6 +20,7 @@ export function NewInquiryScreen({
   navigation,
 }: NativeStackScreenProps<ExploreStack, 'NewInquiry'>) {
   const selection = route.params;
+  const { space } = useAppTheme();
   const online = useSession(state => state.online);
   const account = useInquiryAccount();
   const client = useQueryClient();
@@ -53,10 +56,35 @@ export function NewInquiryScreen({
   }
 
   return (
-    <KeyboardForm avoidAndroidKeyboard>
+    <KeyboardForm
+      avoidAndroidKeyboard
+      style={{ gap: space[16] }}
+      bottomInset={false}
+      footer={
+        <BottomActionBar>
+          {submit.phase.kind === 'idle' ? (
+            <Button
+              label="Send inquiry"
+              icon={SendIcon}
+              disabled={!online || busy || (photoOpen && !asset)}
+              onPress={write}
+            />
+          ) : (
+            <SendStatus
+              pending={submit.phase.kind === 'pending'}
+              online={online}
+              error={
+                submit.phase.kind === 'failed' ? submit.phase.error : undefined
+              }
+              retry={submit.retry}
+            />
+          )}
+        </BottomActionBar>
+      }
+    >
       <ChatHeader title="New inquiry" onBack={navigation.goBack} />
       {!online ? <OfflineBanner /> : null}
-      <ContextCard offering={selection.offering} />
+      <ContextCard offering={selection.offering} emphasizeService />
       <TextArea
         label="Describe the problem"
         placeholder="Tell the company what you need"
@@ -100,7 +128,9 @@ export function NewInquiryScreen({
         </>
       ) : (
         <Button
-          label="Add photo"
+          label="Add photo (optional)"
+          accessibilityLabel="Add photo"
+          icon={ImageIcon}
           variant="secondary"
           disabled={submit.locked}
           onPress={() => {
@@ -109,19 +139,6 @@ export function NewInquiryScreen({
           }}
         />
       )}
-      <SendStatus
-        pending={submit.phase.kind === 'pending'}
-        online={online}
-        error={submit.phase.kind === 'failed' ? submit.phase.error : undefined}
-        retry={submit.retry}
-      />
-      {submit.phase.kind === 'idle' ? (
-        <Button
-          label="Send inquiry"
-          disabled={!online || busy || (photoOpen && !asset)}
-          onPress={write}
-        />
-      ) : null}
     </KeyboardForm>
   );
 }

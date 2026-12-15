@@ -3,6 +3,7 @@ import {
   FlatList,
   Image,
   Linking,
+  Pressable,
   StyleSheet,
   useWindowDimensions,
   View,
@@ -14,17 +15,17 @@ import { AppText } from '../../components/AppText';
 import { Button, IconButton } from '../../components/Button';
 import {
   ArrowLeftIcon,
-  ArrowRightIcon,
+  BadgeCheckIcon,
+  ChevronRightIcon,
+  DropletIcon,
   ImageIcon,
+  MapPinIcon,
+  StarIcon,
   ZapIcon,
   WrenchIcon,
+  type LucideIcon,
 } from '../../components/icons';
-import {
-  Card,
-  AppHeader,
-  FilterChip,
-  StatusBadge,
-} from '../../components/Surfaces';
+import { AppHeader } from '../../components/Surfaces';
 import {
   EmptyState,
   ErrorState,
@@ -69,7 +70,7 @@ export function BackHeader({
   title,
   onBack,
 }: {
-  title: string;
+  title?: string;
   onBack: () => void;
 }) {
   const { space } = useAppTheme();
@@ -78,7 +79,7 @@ export function BackHeader({
       <View style={styles.start}>
         <IconButton label="Go back" icon={ArrowLeftIcon} onPress={onBack} />
       </View>
-      <AppHeader title={title} />
+      {title ? <AppHeader title={title} /> : null}
     </View>
   );
 }
@@ -86,27 +87,50 @@ export function BackHeader({
 export function TypeChoices({
   value,
   onChange,
+  showLabel = true,
 }: {
   value: BusinessType;
   onChange: (type: BusinessType) => void;
+  showLabel?: boolean;
 }) {
-  const { space } = useAppTheme();
+  const { colors, radius, sizes, space, motion } = useAppTheme();
+  const options = [
+    ['PLUMBING', DropletIcon, colors.plumbing, colors.plumbingSoft],
+    ['ELECTRICAL', ZapIcon, colors.electrical, colors.electricalSoft],
+  ] as const;
   return (
-    <View style={{ gap: space[12] }}>
-      <AppText variant="label">Service type</AppText>
-      <View style={[styles.wrap, { gap: space[8] }]}>
-        <FilterChip
-          label="Plumbing"
-          selection="radio"
-          selected={value === 'PLUMBING'}
-          onPress={() => onChange('PLUMBING')}
-        />
-        <FilterChip
-          label="Electrical"
-          selection="radio"
-          selected={value === 'ELECTRICAL'}
-          onPress={() => onChange('ELECTRICAL')}
-        />
+    <View style={{ gap: space[8] }}>
+      {showLabel ? <AppText variant="label">Service type</AppText> : null}
+      <View
+        accessibilityRole="radiogroup"
+        style={[styles.wrap, { gap: space[8] }]}
+      >
+        {options.map(([type, Icon, accent, background]) => (
+          <Pressable
+            key={type}
+            accessibilityRole="radio"
+            accessibilityLabel={typeLabels[type]}
+            accessibilityState={{ checked: value === type }}
+            onPress={() => onChange(type)}
+            style={({ pressed }) => [
+              styles.typeTile,
+              {
+                minHeight: sizes.control + space[32],
+                padding: space[8],
+                gap: space[8],
+                backgroundColor: background,
+                borderRadius: radius.control,
+                borderColor: value === type ? accent : background,
+                opacity: pressed ? motion.pressedOpacity : 1,
+              },
+            ]}
+          >
+            <Icon size={sizes.icon} color={accent} accessible={false} />
+            <AppText variant="label" style={styles.center}>
+              {typeLabels[type]}
+            </AppText>
+          </Pressable>
+        ))}
       </View>
     </View>
   );
@@ -116,10 +140,16 @@ export function PublicPhoto({
   media,
   title,
   showFailure = false,
+  thumbnail = false,
+  fit = 'cover',
+  placeholder: Placeholder = ImageIcon,
 }: {
   media: MediaRef | null;
   title: string;
   showFailure?: boolean;
+  thumbnail?: boolean;
+  fit?: 'cover' | 'contain';
+  placeholder?: LucideIcon;
 }) {
   const { colors, radius, space, sizes } = useAppTheme();
   const [failed, setFailed] = useState(false);
@@ -140,11 +170,13 @@ export function PublicPhoto({
   return (
     <View
       style={[
-        !unavailable ? styles.photo : undefined,
+        styles.photo,
         {
-          backgroundColor: colors.feature,
-          borderRadius: radius.feature,
-          padding: space[20],
+          aspectRatio: unavailable ? undefined : thumbnail ? 1 : 1.7,
+          width: thumbnail ? sizes.avatar + space[24] : undefined,
+          backgroundColor: thumbnail ? colors.primarySoft : colors.feature,
+          borderRadius: thumbnail ? radius.control : radius.feature,
+          padding: thumbnail ? space[8] : space[16],
         },
       ]}
     >
@@ -152,7 +184,7 @@ export function PublicPhoto({
         <Image
           source={{ uri: url }}
           style={StyleSheet.absoluteFill}
-          resizeMode="cover"
+          resizeMode={fit}
           accessibilityLabel={title}
           onError={() => setFailed(true)}
         />
@@ -171,11 +203,87 @@ export function PublicPhoto({
           />
         </View>
       ) : (
-        <ImageIcon
-          size={sizes.avatar}
-          color={colors.featureMuted}
+        <Placeholder
+          size={thumbnail ? sizes.icon : sizes.avatar}
+          color={thumbnail ? colors.primary : colors.featureMuted}
           accessible={false}
         />
+      )}
+    </View>
+  );
+}
+
+export function DiscoveryRow({
+  title,
+  label,
+  hint,
+  leading,
+  onPress,
+  children,
+}: React.PropsWithChildren<{
+  title: string;
+  label?: string;
+  hint?: string;
+  leading?: React.ReactNode;
+  onPress: () => void;
+}>) {
+  const { colors, sizes, radius, space } = useAppTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityHint={hint}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.resultRow,
+        {
+          gap: space[12],
+          padding: space[12],
+          minHeight: sizes.control,
+          borderColor: colors.border,
+          borderRadius: radius.card,
+          backgroundColor: pressed ? colors.primarySoft : colors.surface,
+        },
+      ]}
+    >
+      {leading}
+      <View style={[styles.rowContent, { gap: space[4] }]}>
+        <AppText variant="subtitle">{title}</AppText>
+        {children}
+      </View>
+      <ChevronRightIcon
+        color={colors.muted}
+        size={sizes.smallIcon}
+        accessible={false}
+      />
+    </Pressable>
+  );
+}
+
+export function BranchRating({ rating }: { rating: Rating }) {
+  const { colors, space, sizes } = useAppTheme();
+  return (
+    <View
+      accessible
+      accessibilityLabel={ratingLabel(rating)}
+      style={[styles.wrap, { gap: space[4] }]}
+    >
+      {rating.average === null ? (
+        <AppText variant="meta" color="muted">
+          Unrated
+        </AppText>
+      ) : (
+        <>
+          <StarIcon
+            size={sizes.smallIcon}
+            color={colors.accent}
+            fill={colors.accent}
+            accessible={false}
+          />
+          <AppText variant="label">
+            {rating.average.toFixed(1)} ({rating.count})
+          </AppText>
+        </>
       )}
     </View>
   );
@@ -190,52 +298,53 @@ export function BranchCard({
   open: () => void;
   action?: string;
 }) {
-  const { colors, sizes, radius, space } = useAppTheme();
-  const plumbing = branch.business.type === 'PLUMBING';
-  const TypeIcon = plumbing ? WrenchIcon : ZapIcon;
+  const { colors, sizes, space } = useAppTheme();
   return (
-    <Card>
-      <View style={[styles.wrap, { gap: space[8] }]}>
-        <View
-          style={[
-            styles.tile,
-            {
-              width: sizes.brandMark,
-              height: sizes.brandMark,
-              borderRadius: radius.control,
-              backgroundColor: plumbing
-                ? colors.plumbingSoft
-                : colors.electricalSoft,
-            },
-          ]}
-        >
-          <TypeIcon
-            size={sizes.smallIcon}
-            color={plumbing ? colors.plumbing : colors.electrical}
-            accessible={false}
-          />
-        </View>
-        <StatusBadge label="Verified company" verified tone="success" />
+    <DiscoveryRow
+      title={branch.name}
+      label={`${action} ${branch.name}`}
+      hint={`${branch.company.name}, verified company. ${branch.city}, ${
+        branch.countryCode
+      }. ${ratingLabel(branch.rating)}.`}
+      onPress={open}
+      leading={
+        <PublicPhoto
+          media={branch.company.logo}
+          title={branch.company.name + ' logo'}
+          thumbnail
+          fit="contain"
+          placeholder={
+            branch.business.type === 'PLUMBING' ? WrenchIcon : ZapIcon
+          }
+        />
+      }
+    >
+      <View style={[styles.wrap, { gap: space[4] }]}>
+        <AppText variant="meta" color="muted">
+          {branch.company.name}
+        </AppText>
+        <BadgeCheckIcon
+          size={sizes.smallIcon}
+          color={colors.success}
+          accessibilityLabel="Verified company"
+        />
       </View>
-      <AppText variant="subtitle">{branch.name}</AppText>
-      <AppText variant="meta" color="muted">
-        {branch.company.name} · {branch.city}, {branch.countryCode}
-      </AppText>
-      <AppText variant="meta" color="primary">
-        {ratingLabel(branch.rating)}
-      </AppText>
-      <AppText>
+      <View style={[styles.wrap, { gap: space[4] }]}>
+        <MapPinIcon
+          size={sizes.smallIcon}
+          color={colors.muted}
+          accessible={false}
+        />
+        <AppText variant="meta" color="muted">
+          {branch.city}, {branch.countryCode}
+        </AppText>
+      </View>
+      <BranchRating rating={branch.rating} />
+      <AppText variant="meta">
         {branch.servicePreview.name} ·{' '}
         {formattedPrice(branch.servicePreview.effectivePrice)}
       </AppText>
-      <Button
-        label={action}
-        accessibilityLabel={`${action} ${branch.name}`}
-        variant="secondary"
-        icon={ArrowRightIcon}
-        onPress={open}
-      />
-    </Card>
+    </DiscoveryRow>
   );
 }
 
@@ -243,25 +352,41 @@ export function ServiceCard({
   service,
   open,
   action = 'View service',
+  compact = false,
 }: {
   service: PublicService;
   open: () => void;
   action?: string;
+  compact?: boolean;
 }) {
+  const { colors, sizes } = useAppTheme();
   return (
-    <Card>
-      <AppText variant="subtitle">{service.name}</AppText>
-      <AppText color="primary">
+    <DiscoveryRow
+      title={service.name}
+      label={`${action} ${service.name}`}
+      hint={formattedPrice(service.effectivePrice)}
+      onPress={open}
+      leading={
+        compact ? (
+          <WrenchIcon
+            size={sizes.icon}
+            color={colors.primary}
+            accessible={false}
+          />
+        ) : (
+          <PublicPhoto
+            media={service.image}
+            title={service.name + ' photo'}
+            thumbnail
+            placeholder={WrenchIcon}
+          />
+        )
+      }
+    >
+      <AppText variant="label" color="primary">
         {formattedPrice(service.effectivePrice)}
       </AppText>
-      <Button
-        label={action}
-        accessibilityLabel={`${action} ${service.name}`}
-        variant="secondary"
-        icon={ArrowRightIcon}
-        onPress={open}
-      />
-    </Card>
+    </DiscoveryRow>
   );
 }
 
@@ -329,6 +454,7 @@ export function RequestState({
       <UnavailableState
         title="This listing is unavailable"
         message="Go back to see other available listings."
+        centered
       />
     );
   if (error)
@@ -381,6 +507,7 @@ export function PublicList<T>({
   bottomInset = false,
   refreshing,
   onRefresh,
+  dock,
 }: {
   items: T[];
   identify: (item: T) => string;
@@ -391,12 +518,13 @@ export function PublicList<T>({
   bottomInset?: boolean;
   refreshing?: boolean;
   onRefresh?: () => void;
+  dock?: React.ReactElement;
 }) {
   const { colors, space, sizes } = useAppTheme();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const gutter = width >= sizes.widePhone ? space[24] : space[20];
-  return (
+  const list = (
     <FlatList
       data={items}
       keyExtractor={identify}
@@ -424,6 +552,14 @@ export function PublicList<T>({
       ]}
     />
   );
+  return dock ? (
+    <View style={[styles.flex, { backgroundColor: colors.canvas }]}>
+      {list}
+      {dock}
+    </View>
+  ) : (
+    list
+  );
 }
 
 function ListSeparator() {
@@ -431,19 +567,35 @@ function ListSeparator() {
   return <View style={{ height: space[12] }} />;
 }
 
-export const NoBranches = () => (
-  <EmptyState
-    title="No matching branches"
-    message="Try another city or clear the service area."
-  />
-);
+export function NoBranches({ edit }: { edit?: () => void }) {
+  const { space } = useAppTheme();
+  return (
+    <View style={{ gap: space[12] }}>
+      <EmptyState
+        title="No matching branches"
+        message="Try a wider service area or change the service type."
+        centered
+      />
+      {edit ? <Button label="Edit filters" onPress={edit} /> : null}
+    </View>
+  );
+}
 
 const styles = StyleSheet.create({
   start: { alignSelf: 'flex-start' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
-  tile: { alignItems: 'center', justifyContent: 'center' },
+  center: { textAlign: 'center' },
+  flex: { flex: 1 },
+  typeTile: {
+    flex: 1,
+    flexBasis: 120,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rowContent: { flex: 1 },
+  resultRow: { flexDirection: 'row', alignItems: 'center', borderWidth: 1 },
   photo: {
-    aspectRatio: 2,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',

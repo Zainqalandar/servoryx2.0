@@ -17,6 +17,7 @@ type ScreenProps = React.PropsWithChildren<{
   bottomInset?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
+  footer?: React.ReactNode;
 }>;
 
 export function Screen({
@@ -25,13 +26,14 @@ export function Screen({
   bottomInset = true,
   style,
   testID,
+  footer,
 }: ScreenProps) {
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const gutter =
     width >= theme.sizes.widePhone ? theme.space[24] : theme.space[20];
-  return (
+  const scroll = (
     <ScrollView
       testID={testID}
       style={{ backgroundColor: theme.colors.canvas }}
@@ -59,6 +61,14 @@ export function Screen({
       </View>
     </ScrollView>
   );
+  return footer ? (
+    <View style={[styles.flex, { backgroundColor: theme.colors.canvas }]}>
+      {scroll}
+      {footer}
+    </View>
+  ) : (
+    scroll
+  );
 }
 
 export function KeyboardForm({
@@ -82,8 +92,11 @@ export function KeyboardForm({
   );
 }
 
-export function BottomActionBar({ children }: React.PropsWithChildren) {
-  const { colors, space } = useAppTheme();
+export function BottomActionBar({
+  children,
+  bottomInset = true,
+}: React.PropsWithChildren<{ bottomInset?: boolean }>) {
+  const { colors, sizes, space } = useAppTheme();
   const insets = useSafeAreaInsets();
   return (
     <View
@@ -93,12 +106,20 @@ export function BottomActionBar({ children }: React.PropsWithChildren) {
           backgroundColor: colors.surface,
           borderTopColor: colors.border,
           gap: space[12],
-          padding: space[20],
-          paddingBottom: Math.max(insets.bottom, space[20]),
+          padding: space[12],
+          paddingLeft: Math.max(insets.left, space[20]),
+          paddingRight: Math.max(insets.right, space[20]),
+          paddingBottom: bottomInset
+            ? Math.max(insets.bottom, space[12])
+            : space[12],
         },
       ]}
     >
-      {children}
+      <View
+        style={[styles.content, { maxWidth: sizes.content, gap: space[12] }]}
+      >
+        {children}
+      </View>
     </View>
   );
 }

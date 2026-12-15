@@ -1,9 +1,11 @@
 # Customer discovery on mobile
 
 The signed-in Customer shell opens **Explore**. The editable Pen.dev page
-**Customer discovery and profiles** contains Explore, filters, list and map
-results, company, business, branch and service screens, plus request states.
-The development role preview remains separate from this API-backed flow.
+**Customer discovery and profiles** contains the approved Explore, filters,
+list and map, company, business, branch and service designs. It also includes
+loading, empty, offline, map recovery, listing-unavailable and dark previews.
+Linked inquiry, review, product, portfolio and report screens live on their
+existing feature pages in the same canvas.
 
 ## Search and profiles
 
@@ -20,10 +22,14 @@ The development role preview remains separate from this API-backed flow.
   verified company status, employee count, contact details, coverage and
   branch-local hours, including overnight intervals. Media uses P06 public
   delivery where a listing has an image.
-- Branch service detail retains the selected branch and service. Products and
-  portfolio have empty states until P19. Public rating summaries are live,
-  with individual review content deferred to P18. Inquiries show an
-  availability notice until P15 connects the action to the P14 API.
+- The Explore hero is bundled brand photography. Branch cards use the public
+  company logo or service-type icon because the branch DTO has no branch photo.
+  Service, company and gallery photos use their own authorised media references.
+  The canvas sample photos and listing values are design fixtures.
+- A branch service opens the existing inquiry flow with the selected branch,
+  service and currency. Profiles link to published reviews, products or
+  portfolio entries at their supported scopes. Public review cards display
+  the rating, comment and date, with a report action.
 
 ## Maps and permissions
 

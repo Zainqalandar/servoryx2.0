@@ -1,4 +1,7 @@
-import { AdminOverview, VerificationQueue } from '../../features/admin/AdminQueues';
+import {
+  AdminOverview,
+  VerificationQueue,
+} from '../../features/admin/AdminQueues';
 import { ReportQueue } from '../../features/admin/ReportScreens';
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -80,9 +83,9 @@ function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
     >
       {state.routes.map((route, index) => {
         const selected = state.index === index;
-        const showAccountSelection =
+        const showCustomerSelection =
           selected &&
-          route.name === 'Account' &&
+          (route.name === 'Account' || route.name === 'Explore') &&
           state.routeNames.includes('Explore');
         const options = descriptors[route.key].options;
         const label = options.title ?? route.name;
@@ -116,7 +119,7 @@ function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
               },
             ]}
           >
-            {showAccountSelection ? (
+            {showCustomerSelection ? (
               <View
                 pointerEvents="none"
                 style={[
@@ -140,9 +143,10 @@ function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
                     width: sizes.brandMark,
                     height: sizes.tabIndicatorHeight,
                     borderRadius: radius.pill,
-                    backgroundColor: selected && !showAccountSelection
-                      ? colors.primarySoft
-                      : colors.transparent,
+                    backgroundColor:
+                      selected && !showCustomerSelection
+                        ? colors.primarySoft
+                        : colors.transparent,
                   },
                 ]}
               >

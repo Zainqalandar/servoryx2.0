@@ -1,11 +1,12 @@
 import { ReportLink } from '../admin/ReportLinks';
 import React, { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import type { AppStack } from '../../app/navigation/types';
 import { AppText } from '../../components/AppText';
+import { StarIcon } from '../../components/icons';
 import { Card } from '../../components/Surfaces';
 import {
   EmptyState,
@@ -26,6 +27,36 @@ const reviewDate = new Intl.DateTimeFormat(undefined, {
   month: 'short',
   day: 'numeric',
 });
+
+function RatingStars({ value, size }: { value: number; size: number }) {
+  const { colors, space } = useAppTheme();
+  return (
+    <View
+      accessible
+      accessibilityLabel={`${value} out of 5`}
+      style={[styles.ratingLine, { gap: space[4] }]}
+    >
+      {[0, 1, 2, 3, 4].map(index => {
+        const fill = Math.min(1, Math.max(0, value - index));
+        return (
+          <View key={index}>
+            <StarIcon size={size} color={colors.primary} accessible={false} />
+            {fill > 0 ? (
+              <View style={[styles.starFill, { width: size * fill }]}>
+                <StarIcon
+                  size={size}
+                  color={colors.primary}
+                  fill={colors.primary}
+                  accessible={false}
+                />
+              </View>
+            ) : null}
+          </View>
+        );
+      })}
+    </View>
+  );
+}
 
 export function PublicReviewsScreen({
   navigation,
@@ -128,12 +159,22 @@ function FeedbackScreen({
           {firstPage && !failed ? (
             <>
               <AppText variant="subtitle">{firstPage.scopeName}</AppText>
-              <Card style={{ backgroundColor: colors.primarySoft }}>
+              <Card
+                style={[
+                  !privateList && styles.score,
+                  { backgroundColor: colors.primarySoft },
+                ]}
+              >
                 <AppText variant="display" color="primary">
                   {average === null
                     ? 'Not yet rated'
-                    : `${average.toFixed(1)} out of 5`}
+                    : privateList
+                    ? `${average.toFixed(1)} out of 5`
+                    : average.toFixed(1)}
                 </AppText>
+                {!privateList && average !== null ? (
+                  <RatingStars value={average} size={24} />
+                ) : null}
                 <AppText variant="meta" color="muted">
                   {count} {count === 1 ? 'review' : 'reviews'}
                 </AppText>
@@ -146,19 +187,31 @@ function FeedbackScreen({
       identify={review => review.id}
       render={({ item }) => (
         <Card>
-          <AppText variant="label" color="primary">
-            ★ {item.stars} out of 5
-          </AppText>
+          <View style={[styles.reviewTop, { gap: space[8] }]}>
+            {privateList ? (
+              <AppText variant="label" color="primary">
+                ★ {item.stars} out of 5
+              </AppText>
+            ) : (
+              <RatingStars value={item.stars} size={16} />
+            )}
+            <AppText variant="meta" color="muted">
+              {reviewDate.format(new Date(item.createdAt))}
+            </AppText>
+          </View>
           <AppText>{item.text}</AppText>
           {item.offering ? (
             <AppText variant="meta" color="muted">
               {item.offering.branchName} · {item.offering.serviceName}
             </AppText>
           ) : null}
-          <AppText variant="meta" color="muted">
-            {reviewDate.format(new Date(item.createdAt))}
-          </AppText>
-          <ReportLink target={{ targetType: 'REVIEW', targetId: item.id, title: 'Report this review' }} />
+          <ReportLink
+            target={{
+              targetType: 'REVIEW',
+              targetId: item.id,
+              title: 'Report this review',
+            }}
+          />
         </Card>
       )}
       empty={
@@ -211,3 +264,15 @@ function FeedbackScreen({
     />
   );
 }
+
+const styles = StyleSheet.create({
+  score: { alignItems: 'center' },
+  ratingLine: { flexDirection: 'row' },
+  reviewTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+  },
+  starFill: { position: 'absolute', top: 0, left: 0, overflow: 'hidden' },
+});

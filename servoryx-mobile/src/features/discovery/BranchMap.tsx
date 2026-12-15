@@ -3,9 +3,9 @@ import { Platform, StyleSheet, View } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
-import { LocateFixedIcon, ListIcon } from '../../components/icons';
+import { LocateFixedIcon, ListIcon, MapIcon } from '../../components/icons';
 import { Card } from '../../components/Surfaces';
-import { LoadingState, UnavailableState } from '../../components/States';
+import { LoadingState } from '../../components/States';
 import { publicConfig } from '../../config/publicConfig';
 import { useAppTheme } from '../../theme/ThemeProvider';
 import { useReducedMotion } from '../../theme/useReducedMotion';
@@ -137,13 +137,26 @@ function MapUnavailable({
   showList: () => void;
   retry?: () => void;
 }) {
-  const { space } = useAppTheme();
+  const { colors, sizes, space } = useAppTheme();
   return (
     <View style={{ gap: space[12] }}>
-      <UnavailableState
-        title="Map is unavailable"
-        message="You can still open saved branches from the list."
-      />
+      <Card style={styles.unavailable}>
+        <MapIcon
+          color={colors.primary}
+          size={sizes.avatar}
+          accessible={false}
+        />
+        <AppText
+          variant="section"
+          accessibilityRole="header"
+          style={styles.centeredText}
+        >
+          Map is unavailable
+        </AppText>
+        <AppText color="muted" style={styles.centeredText}>
+          You can still open saved branches from the list.
+        </AppText>
+      </Card>
       {retry ? (
         <Button label="Retry map" variant="secondary" onPress={retry} />
       ) : null}
@@ -199,22 +212,25 @@ function ActiveBranchMap({
 
   return (
     <View style={{ gap: space[12] }}>
-      <NativeMap
-        items={items}
-        selectedId={selected.id}
-        select={setSelectedId}
-        onFailure={reportMapFailure}
-        onReady={() => setReady(true)}
-        mapRef={mapRef}
-      />
-      <Button
-        label="Use my location"
-        variant="secondary"
-        icon={LocateFixedIcon}
-        disabled={!ready}
-        loading={locating}
-        onPress={useLocation}
-      />
+      <View>
+        <NativeMap
+          items={items}
+          selectedId={selected.id}
+          select={setSelectedId}
+          onFailure={reportMapFailure}
+          onReady={() => setReady(true)}
+          mapRef={mapRef}
+        />
+        <Button
+          label="Use my location"
+          variant="secondary"
+          icon={LocateFixedIcon}
+          disabled={!ready}
+          loading={locating}
+          onPress={useLocation}
+          style={[styles.recenter, { top: space[12], right: space[12] }]}
+        />
+      </View>
       {locationError ? (
         <Card>
           <AppText accessibilityRole="alert" variant="subtitle">
@@ -224,6 +240,11 @@ function ActiveBranchMap({
             Your search filters still apply. Use the saved pins or keep browsing
             the list.
           </AppText>
+          <Button
+            label="Show branch list"
+            variant="secondary"
+            onPress={showList}
+          />
         </Card>
       ) : null}
       <BranchCard branch={selected} open={() => open(selected.id)} />
@@ -233,9 +254,12 @@ function ActiveBranchMap({
 
 const styles = StyleSheet.create({
   map: {
-    aspectRatio: 1.2,
+    aspectRatio: 1.05,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
   },
+  recenter: { position: 'absolute', maxWidth: '90%' },
+  unavailable: { alignItems: 'center' },
+  centeredText: { textAlign: 'center' },
 });

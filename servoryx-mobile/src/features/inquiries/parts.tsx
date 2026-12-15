@@ -10,7 +10,7 @@ import {
   OfflineBanner,
 } from '../../components/States';
 import { Card, StatusBadge } from '../../components/Surfaces';
-import { ArrowLeftIcon } from '../../components/icons';
+import { ArrowLeftIcon, DropletIcon } from '../../components/icons';
 import { onSessionEnd } from '../../services/queryClient';
 import { useSession } from '../../services/session';
 import { useAppTheme } from '../../theme/ThemeProvider';
@@ -52,7 +52,41 @@ export function ChatHeader({
   );
 }
 
-export function ContextCard({ offering }: { offering: OfferingContext }) {
+export function ContextCard({
+  offering,
+  emphasizeService = false,
+}: {
+  offering: OfferingContext;
+  emphasizeService?: boolean;
+}) {
+  const { colors, sizes, space } = useAppTheme();
+  if (emphasizeService) {
+    return (
+      <Card feature>
+        <View style={[styles.header, { gap: space[12] }]}>
+          <DropletIcon
+            size={sizes.icon}
+            color={colors.onFeature}
+            accessible={false}
+          />
+          <View style={[styles.title, { gap: space[4] }]}>
+            <AppText variant="section" color="onFeature">
+              {offering.serviceName}
+            </AppText>
+            <AppText variant="meta" color="featureMuted">
+              {offering.companyName} · {offering.branchName}
+            </AppText>
+            <AppText variant="meta" color="featureMuted">
+              {offering.businessName}
+            </AppText>
+            <AppText variant="label" color="onFeature">
+              Listed price · {formattedPrice(offering.price)}
+            </AppText>
+          </View>
+        </View>
+      </Card>
+    );
+  }
   return (
     <Card feature>
       <AppText variant="label" color="featureMuted">
@@ -134,11 +168,13 @@ export function MessageBubble({
   mine,
   showPhoto,
   inquiryId,
+  compact = false,
 }: {
   message: Message;
   mine: boolean;
   showPhoto: (ref: MediaRef) => void;
   inquiryId: string;
+  compact?: boolean;
 }) {
   const { space, colors } = useAppTheme();
   const sender = mine
@@ -150,6 +186,7 @@ export function MessageBubble({
     <Card
       style={[
         { backgroundColor: mine ? colors.primarySoft : colors.surface },
+        compact ? { padding: space[12], gap: space[4] } : undefined,
         mine ? styles.mine : styles.theirs,
       ]}
     >
@@ -184,7 +221,13 @@ export function MessageBubble({
       <AppText variant="meta" color="muted">
         {messageTime(message.createdAt)}
       </AppText>
-      {!mine ? <MessageReportLink messageId={message.id} senderId={message.senderId} inquiryId={inquiryId} /> : null}
+      {!mine ? (
+        <MessageReportLink
+          messageId={message.id}
+          senderId={message.senderId}
+          inquiryId={inquiryId}
+        />
+      ) : null}
     </Card>
   );
 }
