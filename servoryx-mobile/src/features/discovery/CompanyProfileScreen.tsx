@@ -24,7 +24,7 @@ import { useSession } from '../../services/session';
 import { useAppTheme } from '../../theme/ThemeProvider';
 import { reviewApi } from '../reviews/reviewApi';
 import { showcaseApi, showcaseKey } from '../showcase/api';
-import { CompanyBranchMap } from './BranchMap';
+import { CompanyBranchMap } from './CompanyBranchMap';
 import {
   CompanyAboutTab,
   CompanyPortfolioTab,

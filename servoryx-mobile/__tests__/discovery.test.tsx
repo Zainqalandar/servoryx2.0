@@ -431,32 +431,34 @@ test('opens the company directly, preserves the entry branch, and keeps service 
   expect(screen.getByText('Listed price · PKR 0.00')).toBeOnTheScreen();
 });
 
-test('company map and list share selection, category and branch-specific prices', async () => {
-  publicConfig.mapsAvailable = true;
+test('company OSM map needs no Google key and shares branch selection with the list', async () => {
   await openExplore();
   await press('View company Harbor Services, Garden Branch');
   await choose('Electrical, 1 branch');
   expect(await screen.findByText('Islamabad Branch')).toBeOnTheScreen();
   await choose('All, 3 branches');
   await choose('Map');
-  const map = await screen.findByTestId('native-map');
+  const map = await screen.findByTestId('company-osm-map');
   expect(
     screen
-      .getAllByTestId('saved-marker')
-      .map(marker => marker.props.coordinate),
-  ).toEqual([branch.location, nextBranch.location, electricBranch.location]);
+      .getAllByTestId('company-osm-marker')
+      .map(marker => marker.props.lngLat),
+  ).toEqual(
+    [branch, nextBranch, electricBranch].map(({ location }) => [
+      location.longitude,
+      location.latitude,
+    ]),
+  );
+  expect(screen.getByText('© OpenStreetMap contributors')).toBeOnTheScreen();
   await act(async () =>
-    fireEvent(map, Platform.OS === 'android' ? 'mapLoaded' : 'mapReady'),
+    fireEvent(map, 'didFinishRenderingMapFully'),
   );
   await act(async () =>
-    fireEvent(map, 'regionChangeComplete', {
-      latitude: 29,
-      longitude: 70,
-      latitudeDelta: 12,
-      longitudeDelta: 10,
+    fireEvent(map, 'regionDidChange', {
+      nativeEvent: { bounds: [65, 23, 75, 35], zoom: 6 },
     }),
   );
-  const grouped = screen.getAllByTestId('saved-marker');
+  const grouped = screen.getAllByTestId('company-osm-marker');
   expect(grouped).toHaveLength(2);
   await act(async () => fireEvent.press(grouped[0]));
   expect(screen.getByText('Nearby locations')).toBeOnTheScreen();
@@ -473,6 +475,20 @@ test('company map and list share selection, category and branch-specific prices'
       name: 'View company Harbor Services, Garden Branch',
     }),
   ).toBeOnTheScreen();
+});
+
+test('company map offers retry and the list if tiles cannot load', async () => {
+  await openExplore();
+  await press('View company Harbor Services, Garden Branch');
+  await choose('Map');
+  const map = await screen.findByTestId('company-osm-map');
+  await act(async () => fireEvent(map, 'didFailLoadingMap'));
+  expect(screen.getByText('Map is unavailable')).toBeOnTheScreen();
+  await press('Retry map');
+  const retriedMap = await screen.findByTestId('company-osm-map');
+  await act(async () => fireEvent(retriedMap, 'didFailLoadingMap'));
+  await press('Show branch list');
+  expect(await screen.findByText('Garden Branch')).toBeOnTheScreen();
 });
 
 test('keeps the real result list accessible when maps are missing', async () => {

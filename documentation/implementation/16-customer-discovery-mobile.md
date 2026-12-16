@@ -48,6 +48,20 @@ existing feature pages in the same canvas.
 
 ## Maps and permissions
 
+### Company Profile → Branches → Map
+
+The Company Profile map uses [MapLibre React Native](https://maplibre.org/maplibre-react-native/docs/setup/react-native/)
+and [OpenFreeMap vector tiles based on OpenStreetMap](https://openfreemap.org/quick_start/).
+It needs no Maps API key, Google billing, or additional environment variables.
+Rebuild the Android app; for iOS, install Pods and build the workspace on macOS.
+The map uses the existing branch results, selected branch card, category filters,
+nearby branch groups, and **View services** action. It does not request device
+location. Map credits are visible and a failed or offline map still offers the
+branch list. OpenFreeMap is a public best-effort service; the app only loads
+tiles for interactive viewing and does not download offline regions.
+
+### Explore map and Owner branch picker
+
 The existing RN CLI projects autolink `react-native-maps@1.29.11` and
 `@react-native-community/geolocation@3.4.0`. The maps release supports Fabric
 with React Native 0.81.1 and newer. Geolocation supports TurboModules. See
@@ -58,10 +72,12 @@ implements for older bindings and marks deprecated. The app CMake file keeps
 deprecation warnings nonfatal for the generated `react_codegen_RNMapsSpecs`
 target. React Native's standard application CMake setup handles autolinking.
 
-- Android uses Maps SDK for Android. Set `ANDROID_MAPS_API_KEY` in the ignored
-  mobile `.env` and rebuild the APK. In Google Cloud, restrict the key to Maps
-  SDK for Android and to the application ID and signing certificate SHA-1 of
-  the installed build. The development application ID is `com.servoryxmobile`.
+- Android uses Maps SDK for Android in these two screens. Set
+  `ANDROID_MAPS_API_KEY` in the ignored `.env.customer.debug` or
+  `.env.company.debug` and rebuild the matching APK. In Google Cloud, restrict
+  the key to Maps SDK for Android, the installed application ID
+  (`com.servoryxmobile.customer.debug` or `com.servoryxmobile.company.debug`)
+  and its signing certificate SHA-1.
   Leaving the key blank gives a usable list and an explicit map-unavailable
   state. Keep provider credentials outside tracked files.
 - iOS uses Apple Maps through the existing CocoaPods project. On macOS,

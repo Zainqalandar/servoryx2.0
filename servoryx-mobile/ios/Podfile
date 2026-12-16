@@ -36,6 +36,7 @@ target 'ServoryxMobile' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+    $MLRN.post_install(installer)
 
     config_target = installer.pods_project.targets.find { |target| target.name == 'react-native-config' }
     config_phase = config_target&.shell_script_build_phases&.find { |phase| phase.name.include?('Config codegen') }

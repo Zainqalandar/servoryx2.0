@@ -1,6 +1,6 @@
 # Servoryx — implementation progress
 
-Last updated **15 December 2026**. P24 handover is complete. Project release acceptance remains open. The outstanding numbered prompt is **P22** in the [phase prompts](05-step-by-step-prompts.md), with P23 platform and release checks still pending.
+Last updated **16 December 2026**. P24 handover is complete. Project release acceptance remains open. The outstanding numbered prompt is **P22** in the [phase prompts](05-step-by-step-prompts.md), with P23 platform and release checks still pending.
 
 ## Planning completed
 
@@ -23,7 +23,7 @@ Statuses: `PENDING`, `IN_PROGRESS`, `IMPLEMENTED_AWAITING_VERIFICATION`, `COMPLE
 | P03      | API foundation and contracts                    | COMPLETE | Validated config, HTTP/error/DTO boundaries, health/readiness and shutdown; 25 tests, build/types and OpenAPI pass; local standalone readiness correctly 503 |
 | P04      | Replica set, schemas/indexes and DB tests       | COMPLETE | Persistent 8.2.11 replica on 27018; 24 typed validated collections; 16 DB + 25 API tests, real rollback/commit, preserved legacy data |
 | P05      | Auth and mobile secure sessions                 | IMPLEMENTED_AWAITING_VERIFICATION | Pen.dev account flows translated into the app. Prior 50 API tests and ARM64 debug build plus 23 current mobile tests passed. Full device auth and iOS build checks remain. |
-| P06      | Public/restricted media                         | IMPLEMENTED_AWAITING_VERIFICATION | Managed uploads, scoped access and preview, editable Pen.dev states, Android debug build. Live Cloudinary and iOS checks remain. |
+| P06      | Public/restricted media                         | IMPLEMENTED_AWAITING_VERIFICATION | Managed uploads, scoped access and preview. Live Cloudinary profile photo upload and download passed; live PDF/URL expiry and native iOS checks remain. |
 | P07      | Company verification APIs                       | COMPLETE | Owner draft/history, Admin decisions, scoped evidence, fixtures, 7 P07 tests and 63 passing API tests overall. |
 | P08      | Business/branch/catalogue APIs                  | COMPLETE | Verified-Owner profiles, scoped branches and catalogue, safe pricing, history-preserving deactivation. 7 P08 cases and 70 passing API tests. |
 | P09      | Manager invitation/access APIs                  | COMPLETE | Single-use invitations, atomic enrollment, tenant grants, scoped catalogue/media; 8 P09 cases and 78 passing API tests. |
@@ -1289,10 +1289,65 @@ P22 participant tasks, timed performance runs and cross-platform accessibility/r
   states for both preview requests.
 - Passed all 20 targeted Discovery, Reviews, Showcase and Media tests. These
   include preview request bounds, loading recovery, empty states and navigation
-  to the full lists and project detail. TypeScript and the iOS production
-  JavaScript bundle passed.
+  to the full lists and project detail. TypeScript, lint and the iOS
+  production JavaScript bundle passed.
 - Verified the three tabs on the USB Android Customer app using Meridian data,
   including its 4.6 rating, five-review list, project thumbnails, project
   detail and the full gallery. Native iOS still requires a macOS/Xcode run.
+
+**Next outstanding numbered prompt** P22, full-system quality and measured acceptance.
+
+## 16 December 2026 — Live Cloudinary check for Customer profile photos
+
+The API accepted the three configured Cloudinary settings, but the live
+Cloudinary ping returned HTTP 401 (`cloud_name` mismatch). A synthetic PNG
+submitted as `ACCOUNT_PHOTO` through the real API on an isolated MongoDB
+replica also received HTTP 401 from Cloudinary. Servoryx returned HTTP 503
+`MEDIA_UNAVAILABLE`; no media row was created and the profile was unchanged.
+After the local settings were edited, the authenticated ping still returned
+HTTP 401 (`cloud_name` mismatch). A direct synthetic WebP upload through the
+Servoryx adapter also returned HTTP 401; no live download was issued.
+
+- API `tsx --test --test-concurrency=1 tests/media.test.ts`: 8 passed, including
+  private photo access, replacement and idempotent attachment with a controlled
+  provider. The SDK signer test was offline.
+- Mobile Jest `auth-ui.test.tsx` and `media.test.tsx` (in-band): 7 passed,
+  including the Customer photo selection, save and retry flow with controlled
+  API responses.
+
+After another credential update, the live Cloudinary ping passed. The real API
+on an isolated replica set uploaded a synthetic photo, saved it to a Customer
+profile, and downloaded the normalized WebP after a fresh sign-in. Repeating the
+same upload key reused the asset. Anonymous and unrelated accounts could not
+request access, and unsigned Cloudinary URLs for both the original and a
+transformation were blocked. A second upload replaced the photo, persisted on
+reload and prevented new links for the previous photo. Both synthetic
+Cloudinary assets were removed.
+
+The existing mobile upload and profile save already use the server's Cloudinary
+adapter; no application code changed. The local API was ready and had already
+started after the settings update. This run did not change persistent MongoDB
+data or exercise the native photo picker. Live raw PDF delivery, signed URL
+expiry, and native iOS verification remain open.
+
+**Next outstanding numbered prompt** P22, full-system quality and measured acceptance.
+
+## 16 December 2026 — OpenStreetMap in Company Profile
+
+- Replaced the Customer **Company Profile → Branches → Map** renderer with
+  MapLibre React Native 11.5.2 and OpenFreeMap's OpenStreetMap-based tiles.
+  No Maps API key or backend change is required for this tab.
+- Kept the approved map card, branch filters, grouped pins, zoom controls,
+  selected branch and View services flow. Added visible map attribution and
+  kept retry and list fallback. Explore and the Owner's branch pin picker
+  retain their existing provider and setup.
+- The 10 Discovery tests passed, including keyless company map selection,
+  nearby group selection, and failure/retry/list recovery. Mobile TypeScript,
+  ESLint, and the iOS production JavaScript bundle passed.
+- Android Customer ARM64 debug APK built and installed on the V2409. Without
+  a Google Maps key, live map tiles and attribution rendered for Demo Meridian
+  Electrical. Opened the Islamabad/Rawalpindi pin group, selected Islamabad
+  F-10, and reached its service chooser. Native iOS remains unverified; run
+  CocoaPods and build on macOS/Xcode.
 
 **Next outstanding numbered prompt** P22, full-system quality and measured acceptance.

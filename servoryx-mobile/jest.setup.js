@@ -52,6 +52,24 @@ jest.mock('react-native-maps', () => {
   return { __esModule: true, default: Map, Marker };
 });
 
+jest.mock('@maplibre/maplibre-react-native', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+  return {
+    Map: props => React.createElement(View, props),
+    Camera: React.forwardRef(function MockCamera(_props, ref) {
+      React.useImperativeHandle(ref, () => ({
+        easeTo: jest.fn(),
+        fitBounds: jest.fn(),
+        zoomTo: jest.fn(),
+      }));
+      return null;
+    }),
+    Marker: props =>
+      React.createElement(View, { ...props, testID: 'company-osm-marker' }),
+  };
+});
+
 jest.mock('@react-native-community/geolocation', () => ({
   setRNConfiguration: jest.fn(),
   getCurrentPosition: jest.fn(),
