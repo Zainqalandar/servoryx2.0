@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
 import {
   Camera,
+  GeoJSONSource,
+  Layer,
   Map,
   Marker,
   type CameraRef,
@@ -11,6 +13,7 @@ import {
 } from '@maplibre/maplibre-react-native';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
+import { MapIcon, MapPinIcon } from '../../components/icons';
 import { LoadingState } from '../../components/States';
 import { Card } from '../../components/Surfaces';
 import { useAppTheme } from '../../theme/ThemeProvider';
@@ -24,6 +27,7 @@ const tileStyle = {
 };
 const mapTimeout = 12000;
 const maximumZoom = 18;
+const branchZoom = 15;
 const credits = [
   ['© OpenStreetMap contributors', 'https://www.openstreetmap.org/copyright'],
   ['OpenFreeMap', 'https://openfreemap.org/'],
@@ -44,11 +48,11 @@ function fitBranches(items: CompanyBranch[]): InitialViewState {
   const north = Math.max(...latitudes);
 
   if (west === east && south === north) {
-    return { center: [west, south], zoom: 13 };
+    return { center: [west, south], zoom: branchZoom };
   }
   return {
     bounds: [west, south, east, north],
-    padding: { top: 36, right: 36, bottom: 36, left: 36 },
+    padding: { top: 72, right: 56, bottom: 48, left: 56 },
   };
 }
 
@@ -75,9 +79,31 @@ function groupBranches(items: CompanyBranch[], view: ViewState | undefined) {
   return groups;
 }
 
+function branchLabel(group: CompanyBranch[], selectedId: string) {
+  if (group.length <= 2) return group.map(branch => branch.name).join('\n');
+  const featured = group.find(branch => branch.id === selectedId) ?? group[0];
+  return `${featured.name}\n+${group.length - 1} nearby`;
+}
+
+function frame(
+  camera: CameraRef | null,
+  viewport: InitialViewState,
+  duration: number,
+) {
+  if ('bounds' in viewport && viewport.bounds) {
+    camera?.fitBounds(viewport.bounds, {
+      padding: viewport.padding,
+      duration,
+    });
+  } else if ('center' in viewport && viewport.center) {
+    camera?.easeTo({ center: viewport.center, zoom: viewport.zoom, duration });
+  }
+}
+
 type CompanyMapProps = {
   items: CompanyBranch[];
   selectedId: string;
+  focusBranchId?: string;
   select: (id: string) => void;
   showList: () => void;
   online: boolean;
@@ -101,6 +127,7 @@ export function CompanyBranchMap({ online, ...props }: CompanyMapProps) {
       key={mode}
       items={props.items}
       selectedId={props.selectedId}
+      focusBranchId={props.focusBranchId}
       select={props.select}
       onFailure={onFailure}
     />
@@ -110,24 +137,49 @@ export function CompanyBranchMap({ online, ...props }: CompanyMapProps) {
 function CompanyTileMap({
   items,
   selectedId,
+  focusBranchId,
   select,
   onFailure,
-}: Pick<CompanyMapProps, 'items' | 'selectedId' | 'select'> & {
+}: Pick<
+  CompanyMapProps,
+  'items' | 'selectedId' | 'focusBranchId' | 'select'
+> & {
   onFailure: () => void;
 }) {
   const { colors, mode, motion, radius, sizes, space } = useAppTheme();
   const reduced = useReducedMotion();
   const camera = useRef<CameraRef>(null);
   const framedItems = useRef(items);
+  const focusedBranch = items.find(item => item.id === focusBranchId);
+  const followOverview = useRef(!focusedBranch);
+  const zoomTarget = useRef<number | undefined>(undefined);
+  const anchorZoomToBranch = useRef(true);
   const [ready, setReady] = useState(false);
   const [view, setView] = useState<ViewState>();
   const [nearbyId, setNearbyId] = useState<string>();
-  const viewport = useMemo(() => fitBranches(items), [items]);
+  const overview = useMemo(() => fitBranches(items), [items]);
+  const [initialView] = useState<InitialViewState>(() =>
+    focusedBranch
+      ? { center: position(focusedBranch), zoom: branchZoom }
+      : overview,
+  );
   const groups = groupBranches(items, view);
+  const branchLabels = {
+    type: 'FeatureCollection' as const,
+    features: groups.map(group => ({
+      type: 'Feature' as const,
+      geometry: { type: 'Point' as const, coordinates: position(group[0]) },
+      properties: {
+        markerId: group[0].id,
+        label: branchLabel(group, selectedId),
+        priority: group.some(branch => branch.id === selectedId) ? 0 : 1,
+      },
+    })),
+  };
   const nearby = groups.find(
     group => group.length > 1 && group[0].id === nearbyId,
   );
-  const duration = reduced ? 0 : motion.quick;
+  const duration = reduced ? 0 : motion.normal;
 
   useEffect(() => {
     if (ready) return;
@@ -138,29 +190,48 @@ function CompanyTileMap({
   useEffect(() => {
     if (!ready || items === framedItems.current) return;
     framedItems.current = items;
-    if ('bounds' in viewport && viewport.bounds) {
-      camera.current?.fitBounds(viewport.bounds, {
-        padding: viewport.padding,
-        duration,
-      });
-    } else if ('center' in viewport && viewport.center) {
-      camera.current?.easeTo({
-        center: viewport.center,
-        zoom: viewport.zoom,
-        duration,
-      });
+    if (followOverview.current) {
+      zoomTarget.current = undefined;
+      frame(camera.current, overview, duration);
     }
-  }, [duration, items, ready, viewport]);
+  }, [duration, items, ready, overview]);
 
   function selectBranch(id: string) {
     setNearbyId(undefined);
+    anchorZoomToBranch.current = true;
     select(id);
+  }
+
+  function openMarker(group: CompanyBranch[]) {
+    const id = group[0].id;
+    if (group.length > 1) setNearbyId(id);
+    else selectBranch(id);
   }
 
   function zoom(delta: number) {
     if (!view) return;
-    const next = Math.min(maximumZoom, Math.max(0, view.zoom + delta));
-    camera.current?.zoomTo(next, { duration });
+    const current = zoomTarget.current ?? view.zoom;
+    const next = Math.min(maximumZoom, Math.max(0, current + delta));
+    if (next === current) return;
+    zoomTarget.current = next;
+    const selected = items.find(item => item.id === selectedId);
+    if (delta > 0 && selected && anchorZoomToBranch.current) {
+      camera.current?.easeTo({
+        center: position(selected),
+        zoom: next,
+        duration,
+      });
+    } else {
+      camera.current?.zoomTo(next, { duration });
+    }
+  }
+
+  function showAllLocations() {
+    followOverview.current = true;
+    zoomTarget.current = undefined;
+    anchorZoomToBranch.current = true;
+    setNearbyId(undefined);
+    frame(camera.current, overview, duration);
   }
 
   return (
@@ -180,20 +251,69 @@ function CompanyTileMap({
             androidView="texture"
             attribution={false}
             logo={false}
+            touchRotate={false}
+            touchPitch={false}
             onDidFinishRenderingMapFully={() => setReady(true)}
             onDidFailLoadingMap={onFailure}
+            onRegionWillChange={({ nativeEvent }) => {
+              if (nativeEvent.userInteraction) {
+                zoomTarget.current = undefined;
+                anchorZoomToBranch.current = false;
+              }
+            }}
             onRegionDidChange={({ nativeEvent }) => {
               if (nativeEvent.bounds && Number.isFinite(nativeEvent.zoom)) {
                 setView(nativeEvent);
+                if (
+                  zoomTarget.current !== undefined &&
+                  Math.abs(zoomTarget.current - nativeEvent.zoom) < 0.05
+                ) {
+                  zoomTarget.current = undefined;
+                }
               }
               setNearbyId(undefined);
             }}
           >
             <Camera
               ref={camera}
-              initialViewState={viewport}
+              initialViewState={initialView}
               maxZoom={maximumZoom}
             />
+            <GeoJSONSource
+              id="company-branch-labels"
+              data={branchLabels}
+              onPress={({ nativeEvent }) => {
+                const id = nativeEvent.features[0]?.properties?.markerId;
+                const group = groups.find(([branch]) => branch.id === id);
+                if (group) openMarker(group);
+              }}
+            >
+              <Layer
+                id="company-branch-text"
+                type="symbol"
+                layout={{
+                  'text-field': ['get', 'label'],
+                  'text-font': ['Noto Sans Regular'],
+                  'text-size': 12,
+                  'text-anchor': 'bottom',
+                  'text-offset': [0, -2.1],
+                  'text-max-width': 15,
+                  'text-line-height': 1.15,
+                  'text-allow-overlap': true,
+                  'symbol-sort-key': ['get', 'priority'],
+                }}
+                paint={{
+                  'text-color': [
+                    'case',
+                    ['==', ['get', 'priority'], 0],
+                    colors.primary,
+                    colors.ink,
+                  ],
+                  'text-halo-color': colors.surface,
+                  'text-halo-width': 2,
+                }}
+              />
+            </GeoJSONSource>
             {groups.map(group => {
               const branch = group[0];
               const grouped = group.length > 1;
@@ -206,13 +326,12 @@ function CompanyTileMap({
                   key={branch.id}
                   id={branch.id}
                   lngLat={position(branch)}
+                  offset={grouped ? undefined : [0, -space[12]]}
                   accessible
                   accessibilityRole="button"
                   accessibilityLabel={label}
                   accessibilityState={{ selected: active }}
-                  onPress={() =>
-                    grouped ? setNearbyId(branch.id) : selectBranch(branch.id)
-                  }
+                  onPress={() => openMarker(group)}
                 >
                   <View
                     style={[
@@ -220,27 +339,36 @@ function CompanyTileMap({
                       { minHeight: sizes.touch, minWidth: sizes.touch },
                     ]}
                   >
-                    <View
-                      style={[
-                        styles.pin,
-                        {
-                          borderRadius: radius.pill,
-                          borderColor: colors.surface,
-                          backgroundColor: active ? colors.primary : colors.ink,
-                          padding: grouped ? space[8] : space[4],
-                          minWidth: grouped ? space[40] : undefined,
-                        },
-                      ]}
-                    >
-                      {grouped ? (
+                    {grouped ? (
+                      <View
+                        style={[
+                          styles.pin,
+                          {
+                            borderRadius: radius.pill,
+                            borderColor: colors.surface,
+                            backgroundColor: active
+                              ? colors.primary
+                              : colors.ink,
+                            padding: space[8],
+                            minWidth: space[40],
+                          },
+                        ]}
+                      >
                         <AppText
                           variant="label"
                           color={active ? 'onPrimary' : 'surface'}
                         >
                           {group.length}
                         </AppText>
-                      ) : null}
-                    </View>
+                      </View>
+                    ) : (
+                      <MapPinIcon
+                        size={space[24]}
+                        color={active ? colors.onPrimary : colors.ink}
+                        fill={active ? colors.primary : colors.surface}
+                        accessible={false}
+                      />
+                    )}
                   </View>
                 </Marker>
               );
@@ -301,6 +429,17 @@ function CompanyTileMap({
           ))}
         </View>
       </View>
+      {ready && items.length > 1 ? (
+        <View style={styles.overview}>
+          <Button
+            label="All locations"
+            accessibilityLabel="Show all branch locations"
+            variant="secondary"
+            icon={MapIcon}
+            onPress={showAllLocations}
+          />
+        </View>
+      ) : null}
       {nearby ? (
         <Card>
           <AppText variant="label">Nearby locations</AppText>
@@ -328,6 +467,7 @@ const styles = StyleSheet.create({
   target: { alignItems: 'center', justifyContent: 'center' },
   pin: { borderWidth: 2, alignItems: 'center' },
   zoom: { position: 'absolute' },
+  overview: { alignItems: 'flex-end' },
   credits: {
     flexDirection: 'row',
     flexWrap: 'wrap',

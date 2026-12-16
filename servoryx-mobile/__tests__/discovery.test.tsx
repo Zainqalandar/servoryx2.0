@@ -134,6 +134,10 @@ function response(config: AxiosRequestConfig) {
       return branch;
     case `/public/branches/${nextBranch.id}`:
       return nextBranch;
+    case `/public/branches/${electricBranch.id}`:
+      return electricBranch;
+    case `/public/branches/${electricBranch.id}/services`:
+      return page([]);
     case `/public/branches/${nextBranch.id}/services`:
       return page([cliftonService]);
     case `/public/branches/${nextBranch.id}/services/${service.serviceId}`:
@@ -439,6 +443,13 @@ test('company OSM map needs no Google key and shares branch selection with the l
   await choose('All, 3 branches');
   await choose('Map');
   const map = await screen.findByTestId('company-osm-map');
+  expect(screen.getByTestId('company-osm-camera').props.initialViewState.bounds)
+    .toEqual([67.01, 24.82, 73.01, 33.69]);
+  expect(
+    screen.getByTestId('company-branch-labels').props.data.features.map(
+      (feature: { properties: { label: string } }) => feature.properties.label,
+    ),
+  ).toEqual([branch.name, nextBranch.name, electricBranch.name]);
   expect(
     screen
       .getAllByTestId('company-osm-marker')
@@ -458,9 +469,31 @@ test('company OSM map needs no Google key and shares branch selection with the l
       nativeEvent: { bounds: [65, 23, 75, 35], zoom: 6 },
     }),
   );
+  const { mockCompanyCamera } = jest.requireMock('@maplibre/maplibre-react-native');
+  mockCompanyCamera.easeTo.mockClear();
+  await press('Zoom in');
+  await press('Zoom in');
+  expect(mockCompanyCamera.easeTo.mock.calls.map(([move]: [
+    { center: number[]; zoom: number },
+  ]) => [move.center, move.zoom])).toEqual([
+    [[branch.location.longitude, branch.location.latitude], 7],
+    [[branch.location.longitude, branch.location.latitude], 8],
+  ]);
+  await press('Show all branch locations');
+  expect(mockCompanyCamera.fitBounds).toHaveBeenLastCalledWith(
+    [67.01, 24.82, 73.01, 33.69],
+    expect.objectContaining({ padding: expect.any(Object) }),
+  );
   const grouped = screen.getAllByTestId('company-osm-marker');
   expect(grouped).toHaveLength(2);
-  await act(async () => fireEvent.press(grouped[0]));
+  const labels = screen.getByTestId('company-branch-labels');
+  const groupLabel = labels.props.data.features[0];
+  expect(groupLabel.properties.label).toBe(
+    `${branch.name}\n${nextBranch.name}`,
+  );
+  await act(async () =>
+    fireEvent(labels, 'press', { nativeEvent: { features: [groupLabel] } }),
+  );
   expect(screen.getByText('Nearby locations')).toBeOnTheScreen();
   await press('Clifton Branch');
   await choose('List');
@@ -475,6 +508,24 @@ test('company OSM map needs no Google key and shares branch selection with the l
       name: 'View company Harbor Services, Garden Branch',
     }),
   ).toBeOnTheScreen();
+});
+
+test('the service chooser opens the map centered on the selected branch and preserves back navigation', async () => {
+  await openExplore();
+  await press('View company Harbor Services, Garden Branch');
+  await choose('Electrical, 1 branch');
+  await press('View services');
+  expect(await screen.findByText('Choose a service')).toBeOnTheScreen();
+  await press('Show Islamabad Branch on map');
+  expect(await screen.findByTestId('company-osm-map')).toBeOnTheScreen();
+  expect(screen.getByTestId('company-osm-camera').props.initialViewState).toEqual({
+    center: [electricBranch.location.longitude, electricBranch.location.latitude],
+    zoom: 15,
+  });
+  await press('Go back');
+  expect(await screen.findByText('Choose a service')).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Show Islamabad Branch on map' }))
+    .toBeOnTheScreen();
 });
 
 test('company map offers retry and the list if tiles cannot load', async () => {

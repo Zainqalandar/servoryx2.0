@@ -84,14 +84,17 @@ export function CompanyProfileScreen({
   navigation,
   route,
 }: NativeStackScreenProps<ExploreStack, 'CompanyProfile'>) {
-  const { companyId, selectedBranchId, fromExplore } = route.params;
+  const { companyId, selectedBranchId, fromExplore, openMapAtBranch } =
+    route.params;
   const rootNavigation = useNavigation<NavigationProp<AppStack>>();
   const { colors, sizes, space, radius } = useAppTheme();
   const online = useSession(state => state.online);
   const focused = useIsFocused();
   const list = useRef<FlatList<CompanyBranch>>(null);
   const [tab, setTab] = useState<Tab>('Branches');
-  const [view, setView] = useState<'list' | 'map'>('list');
+  const [view, setView] = useState<'list' | 'map'>(
+    openMapAtBranch ? 'map' : 'list',
+  );
   const [category, setCategory] = useState<BusinessType>();
   const [selection, setSelection] = useState(selectedBranchId);
   const [refreshing, setRefreshing] = useState(false);
@@ -462,6 +465,9 @@ export function CompanyProfileScreen({
                         key={category ?? 'all'}
                         items={items}
                         selectedId={selected.id}
+                        focusBranchId={
+                          openMapAtBranch ? selectedBranchId : undefined
+                        }
                         select={selectBranch}
                         showList={() => setView('list')}
                         online={online}
@@ -508,14 +514,21 @@ export function CompanyProfileScreen({
                         <Button
                           label="View services"
                           icon={ArrowRightIcon}
-                          onPress={() =>
+                          onPress={() => {
+                            if (
+                              openMapAtBranch &&
+                              selected.id === selectedBranchId
+                            ) {
+                              navigation.goBack();
+                              return;
+                            }
                             navigation.push('InquiryServices', {
                               companyId,
                               businessId: selected.business.id,
                               branchId: selected.id,
                               browse: true,
-                            })
-                          }
+                            });
+                          }}
                         />
                       </View>
                     </Card>

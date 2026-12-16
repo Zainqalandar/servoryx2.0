@@ -60,6 +60,16 @@ location. Map credits are visible and a failed or offline map still offers the
 branch list. OpenFreeMap is a public best-effort service; the app only loads
 tiles for interactive viewing and does not download offline regions.
 
+The overview fits all loaded branches in the active category and labels each
+pin with its branch name. Nearby branches share a numbered pin until the
+zoom level separates them. Groups of two show both names; larger groups show
+a featured branch and a nearby count. Tap a pin or its label to select the
+branch or open the group. Use **All locations** to restore the overview. Zoom-in buttons
+focus the selected branch by default; after a manual pan or pinch they zoom
+around the current map center. On **Choose a service**, the selected branch
+card opens the Company Profile map centered on that branch's stored
+coordinates. Back returns to the same service chooser.
+
 ### Explore map and Owner branch picker
 
 The existing RN CLI projects autolink `react-native-maps@1.29.11` and

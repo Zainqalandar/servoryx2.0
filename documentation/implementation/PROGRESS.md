@@ -1350,4 +1350,32 @@ expiry, and native iOS verification remain open.
   F-10, and reached its service chooser. Native iOS remains unverified; run
   CocoaPods and build on macOS/Xcode.
 
+### Company map camera and service chooser follow-up
+
+- The company overview fits all loaded branches in the chosen category and
+  labels their cities, including labels for nearby groups. **All locations**
+  restores the overview. Zoom-in controls stay anchored to the selected
+  branch until a manual map gesture, and repeated taps accumulate.
+- The selected-branch card under **Choose a service** opens the existing
+  Company Profile map centered on that branch's validated, stored
+  coordinates. Back returns to the same service chooser. No new API or
+  native dependency was required.
+- Mobile TypeScript, ESLint and all 11 Discovery tests passed. On the Android
+  14 V2409 Customer debug app, the Meridian overview showed all four cities
+  (Rawalpindi and Islamabad grouped). Verified the Rawalpindi service card
+  opened its street-level marker, **All locations** restored the overview,
+  two quick zoom taps kept the selected branch in view, and Back returned to
+  its service chooser. This follow-up did not run native iOS.
+
+### Branch names and pins in the all-locations view
+
+- Replaced city-only overlays with branch names and location-pin icons. The
+  selected pin and label use the primary color. A tight two-branch group
+  shows both names on separate lines; larger groups show one branch and the
+  remaining count. Either the label or the pin can be tapped.
+- Mobile TypeScript, ESLint and all 11 Discovery tests passed. Android V2409
+  live tiles showed all four Demo Meridian Electrical branch names. Tapping
+  the Lahore Johar Town label selected it; tapping the Rawalpindi/Islamabad
+  labels opened the nearby branch choices. Native iOS not run.
+
 **Next outstanding numbered prompt** P22, full-system quality and measured acceptance.

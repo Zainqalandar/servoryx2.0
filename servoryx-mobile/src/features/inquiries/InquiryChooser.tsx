@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AppText } from '../../components/AppText';
@@ -181,6 +181,45 @@ export function InquiryServices({
             item.branchId === branchId,
         )
       : [];
+  const branchSummary = branch ? (
+    <Card
+      style={
+        browse
+          ? { backgroundColor: colors.primarySoft, borderColor: colors.primary }
+          : undefined
+      }
+    >
+      {browse ? (
+        <AppText variant="label" color="primary">
+          Selected branch
+        </AppText>
+      ) : null}
+      <View style={[styles.row, { gap: space[8] }]}>
+        <View style={styles.fill}>
+          <AppText variant="subtitle">{branch.name}</AppText>
+          <AppText color="muted" variant="meta">
+            {browse
+              ? `${typeLabels[branch.business.type]} · ${branch.city}, ${
+                  branch.countryCode
+                }`
+              : `${branch.company.name} · ${branch.business.name}`}
+          </AppText>
+        </View>
+        {browse ? (
+          <View style={[styles.row, { gap: space[4] }]}>
+            <MapPinIcon
+              size={sizes.smallIcon}
+              color={colors.primary}
+              accessible={false}
+            />
+            <AppText variant="label" color="primary">
+              Map
+            </AppText>
+          </View>
+        ) : null}
+      </View>
+    </Card>
+  ) : null;
   return (
     <PublicList
       items={services}
@@ -205,43 +244,23 @@ export function InquiryServices({
             </AppText>
           ) : null}
           {!online ? <OfflineBanner /> : null}
-          {branch ? (
-            <Card
-              style={
-                browse
-                  ? {
-                      backgroundColor: colors.primarySoft,
-                      borderColor: colors.primary,
-                    }
-                  : undefined
+          {browse && branch ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Show ${branch.name} on map`}
+              onPress={() =>
+                navigation.push('CompanyProfile', {
+                  companyId,
+                  selectedBranchId: branch.id,
+                  openMapAtBranch: true,
+                })
               }
             >
-              {browse ? (
-                <AppText variant="label" color="primary">
-                  Selected branch
-                </AppText>
-              ) : null}
-              <View style={[styles.row, { gap: space[8] }]}>
-                <View style={styles.fill}>
-                  <AppText variant="subtitle">{branch.name}</AppText>
-                  <AppText color="muted" variant="meta">
-                    {browse
-                      ? `${typeLabels[branch.business.type]} · ${
-                          branch.city
-                        }, ${branch.countryCode}`
-                      : `${branch.company.name} · ${branch.business.name}`}
-                  </AppText>
-                </View>
-                {browse ? (
-                  <MapPinIcon
-                    size={sizes.smallIcon}
-                    color={colors.primary}
-                    accessible={false}
-                  />
-                ) : null}
-              </View>
-            </Card>
-          ) : null}
+              {branchSummary}
+            </Pressable>
+          ) : (
+            branchSummary
+          )}
           {browse && branch && services.length ? (
             <View style={[styles.summaryRow, { gap: space[8] }]}>
               <AppText variant="subtitle" accessibilityRole="header">

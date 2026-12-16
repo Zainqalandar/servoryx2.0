@@ -55,15 +55,16 @@ jest.mock('react-native-maps', () => {
 jest.mock('@maplibre/maplibre-react-native', () => {
   const React = require('react');
   const { View } = require('react-native');
+  const camera = { easeTo: jest.fn(), fitBounds: jest.fn(), zoomTo: jest.fn() };
   return {
     Map: props => React.createElement(View, props),
-    Camera: React.forwardRef(function MockCamera(_props, ref) {
-      React.useImperativeHandle(ref, () => ({
-        easeTo: jest.fn(),
-        fitBounds: jest.fn(),
-        zoomTo: jest.fn(),
-      }));
-      return null;
+    mockCompanyCamera: camera,
+    GeoJSONSource: props =>
+      React.createElement(View, { ...props, testID: props.id }),
+    Layer: () => null,
+    Camera: React.forwardRef(function MockCamera(props, ref) {
+      React.useImperativeHandle(ref, () => camera);
+      return React.createElement(View, { ...props, testID: 'company-osm-camera' });
     }),
     Marker: props =>
       React.createElement(View, { ...props, testID: 'company-osm-marker' }),

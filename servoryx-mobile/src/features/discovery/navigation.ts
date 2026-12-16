@@ -10,6 +10,7 @@ export type ExploreStack = {
     companyId: string;
     selectedBranchId?: string;
     fromExplore?: boolean;
+    openMapAtBranch?: boolean;
   };
   BusinessProfile: { businessId: string };
   BranchProfile: { branchId: string };
