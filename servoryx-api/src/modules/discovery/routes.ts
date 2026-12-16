@@ -4,6 +4,7 @@ import { success } from '../../shared/contracts';
 import { paginationSchema } from '../../shared/pagination';
 import {
   branchParams,
+  branchServiceQuery,
   businessParams,
   companyParams,
   companyBranchQuery,
@@ -97,12 +98,15 @@ export function discoveryRoutes(
     branches + '/:branchId/services',
     endpoint(req => {
       const { branchId } = branchParams.parse(req.params);
+      const { search, ...pagination } = branchServiceQuery.parse(req.query);
       return service.services(
         branchId,
-        scopedPage(paginationSchema.parse(req.query), [
+        scopedPage(pagination, [
           'branch services',
           branchId,
+          ...(search ? [search] : []),
         ]),
+        search,
       );
     }, true),
   );

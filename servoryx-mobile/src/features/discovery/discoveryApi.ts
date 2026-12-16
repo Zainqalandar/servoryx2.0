@@ -209,11 +209,12 @@ export const discoveryApi = {
     branchId: string,
     cursor: string | null,
     signal: AbortSignal,
+    search?: string,
   ) =>
     send(services, {
       url: branchPath(branchId) + '/services',
       signal,
-      params: { cursor },
+      params: { cursor, ...(search ? { search } : {}) },
     }),
   service: (branchId: string, serviceId: string, signal: AbortSignal) =>
     send(service, {

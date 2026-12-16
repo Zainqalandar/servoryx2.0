@@ -23,6 +23,9 @@ export const companyBranchQuery = paginationSchema.extend({
   businessType: z.enum(businessTypes).optional(),
   selectedBranchId: recordId.optional(),
 });
+export const branchServiceQuery = paginationSchema.extend({
+  search: z.string().max(120).trim().toLowerCase().optional(),
+});
 
 const key = text(120).transform(normalizedKey).pipe(text(120));
 const searchQuery = z.strictObject({

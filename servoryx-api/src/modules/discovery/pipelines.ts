@@ -77,8 +77,9 @@ function publicBusinessLookup(
 function availableOfferings(
   as: 'offerings' | 'preview' | 'counts',
   limit?: number,
-  options: { cursor?: Cursor; serviceId?: Types.ObjectId } = {},
+  options: { cursor?: Cursor; serviceId?: Types.ObjectId; search?: string } = {},
 ): PipelineStage.Lookup {
+  const search = options.search?.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return {
     $lookup: {
       from: 'branchServices',
@@ -108,7 +109,13 @@ function availableOfferings(
             as: 'service',
             let: { companyId: '$companyId', businessId: '$businessId' },
             pipeline: [
-              { $match: { active: true, $expr: sameScope } },
+              {
+                $match: {
+                  active: true,
+                  $expr: sameScope,
+                  ...(search ? { name: { $regex: search, $options: 'i' } } : {}),
+                },
+              },
               {
                 $project: {
                   _id: 1,
@@ -442,6 +449,7 @@ export function branchProfile(
   id: Types.ObjectId,
   page?: PublicPage,
   serviceId?: Types.ObjectId,
+  search?: string,
 ): PipelineStage[] {
   const pipeline = availableBranchProfile(id, serviceId);
   if (page)
@@ -449,6 +457,7 @@ export function branchProfile(
       ...pipeline,
       availableOfferings('offerings', page.limit + 1, {
         ...(page.cursor ? { cursor: page.cursor } : {}),
+        ...(search ? { search } : {}),
       }),
       { $project: { _id: 1, businessId: 1, companyId: 1, offerings: 1 } },
     ];

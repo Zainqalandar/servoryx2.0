@@ -106,10 +106,12 @@ export function TypeChoices({
   value,
   onChange,
   showLabel = true,
+  segmented = false,
 }: {
   value: BusinessType;
   onChange: (type: BusinessType) => void;
   showLabel?: boolean;
+  segmented?: boolean;
 }) {
   const { colors, radius, sizes, space, motion } = useAppTheme();
   const options = [
@@ -121,7 +123,16 @@ export function TypeChoices({
       {showLabel ? <AppText variant="label">Service type</AppText> : null}
       <View
         accessibilityRole="radiogroup"
-        style={[styles.wrap, { gap: space[8] }]}
+        style={[
+          styles.wrap,
+          segmented && styles.segmentTrack,
+          segmented && {
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
+            borderRadius: radius.control,
+          },
+          { gap: segmented ? space[0] : space[8] },
+        ]}
       >
         {options.map(([type, Icon, accent, background]) => (
           <Pressable
@@ -132,19 +143,29 @@ export function TypeChoices({
             onPress={() => onChange(type)}
             style={({ pressed }) => [
               styles.typeTile,
+              segmented && styles.typeSegment,
               {
-                minHeight: sizes.control + space[32],
+                minHeight: segmented
+                  ? sizes.control
+                  : sizes.control + space[32],
                 padding: space[8],
                 gap: space[8],
-                backgroundColor: background,
+                backgroundColor: segmented
+                  ? value === type
+                    ? background
+                    : colors.surface
+                  : background,
                 borderRadius: radius.control,
-                borderColor: value === type ? accent : background,
+                borderColor: value === type ? accent : colors.transparent,
                 opacity: pressed ? motion.pressedOpacity : 1,
               },
             ]}
           >
             <Icon size={sizes.icon} color={accent} accessible={false} />
-            <AppText variant="label" style={styles.center}>
+            <AppText
+              variant={segmented ? 'body' : 'label'}
+              style={[styles.center, segmented && styles.segmentText]}
+            >
               {typeLabels[type]}
             </AppText>
           </Pressable>
@@ -251,6 +272,7 @@ export function DiscoveryRow({
   leading,
   onPress,
   dense = false,
+  grouped,
   children,
 }: React.PropsWithChildren<{
   title: string;
@@ -259,6 +281,7 @@ export function DiscoveryRow({
   leading?: React.ReactNode;
   onPress: () => void;
   dense?: boolean;
+  grouped?: { first: boolean; last: boolean };
 }>) {
   const { colors, sizes, radius, space } = useAppTheme();
   return (
@@ -276,6 +299,13 @@ export function DiscoveryRow({
           borderColor: colors.border,
           borderRadius: radius.card,
           backgroundColor: pressed ? colors.primarySoft : colors.surface,
+        },
+        grouped && {
+          borderTopWidth: grouped.first ? 1 : 0,
+          borderTopLeftRadius: grouped.first ? radius.card : 0,
+          borderTopRightRadius: grouped.first ? radius.card : 0,
+          borderBottomLeftRadius: grouped.last ? radius.card : 0,
+          borderBottomRightRadius: grouped.last ? radius.card : 0,
         },
       ]}
     >
@@ -425,18 +455,105 @@ export function BranchCard({
   );
 }
 
+export function ExploreBranchCard({
+  branch,
+  open,
+}: {
+  branch: PublicBranch;
+  open: () => void;
+}) {
+  const { colors, sizes, radius, space } = useAppTheme();
+  const price = formattedPrice(branch.servicePreview.effectivePrice);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`View company ${branch.company.name}, ${branch.name}`}
+      accessibilityHint={`Verified company. ${branch.city}. ${ratingLabel(
+        branch.rating,
+      )}. ${branch.servicePreview.name}, ${price}.`}
+      onPress={open}
+      style={({ pressed }) => [
+        styles.exploreCard,
+        {
+          gap: space[12],
+          padding: space[12],
+          borderRadius: radius.card,
+          borderColor: colors.border,
+          backgroundColor: pressed ? colors.primarySoft : colors.surface,
+        },
+      ]}
+    >
+      <View style={[styles.cardHeading, { gap: space[12] }]}>
+        <PublicPhoto
+          media={branch.company.logo}
+          title={`${branch.company.name} logo`}
+          thumbnail
+          thumbnailSize={sizes.control}
+          fit="contain"
+          placeholder={
+            branch.business.type === 'PLUMBING' ? WrenchIcon : ZapIcon
+          }
+        />
+        <View style={styles.rowContent}>
+          <AppText variant="subtitle">{branch.name}</AppText>
+          <View style={[styles.wrap, { gap: space[4] }]}>
+            <AppText variant="meta" color="muted">
+              {branch.company.name}
+            </AppText>
+            <BadgeCheckIcon
+              color={colors.success}
+              size={sizes.smallIcon}
+              accessible={false}
+            />
+          </View>
+          <View style={[styles.wrap, { columnGap: space[8] }]}>
+            <AppText variant="meta" color="muted">
+              {branch.city}
+            </AppText>
+            <BranchRating rating={branch.rating} />
+          </View>
+        </View>
+        <ChevronRightIcon
+          color={colors.muted}
+          size={sizes.smallIcon}
+          accessible={false}
+        />
+      </View>
+      <View
+        style={[
+          styles.cardService,
+          {
+            borderColor: colors.border,
+            paddingTop: space[8],
+            columnGap: space[8],
+          },
+        ]}
+      >
+        <AppText variant="label" style={styles.serviceName}>
+          {branch.servicePreview.name}
+        </AppText>
+        <AppText variant="label" color="primary">
+          {price}
+        </AppText>
+      </View>
+    </Pressable>
+  );
+}
+
 export function ServiceCard({
   service,
   open,
   action = 'View service',
   compact = false,
   dense = false,
+  grouped,
 }: {
   service: PublicService;
   open: () => void;
   action?: string;
   compact?: boolean;
   dense?: boolean;
+  grouped?: { first: boolean; last: boolean };
 }) {
   const { colors, sizes } = useAppTheme();
   return (
@@ -446,6 +563,7 @@ export function ServiceCard({
       hint={formattedPrice(service.effectivePrice)}
       onPress={open}
       dense={dense}
+      grouped={grouped}
       leading={
         compact ? (
           <WrenchIcon
@@ -458,7 +576,9 @@ export function ServiceCard({
             media={service.image}
             title={service.name + ' photo'}
             thumbnail
-            thumbnailSize={dense ? sizes.brandMark : undefined}
+            thumbnailSize={
+              grouped ? sizes.control : dense ? sizes.brandMark : undefined
+            }
             placeholder={WrenchIcon}
           />
         )
@@ -630,6 +750,7 @@ export function PublicList<T>({
   dock,
   listRef,
   heading,
+  grouped = false,
 }: {
   items: T[];
   identify: (item: T) => string;
@@ -643,6 +764,7 @@ export function PublicList<T>({
   dock?: React.ReactElement;
   listRef?: React.Ref<FlatList<T>>;
   heading?: React.ReactElement;
+  grouped?: boolean;
 }) {
   const { colors, space, sizes } = useAppTheme();
   const insets = useSafeAreaInsets();
@@ -659,7 +781,8 @@ export function PublicList<T>({
       ListHeaderComponent={header}
       ListEmptyComponent={empty}
       ListFooterComponent={footer}
-      ItemSeparatorComponent={ListSeparator}
+      ItemSeparatorComponent={grouped ? undefined : ListSeparator}
+      keyboardDismissMode="on-drag"
       ListHeaderComponentStyle={{ paddingBottom: space[12] }}
       ListFooterComponentStyle={{ paddingTop: space[16] }}
       keyboardShouldPersistTaps="handled"
@@ -735,8 +858,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  typeSegment: { flexDirection: 'row', borderWidth: 1 },
+  segmentTrack: { borderWidth: 1 },
+  segmentText: { flexShrink: 1, fontWeight: '600' },
   rowContent: { flex: 1 },
   resultRow: { flexDirection: 'row', alignItems: 'center', borderWidth: 1 },
+  exploreCard: { borderWidth: 1 },
+  cardHeading: { flexDirection: 'row', alignItems: 'center' },
+  cardService: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  serviceName: { flexGrow: 1, flexShrink: 1 },
   photo: {
     overflow: 'hidden',
     alignItems: 'center',

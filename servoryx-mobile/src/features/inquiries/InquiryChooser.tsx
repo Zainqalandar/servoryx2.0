@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Keyboard, StyleSheet, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AppText } from '../../components/AppText';
@@ -7,8 +7,10 @@ import { Button } from '../../components/Button';
 import { MapPinIcon } from '../../components/icons';
 import { SelectField } from '../../components/SelectField';
 import { Card } from '../../components/Surfaces';
+import { SearchField } from '../../components/TextField';
 import {
   EmptyState,
+  LoadingState,
   OfflineBanner,
   UnavailableState,
 } from '../../components/States';
@@ -158,8 +160,18 @@ export function InquiryServices({
   navigation,
 }: NativeStackScreenProps<ExploreStack, 'InquiryServices'>) {
   const { branchId, companyId, businessId, browse } = route.params;
-  const { colors, sizes, space } = useAppTheme();
+  const { colors, space } = useAppTheme();
   const online = useSession(state => state.online);
+  const [searchText, setSearchText] = useState('');
+  const [submittedSearch, setSubmittedSearch] = useState('');
+  const typedSearch = browse ? searchText.trim().toLowerCase() : '';
+  const search = typedSearch ? submittedSearch : '';
+  const typing = search !== typedSearch;
+  useEffect(() => {
+    if (!typing) return;
+    const timeout = setTimeout(() => setSubmittedSearch(typedSearch), 250);
+    return () => clearTimeout(timeout);
+  }, [typedSearch, typing]);
   const profile = usePublicBranch(branchId);
   const branch =
     !isUnavailable(profile.error) &&
@@ -168,12 +180,13 @@ export function InquiryServices({
       ? profile.data
       : undefined;
   const page = usePublicPage(
-    ['branch-services', branchId],
-    (cursor, signal) => discoveryApi.branchServices(branchId, cursor, signal),
-    !!branch,
+    ['branch-services', branchId, ...(search ? [search] : [])],
+    (cursor, signal) =>
+      discoveryApi.branchServices(branchId, cursor, signal, search),
+    !!branch && !typing,
   );
   const services =
-    branch && !isUnavailable(page.error)
+    branch && !typing && !isUnavailable(page.error)
       ? page.items.filter(
           item =>
             item.companyId === companyId &&
@@ -206,16 +219,21 @@ export function InquiryServices({
           </AppText>
         </View>
         {browse ? (
-          <View style={[styles.row, { gap: space[4] }]}>
-            <MapPinIcon
-              size={sizes.smallIcon}
-              color={colors.primary}
-              accessible={false}
-            />
-            <AppText variant="label" color="primary">
-              Map
-            </AppText>
-          </View>
+          <Button
+            label="Map"
+            accessibilityLabel={`Show ${branch.name} on map`}
+            variant="secondary"
+            icon={MapPinIcon}
+            style={{ borderColor: colors.primary, paddingHorizontal: space[8] }}
+            onPress={() => {
+              Keyboard.dismiss();
+              navigation.push('CompanyProfile', {
+                companyId,
+                selectedBranchId: branch.id,
+                openMapAtBranch: true,
+              });
+            }}
+          />
         ) : null}
       </View>
     </Card>
@@ -223,6 +241,7 @@ export function InquiryServices({
   return (
     <PublicList
       items={services}
+      grouped={browse}
       identify={item => item.branchServiceId}
       heading={
         browse ? (
@@ -244,23 +263,22 @@ export function InquiryServices({
             </AppText>
           ) : null}
           {!online ? <OfflineBanner /> : null}
+          {branchSummary}
           {browse && branch ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Show ${branch.name} on map`}
-              onPress={() =>
-                navigation.push('CompanyProfile', {
-                  companyId,
-                  selectedBranchId: branch.id,
-                  openMapAtBranch: true,
-                })
-              }
-            >
-              {branchSummary}
-            </Pressable>
-          ) : (
-            branchSummary
-          )}
+            <SearchField
+              label="Search services"
+              hideLabel
+              placeholder="Search services"
+              value={searchText}
+              onChangeText={value => {
+                setSearchText(value);
+                if (!value.trim()) setSubmittedSearch('');
+              }}
+              onSubmitEditing={() => setSubmittedSearch(typedSearch)}
+              autoCorrect={false}
+              maxLength={120}
+            />
+          ) : null}
           {browse && branch && services.length ? (
             <View style={[styles.summaryRow, { gap: space[8] }]}>
               <AppText variant="subtitle" accessibilityRole="header">
@@ -273,13 +291,19 @@ export function InquiryServices({
               </AppText>
             </View>
           ) : null}
+          {typing && online ? (
+            <LoadingState label="Searching services" />
+          ) : null}
           <RequestState
             label="available services"
             pending={
-              online && (profile.isPending || (!!branch && page.isPending))
+              online &&
+              !typing &&
+              (profile.isPending || (!!branch && page.isPending))
             }
             error={
-              profile.error ?? (page.isFetchNextPageError ? null : page.error)
+              profile.error ??
+              (typing || page.isFetchNextPageError ? null : page.error)
             }
             retry={() => {
               profile.refetch();
@@ -294,13 +318,19 @@ export function InquiryServices({
           ) : null}
         </View>
       }
-      render={({ item }) =>
+      render={({ item, index }) =>
         branch ? (
           <ServiceCard
             service={item}
             action={browse ? 'View service' : 'Select service'}
             dense={browse}
+            grouped={
+              browse
+                ? { first: index === 0, last: index === services.length - 1 }
+                : undefined
+            }
             open={() => {
+              Keyboard.dismiss();
               if (browse)
                 navigation.push('ServiceDetail', {
                   branchId,
@@ -313,19 +343,40 @@ export function InquiryServices({
         ) : null
       }
       empty={
-        branch && page.isSuccess && !services.length ? (
-          <EmptyState
-            title="No available services"
-            message="Choose another branch to start an inquiry."
-          />
+        branch &&
+        !typing &&
+        page.isSuccess &&
+        !page.isError &&
+        !services.length ? (
+          search ? (
+            <View style={{ gap: space[8] }}>
+              <EmptyState
+                title="No matching services"
+                message="Try a different service name."
+              />
+              <Button
+                label="Clear search"
+                variant="secondary"
+                onPress={() => {
+                  setSearchText('');
+                  setSubmittedSearch('');
+                }}
+              />
+            </View>
+          ) : (
+            <EmptyState
+              title="No available services"
+              message="Choose another branch to see its services."
+            />
+          )
         ) : undefined
       }
       footer={
         <View style={{ gap: space[8] }}>
           <PageFooter
-            more={!!branch && page.hasNextPage}
-            pending={page.isFetchingNextPage}
-            failed={page.isFetchNextPageError}
+            more={!!branch && !typing && page.hasNextPage}
+            pending={!typing && page.isFetchingNextPage}
+            failed={!typing && page.isFetchNextPageError}
             load={() => {
               page.fetchNextPage();
             }}

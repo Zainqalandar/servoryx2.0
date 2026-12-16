@@ -495,6 +495,42 @@ describe('public discovery and profiles on isolated MongoDB', () => {
     }
   });
 
+  test('searches the full eligible branch catalogue before paging and binds the cursor to the search', async () => {
+    const g = await graph(db.models);
+    for (const [name, enabled] of [
+      ['Pipe repair', true],
+      ['Pipe inspection', true],
+      ['Pipe (internal)', false],
+      ['Tap repair', true],
+    ] as const) {
+      const row = await db.models.services.create({
+        businessId: g.business._id, name, description: 'Fixture',
+        basePrice: moneyValue.parse(money('55.00')),
+        image: g.image,
+      });
+      await db.models.branchServices.create({
+        branchId: g.branch._id, serviceId: row._id, enabled,
+      });
+    }
+    const first = (await list(g).query({ search: ' PIPE ', limit: 1 }).expect(200)).body.data;
+    assert.match(first.items[0].name, /^Pipe (repair|inspection)$/);
+    assert.ok(first.page.nextCursor);
+    const rest = (await list(g).query({
+      search: 'pipe', cursor: first.page.nextCursor, limit: 1,
+    }).expect(200)).body.data;
+    assert.deepEqual(
+      [first.items[0].name, rest.items[0].name].sort(),
+      ['Pipe inspection', 'Pipe repair'],
+    );
+    assert.equal(rest.page.hasMore, false);
+    await list(g).query({ search: 'tap', cursor: first.page.nextCursor }).expect(400);
+    for (const search of ['.*', 'internal']) {
+      const response = await list(g).query({ search }).expect(200);
+      assert.deepEqual(response.body.data.items, []);
+    }
+    assert.equal((await branch(g).expect(200)).body.data.id, g.branch.id);
+  });
+
   test('uses bounded location and foreign lookup index plans on a representative saved dataset', async () => {
     const g = await graph(db.models);
     const now = new Date();

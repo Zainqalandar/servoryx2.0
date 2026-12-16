@@ -1378,4 +1378,21 @@ expiry, and native iOS verification remain open.
   the Lahore Johar Town label selected it; tapping the Rawalpindi/Islamabad
   labels opened the nearby branch choices. Native iOS not run.
 
+### Explore and Choose a service refresh
+
+- Implemented both PNG mockups directly in the mobile app. Explore uses a
+  compact location picker, category switcher, search banner and branch-first
+  cards with real company logos, ratings and service preview prices.
+- Choose a service groups the selected branch's actual service photos and
+  effective prices. The Map action opens the selected OSM pin; Back preserves
+  the search. Service-name search filters the full eligible branch catalogue
+  before pagination. Updated OpenAPI, Postman and the discovery notes.
+- Mobile TypeScript, ESLint and all 12 Discovery tests passed. API and test
+  TypeScript, OpenAPI validation (89 paths) and all 8 public Discovery tests
+  passed. The iOS production JavaScript bundle built; native iOS was not run.
+- Verified both screens on the Android 14 V2409. Opened Rawalpindi Satellite
+  Town from Explore, searched for `pipe`, saw its PKR 2,000.00 service, opened
+  the map at the correct pin and returned to the filtered list. No new
+  dependencies or design-file edits were needed.
+
 **Next outstanding numbered prompt** P22, full-system quality and measured acceptance.

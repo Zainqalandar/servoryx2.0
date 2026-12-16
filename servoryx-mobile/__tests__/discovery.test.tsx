@@ -143,7 +143,8 @@ function response(config: AxiosRequestConfig) {
     case `/public/branches/${nextBranch.id}/services/${service.serviceId}`:
       return cliftonService;
     case `/public/branches/${branch.id}/services`:
-      return page([service]);
+      return page(!config.params.search || service.name.toLowerCase().includes(config.params.search)
+        ? [service] : []);
     case `/public/branches/${branch.id}/services/${service.serviceId}`:
       return service;
     case `/public/companies/${company.id}`:
@@ -526,6 +527,22 @@ test('the service chooser opens the map centered on the selected branch and pres
   expect(await screen.findByText('Choose a service')).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: 'Show Islamabad Branch on map' }))
     .toBeOnTheScreen();
+});
+
+test('Explore opens the highlighted branch and service search recovers from no matches', async () => {
+  await openExplore();
+  await press('View company Harbor Services, Garden Branch');
+  await press('View services');
+  const search = await screen.findByLabelText('Search services');
+  await act(async () => {
+    fireEvent.changeText(search, 'unavailable');
+    fireEvent(search, 'submitEditing');
+  });
+  expect(await screen.findByText('No matching services')).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'View service Leak inspection' })).toBeNull();
+  await press('Clear search');
+  await press('View service Leak inspection');
+  expect(await screen.findByText('PKR 0.00')).toBeOnTheScreen();
 });
 
 test('company map offers retry and the list if tiles cannot load', async () => {

@@ -311,9 +311,22 @@ export const discoveryPaths = {
     get: operation(
       'listPublicBranchServices',
       'List available catalogue services at a branch',
-      'Prices use the branch currency and apply a compatible override before the base price. Zero is a valid effective price.',
+      'Prices use the branch currency and apply a compatible override before the base price. Zero is valid. An optional service name search is applied before pagination; its cursor belongs to that search and branch.',
       'PublicServicePage',
-      { ids: ['branchId'], page: true },
+      {
+        ids: ['branchId'],
+        page: true,
+        query: [
+          {
+            name: 'search',
+            in: 'query',
+            schema: { type: 'string', maxLength: 120 },
+            description:
+              'Case-insensitive literal substring of the service name. Surrounding whitespace is ignored.',
+            example: 'pipe',
+          },
+        ],
+      },
     ),
   },
   [branch + '/services/{serviceId}']: {

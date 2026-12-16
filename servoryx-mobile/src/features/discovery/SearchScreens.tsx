@@ -9,6 +9,7 @@ import { BottomActionBar, KeyboardForm, Screen } from '../../components/Screen';
 import { LoadingState, OfflineBanner } from '../../components/States';
 import { TextField } from '../../components/TextField';
 import {
+  ChevronDownIcon,
   MapPinIcon,
   SearchIcon,
   SlidersHorizontalIcon,
@@ -20,7 +21,7 @@ import { useDiscoveryFilters, type ExploreStack } from './navigation';
 import {
   BackHeader,
   BranchCard,
-  DiscoveryRow,
+  ExploreBranchCard,
   isUnavailable,
   locationLabel,
   NoBranches,
@@ -35,94 +36,120 @@ import { BranchMap } from './BranchMap';
 
 const exploreHero = require('../../assets/explore-hero.webp');
 
-function ExploreHero() {
-  const { colors, radius, space } = useAppTheme();
-  const [bounds, setBounds] = useState<{ width: number; height: number }>();
+function ExploreSearch({ open }: { open: () => void }) {
+  const { colors, radius, space, sizes, motion } = useAppTheme();
+  const [height, setHeight] = useState(0);
   return (
-    <View
-      onLayout={({
-        nativeEvent: {
-          layout: { width, height },
-        },
-      }) => setBounds({ width, height })}
-      style={[
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Search branches"
+      onPress={open}
+      onLayout={({ nativeEvent }) => setHeight(nativeEvent.layout.height)}
+      style={({ pressed }) => [
         styles.hero,
         {
           backgroundColor: colors.feature,
-          borderRadius: radius.feature,
-          padding: space[20],
+          borderRadius: radius.card,
+          minHeight: space[40] * 2,
+          padding: space[16],
+          gap: space[8],
+          opacity: pressed ? motion.pressedOpacity : 1,
         },
       ]}
     >
-      {bounds ? (
+      {height > 0 ? (
         <Image
           source={exploreHero}
-          style={[styles.heroImage, bounds]}
+          style={[styles.heroImage, { height }]}
           resizeMode="cover"
           accessible={false}
         />
       ) : null}
-      <AppText variant="display" color="onFeature" style={styles.heroTitle}>
-        Find local services
+      <SearchIcon
+        color={colors.onFeature}
+        size={sizes.icon}
+        accessible={false}
+      />
+      <AppText variant="subtitle" color="onFeature" style={styles.heroTitle}>
+        Search branches
       </AppText>
-    </View>
+    </Pressable>
   );
 }
 
 export function ExploreScreen({
   navigation,
 }: NativeStackScreenProps<ExploreStack, 'Discovery'>) {
-  const { colors, sizes, space } = useAppTheme();
+  const { colors, sizes, space, radius } = useAppTheme();
   const { filters, selectFilters } = useDiscoveryFilters();
   const highlights = useHighlights(filters);
   const online = useSession(state => state.online);
   const displayLocation = [
     filters.serviceArea,
-    filters.city || filters.countryCode,
+    filters.city ||
+      (filters.countryCode === 'PK' ? 'Pakistan' : filters.countryCode),
   ]
     .filter(Boolean)
     .join(', ');
   return (
     <Screen bottomInset={false} style={{ gap: space[12] }}>
-      <AppText variant="display" accessibilityRole="header">
-        Explore
-      </AppText>
-      {!online ? <OfflineBanner /> : null}
-      <DiscoveryRow
-        title={displayLocation}
-        label={`Choose search location, ${locationLabel(filters)}`}
-        leading={
+      <View style={[styles.exploreHeader, { gap: space[8] }]}>
+        <AppText variant="display" accessibilityRole="header">
+          Explore
+        </AppText>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Choose search location, ${locationLabel(
+            filters,
+          )}`}
+          onPress={() =>
+            navigation.navigate('Filters', { editingResults: false })
+          }
+          style={({ pressed }) => [
+            styles.locationPill,
+            {
+              minHeight: sizes.touch,
+              borderColor: colors.border,
+              borderRadius: radius.control,
+              backgroundColor: pressed ? colors.primarySoft : colors.surface,
+              gap: space[4],
+              paddingHorizontal: space[8],
+              paddingVertical: space[4],
+            },
+          ]}
+        >
           <MapPinIcon
             color={colors.primary}
             size={sizes.smallIcon}
             accessible={false}
           />
-        }
-        onPress={() =>
-          navigation.navigate('Filters', { editingResults: false })
-        }
-      />
-      <ExploreHero />
+          <AppText variant="label" style={styles.locationLabel}>
+            {displayLocation}
+          </AppText>
+          <ChevronDownIcon
+            color={colors.ink}
+            size={sizes.smallIcon}
+            accessible={false}
+          />
+        </Pressable>
+      </View>
+      {!online ? <OfflineBanner /> : null}
       <TypeChoices
         value={filters.businessType}
         onChange={businessType => selectFilters({ ...filters, businessType })}
         showLabel={false}
+        segmented
       />
-      <Button
-        label="Search branches"
-        icon={SearchIcon}
-        onPress={() => navigation.navigate('Results', { filters })}
-      />
+      <ExploreSearch open={() => navigation.navigate('Results', { filters })} />
       <AppText variant="section" accessibilityRole="header">
         {filters.serviceArea || filters.city
           ? `Branches serving ${filters.serviceArea || filters.city}`
           : 'Available branches'}
       </AppText>
       {highlights.data?.items.map(branch => (
-        <BranchCard
+        <ExploreBranchCard
           key={branch.id}
           branch={branch}
-          companyFirst
           open={() =>
             navigation.push('CompanyProfile', {
               companyId: branch.company.id,
@@ -478,9 +505,27 @@ function ResultSkeleton() {
 }
 
 const styles = StyleSheet.create({
-  hero: { minHeight: 200, justifyContent: 'center', overflow: 'hidden' },
-  heroImage: { position: 'absolute', left: 0, top: 0 },
-  heroTitle: { maxWidth: '60%' },
+  exploreHeader: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  locationPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    maxWidth: '100%',
+  },
+  locationLabel: { flexShrink: 1 },
+  hero: { flexDirection: 'row', alignItems: 'center', overflow: 'hidden' },
+  heroImage: {
+    position: 'absolute',
+    right: 0,
+    top: 0,
+    width: '42%',
+  },
+  heroTitle: { maxWidth: '47%' },
   segment: { flexDirection: 'row', borderWidth: 1 },
   segmentOption: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   skeleton: { flexDirection: 'row', alignItems: 'center' },

@@ -123,10 +123,10 @@ export function createDiscoveryService(models: Models) {
     if (!row) throw missing();
     return branchDto(row);
   }
-  async function services(id: string, page: PublicPage) {
+  async function services(id: string, page: PublicPage, search?: string) {
     const [row] = await models.branches
       .aggregate<BranchContext & { offerings: PublicOffering[] }>(
-        branchProfile(new Types.ObjectId(id), page),
+        branchProfile(new Types.ObjectId(id), page, undefined, search),
       )
       .readConcern('snapshot')
       .option({ maxTimeMS })

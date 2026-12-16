@@ -12,6 +12,10 @@ existing feature pages in the same canvas.
 - Explore defaults to Plumbing and country code `PK`. Customers can change
   the two-letter country code, optional city and service area names, and
   Plumbing or Electrical. Filters are kept in the current Explore stack.
+  The [approved Explore PNG](../design/explore-service-refresh/explore-available-branches.png)
+  places the location picker and service-type controls above the compact
+  search action. The branch cards use real branch names, ratings, service
+  previews, and effective prices.
 - Search sends the saved-location filters described in
   [the P10 contract](15-public-discovery.md). Results show the number loaded
   so far. **Load more** follows the server cursor. Editing and applying
@@ -26,6 +30,9 @@ existing feature pages in the same canvas.
 - **View services** opens the selected branch catalogue with its images and
   effective prices. From there, open a service detail to start an inquiry or
   open branch details for coverage, hours and contact information.
+  The [approved chooser PNG](../design/explore-service-refresh/choose-a-service.png)
+  uses a compact branch summary and a stand-alone **Map** action. Search
+  filters service names across the server catalogue, not just loaded results.
 - The company **About** tab groups the description, business branch counts and
   public contacts. **Reviews** shows the published rating and up to three recent
   reviews, with the full review list available from the tab. **Portfolio** shows

@@ -13,7 +13,7 @@ of these API requests.
 | `GET /businesses/{businessId}` | Business description, type, company summary and rating. |
 | `GET /businesses/{businessId}/branches` | Paginated available branches for the business. |
 | `GET /branches/{branchId}` | Address, safe phone, coordinates, timezone, local hours, service areas, rating and newest available service preview. |
-| `GET /branches/{branchId}/services` | Paginated enabled services with compatible effective prices at this branch. |
+| `GET /branches/{branchId}/services` | Paginated enabled services with compatible effective prices at this branch. Optional `search` matches a case-insensitive literal name substring before paging; use the next cursor with the same search and branch. |
 | `GET /branches/{branchId}/services/{serviceId}` | Service detail, public image ref, effective price and the branch-service ID for a later inquiry. |
 
 ## Filters and paging

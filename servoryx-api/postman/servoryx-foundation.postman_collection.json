@@ -3867,6 +3867,7 @@
         {
           "name": "List available services at this branch",
           "request": {
+            "description": "Optional search matches a literal, case-insensitive substring of the service name before pagination. Keep the same branch and search when following a cursor.",
             "method": "GET",
             "auth": {
               "type": "noauth"
@@ -3889,6 +3890,11 @@
                 {
                   "key": "limit",
                   "value": "10"
+                },
+                {
+                  "key": "search",
+                  "value": "pipe",
+                  "disabled": true
                 }
               ]
             }
