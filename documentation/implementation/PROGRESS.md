@@ -1437,4 +1437,21 @@ expiry, and native iOS verification remain open.
 - Mobile ESLint, TypeScript and all 79 Jest tests across 19 suites passed.
   The iOS production JavaScript bundle built; native iOS was not run.
 
+### Editable mobile canvas refresh
+
+- Rebuilt the approved [Explore and company profile flows](../design/company-first-explore/),
+  [profile tabs](../design/company-profile-tabs/),
+  [latest Explore and service chooser](../design/explore-service-refresh/),
+  [company-role screens](../design/company-role-refresh/) and
+  [company tools](../design/company-tools-refresh/) as editable Pen.dev layouts.
+  The newer Explore and service chooser layouts supersede the earlier versions
+  shown in the combined flow boards. The PNGs remain available as references.
+- Added 27 editable frames and removed 23 superseded frames, including the
+  legacy Customer profile and profile-saved layouts. Kept the redesigned
+  Customer Account frames, unique workflow states and shared components.
+- Saved [the canvas](../design/servoryx-mobile-ui.pen) in Pen.dev. Reviewed all
+  27 refreshed frames in rendered previews; all fit their layer bounds, and
+  no component references were broken. The canvas now has 144 design frames
+  and 9 reusable components across 13 pages. No app code changed.
+
 **Next outstanding numbered prompt** P22, full-system quality and measured acceptance.
