@@ -7,14 +7,9 @@ import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import type { AppStack } from '../../app/navigation/types';
 import { AppText } from '../../components/AppText';
-import { Button, IconButton } from '../../components/Button';
-import { ArrowLeftIcon, ImageIcon } from '../../components/icons';
-import { KeyboardForm } from '../../components/Screen';
-import {
-  ErrorState,
-  LoadingState,
-  OfflineBanner,
-} from '../../components/States';
+import { AccountSettingsPage } from './AccountSettingsPage';
+import { Button } from '../../components/Button';
+import { ImageIcon } from '../../components/icons';
 import { PasswordField } from '../../components/TextField';
 import { ApiError } from '../../services/http';
 import { onSessionEnd } from '../../services/queryClient';
@@ -35,66 +30,6 @@ import {
 } from '../media/mediaApi';
 import { selectPhoto } from '../media/pickers';
 import { authMessage } from './messages';
-import { ProfileEditor, useCurrentAccount } from './ProfileScreen';
-
-function SettingsPage({
-  title,
-  online,
-  back,
-  children,
-}: React.PropsWithChildren<{
-  title: string;
-  online: boolean;
-  back: () => void;
-}>) {
-  const { space } = useAppTheme();
-  return (
-    <KeyboardForm style={{ gap: space[16] }}>
-      <View style={[styles.header, { gap: space[12] }]}>
-        <IconButton
-          label="Back to account"
-          icon={ArrowLeftIcon}
-          onPress={back}
-        />
-        <AppText variant="title" accessibilityRole="header">
-          {title}
-        </AppText>
-      </View>
-      {!online ? <OfflineBanner /> : null}
-      {children}
-    </KeyboardForm>
-  );
-}
-
-export function CustomerEditProfile({
-  navigation,
-}: NativeStackScreenProps<AppStack, 'CustomerEditProfile'>) {
-  const { query, online } = useCurrentAccount();
-  return (
-    <SettingsPage title="Edit profile" online={online} back={navigation.goBack}>
-      {query.data ? (
-        <ProfileEditor
-          key={query.data.id}
-          account={query.data}
-          online={online}
-          embedded
-        />
-      ) : null}
-      {!query.data && query.isError ? (
-        <ErrorState
-          title="Could not load your profile"
-          message={authMessage(query.error)}
-          onRetry={() => {
-            query.refetch();
-          }}
-        />
-      ) : null}
-      {query.isPending && online ? (
-        <LoadingState label="Loading your profile" />
-      ) : null}
-    </SettingsPage>
-  );
-}
 
 type PhotoSelection = { file: SelectedFile; key: string; staged?: MediaRef };
 
@@ -215,7 +150,7 @@ export function CustomerChangePhoto({
   const uri = selection?.file.uri ?? savedUri;
   const photoSize = space[40] * 2 + space[32];
   return (
-    <SettingsPage title="Change photo" online={online} back={navigation.goBack}>
+    <AccountSettingsPage title="Change photo" online={online} back={navigation.goBack}>
       <View
         style={[
           styles.preview,
@@ -270,7 +205,7 @@ export function CustomerChangePhoto({
         loading={stage === 'saving'}
         onPress={save}
       />
-    </SettingsPage>
+    </AccountSettingsPage>
   );
 }
 
@@ -336,7 +271,7 @@ export function CustomerChangePassword({
     }
   });
   return (
-    <SettingsPage
+    <AccountSettingsPage
       title="Change password"
       online={online}
       back={navigation.goBack}
@@ -380,12 +315,11 @@ export function CustomerChangePassword({
           submit();
         }}
       />
-    </SettingsPage>
+    </AccountSettingsPage>
   );
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center' },
   preview: {
     alignItems: 'center',
     justifyContent: 'center',

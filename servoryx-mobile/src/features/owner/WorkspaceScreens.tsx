@@ -8,6 +8,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import type { z } from 'zod';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
+import { CompanyGroup, CompanyHero, CompanyRow } from '../../components/CompanySurfaces';
+import { DropletIcon, ShieldCheckIcon, UserPenIcon, UserRoundIcon, ZapIcon } from '../../components/icons';
+import { useAppTheme } from '../../theme/ThemeProvider';
 import { KeyboardForm, Screen } from '../../components/Screen';
 import {
   EmptyState,
@@ -54,14 +57,15 @@ import {
 export function OwnerHomeScreen({
   navigation,
 }: NativeStackScreenProps<OwnerStack, 'OwnerHome'>) {
+  const { space } = useAppTheme();
   const query = useCompany();
   const company = !query.error ? query.data : undefined;
   const verified = canOperate(company);
   const businesses = useBusinesses(verified);
   const online = useSession(state => state.online);
   return (
-    <Screen bottomInset={false}>
-      <AppHeader title="Workspace" />
+    <Screen bottomInset={false} style={{ gap: space[16] }}>
+      <AppHeader title="Workspace" display />
       {!online && !query.isPending ? <OfflineBanner /> : null}
       <FetchState
         label="company status"
@@ -72,8 +76,8 @@ export function OwnerHomeScreen({
         }}
       />
       {company === null ? (
-        <Card feature>
-          <AppText variant="display" color="onFeature">
+        <CompanyHero>
+          <AppText variant="title" color="onFeature">
             Start your company profile
           </AppText>
           <AppText color="featureMuted">
@@ -83,38 +87,21 @@ export function OwnerHomeScreen({
             label="Create company profile"
             onPress={() => navigation.push('CompanyEdit')}
           />
-        </Card>
+        </CompanyHero>
       ) : null}
       {company ? (
         <>
-          <Card>
-            <SectionHeader title={company.name} description="Company scope" />
+          <CompanyHero>
+            <AppText variant="title" color="onFeature">
+              {company.name}
+            </AppText>
             <CompanyStatus company={company} />
-            <AppText color="muted">{company.employeeCount} employees</AppText>
-            {canEditCompany(company) ? (
-              <Button
-                label="Edit company profile"
-                variant="secondary"
-                onPress={() => navigation.push('CompanyEdit')}
-              />
-            ) : null}
-            <Button
-              label="Verification and history"
-              variant="secondary"
-              onPress={() => navigation.push('Verification')}
-            />
-          </Card>
+            <AppText variant="meta" color="featureMuted">
+              {company.employeeCount} employees
+            </AppText>
+          </CompanyHero>
           {verified ? (
             <Stack>
-              <Button
-                label="Manage team access"
-                variant="secondary"
-                onPress={() => navigation.push('Managers')}
-              />
-              <SectionHeader
-                title="Business profiles"
-                description="Choose a business to manage its branches and shared catalogue."
-              />
               <FetchState
                 label="business profiles"
                 pending={businesses.isPending}
@@ -123,27 +110,30 @@ export function OwnerHomeScreen({
                   businesses.refetch();
                 }}
               />
-              {!businesses.error &&
-                businesses.items.map(item => (
-                  <Card key={item.id}>
-                    <AppText variant="subtitle">{item.name}</AppText>
-                    <StatusBadge
-                      label={
-                        item.active
-                          ? typeLabel[item.type]
-                          : typeLabel[item.type] + ' · Inactive'
+              {!businesses.error && (
+                <CompanyGroup title="Business profiles">
+                  {businesses.items.map(item => (
+                    <CompanyRow
+                      key={item.id}
+                      title={item.name}
+                      detail={
+                        typeLabel[item.type] +
+                        (item.active
+                          ? ' · Branches and shared catalogue'
+                          : ' · Inactive')
                       }
-                    />
-                    <Button
-                      label="Open business"
+                      icon={item.type === 'PLUMBING' ? DropletIcon : ZapIcon}
+                      tone={
+                        item.type === 'PLUMBING' ? 'plumbing' : 'electrical'
+                      }
                       accessibilityLabel={'Open business ' + item.name}
-                      variant="secondary"
                       onPress={() =>
                         navigation.push('Business', { businessId: item.id })
                       }
                     />
-                  </Card>
-                ))}
+                  ))}
+                </CompanyGroup>
+              )}
               {businesses.isSuccess && businesses.items.length < 2 ? (
                 <Button
                   label="Create business"
@@ -162,9 +152,30 @@ export function OwnerHomeScreen({
               }
             />
           )}
+          <CompanyGroup title="Company tools">
+            {canEditCompany(company) ? (
+              <CompanyRow
+                title="Edit company profile"
+                icon={UserPenIcon}
+                onPress={() => navigation.push('CompanyEdit')}
+              />
+            ) : null}
+            <CompanyRow
+              title="Verification and history"
+              icon={ShieldCheckIcon}
+              onPress={() => navigation.push('Verification')}
+            />
+            {verified ? (
+              <CompanyRow
+                title="Manage team access"
+                icon={UserRoundIcon}
+                onPress={() => navigation.push('Managers')}
+              />
+            ) : null}
+          </CompanyGroup>
           <Button
             label="Refresh company status"
-            variant="secondary"
+            variant="ghost"
             disabled={!online}
             loading={query.isFetching}
             onPress={() => {

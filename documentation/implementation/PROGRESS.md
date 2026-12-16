@@ -1395,4 +1395,46 @@ expiry, and native iOS verification remain open.
   the map at the correct pin and returned to the filtered list. No new
   dependencies or design-file edits were needed.
 
+### Company app Account, Overview and Workspace refresh
+
+- Implemented the [approved Owner and Manager PNGs](../design/company-role-refresh/plan.md)
+  directly in React Native. Company Account now groups identity, appearance and
+  personal settings. Both roles use the existing profile editor; only the Owner
+  gets the verification documents destination. Customer and Admin keep their
+  existing Account/More layouts.
+- Owner Overview and Workspace put live company and verification status first,
+  followed by company tools, setup progress and actual business profiles.
+  Manager Overview and Assigned put current company, scope, branch and exact
+  grants first. Existing route gates, revocation handling and API rules remain
+  in place. No API, dependency, native configuration or Pen edits.
+- Mobile ESLint and TypeScript passed. The full mobile Jest suite passed
+  (19 suites, 79 tests), including Company Account for both roles and Manager
+  scope switching and revocation. The iOS production JavaScript bundle built;
+  native iOS was not run.
+- On Android 14 V2409, checked the installed Company debug app against the
+  mockups using the existing Demo Meridian Owner session: Overview opened
+  Workspace; Account opened Edit profile and Verification documents.
+  Manager was verified through mobile tests, not a native Manager session.
+
+### Owner Workspace Company tools refresh
+
+- Documented the [384 dp preview baseline](03-mobile-design.md#visual-acceptance)
+  without fixing React Native layout widths. Created and implemented four
+  [PNG boards](../design/company-tools-refresh/plan.md) for the company profile,
+  verification and revision history, Manager/invitation lists, and the access
+  grant editor, review and share screens. No Pen, API, permission, or dependency
+  changes.
+- Grouped the profile fields and media actions, bounded long multiline inputs
+  by visible lines while preserving native scrolling, moved correction notes
+  ahead of evidence, and made revisions, memberships and grants easier to scan.
+  Kept validation, saved drafts, private evidence, invite expiry, required
+  grant actions and revoke confirmations.
+- Verified the Company tools on the Android 14 V2409 with the existing Owner
+  session. Profile opened at 360, 384 and 414 dp, plus 384 dp with 1.3× text.
+  Checked the verification overview/history, memberships, invitations and
+  invitation form at the default width; no live invitation or revision was
+  submitted. Restored the device's original density and font size.
+- Mobile ESLint, TypeScript and all 79 Jest tests across 19 suites passed.
+  The iOS production JavaScript bundle built; native iOS was not run.
+
 **Next outstanding numbered prompt** P22, full-system quality and measured acceptance.

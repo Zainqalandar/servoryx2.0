@@ -1,8 +1,21 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Share } from 'react-native';
+import { Share, StyleSheet, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
+import {
+  CompanyFormSection,
+  CompanyGroup,
+  CompanyHero,
+  CompanyRow,
+} from '../../components/CompanySurfaces';
+import {
+  BadgeCheckIcon,
+  CheckIcon,
+  MailIcon,
+  UserRoundIcon,
+} from '../../components/icons';
+import { useAppTheme } from '../../theme/ThemeProvider';
 import { KeyboardForm } from '../../components/Screen';
 import { EmptyState } from '../../components/States';
 import {
@@ -55,19 +68,26 @@ function GrantSummary({ values }: { values: Selection[] }) {
   return (
     <Stack>
       {values.map(value => (
-        <Card key={targetKey(value)}>
-          <SectionHeader
-            title={value.label}
-            description={
-              value.scope === 'BUSINESS'
-                ? 'Business · Current and future branches'
-                : 'Branch only'
-            }
-          />
-          <AppText>
-            {value.actions.map(action => actionLabel[action]).join(' · ')}
-          </AppText>
-        </Card>
+        <CompanyFormSection
+          key={targetKey(value)}
+          title={value.label}
+          description={
+            value.scope === 'BUSINESS'
+              ? 'Business · Current and future branches'
+              : 'Branch only'
+          }
+        >
+          <CompanyGroup>
+            {value.actions.map(action => (
+              <CompanyRow
+                key={action}
+                title={actionLabel[action]}
+                icon={CheckIcon}
+                tone="success"
+              />
+            ))}
+          </CompanyGroup>
+        </CompanyFormSection>
       ))}
     </Stack>
   );
@@ -141,6 +161,7 @@ function Managers({
   company: string;
   navigation: AccessNav;
 }) {
+  const { space } = useAppTheme();
   const [view, setView] = useState<'members' | 'invites'>('members');
   const members = useOwnerPage(
     ['memberships'],
@@ -154,33 +175,46 @@ function Managers({
   );
   const header = (
     <Stack>
-      <OwnerHeader
-        title="Managers"
-        scope={[company]}
-        back={navigation.goBack}
-      />
-      <Button
-        label="Invite manager"
-        onPress={() => navigation.push('ManagerInvite')}
-      />
-      <FilterChip
-        label="Memberships"
-        selection="radio"
-        selected={view === 'members'}
-        onPress={() => setView('members')}
-      />
-      <FilterChip
-        label="Invitations"
-        selection="radio"
-        selected={view === 'invites'}
-        onPress={() => setView('invites')}
-      />
+      <OwnerHeader title="Managers" back={navigation.goBack} inline />
+      <CompanyHero>
+        <AppText variant="title" color="onFeature">
+          {company}
+        </AppText>
+        <Button
+          label="Invite manager"
+          icon={MailIcon}
+          variant="secondary"
+          onPress={() => navigation.push('ManagerInvite')}
+        />
+      </CompanyHero>
+      <View
+        accessibilityRole="radiogroup"
+        style={[styles.filters, { gap: space[8] }]}
+      >
+        <View style={styles.filter}>
+          <FilterChip
+            label="Memberships"
+            selection="radio"
+            selected={view === 'members'}
+            onPress={() => setView('members')}
+          />
+        </View>
+        <View style={styles.filter}>
+          <FilterChip
+            label="Invitations"
+            selection="radio"
+            selected={view === 'invites'}
+            onPress={() => setView('invites')}
+          />
+        </View>
+      </View>
     </Stack>
   );
   if (view === 'invites')
     return (
       <PublicList
         key="invites"
+        bottomInset={false}
         items={invitations.items}
         identify={row => row.id}
         header={header}
@@ -209,24 +243,25 @@ function Managers({
   return (
     <PublicList
       key="members"
+      bottomInset={false}
       items={members.items}
       identify={row => row.id}
       header={header}
       render={({ item }) => (
-        <Card>
-          <AppText variant="subtitle">{memberName(item)}</AppText>
-          {item.email ? <AppText color="muted">{item.email}</AppText> : null}
-          <StatusBadge
-            label={item.status === 'ACTIVE' ? 'Active' : 'Revoked'}
-            tone={item.status === 'ACTIVE' ? 'success' : 'neutral'}
-          />
-          <Button
-            label="View membership"
+        <CompanyGroup>
+          <CompanyRow
+            title={memberName(item)}
+            detail={
+              item.status === 'ACTIVE'
+                ? 'Active membership'
+                : 'Revoked membership'
+            }
+            icon={UserRoundIcon}
+            tone={item.status === 'ACTIVE' ? 'primary' : 'muted'}
             accessibilityLabel={'Manage ' + memberName(item)}
-            variant="secondary"
             onPress={() => navigation.push('ManagerMember', { member: item })}
           />
-        </Card>
+        </CompanyGroup>
       )}
       empty={
         <Stack>
@@ -270,8 +305,18 @@ function InvitationCard({ invitation }: { invitation: Invitation }) {
             REVOKED: 'Revoked',
           }[state]
         }
+        tone={
+          state === 'ACCEPTED'
+            ? 'success'
+            : state === 'PENDING'
+            ? 'warning'
+            : 'neutral'
+        }
       />
-      <AppText color="muted">Expires {timeLabel(invitation.expiresAt)}</AppText>
+      <AppText color="muted" variant="meta">
+        {state === 'EXPIRED' ? 'Expired' : 'Expires'}{' '}
+        {timeLabel(invitation.expiresAt)}
+      </AppText>
       <Button
         label={show ? 'Hide proposed access' : 'See proposed access'}
         variant="secondary"
@@ -343,38 +388,30 @@ function MemberDetail({
   const readOnly = member.status !== 'ACTIVE';
   return (
     <PublicList
+      bottomInset={false}
       items={grants.items}
       identify={row => row.id}
       header={
         <Stack>
           <OwnerHeader
-            title={memberName(member)}
-            scope={[company, 'Managers']}
+            title="Manager membership"
+            scope={[company]}
             back={navigation.goBack}
+            inline
           />
-          <Card>
+          <CompanyHero>
+            <AppText variant="title" color="onFeature">
+              {memberName(member)}
+            </AppText>
             <StatusBadge
               label={readOnly ? 'Revoked membership' : 'Active membership'}
+              tone={readOnly ? 'neutral' : 'success'}
             />
-            {member.email ? <AppText>{member.email}</AppText> : null}
-            <AppText color="muted">{inheritance}</AppText>
-            {!readOnly ? (
-              <Button
-                label="Add grant"
-                onPress={() => navigation.push('ManagerGrant', { member })}
-              />
+            {member.email && member.name ? (
+              <AppText color="featureMuted">{member.email}</AppText>
             ) : null}
-            {!readOnly ? (
-              <ConfirmAccessChange
-                label="Revoke membership"
-                confirmLabel="Revoke membership"
-                access
-                message="Removes this Manager’s access to this company, including all of its grants."
-                perform={() => accessApi.revokeMember(member.id)}
-                done={navigation.goBack}
-              />
-            ) : null}
-          </Card>
+          </CompanyHero>
+          <SectionHeader title="Access grants" description={inheritance} />
         </Stack>
       }
       render={({ item }) => (
@@ -438,7 +475,27 @@ function MemberDetail({
           ) : null}
         </Stack>
       }
-      footer={<PageControls query={grants} />}
+      footer={
+        <Stack>
+          <PageControls query={grants} />
+          {!readOnly ? (
+            <>
+              <Button
+                label="Add or replace grant"
+                onPress={() => navigation.push('ManagerGrant', { member })}
+              />
+              <ConfirmAccessChange
+                label="Revoke membership"
+                confirmLabel="Revoke membership"
+                access
+                message="Removes this Manager’s access to this company, including all of its grants."
+                perform={() => accessApi.revokeMember(member.id)}
+                done={navigation.goBack}
+              />
+            </>
+          ) : null}
+        </Stack>
+      }
     />
   );
 }
@@ -483,6 +540,7 @@ function AccessEditor({
   member?: OwnedMembership;
   grant?: ScopedGrant;
 }) {
+  const { space } = useAppTheme();
   const [email, setEmail] = useState('');
   const [expires, setExpires] = useState('48');
   const [selected, setSelected] = useState<Selection[]>(
@@ -644,19 +702,24 @@ function AccessEditor({
     ? 'Manager grant'
     : 'Invite manager';
   return (
-    <KeyboardForm bottomInset={false}>
-      <OwnerHeader title={title} scope={[company, 'Managers']} back={back} />
+    <KeyboardForm bottomInset={false} style={{ gap: space[16] }}>
+      <OwnerHeader title={title} scope={[company]} back={back} inline />
       {issued ? (
         <>
-          <Card feature>
-            <AppText variant="subtitle" color="onFeature">
-              {issued.invitation.invitedEmail}
-            </AppText>
-            <AppText color="featureMuted">
+          <CompanyGroup>
+            <CompanyRow
+              title={issued.invitation.invitedEmail}
+              detail="Invitation created"
+              icon={BadgeCheckIcon}
+              tone="success"
+            />
+          </CompanyGroup>
+          <CompanyFormSection title="One-time invitation">
+            <AppText>
               Share directly with the recipient. This link can be used once and
               expires {timeLabel(issued.invitation.expiresAt)}.
             </AppText>
-          </Card>
+          </CompanyFormSection>
           {shareError ? (
             <AppText color="danger" accessibilityRole="alert">
               Could not open sharing. Try again.
@@ -664,6 +727,7 @@ function AccessEditor({
           ) : null}
           <Button
             label="Share invitation link"
+            icon={MailIcon}
             loading={sharing}
             onPress={share}
           />
@@ -671,7 +735,10 @@ function AccessEditor({
         </>
       ) : review ? (
         <>
-          <Card feature>
+          <CompanyHero>
+            <AppText variant="label" color="featureMuted">
+              {member ? 'Manager' : 'Recipient'}
+            </AppText>
             <AppText variant="subtitle" color="onFeature">
               {member ? memberName(member) : email.trim().toLowerCase()}
             </AppText>
@@ -680,7 +747,8 @@ function AccessEditor({
                 Expires after {expires} hours
               </AppText>
             ) : null}
-          </Card>
+          </CompanyHero>
+          <SectionHeader title="Scoped permission summary" />
           <GrantSummary values={selected} />
           {formError ? (
             <AppText color="danger" accessibilityRole="alert">
@@ -711,7 +779,7 @@ function AccessEditor({
       ) : (
         <>
           {!member ? (
-            <>
+            <CompanyFormSection title="Invitation details">
               <TextField
                 label="Work email"
                 autoCapitalize="none"
@@ -729,9 +797,15 @@ function AccessEditor({
                 maxLength={3}
                 error={expiryError || undefined}
               />
-            </>
+            </CompanyFormSection>
           ) : (
-            <AppText variant="subtitle">{memberName(member)}</AppText>
+            <CompanyGroup>
+              <CompanyRow
+                title={memberName(member)}
+                detail={member.email ?? 'Manager'}
+                icon={UserRoundIcon}
+              />
+            </CompanyGroup>
           )}
           <SectionHeader
             title="Access by business and branch"
@@ -739,15 +813,14 @@ function AccessEditor({
           />
           {!grant ? <TargetPicker select={choose} current={editing} /> : null}
           {editing ? (
-            <Card>
-              <SectionHeader
-                title={editing.name}
-                description={
-                  editing.scope === 'BUSINESS'
-                    ? 'Business actions'
-                    : 'Branch actions'
-                }
-              />
+            <CompanyFormSection
+              title={editing.name}
+              description={
+                editing.scope === 'BUSINESS'
+                  ? 'Business actions'
+                  : 'Branch actions'
+              }
+            >
               <AppText color="muted">
                 Editing a branch or its services requires branch read. Replying
                 to inquiries requires inquiry read.
@@ -760,7 +833,7 @@ function AccessEditor({
                   onPress={() => toggle(action)}
                 />
               ))}
-            </Card>
+            </CompanyFormSection>
           ) : null}
           {selected.length ? <GrantSummary values={selected} /> : null}
           {formError ? (
@@ -896,3 +969,8 @@ function BusinessTargets({
     </Card>
   );
 }
+
+const styles = StyleSheet.create({
+  filters: { flexDirection: 'row' },
+  filter: { flex: 1 },
+});

@@ -150,6 +150,8 @@ Discovery works with manual location selection when location permission is denie
 
 ## Visual acceptance
 
+- Preview new mobile designs at **384 dp** logical width (the V2409 test phone), but never lock React Native layouts to 384 dp. At 20 dp gutters, the usable content width is about 344 dp; let rows wrap or stack instead of shrinking text or clipping.
+- Check at 360, 384 and 414 dp when possible, using real-length names, addresses and emails plus larger system text. Keep tap targets, safe areas and scrolling intact.
 - Screens use shared tokens and real controls with consistent spacing and alignment.
 - Primary action is clear; destructive actions and estimates have accurate labels.
 - Long company/service names, addresses, prices and localized text do not clip.

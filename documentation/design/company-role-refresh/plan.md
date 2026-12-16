@@ -1,6 +1,7 @@
 # Company app — Owner and Manager UI refresh
 
-Status: PNG design proposal for review. No code, permission, API, dependency or Pen changes.
+Status: approved PNGs implemented in React Native. No permission, API,
+dependency or Pen changes. See [verification](../../implementation/PROGRESS.md#company-app-account-overview-and-workspace-refresh).
 
 | Screen | Owner | Manager |
 | --- | --- | --- |
@@ -10,7 +11,7 @@ Status: PNG design proposal for review. No code, permission, API, dependency or 
 
 The mockups use illustrative names and a demo company. They show a verified Owner and a branch-scoped Manager. Use real account, verification, business and grant data when implementing. The Customer-only profile photo and password controls are not part of the Company proposal. Keep Company personal settings and existing sign-out behavior. Keep Admin and Customer screens unchanged.
 
-## After approval
+## Implementation plan
 
 1. Reuse the Customer Account visual patterns without sharing its Customer-only routes. Keep existing profile-edit, appearance and verification flows.
 2. Refresh Overview and Workspace/Assigned with the shared tokens, native navigation and existing queries. Preserve loading, retry, offline, empty, inactive, correction-required and revoked-access states.
@@ -40,4 +41,3 @@ Screen pair: "Overview". Highlight Overview on both. OWNER: dark context card wi
 Use case: ui-mockup. Asset: Servoryx Company native mobile design review PNG. Create one clean high-resolution LANDSCAPE comparison board for the same screen, exactly TWO full height flat front-facing mobile app artboards side by side. Each artboard is independently portrait around 390x844 logical dp, identical scale, with a small external label above each panel reading "OWNER" and "MANAGER" respectively. Keep both tabs and entire screens visible. No hardware, perspective, shadowy stage, phone tilt, decorative title or watermark. Show app safe areas as a real app. Brand matches existing Customer Account: warm #F6F7F4 canvas, white grouped surfaces, hairline #D9E1DD borders, navy #142D3E typography, #006B5F primary, mint #E6F3EE selected state, and subtle navy #101F32 to dark teal #00595D on identity/context card with fine quiet curve lines. Clean Inter / native sans styling, 16–20dp screen margins, crisp line icons, ample whitespace, real tap areas, 14–16dp corner radius. Render all specified English strings correctly; no extra badges unless stated, filler, photos or made-up analytics. Fixed matching four-tab bottom bar on each artboard: Owner "Overview", "Workspace", "Inquiries", "Account"; Manager "Overview", "Assigned", "Inquiries", "Account". Use pale mint pill accent behind the selected tab.
 Screen pair: Owner title "Workspace"; Manager title "Assigned". Highlight Workspace and Assigned respectively. OWNER: compact company scope card says "Demo Meridian Electrical" and muted teal check label "Verified". Then "Business profiles", with two white grouped business rows "Electrical" and "Plumbing", each with colored icon (amber bolt, blue droplet) and a single chevron. Show short sublabel "Branches and shared catalogue" in each row. Then "Company tools" with white grouped list: "Edit company profile", "Verification and history", "Manage team access". No add business button in this example because both category slots are filled. MANAGER: compact scope selector card with explicit labels and dropdown arrows: "Company" then "Demo Meridian Electrical", and "Business" then "Electrical". Then section "Assigned branches" with a tappable single white branch card: teal map pin icon, title "Karachi Saddar", secondary "Karachi · PKR", and a right chevron. Beneath it, show only the muted helper "Only branches you can access are shown." Do not display shared catalogue, manage team, add branch, company totals, second branch, or ungranted tools in Manager. Do not add extra blank cards to fill space. Make it look like the same polished app, with scope controls visually prominent on the Manager side.
 ```
-

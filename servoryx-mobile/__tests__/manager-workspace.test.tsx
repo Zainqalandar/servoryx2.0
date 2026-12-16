@@ -11,11 +11,13 @@ import { parseInviteLink } from '../src/features/manager/accessApi';
 import { hasGrant, toggleAction } from '../src/features/manager/grants';
 import { ApiError, send } from '../src/services/http';
 import { queryClient } from '../src/services/queryClient';
-import { authorized, startSession, useSession } from '../src/services/session';
+import { authorized, currentAccount, startSession, updateProfile, useSession } from '../src/services/session';
 
 jest.mock('../src/services/session', () => ({
   ...jest.requireActual('../src/services/session'),
   authorized: jest.fn(),
+  currentAccount: jest.fn(jest.requireActual('../src/services/session').currentAccount),
+  updateProfile: jest.fn(jest.requireActual('../src/services/session').updateProfile),
   restoreSession: jest.fn().mockResolvedValue(undefined),
   startSession: jest.fn(),
 }));
@@ -104,6 +106,8 @@ beforeEach(() => {
   useSession.setState({ session, online: true });
   managerTransport.mockReset();
   publicTransport.mockReset();
+  jest.mocked(currentAccount).mockImplementation(jest.requireActual('../src/services/session').currentAccount);
+  jest.mocked(updateProfile).mockImplementation(jest.requireActual('../src/services/session').updateProfile);
   jest.mocked(startSession).mockReset();
   jest.spyOn(Linking, 'getInitialURL').mockResolvedValue(null);
 });
@@ -112,6 +116,53 @@ afterEach(() => {
   publicConfig.audience = originalAudience;
   jest.restoreAllMocks();
 });
+
+test.each(['OWNER', 'MANAGER'] as const)(
+  '%s Company Account opens the existing profile editor and only exposes eligible settings',
+  async role => {
+    const identity = {
+      id: accountId,
+      name: 'Test Company User',
+      email: 'company@example.test',
+      role,
+      createdAt: utc,
+    };
+    useSession.setState({ session: { ...session, role } });
+    api(() => page([]));
+    jest.mocked(currentAccount).mockResolvedValue(identity);
+    jest
+      .mocked(updateProfile)
+      .mockImplementation(async name => ({ ...identity, name }));
+    await renderUI(<AppNavigator />);
+    const accountTab = await screen.findByRole('tab', { name: 'Account' });
+    await act(async () => fireEvent.press(accountTab));
+    expect(await screen.findByText('Test Company User')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Change photo' })).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: 'Change password' }),
+    ).toBeNull();
+    if (role === 'OWNER') {
+      await press('Verification documents');
+      expect(
+        await screen.findByRole('button', { name: 'View earlier uploads' }),
+      ).toBeOnTheScreen();
+      await press('Back to account');
+    } else {
+      expect(
+        screen.queryByRole('button', { name: 'Verification documents' }),
+      ).toBeNull();
+    }
+    await press('Edit profile');
+    fireEvent.changeText(
+      await screen.findByLabelText('Full name'),
+      'Updated Company User',
+    );
+    await press('Save profile');
+    expect(await screen.findByText('Profile saved.')).toBeOnTheScreen();
+    await press('Back to account');
+    expect(await screen.findByText('Updated Company User')).toBeOnTheScreen();
+  },
+);
 
 test('parses only canonical invitation links and enforces action-specific grant inheritance', () => {
   expect(parseInviteLink(sampleLink)).toBe(token);
@@ -338,7 +389,7 @@ test('Owner review names the branch and includes required read access when issui
       <CompanyNavigator role="OWNER" profile={Profile} />
     </NavigationContainer>,
   );
-  await press('Open business workspace');
+  await press('Open workspace');
   await press('Manage team access');
   await press('Invite manager');
   fireEvent.changeText(
@@ -359,8 +410,9 @@ test('Owner review names the branch and includes required read access when issui
   expect(
     await screen.findByText('Garden Plumbing / Garden Branch'),
   ).toBeOnTheScreen();
+  expect(screen.getByText('Read branch details')).toBeOnTheScreen();
   expect(
-    screen.getByText(/Read branch details · Manage branch availability/),
+    screen.getByText('Manage branch availability and pricing'),
   ).toBeOnTheScreen();
   await press('Create invitation');
   expect(
@@ -425,10 +477,14 @@ test('switches company scopes without keeping the previously assigned catalogue 
       <CompanyNavigator role="MANAGER" profile={Profile} />
     </NavigationContainer>,
   );
+  expect(await screen.findByText('Edit branch details')).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Switch company' })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Company analytics' })).toBeNull();
   await press('Open assigned workspace');
   expect(
     await screen.findByRole('button', { name: 'Open branch Garden Branch' }),
   ).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Open shared catalogue' })).toBeNull();
   await press('Company: Garden Services');
   const next = await screen.findByRole('radio', { name: 'Other Company' });
   await act(async () => fireEvent.press(next));

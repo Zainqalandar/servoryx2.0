@@ -70,14 +70,16 @@ export function OwnerHeader({
   title,
   scope,
   back,
+  inline = false,
 }: {
   title: string;
   scope?: string[];
   back: () => void;
+  inline?: boolean;
 }) {
   return (
     <Stack>
-      <BackHeader title={title} onBack={back} />
+      <BackHeader title={title} onBack={back} inline={inline} />
       {scope?.length ? (
         <AppText variant="meta" color="muted">
           {scope.join(' / ')}

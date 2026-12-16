@@ -20,6 +20,9 @@ import {
   ShieldCheckIcon,
   FlagIcon,
   EllipsisIcon,
+  BriefcaseBusinessIcon,
+  HouseIcon,
+  LayersIcon,
   type LucideIcon,
 } from '../../components/icons';
 import { copy } from '../../content/copy';
@@ -56,10 +59,18 @@ const icons: Record<string, LucideIcon> = {
   Reports: FlagIcon,
   More: EllipsisIcon,
 };
+const companyTabIcons: Partial<Record<string, LucideIcon>> = {
+  Overview: HouseIcon,
+  Workspace: LayersIcon,
+  Assigned: BriefcaseBusinessIcon,
+};
 
 function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   const { colors, space, sizes, motion, radius } = useAppTheme();
   const insets = useSafeAreaInsets();
+  const company =
+    state.routeNames.includes('Workspace') ||
+    state.routeNames.includes('Assigned');
   const active = getFocusedRouteNameFromRoute(state.routes[state.index]);
   if (
     active === 'Conversation' ||
@@ -83,13 +94,16 @@ function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
     >
       {state.routes.map((route, index) => {
         const selected = state.index === index;
-        const showCustomerSelection =
+        const showPillSelection =
           selected &&
-          (route.name === 'Account' || route.name === 'Explore') &&
-          state.routeNames.includes('Explore');
+          (company ||
+            ((route.name === 'Account' || route.name === 'Explore') &&
+              state.routeNames.includes('Explore')));
         const options = descriptors[route.key].options;
         const label = options.title ?? route.name;
-        const Icon = icons[route.name];
+        const Icon =
+          (company ? companyTabIcons[route.name] : undefined) ??
+          icons[route.name];
         return (
           <Pressable
             key={route.key}
@@ -119,7 +133,7 @@ function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
               },
             ]}
           >
-            {showCustomerSelection ? (
+            {showPillSelection ? (
               <View
                 pointerEvents="none"
                 style={[
@@ -127,8 +141,8 @@ function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
                   {
                     top: space[4],
                     bottom: space[4],
-                    left: space[12],
-                    right: space[12],
+                    left: company ? space[4] : space[12],
+                    right: company ? space[4] : space[12],
                     borderRadius: radius.card,
                     backgroundColor: colors.primarySoft,
                   },
@@ -144,7 +158,7 @@ function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
                     height: sizes.tabIndicatorHeight,
                     borderRadius: radius.pill,
                     backgroundColor:
-                      selected && !showCustomerSelection
+                      selected && !showPillSelection
                         ? colors.primarySoft
                         : colors.transparent,
                   },

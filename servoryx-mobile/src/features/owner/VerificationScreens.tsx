@@ -3,6 +3,21 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useQueryClient } from '@tanstack/react-query';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
+import {
+  CompanyFormSection,
+  CompanyGroup,
+  CompanyHero,
+  CompanyRow,
+} from '../../components/CompanySurfaces';
+import {
+  ClockIcon,
+  FileIcon,
+  MapPinIcon,
+  MailIcon,
+  PhoneIcon,
+  UserRoundIcon,
+} from '../../components/icons';
+import { useAppTheme } from '../../theme/ThemeProvider';
 import { Screen } from '../../components/Screen';
 import {
   EmptyState,
@@ -65,13 +80,10 @@ export function VerificationScreen({
       : undefined;
   const correction = useRevision(correctionId);
   const online = useSession(state => state.online);
+  const { colors, space } = useAppTheme();
   return (
-    <Screen bottomInset={false}>
-      <OwnerHeader
-        title="Verification"
-        scope={company ? [company.name] : undefined}
-        back={navigation.goBack}
-      />
+    <Screen bottomInset={false} style={{ gap: space[16] }}>
+      <OwnerHeader title="Verification" back={navigation.goBack} inline />
       {!online && !query.isPending ? <OfflineBanner /> : null}
       <FetchState
         label="company status"
@@ -89,7 +101,12 @@ export function VerificationScreen({
       ) : null}
       {company ? (
         <>
-          <CompanyStatus company={company} />
+          <CompanyHero>
+            <AppText variant="title" color="onFeature">
+              {company.name}
+            </AppText>
+            <CompanyStatus company={company} />
+          </CompanyHero>
           {company.verificationStatus === 'PENDING_REVIEW' ? (
             <UnavailableState
               title="Under review"
@@ -102,38 +119,6 @@ export function VerificationScreen({
               message="Open the latest revision to read the decision."
             />
           ) : null}
-          <Button
-            label="Refresh verification status"
-            variant="secondary"
-            disabled={!online}
-            loading={query.isFetching}
-            onPress={() => {
-              query.refetch();
-              history.refetch();
-            }}
-          />
-          {latest ? (
-            <Card>
-              <SectionHeader
-                title={titleFor(latest)}
-                description={'Submitted ' + formatDate(latest.submittedAt)}
-              />
-              <Button
-                label="View latest revision"
-                variant="secondary"
-                onPress={() =>
-                  navigation.push('VerificationDetail', {
-                    submissionId: latest.id,
-                  })
-                }
-              />
-            </Card>
-          ) : null}
-          <Button
-            label="Submission history"
-            variant="secondary"
-            onPress={() => navigation.push('VerificationHistory')}
-          />
           {correcting || history.isError ? (
             <FetchState
               label={correcting ? 'correction request' : 'submission history'}
@@ -154,7 +139,12 @@ export function VerificationScreen({
             />
           ) : null}
           {correcting && correction.data && !correction.error ? (
-            <Card>
+            <Card
+              style={{
+                backgroundColor: colors.warningSoft,
+                padding: space[16],
+              }}
+            >
               <SectionHeader title="Reviewer note" />
               <AppText>
                 {correction.data.decisionNote ?? 'No note was recorded.'}
@@ -178,6 +168,40 @@ export function VerificationScreen({
               }
             />
           ) : null}
+          <CompanyGroup>
+            {latest ? (
+              <CompanyRow
+                title={titleFor(latest)}
+                detail={
+                  verificationLabel[latest.status] +
+                  ' · ' +
+                  formatDate(latest.submittedAt)
+                }
+                icon={FileIcon}
+                accessibilityLabel="View latest revision"
+                onPress={() =>
+                  navigation.push('VerificationDetail', {
+                    submissionId: latest.id,
+                  })
+                }
+              />
+            ) : null}
+            <CompanyRow
+              title="Submission history"
+              icon={ClockIcon}
+              onPress={() => navigation.push('VerificationHistory')}
+            />
+          </CompanyGroup>
+          <Button
+            label="Refresh verification status"
+            variant="ghost"
+            disabled={!online}
+            loading={query.isFetching}
+            onPress={() => {
+              query.refetch();
+              history.refetch();
+            }}
+          />
         </>
       ) : null}
     </Screen>
@@ -253,31 +277,35 @@ function EvidenceEditor({
   }
   return (
     <Stack>
-      <SectionHeader
+      <CompanyFormSection
         title="Verification evidence"
         description="Choose 1 to 10 private documents for this revision."
-      />
-      <MediaUploader
-        title="Verification document"
-        scope={evidenceScope}
-        allowAnother
-        online={write.online && !write.busy}
-        onBusyChange={setTransferBusy}
-        onChange={media => {
-          if (media) {
-            const id = media.ref.assetId;
-            setCurrent(id);
-            setPageIndex(0);
-            if (!selected.includes(id)) toggle(id);
-          } else {
-            setSelected(ids => ids.filter(id => id !== current));
-            setCurrent(undefined);
-          }
-          client.invalidateQueries({
-            queryKey: [...ownerKey(account), ...path],
-          });
-        }}
-      />
+      >
+        <MediaUploader
+          title="Verification document"
+          scope={evidenceScope}
+          allowAnother
+          online={write.online && !write.busy}
+          onBusyChange={setTransferBusy}
+          onChange={media => {
+            if (media) {
+              const id = media.ref.assetId;
+              setCurrent(id);
+              setPageIndex(0);
+              if (!selected.includes(id)) toggle(id);
+            } else {
+              setSelected(ids => ids.filter(id => id !== current));
+              setCurrent(undefined);
+            }
+            client.invalidateQueries({
+              queryKey: [...ownerKey(account), ...path],
+            });
+          }}
+        />
+        <AppText variant="meta" accessibilityLiveRegion="polite">
+          {selected.length} of 10 selected
+        </AppText>
+      </CompanyFormSection>
       <FetchState
         label="staged files"
         pending={staged.isPending}
@@ -339,9 +367,6 @@ function EvidenceEditor({
           }}
         />
       ) : null}
-      <AppText variant="meta" accessibilityLiveRegion="polite">
-        {selected.length} of 10 selected
-      </AppText>
       {validation ? (
         <AppText color="danger" accessibilityRole="alert">
           {validation}
@@ -367,10 +392,15 @@ export function VerificationHistoryScreen({
   const history = useOwnerPage(['revisions'], ownerApi.revisions);
   return (
     <PublicList
+      bottomInset={false}
       items={history.items}
       identify={row => row.id}
       header={
-        <OwnerHeader title="Submission history" back={navigation.goBack} />
+        <OwnerHeader
+          title="Submission history"
+          back={navigation.goBack}
+          inline
+        />
       }
       empty={
         <Stack>
@@ -392,21 +422,24 @@ export function VerificationHistoryScreen({
       }
       footer={<PageControls query={history} />}
       render={({ item }) => (
-        <Card>
-          <AppText variant="subtitle">{titleFor(item)}</AppText>
-          <StatusBadge label={verificationLabel[item.status]} />
-          <AppText color="muted">
-            {formatDate(item.submittedAt)} · {item.documentCount} documents
-          </AppText>
-          <Button
-            label="View revision"
+        <CompanyGroup>
+          <CompanyRow
+            title={titleFor(item)}
+            detail={
+              verificationLabel[item.status] +
+              ' · ' +
+              formatDate(item.submittedAt) +
+              ' · ' +
+              item.documentCount +
+              (item.documentCount === 1 ? ' document' : ' documents')
+            }
+            icon={FileIcon}
             accessibilityLabel={'View ' + titleFor(item)}
-            variant="secondary"
             onPress={() =>
               navigation.push('VerificationDetail', { submissionId: item.id })
             }
           />
-        </Card>
+        </CompanyGroup>
       )}
     />
   );
@@ -418,13 +451,15 @@ export function VerificationDetailScreen({
 }: NativeStackScreenProps<OwnerStack, 'VerificationDetail'>) {
   const query = useRevision(route.params.submissionId);
   const online = useSession(state => state.online);
+  const { space } = useAppTheme();
   const row = !query.error ? query.data : undefined;
   return (
-    <Screen bottomInset={false}>
+    <Screen bottomInset={false} style={{ gap: space[16] }}>
       <OwnerHeader
         title={row ? titleFor(row) : 'Verification revision'}
         scope={[row?.companyName ?? 'Company', 'Verification']}
         back={navigation.goBack}
+        inline
       />
       <FetchState
         label="submitted revision"
@@ -436,27 +471,57 @@ export function VerificationDetailScreen({
       />
       {row ? (
         <>
-          <StatusBadge label={verificationLabel[row.status]} />
-          <AppText color="muted">
-            Submitted {formatDate(row.submittedAt)}
-            {row.reviewedAt ? ' · Reviewed ' + formatDate(row.reviewedAt) : ''}
-          </AppText>
+          <Stack>
+            <StatusBadge
+              label={verificationLabel[row.status]}
+              tone={
+                row.status === 'APPROVED'
+                  ? 'success'
+                  : row.status === 'REJECTED'
+                  ? 'danger'
+                  : 'warning'
+              }
+            />
+            <AppText color="muted" variant="meta">
+              Submitted {formatDate(row.submittedAt)}
+              {row.reviewedAt
+                ? ' · Reviewed ' + formatDate(row.reviewedAt)
+                : ''}
+            </AppText>
+          </Stack>
           {row.decisionNote ? (
-            <Card>
-              <SectionHeader title="Reviewer note" />
+            <CompanyFormSection title="Reviewer note">
               <AppText>{row.decisionNote}</AppText>
-            </Card>
+            </CompanyFormSection>
           ) : null}
           {row.profile ? (
-            <Card>
-              <SectionHeader title="Submitted profile" />
-              <AppText variant="subtitle">{row.profile.name}</AppText>
-              <AppText>{row.profile.description}</AppText>
-              <AppText>{row.profile.address}</AppText>
-              <AppText>{row.profile.contactEmail}</AppText>
-              <AppText>{row.profile.contactPhone}</AppText>
-              <AppText>{row.profile.employeeCount} employees</AppText>
-            </Card>
+            <CompanyGroup title="Submitted profile">
+              <CompanyRow
+                title={row.profile.name}
+                detail={row.profile.description}
+                icon={UserRoundIcon}
+              />
+              <CompanyRow
+                title="Address"
+                detail={row.profile.address}
+                icon={MapPinIcon}
+              />
+              <CompanyRow
+                title="Contact email"
+                detail={row.profile.contactEmail}
+                icon={MailIcon}
+              />
+              <CompanyRow
+                title="Contact phone"
+                detail={row.profile.contactPhone}
+                icon={PhoneIcon}
+              />
+              <CompanyRow
+                title="Employee count"
+                detail={String(row.profile.employeeCount)}
+                icon={UserRoundIcon}
+              />
+            </CompanyGroup>
           ) : (
             <AppText color="muted">
               This earlier submission has no saved profile snapshot.

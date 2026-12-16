@@ -158,10 +158,12 @@ export function AppHeader({
   title,
   eyebrow,
   action,
+  display = false,
 }: {
   title: string;
   eyebrow?: string;
   action?: React.ReactNode;
+  display?: boolean;
 }) {
   const { space } = useAppTheme();
   return (
@@ -172,7 +174,10 @@ export function AppHeader({
             {eyebrow}
           </AppText>
         ) : null}
-        <AppText variant="title" accessibilityRole="header">
+        <AppText
+          variant={display ? 'display' : 'title'}
+          accessibilityRole="header"
+        >
           {title}
         </AppText>
       </View>

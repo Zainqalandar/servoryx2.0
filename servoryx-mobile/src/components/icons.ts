@@ -46,3 +46,7 @@ export { default as BadgeCheckIcon } from 'lucide-react-native/icons/badge-check
 export { default as ClockIcon } from 'lucide-react-native/icons/clock';
 export { default as MailIcon } from 'lucide-react-native/icons/mail';
 export { default as PhoneIcon } from 'lucide-react-native/icons/phone';
+export { default as HouseIcon } from 'lucide-react-native/icons/house';
+export { default as LayersIcon } from 'lucide-react-native/icons/layers';
+export { default as BriefcaseBusinessIcon } from 'lucide-react-native/icons/briefcase-business';
+export { default as ChartColumnIcon } from 'lucide-react-native/icons/chart-no-axes-column';

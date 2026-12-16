@@ -11,25 +11,35 @@ export function SelectField<Value extends string>({
   options,
   onChange,
   disabled = false,
+  onFeature = false,
+  triggerText,
 }: {
   label: string;
   value: Value;
   options: ReadonlyArray<{ value: Value; label: string }>;
   onChange: (value: Value) => void;
   disabled?: boolean;
+  onFeature?: boolean;
+  triggerText?: string;
 }) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<React.ComponentRef<typeof View>>(null);
   const { colors, sizes, space, radius } = useAppTheme();
   const selectedLabel =
     options.find(option => option.value === value)?.label ?? value;
+  const outline = onFeature && !!triggerText;
   return (
     <View style={{ gap: space[8] }}>
-      <AppText variant="label">{label}</AppText>
+      {!triggerText ? (
+        <AppText variant="label" color={onFeature ? 'onFeature' : 'ink'}>
+          {label}
+        </AppText>
+      ) : null}
       <Pressable
         ref={trigger}
         accessibilityRole="button"
-        accessibilityLabel={`${label}: ${selectedLabel}`}
+        accessibilityLabel={triggerText ?? `${label}: ${selectedLabel}`}
+        accessibilityHint={triggerText ? selectedLabel : undefined}
         accessibilityState={{ disabled, expanded: open }}
         disabled={disabled}
         onPress={() => setOpen(true)}
@@ -38,17 +48,26 @@ export function SelectField<Value extends string>({
           {
             minHeight: sizes.control,
             gap: space[12],
-            borderColor: colors.controlBorder,
+            borderColor: outline ? colors.featureMuted : colors.controlBorder,
             borderRadius: radius.control,
             padding: space[12],
-            backgroundColor: disabled ? colors.disabledSurface : colors.surface,
+            backgroundColor: disabled
+              ? colors.disabledSurface
+              : outline
+              ? colors.transparent
+              : colors.surface,
           },
         ]}
       >
-        <AppText style={styles.flex}>{selectedLabel}</AppText>
+        <AppText
+          style={styles.flex}
+          color={outline && !disabled ? 'onFeature' : 'ink'}
+        >
+          {triggerText ?? selectedLabel}
+        </AppText>
         <ChevronDownIcon
           size={sizes.smallIcon}
-          color={colors.muted}
+          color={outline && !disabled ? colors.onFeature : colors.muted}
           accessible={false}
         />
       </Pressable>

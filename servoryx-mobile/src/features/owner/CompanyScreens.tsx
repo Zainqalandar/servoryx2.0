@@ -1,25 +1,34 @@
 import React, { useState } from 'react';
-import { ShowcaseLink } from '../showcase/ShowcaseLink';
-import { AnalyticsLink } from '../analytics/AnalyticsLink';
-import { FeedbackLink } from '../reviews/ReviewLinks';
-import { StyleSheet, View } from 'react-native';
+import { useNavigation, type NavigationProp } from '@react-navigation/native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import { useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { z } from 'zod';
-import type { CompanyTabs } from '../../app/navigation/types';
+import type { AppStack, CompanyTabs } from '../../app/navigation/types';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
+import {
+  CompanyFormSection,
+  CompanyGroup,
+  CompanyHero,
+  CompanyRow,
+} from '../../components/CompanySurfaces';
+import {
+  ArrowRightIcon,
+  CheckIcon,
+  ClockIcon,
+  ChartColumnIcon,
+  LayersIcon,
+  ImageIcon,
+  MessageSquareIcon,
+} from '../../components/icons';
+import { useAppTheme } from '../../theme/ThemeProvider';
 import { KeyboardForm, Screen } from '../../components/Screen';
 import { OfflineBanner, UnavailableState } from '../../components/States';
-import {
-  AppHeader,
-  Card,
-  SectionHeader,
-  StatusBadge,
-} from '../../components/Surfaces';
+import { AppHeader, StatusBadge } from '../../components/Surfaces';
 import { useSession } from '../../services/session';
 import { MediaUploader } from '../media/MediaUploader';
 import { MediaPreview } from '../media/MediaPreview';
@@ -68,24 +77,48 @@ export function CompanyStatus({ company }: { company: Company }) {
 export function OwnerOverview({
   navigation,
 }: BottomTabScreenProps<CompanyTabs, 'Overview'>) {
+  const root = useNavigation<NavigationProp<AppStack>>();
+  const { space } = useAppTheme();
   const query = useCompany();
   const company = !query.error ? query.data : undefined;
   const verified = canOperate(company);
   const businesses = useBusinesses(verified);
   const online = useSession(state => state.online);
-  const canReview = !!company && company.verificationStatus !== 'DRAFT';
-  const actions = !company
+  const status = company?.verificationStatus;
+  const action = !company
     ? 'Create company profile'
-    : company.verificationStatus === 'DRAFT'
+    : status === 'DRAFT'
     ? 'Prepare verification'
-    : company.verificationStatus === 'CORRECTION_REQUIRED'
+    : status === 'CORRECTION_REQUIRED'
     ? 'Review requested corrections'
     : verified
-    ? 'Open business workspace'
+    ? 'Open workspace'
     : 'View verification status';
+  const checklist = [
+    { title: 'Company profile', complete: !!company },
+    ...(status === 'VERIFIED'
+      ? []
+      : [
+          {
+            title: 'Submit verification documents',
+            complete: !!company && status !== 'DRAFT',
+          },
+        ]),
+    { title: 'Company verification', complete: status === 'VERIFIED' },
+    {
+      title: 'Business profile',
+      complete: businesses.items.length > 0,
+      detail:
+        verified && businesses.isPending
+          ? 'Checking business profile status…'
+          : verified && businesses.isError
+          ? 'Status unavailable'
+          : undefined,
+    },
+  ];
   return (
-    <Screen bottomInset={false}>
-      <AppHeader title="Overview" />
+    <Screen bottomInset={false} style={{ gap: space[16] }}>
+      <AppHeader title="Overview" display />
       {!online && !query.isPending ? <OfflineBanner /> : null}
       <FetchState
         label="company status"
@@ -97,64 +130,85 @@ export function OwnerOverview({
       />
       {company !== undefined ? (
         <>
-          <Card feature>
-            <AppText variant="display" color="onFeature">
+          <CompanyHero>
+            <AppText variant="title" color="onFeature">
               {company?.name ?? 'Set up your company'}
             </AppText>
-            <AppText color="featureMuted">
-              {verified
-                ? 'Manage your businesses, branches and services.'
-                : company?.active === false
-                ? 'Business tools are unavailable while this company is inactive.'
-                : 'Complete company verification to unlock business tools.'}
-            </AppText>
-          </Card>
-          {company ? <CompanyStatus company={company} /> : null}
-          {verified && company ? (
-            <ShowcaseLink
-              manage
-              label="Manage company portfolio"
-              target={{
-                kind: 'portfolio',
-                scope: 'COMPANY',
-                targetId: company.id,
-              }}
-            />
-          ) : null}
-          {company?.active ? (
-            <AnalyticsLink target={{ scope: 'COMPANY', id: company.id }} label="View company analytics" />
-          ) : null}
-          {company?.active ? (
-            <FeedbackLink
-              target={{ scope: 'COMPANY', id: company.id }}
-              label="View company feedback"
-            />
-          ) : null}
-          <Card>
-            <SectionHeader title="Setup checklist" />
-            <AppText>{company ? '✓' : '○'} Company profile</AppText>
-            <AppText>
-              {canReview ? '✓' : '○'} Submit verification documents
-            </AppText>
-            <AppText>
-              {company?.verificationStatus === 'VERIFIED' ? '✓' : '○'} Approved
-              company verification
-            </AppText>
-            <AppText>
-              {verified && businesses.isPending
-                ? 'Checking business profile status…'
-                : verified && businesses.isError
-                ? 'Business profile status unavailable'
-                : (businesses.items.length ? '✓' : '○') +
-                  ' Create a business profile'}
-            </AppText>
-            {verified ? (
-              <AppText color="muted">
-                Open a business to set up branches, catalogue services and
-                availability.
+            {company ? <CompanyStatus company={company} /> : null}
+            {!verified ? (
+              <AppText color="featureMuted">
+                {company?.active === false
+                  ? 'Business tools are unavailable while this company is inactive.'
+                  : 'Complete company verification to unlock business tools.'}
               </AppText>
             ) : null}
-          </Card>
+            <Button
+              label={action}
+              icon={ArrowRightIcon}
+              onPress={() => {
+                if (verified)
+                  navigation.navigate('Workspace', { screen: 'OwnerHome' });
+                else if (company)
+                  navigation.navigate('Workspace', {
+                    screen: 'Verification',
+                    initial: false,
+                  });
+                else
+                  navigation.navigate('Workspace', {
+                    screen: 'CompanyEdit',
+                    initial: false,
+                  });
+              }}
+            />
+          </CompanyHero>
+          {company?.active ? (
+            <CompanyGroup title="Company tools">
+              <CompanyRow
+                title="Company analytics"
+                icon={ChartColumnIcon}
+                onPress={() =>
+                  root.navigate('Analytics', {
+                    scope: 'COMPANY',
+                    id: company.id,
+                  })
+                }
+              />
+              <CompanyRow
+                title="Company feedback"
+                icon={MessageSquareIcon}
+                onPress={() =>
+                  root.navigate('CompanyFeedback', {
+                    scope: 'COMPANY',
+                    id: company.id,
+                  })
+                }
+              />
+              {verified ? (
+                <CompanyRow
+                  title="Company portfolio"
+                  icon={LayersIcon}
+                  onPress={() =>
+                    root.navigate('ManageShowcase', {
+                      kind: 'portfolio',
+                      scope: 'COMPANY',
+                      targetId: company.id,
+                    })
+                  }
+                />
+              ) : null}
+            </CompanyGroup>
+          ) : null}
+          <CompanyGroup title="Setup checklist">
+            {checklist.map(({ title, complete, detail }) => (
+              <CompanyRow
+                key={title}
+                title={title}
+                detail={detail ?? (complete ? 'Complete' : 'Not completed')}
+                icon={complete ? CheckIcon : ClockIcon}
+                tone={complete ? 'success' : 'muted'}
+              />
+            ))}
+          </CompanyGroup>
           {verified && businesses.isError ? (
             <FetchState
               label="business setup"
@@ -165,25 +219,8 @@ export function OwnerOverview({
             />
           ) : null}
           <Button
-            label={actions}
-            onPress={() => {
-              if (verified)
-                navigation.navigate('Workspace', { screen: 'OwnerHome' });
-              else if (company)
-                navigation.navigate('Workspace', {
-                  screen: 'Verification',
-                  initial: false,
-                });
-              else
-                navigation.navigate('Workspace', {
-                  screen: 'CompanyEdit',
-                  initial: false,
-                });
-            }}
-          />
-          <Button
             label="Refresh company status"
-            variant="secondary"
+            variant="ghost"
             disabled={!online}
             loading={query.isFetching}
             onPress={() => {
@@ -210,7 +247,7 @@ export function CompanyEditScreen({
   }
   return (
     <Screen bottomInset={false}>
-      <OwnerHeader title="Company profile" back={navigation.goBack} />
+      <OwnerHeader title="Company profile" back={navigation.goBack} inline />
       <FetchState
         label="company profile"
         pending={query.isPending}
@@ -236,6 +273,10 @@ function CompanyEditor({
   company: Company | null;
   back: () => void;
 }) {
+  const { space, typography } = useAppTheme();
+  const { fontScale } = useWindowDimensions();
+  const lineHeight = typography.body.lineHeight * fontScale;
+  const fieldPadding = space[12] * 2;
   const [initial] = useState(company);
   const [logo, setLogo] = useState<MediaRef | null | undefined>();
   const [cover, setCover] = useState<MediaRef | null | undefined>();
@@ -285,63 +326,83 @@ function CompanyEditor({
     ),
   );
   return (
-    <KeyboardForm bottomInset={false}>
+    <KeyboardForm bottomInset={false} style={{ gap: space[16] }}>
       <OwnerHeader
-        title={company ? 'Company profile' : 'Create company profile'}
-        scope={company ? [company.name] : undefined}
+        title={company ? 'Edit company profile' : 'Create company profile'}
         back={back}
+        inline
       />
       {!write.online ? <OfflineBanner /> : null}
-      {company ? <CompanyStatus company={company} /> : null}
-      <OwnerField
-        control={form.control}
-        name="name"
-        label="Company name"
-        maxLength={160}
-        editable={!write.busy}
-      />
-      <OwnerField
-        control={form.control}
-        name="description"
-        label="Description"
-        area
-        maxLength={4000}
-        editable={!write.busy}
-      />
-      <OwnerField
-        control={form.control}
-        name="contactEmail"
-        label="Contact email"
-        keyboardType="email-address"
-        autoCapitalize="none"
-        maxLength={254}
-        editable={!write.busy}
-      />
-      <OwnerField
-        control={form.control}
-        name="contactPhone"
-        label="Contact phone"
-        keyboardType="phone-pad"
-        maxLength={40}
-        editable={!write.busy}
-      />
-      <OwnerField
-        control={form.control}
-        name="address"
-        label="Address"
-        maxLength={500}
-        editable={!write.busy}
-      />
-      <OwnerField
-        control={form.control}
-        name="employeeCount"
-        label="Employee count"
-        keyboardType="number-pad"
-        maxLength={7}
-        editable={!write.busy}
-      />
+      {company ? (
+        <CompanyHero>
+          <AppText variant="title" color="onFeature">
+            {company.name}
+          </AppText>
+          <CompanyStatus company={company} />
+        </CompanyHero>
+      ) : null}
+      <CompanyFormSection title="Company details">
+        <OwnerField
+          control={form.control}
+          name="name"
+          label="Company name"
+          maxLength={160}
+          editable={!write.busy}
+        />
+        <OwnerField
+          control={form.control}
+          name="description"
+          label="Description"
+          area
+          style={{
+            maxHeight: Math.max(space[40] * 3, lineHeight * 4 + fieldPadding),
+          }}
+          maxLength={4000}
+          editable={!write.busy}
+        />
+      </CompanyFormSection>
+      <CompanyFormSection title="Contact information">
+        <OwnerField
+          control={form.control}
+          name="contactEmail"
+          label="Contact email"
+          keyboardType="email-address"
+          autoCapitalize="none"
+          maxLength={254}
+          editable={!write.busy}
+        />
+        <OwnerField
+          control={form.control}
+          name="contactPhone"
+          label="Contact phone"
+          keyboardType="phone-pad"
+          maxLength={40}
+          editable={!write.busy}
+        />
+        <OwnerField
+          control={form.control}
+          name="address"
+          label="Address"
+          area
+          style={{
+            minHeight: space[40] * 2,
+            maxHeight: Math.max(space[40] * 2, lineHeight * 2 + fieldPadding),
+          }}
+          maxLength={500}
+          editable={!write.busy}
+        />
+        <OwnerField
+          control={form.control}
+          name="employeeCount"
+          label="Employee count"
+          keyboardType="number-pad"
+          maxLength={7}
+          editable={!write.busy}
+        />
+      </CompanyFormSection>
       <Button
         label={showImages ? 'Hide company images' : 'Logo and cover'}
+        icon={ImageIcon}
         variant="secondary"
         onPress={() => setShowImages(value => !value)}
         accessibilityState={{ expanded: showImages }}

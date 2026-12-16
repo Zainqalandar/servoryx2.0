@@ -1,5 +1,8 @@
 import { YourReportsLink } from '../admin/ReportLinks';
 import React, { useState } from 'react';
+import { useNavigation, type NavigationProp } from '@react-navigation/native';
+import type { AppStack } from '../../app/navigation/types';
+import { AccountSettingsPage } from './AccountSettingsPage';
 import { StyleSheet, View } from 'react-native';
 import { z } from 'zod';
 import { Controller, useForm } from 'react-hook-form';
@@ -133,6 +136,39 @@ export function useCurrentAccount() {
     queryFn: ({ signal }) => currentAccount(signal),
   });
   return { query, online };
+}
+
+export function EditProfileScreen() {
+  const navigation = useNavigation<NavigationProp<AppStack>>();
+  const { query, online } = useCurrentAccount();
+  return (
+    <AccountSettingsPage
+      title="Edit profile"
+      online={online}
+      back={navigation.goBack}
+    >
+      {query.data ? (
+        <ProfileEditor
+          key={query.data.id}
+          account={query.data}
+          online={online}
+          embedded
+        />
+      ) : null}
+      {!query.data && query.isError ? (
+        <ErrorState
+          title="Could not load your profile"
+          message={authMessage(query.error)}
+          onRetry={() => {
+            query.refetch();
+          }}
+        />
+      ) : null}
+      {query.isPending && online ? (
+        <LoadingState label="Loading your profile" />
+      ) : null}
+    </AccountSettingsPage>
+  );
 }
 
 export function ProfileScreen() {

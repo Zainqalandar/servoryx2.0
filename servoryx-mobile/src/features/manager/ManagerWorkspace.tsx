@@ -9,9 +9,14 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { CompanyTabs } from '../../app/navigation/types';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
+import { CompanyGroup, CompanyHero, CompanyRow } from '../../components/CompanySurfaces';
+import { ArrowRightIcon, CheckIcon, MapPinIcon, LayoutGridIcon } from '../../components/icons';
+import { SelectField } from '../../components/SelectField';
+import { useAppTheme } from '../../theme/ThemeProvider';
 import { Screen } from '../../components/Screen';
 import {
   EmptyState,
+  OfflineBanner,
   PermissionChangedState,
   UnavailableState,
 } from '../../components/States';
@@ -33,7 +38,6 @@ import { useOwnerPage } from '../owner/queries';
 import {
   FetchState,
   OperationsScope,
-  OwnerChoice,
   OwnerHeader,
   PageControls,
   priceLabel,
@@ -85,10 +89,36 @@ function AccessChanged() {
   );
 }
 
+function ManagerCompanyChoice({
+  switchAction = false,
+}: {
+  switchAction?: boolean;
+}) {
+  const access = useManagerAccess();
+  return (
+    <>
+      {access.members.length ? (
+        <SelectField
+          label="Company"
+          value={access.member?.id ?? ''}
+          onChange={access.switchCompany}
+          options={access.members.map(item => ({
+            value: item.id,
+            label: item.companyName,
+          }))}
+          onFeature
+          triggerText={switchAction ? 'Switch company' : undefined}
+        />
+      ) : null}
+      <PageControls query={access.memberships} />
+    </>
+  );
+}
+
 function AccessStatus() {
   const access = useManagerAccess();
   return (
-    <Stack>
+    <>
       <FetchState
         label="companies"
         pending={access.memberships.isPending}
@@ -102,20 +132,6 @@ function AccessStatus() {
           title="No companies assigned"
           message="Accept a Manager invitation to see assigned work here."
         />
-      ) : null}
-      {access.members.length ? (
-        <>
-          <OwnerChoice
-            label="Company"
-            value={access.member?.id ?? ''}
-            onChange={access.switchCompany}
-            options={access.members.map(item => ({
-              label: item.companyName,
-              value: item.id,
-            }))}
-          />
-          <PageControls query={access.memberships} />
-        </>
       ) : null}
       {access.member ? (
         <FetchState
@@ -135,7 +151,7 @@ function AccessStatus() {
           message="Your Owner can grant access to a specific business or branch."
         />
       ) : null}
-    </Stack>
+    </>
   );
 }
 
@@ -144,54 +160,77 @@ export function ManagerOverview({
 }: BottomTabScreenProps<CompanyTabs, 'Overview'>) {
   const access = useManagerAccess();
   const online = useSession(state => state.online);
-  const analyticsGrants = access.grants.filter(grant =>
-    grant.active && grant.actions.includes('ANALYTICS_READ'),
+  const { space } = useAppTheme();
+  const grants = access.grants.filter(
+    grant => grant.active && grant.targetAvailable,
   );
-  const analyticsGrant = analyticsGrants.find(grant => grant.scope === 'BUSINESS') ?? analyticsGrants[0];
+  const analyticsGrants = grants.filter(grant =>
+    grant.actions.includes('ANALYTICS_READ'),
+  );
+  const analyticsGrant =
+    analyticsGrants.find(grant => grant.scope === 'BUSINESS') ??
+    analyticsGrants[0];
   return (
-    <Screen bottomInset={false}>
-      <AppHeader title="Overview" />
+    <Screen bottomInset={false} style={{ gap: space[16] }}>
+      <AppHeader title="Overview" display />
+      {!online ? <OfflineBanner /> : null}
       {access.notice ? (
         <AccessChanged />
       ) : (
         <>
-          <Card feature>
-            <AppText variant="display" color="onFeature">
-              {access.member?.companyName ?? 'Assigned work'}
-            </AppText>
-            <AppText color="featureMuted">
-              Switch companies to see the work assigned to you.
-            </AppText>
-          </Card>
-          <AccessStatus />
-          {analyticsGrant ? (
-            <AnalyticsLink target={{ scope: analyticsGrant.scope, id: analyticsGrant.targetId }} />
+          {access.member ? (
+            <CompanyHero>
+              <AppText variant="title" color="onFeature">
+                {access.member.companyName}
+              </AppText>
+              <AppText color="featureMuted">Manager access</AppText>
+              <ManagerCompanyChoice switchAction />
+            </CompanyHero>
           ) : null}
+          <AccessStatus />
           {access.grantsQuery.isSuccess && access.businesses.length ? (
-            <Card>
+            <Stack>
               <SectionHeader title="Your permissions" />
               {access.businesses.map(business => (
                 <Stack key={business.id}>
-                  <AppText variant="subtitle">{business.name}</AppText>
-                  {access.grants
-                    .filter(
-                      grant =>
-                        grant.businessId === business.id &&
-                        grant.active &&
-                        grant.targetAvailable,
-                    )
+                  <CompanyGroup>
+                    <CompanyRow
+                      title={business.name}
+                      detail="Business"
+                      icon={LayoutGridIcon}
+                    />
+                  </CompanyGroup>
+                  {grants
+                    .filter(grant => grant.businessId === business.id)
                     .map(grant => (
                       <Stack key={grant.id}>
-                        <AppText variant="label">
-                          {grant.scope === 'BUSINESS'
-                            ? 'Business grant · Includes child branches'
-                            : grant.targetName ?? 'Assigned branch'}
-                        </AppText>
-                        <AppText color="muted">
-                          {grant.actions
-                            .map(action => actionLabel[action])
-                            .join(' · ')}
-                        </AppText>
+                        <CompanyGroup>
+                          <CompanyRow
+                            title={
+                              grant.scope === 'BUSINESS'
+                                ? 'Business grant'
+                                : grant.targetName ?? 'Assigned branch'
+                            }
+                            detail={
+                              grant.scope === 'BUSINESS'
+                                ? 'Includes child branches'
+                                : 'Branch'
+                            }
+                            icon={
+                              grant.scope === 'BUSINESS'
+                                ? LayoutGridIcon
+                                : MapPinIcon
+                            }
+                          />
+                          {grant.actions.map(action => (
+                            <CompanyRow
+                              key={action}
+                              title={actionLabel[action]}
+                              icon={CheckIcon}
+                              tone="success"
+                            />
+                          ))}
+                        </CompanyGroup>
                         {grant.actions.includes('REVIEW_READ') ? (
                           <FeedbackLink
                             target={{ scope: grant.scope, id: grant.targetId }}
@@ -208,18 +247,25 @@ export function ManagerOverview({
               ))}
               <Button
                 label="Open assigned workspace"
+                icon={ArrowRightIcon}
                 onPress={() => navigation.navigate('Assigned')}
               />
-            </Card>
+            </Stack>
+          ) : null}
+          {analyticsGrant ? (
+            <AnalyticsLink
+              target={{
+                scope: analyticsGrant.scope,
+                id: analyticsGrant.targetId,
+              }}
+            />
           ) : null}
           <Button
             label="Refresh access"
-            variant="secondary"
+            variant="ghost"
             loading={access.refreshing}
             disabled={!online}
-            onPress={() => {
-              access.refresh();
-            }}
+            onPress={access.refresh}
           />
         </>
       )}
@@ -230,6 +276,7 @@ export function ManagerOverview({
 export function ManagerWorkspace() {
   const { notice, scopeKey, deny, member, business, grantsQuery, refresh } =
     useManagerAccess();
+  const online = useSession(state => state.online);
   useFocusEffect(
     React.useCallback(() => {
       refresh();
@@ -244,8 +291,20 @@ export function ManagerWorkspace() {
   )
     return (
       <Screen bottomInset={false}>
-        <AppHeader title="Assigned" />
-        {notice ? <AccessChanged /> : <AccessStatus />}
+        <AppHeader title="Assigned" display />
+        {!online ? <OfflineBanner /> : null}
+        {notice ? (
+          <AccessChanged />
+        ) : (
+          <>
+            {member ? (
+              <CompanyHero>
+                <ManagerCompanyChoice />
+              </CompanyHero>
+            ) : null}
+            <AccessStatus />
+          </>
+        )}
       </Screen>
     );
   return (
@@ -346,6 +405,7 @@ function useScopedQuery<T>(
 function AssignedHome({ navigation }: Props<'AssignedHome'>) {
   const { business, grants } = useBusinessScope();
   const access = useManagerAccess();
+  const online = useSession(state => state.online);
   const { key, api } = useOperations();
   const canRead = operatingBranches(grants, business.id);
   const catalogue = hasGrant(grants, 'CATALOGUE_MANAGE', business.id);
@@ -358,6 +418,7 @@ function AssignedHome({ navigation }: Props<'AssignedHome'>) {
   const denied = useDenied(branches.error);
   return (
     <PublicList
+      bottomInset={false}
       items={
         denied
           ? []
@@ -368,17 +429,22 @@ function AssignedHome({ navigation }: Props<'AssignedHome'>) {
       identify={item => item.id}
       header={
         <Stack>
-          <AppHeader title="Assigned" />
+          <AppHeader title="Assigned" display />
+          {!online ? <OfflineBanner /> : null}
+          <CompanyHero>
+            <ManagerCompanyChoice />
+            <SelectField
+              label="Business"
+              value={business.id}
+              onChange={access.chooseBusiness}
+              options={access.businesses.map(item => ({
+                value: item.id,
+                label: item.name,
+              }))}
+              onFeature
+            />
+          </CompanyHero>
           <AccessStatus />
-          <OwnerChoice
-            label="Business scope"
-            value={business.id}
-            onChange={access.chooseBusiness}
-            options={access.businesses.map(item => ({
-              value: item.id,
-              label: item.name,
-            }))}
-          />
           {catalogue ? (
             <Button
               label="Open shared catalogue"
@@ -408,10 +474,7 @@ function AssignedHome({ navigation }: Props<'AssignedHome'>) {
               }}
             />
           ) : null}
-          <SectionHeader
-            title="Assigned branches"
-            description="Only branches with current read access are listed."
-          />
+          <SectionHeader title="Assigned branches" />
         </Stack>
       }
       empty={
@@ -432,22 +495,28 @@ function AssignedHome({ navigation }: Props<'AssignedHome'>) {
           ) : null}
         </Stack>
       }
-      footer={<PageControls query={branches} />}
+      footer={
+        <Stack>
+          {!denied && branches.items.length ? (
+            <AppText variant="meta" color="muted">
+              Only branches you can access are shown.
+            </AppText>
+          ) : null}
+          <PageControls query={branches} />
+        </Stack>
+      }
       render={({ item }) => (
-        <Card>
-          <SectionHeader
+        <CompanyGroup>
+          <CompanyRow
             title={item.name}
-            description={item.city + ' · ' + item.priceCurrencyCode}
-          />
-          <Button
-            label="Open branch"
+            detail={item.city + ' · ' + item.priceCurrencyCode}
+            icon={MapPinIcon}
             accessibilityLabel={'Open branch ' + item.name}
-            variant="secondary"
             onPress={() =>
               navigation.push('AssignedBranch', { branchId: item.id })
             }
           />
-        </Card>
+        </CompanyGroup>
       )}
     />
   );

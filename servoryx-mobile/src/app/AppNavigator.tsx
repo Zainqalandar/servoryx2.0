@@ -11,12 +11,12 @@ import { useAppTheme } from '../theme/ThemeProvider';
 import { useReducedMotion } from '../theme/useReducedMotion';
 import { AuthScreen } from '../features/auth/AuthScreen';
 import { AuthBrand } from '../features/auth/AuthBrand';
-import { ProfileScreen } from '../features/auth/ProfileScreen';
+import { EditProfileScreen, ProfileScreen } from '../features/auth/ProfileScreen';
+import { CompanyAccount, CompanyVerificationDocuments } from '../features/auth/CompanyAccount';
 import { CustomerAccount } from '../features/auth/CustomerAccount';
 import {
   CustomerChangePassword,
   CustomerChangePhoto,
-  CustomerEditProfile,
 } from '../features/auth/CustomerAccountSettings';
 import {
   CustomerNavigator,
@@ -233,7 +233,7 @@ export function AppNavigator({
                 ) : (
                   <CompanyNavigator
                     role={session.role}
-                    profile={ProfileScreen}
+                    profile={session.role === 'ADMIN' ? ProfileScreen : CompanyAccount}
                   />
                 )
               }
@@ -248,7 +248,7 @@ export function AppNavigator({
             />
             {session.role === 'CUSTOMER' ? (
               <>
-                <Stack.Screen name="CustomerEditProfile" component={CustomerEditProfile} />
+                <Stack.Screen name="CustomerEditProfile" component={EditProfileScreen} />
                 <Stack.Screen name="CustomerChangePhoto" component={CustomerChangePhoto} />
                 <Stack.Screen name="CustomerChangePassword" component={CustomerChangePassword} />
                 <Stack.Screen
@@ -271,6 +271,10 @@ export function AppNavigator({
             ) : null}
             {session.role === 'OWNER' || session.role === 'MANAGER' ? (
               <>
+                <Stack.Screen name="CompanyEditProfile" component={EditProfileScreen} />
+                {session.role === 'OWNER' ? (
+                  <Stack.Screen name="CompanyVerificationDocuments" component={CompanyVerificationDocuments} />
+                ) : null}
                 <Stack.Screen
                   name="CompanyFeedback"
                   component={CompanyFeedbackScreen}
