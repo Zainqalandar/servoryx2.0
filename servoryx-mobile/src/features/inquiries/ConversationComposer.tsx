@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Keyboard, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { AppText } from '../../components/AppText';
 import { Button, IconButton } from '../../components/Button';
-import { ImageIcon, SendIcon } from '../../components/icons';
+import { FileTextIcon, ImageIcon, SendIcon } from '../../components/icons';
+import { BottomActionBar } from '../../components/Screen';
 import { OfflineBanner } from '../../components/States';
 import { TextArea, TextField } from '../../components/TextField';
 import { ApiError } from '../../services/http';
@@ -17,7 +18,8 @@ import {
   type Message,
   type SendMessage,
 } from './inquiryApi';
-import { ChatModal, PhotoAttachment, SendStatus } from './parts';
+import { InquiryHeading } from './InquiryVisuals';
+import { ChatModal, ContextCard, PhotoAttachment, SendStatus } from './parts';
 import { useSubmission } from './submission';
 
 const currencies = currency.options.map(value => ({ value, label: value }));
@@ -39,6 +41,9 @@ export function ConversationComposer({
   onDenied?: () => void;
 }) {
   const { space } = useAppTheme();
+  const { fontScale, height, width } = useWindowDimensions();
+  const inlineQuoteFields = fontScale <= 1.3 && width >= 350;
+  const pinQuoteActions = fontScale <= 1.5 && height >= 560;
   const online = useSession(state => state.online);
   const [mode, setMode] = useState<'TEXT' | 'IMAGE' | 'QUOTATION'>('TEXT');
   const [modal, setModal] = useState(false);
@@ -88,13 +93,16 @@ export function ConversationComposer({
     setValidate(true);
     if (mode === 'TEXT' && content)
       submission.submit({ kind: 'TEXT', body: content });
-    if (mode === 'IMAGE' && photo)
+    if (mode === 'IMAGE' && photo) {
+      Keyboard.dismiss();
       submission.submit({
         kind: 'IMAGE',
         attachmentAssetIds: [photo.assetId],
         ...(content ? { body: content } : {}),
       });
-    if (mode === 'QUOTATION' && normalized && estimate)
+    }
+    if (mode === 'QUOTATION' && normalized && estimate) {
+      Keyboard.dismiss();
       submission.submit({
         kind: 'QUOTATION',
         quotation: {
@@ -103,6 +111,7 @@ export function ConversationComposer({
           ...(validity.trim() ? { validityNote: validity.trim() } : {}),
         },
       });
+    }
   }
   function close() {
     if (uploading) return;
@@ -138,8 +147,8 @@ export function ConversationComposer({
   }
   const draft = (
     <TextField
-      label="Message"
-      hideLabel={!company}
+      label={pending || error ? 'Your draft' : 'Message'}
+      hideLabel={!(pending || error)}
       placeholder={company ? 'Write a reply' : 'Message'}
       multiline
       maxLength={5000}
@@ -154,10 +163,11 @@ export function ConversationComposer({
       onChangeText={setDraft}
     />
   );
+  const quoteActions = send('Send quotation');
   return (
     <View style={{ gap: space[8] }}>
       {!online ? <OfflineBanner /> : null}
-      {company ? (
+      {company || (mode === 'TEXT' && (pending || error)) ? (
         draft
       ) : (
         <View style={[styles.composer, { gap: space[8] }]}>
@@ -181,7 +191,7 @@ export function ConversationComposer({
           ) : null}
         </View>
       )}
-      {company && mode === 'TEXT' ? (
+      {company && mode === 'TEXT' && !locked ? (
         <View style={[styles.actions, { gap: space[8] }]}>
           <Button
             label="Add photo"
@@ -246,42 +256,66 @@ export function ConversationComposer({
         </ChatModal>
       ) : null}
       {modal && mode === 'QUOTATION' && company ? (
-        <ChatModal title="New quotation" close={close}>
+        <ChatModal
+          title="Conversation"
+          close={close}
+          closeIcon
+          footer={
+            pinQuoteActions ? (
+              <BottomActionBar>{quoteActions}</BottomActionBar>
+            ) : undefined
+          }
+        >
+          <InquiryHeading
+            title="New quotation"
+            description="Share an estimate with the customer."
+          />
           {!online ? <OfflineBanner /> : null}
-          <AppText color="muted">
-            {inquiry.offering.serviceName} · {inquiry.offering.branchName}
-          </AppText>
-          <TextField
-            label="Estimate amount"
-            keyboardType="decimal-pad"
-            value={amount}
-            editable={!locked}
-            maxLength={15}
-            onChangeText={value => {
-              submission.edit();
-              setAmount(value);
-            }}
-            error={
-              validate && !normalized
-                ? 'Enter an amount such as 1250.00.'
-                : undefined
-            }
-          />
-          <OwnerChoice
-            label="Currency"
-            value={currencyCode}
-            options={currencies}
-            disabled={locked}
-            onChange={value => {
-              submission.edit();
-              setCurrency(value);
-            }}
-          />
+          <ContextCard offering={inquiry.offering} icon={FileTextIcon} />
+          <View
+            style={[
+              inlineQuoteFields && styles.quoteFields,
+              { gap: space[12] },
+            ]}
+          >
+            <View style={inlineQuoteFields && styles.draft}>
+              <TextField
+                label="Estimate amount"
+                keyboardType="decimal-pad"
+                value={amount}
+                editable={!locked}
+                maxLength={15}
+                onChangeText={value => {
+                  submission.edit();
+                  setAmount(value);
+                }}
+                error={
+                  validate && !normalized
+                    ? 'Enter an amount such as 1250.00.'
+                    : undefined
+                }
+              />
+            </View>
+            <View style={inlineQuoteFields && styles.draft}>
+              <OwnerChoice
+                label="Currency"
+                disclosure
+                value={currencyCode}
+                options={currencies}
+                disabled={locked}
+                onChange={value => {
+                  submission.edit();
+                  setCurrency(value);
+                }}
+              />
+            </View>
+          </View>
           <TextArea
             label="What does the estimate cover?"
             value={estimateText}
             maxLength={2000}
             editable={!locked}
+            style={{ minHeight: space[40] * 2.5 }}
             onChangeText={value => {
               submission.edit();
               setEstimateText(value);
@@ -300,7 +334,7 @@ export function ConversationComposer({
               setValidity(value);
             }}
           />
-          {send('Send quotation')}
+          {!pinQuoteActions ? quoteActions : null}
         </ChatModal>
       ) : null}
     </View>
@@ -308,7 +342,8 @@ export function ConversationComposer({
 }
 
 const styles = StyleSheet.create({
-  composer: { flexDirection: 'row', alignItems: 'flex-start' },
+  composer: { flexDirection: 'row', alignItems: 'center' },
+  quoteFields: { flexDirection: 'row', alignItems: 'flex-start' },
   draft: { flex: 1 },
   actions: { flexDirection: 'row', flexWrap: 'wrap' },
 });

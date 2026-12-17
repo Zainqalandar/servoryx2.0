@@ -4,6 +4,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import type { AppStack } from '../src/app/navigation/types';
 import { AnalyticsScreen } from '../src/features/analytics/AnalyticsScreen';
+import type { AnalyticsData } from '../src/features/analytics/api';
 import { ApiError } from '../src/services/http';
 import { queryClient } from '../src/services/queryClient';
 import { authorized, useSession } from '../src/services/session';
@@ -35,7 +36,7 @@ const emptyViews = {
   portfolio: 0,
 };
 
-function renderAnalytics() {
+function renderAnalytics(selection: AppStack['Analytics'] = target) {
   return renderUI(
     <NavigationContainer>
       <Stack.Navigator
@@ -44,7 +45,7 @@ function renderAnalytics() {
         <Stack.Screen
           name="Analytics"
           component={AnalyticsScreen}
-          initialParams={target}
+          initialParams={selection}
         />
       </Stack.Navigator>
     </NavigationContainer>,
@@ -61,7 +62,7 @@ async function press(
 function analyticsResponse(
   period: { from: string; to: string },
   active: boolean,
-  selection = scope,
+  selection: AnalyticsData['scope'] = scope,
 ) {
   const days = (Date.parse(period.to) - Date.parse(period.from)) / 86_400_000;
   return {
@@ -103,15 +104,28 @@ test('shows server metrics and accessible daily values, then loads the chosen UT
   expect(await screen.findByText('Clifton branch')).toBeTruthy();
   expect(screen.getByText('4.0 / 5')).toBeTruthy();
   expect(screen.getByText('Service detail · 3')).toBeTruthy();
+  await press('Chart metric: Views');
+  await press('Inquiries', 'radio');
+  expect(
+    screen.getByLabelText(/Inquiries by UTC day. Daily maximum 1/),
+  ).toBeTruthy();
   await press('View daily values');
   expect(
-    await screen.findByText('3 views · 1 inquiry · 1 visible review'),
+    await screen.findByLabelText(/UTC: 3 views, 1 inquiry, 1 visible review/),
+  ).toBeTruthy();
+  expect(
+    screen.getAllByLabelText(/UTC: 0 views, 0 inquiries, 0 visible reviews/)
+      .length,
+  ).toBeGreaterThan(0);
+  expect(
+    screen.getByLabelText('Total: 3 views, 1 inquiry, 1 visible review'),
   ).toBeTruthy();
   await press('Close');
   await press(/Period: Last 30 days/);
-  await press('Last 7 days', 'radio');
+  await press(/^Last 7 days, /, 'radio');
   expect(await screen.findByText('No activity in this period')).toBeTruthy();
   expect(screen.getByText('Unrated')).toBeTruthy();
+  expect(screen.getByText('2')).toBeTruthy();
   expect(screen.queryByText('4.0 / 5')).toBeNull();
   expect(spans).toEqual([30, 7]);
 });
@@ -136,20 +150,34 @@ test('retries transient failures, removes revoked scope data and opens a current
     return schema.parse(analyticsResponse(request.params, false, remaining));
   });
   await renderAnalytics();
-  expect(await screen.findByText('Could not load analytics')).toBeTruthy();
+  expect(await screen.findByText('Couldn’t load analytics')).toBeTruthy();
+  expect(
+    screen.getByRole('button', { name: /Period: Last 30 days/ }),
+  ).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Change scope' })).toBeTruthy();
+  expect(screen.queryByText('Analytics access changed')).toBeNull();
   step = 'allowed';
   await press('Try again');
   expect(await screen.findByText('Clifton branch')).toBeTruthy();
+  await press('View daily values');
+  expect(
+    await screen.findByRole('header', { name: 'Daily values' }),
+  ).toBeTruthy();
   step = 'revoked';
   await act(async () => {
     await queryClient.invalidateQueries({ queryKey: ['analytics'] });
   });
   expect(await screen.findByText('Analytics access changed')).toBeTruthy();
+  expect(screen.queryByRole('header', { name: 'Daily values' })).toBeNull();
   expect(screen.queryByText('Clifton branch')).toBeNull();
+  expect(screen.queryByRole('button', { name: /^Period:/ })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
   await waitFor(() => {
-    expect(queryClient.getQueriesData({ queryKey: ['analytics'] })).toHaveLength(0);
+    expect(
+      queryClient.getQueriesData({ queryKey: ['analytics'] }),
+    ).toHaveLength(0);
   });
-  await press('Refresh access');
+  await press('Choose scope');
   expect(
     await screen.findByRole('radio', {
       name: 'Garden branch, Harbour Plumbing, Pipes',
@@ -160,4 +188,48 @@ test('retries transient failures, removes revoked scope data and opens a current
   await press('Garden branch, Harbour Plumbing, Pipes', 'radio');
   expect(await screen.findByText('Garden branch')).toBeTruthy();
   expect(screen.queryByText('Analytics access changed')).toBeNull();
+});
+
+test('uses the Owner company entry and switches to an explicitly listed branch', async () => {
+  useSession.setState({
+    session: { state: 'active', role: 'OWNER', accountId: 'c'.repeat(24) },
+  });
+  const company = {
+    ...scope,
+    scope: 'COMPANY' as const,
+    id: otherId,
+    name: scope.companyName,
+    businessName: null,
+  };
+  const list = jest.fn();
+  jest.mocked(authorized).mockImplementation(async (schema, request) => {
+    if (request.url === '/company/analytics/scopes') {
+      list(request.params.level);
+      return schema.parse({
+        items: request.params.level === 'COMPANY' ? [company] : [scope],
+        page: { limit: 20, hasMore: false, nextCursor: null },
+      });
+    }
+    const selected = request.url?.endsWith(otherId) ? company : scope;
+    return schema.parse(analyticsResponse(request.params, true, selected));
+  });
+  await renderAnalytics(company);
+  expect(await screen.findByText('Company scope')).toBeTruthy();
+  await press(/Choose scope. Harbour Plumbing/);
+  expect(
+    await screen.findByRole('radio', {
+      name: 'Harbour Plumbing',
+      checked: true,
+    }),
+  ).toBeTruthy();
+  await press('Branch');
+  expect(await screen.findByText('Pipes')).toBeTruthy();
+  await press('Clifton branch, Harbour Plumbing, Pipes', 'radio');
+  expect(await screen.findByText('Clifton branch')).toBeTruthy();
+  expect(list.mock.calls).toEqual([['COMPANY'], ['BRANCH']]);
+  expect(
+    queryClient.getQueriesData({
+      queryKey: ['analytics', 'c'.repeat(24), 'dashboard', 'COMPANY'],
+    }),
+  ).toHaveLength(0);
 });

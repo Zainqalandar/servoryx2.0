@@ -12,7 +12,13 @@ export type TransferState =
   | { kind: 'review'; file: SelectedFile }
   | { kind: 'sending'; file: SelectedFile; progress?: number }
   | { kind: 'cancelled'; file: SelectedFile }
-  | { kind: 'failed'; file?: SelectedFile; message: string; canRetry?: boolean }
+  | {
+      kind: 'failed';
+      file?: SelectedFile;
+      message: string;
+      canRetry?: boolean;
+      reason?: 'connection' | 'selection';
+    }
   | { kind: 'ready'; file: SelectedFile };
 
 const noop = () => undefined;

@@ -7,7 +7,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   createNativeStackNavigator,
@@ -15,17 +15,16 @@ import {
 } from '@react-navigation/native-stack';
 import { useQueryClient } from '@tanstack/react-query';
 import { AppText } from '../../components/AppText';
-import { Button } from '../../components/Button';
+import { IconButton } from '../../components/Button';
+import { RotateCcwIcon, WrenchIcon } from '../../components/icons';
 import { Screen } from '../../components/Screen';
 import {
   EmptyState,
   ErrorState,
   LoadingState,
   OfflineBanner,
-  PermissionChangedState,
-  UnavailableState,
 } from '../../components/States';
-import { AppHeader, Card } from '../../components/Surfaces';
+import { Card } from '../../components/Surfaces';
 import { SearchField } from '../../components/TextField';
 import { useSession } from '../../services/session';
 import { useAppTheme } from '../../theme/ThemeProvider';
@@ -36,7 +35,12 @@ import { OwnerChoice, PageControls } from '../owner/shared';
 import { Conversation, type ConversationAccess } from './Conversation';
 import { inquiryApi, type Inquiry } from './inquiryApi';
 import type { InquiryStack } from './navigation';
-import { messageTime } from './parts';
+import {
+  InquiryAccessChanged,
+  InquiryHeading,
+  InquiryRow,
+} from './InquiryVisuals';
+import { inquiryStartedAt } from './parts';
 import {
   denied,
   inquiryKeys,
@@ -84,40 +88,62 @@ function Inbox({ navigation }: NativeStackScreenProps<InquiryStack, 'Inbox'>) {
         row.offering.serviceName,
       ].some(label => label.toLocaleLowerCase().includes(term)),
   );
+  if (lost) {
+    return (
+      <Screen bottomInset={false}>
+        <InquiryHeading title="Inquiries" />
+        <InquiryAccessChanged
+          online={online}
+          refreshing={page.isRefetching}
+          refresh={() => {
+            refetch();
+          }}
+        />
+      </Screen>
+    );
+  }
   return (
     <PublicList
       items={items}
       identify={row => row.id}
       header={
-        <View style={{ gap: space[12] }}>
-          <AppHeader title="Inquiries" />
+        <View style={{ gap: space[16] }}>
+          <InquiryHeading
+            title="Inquiries"
+            description={
+              access.role === 'CUSTOMER'
+                ? 'Your conversations with service companies.'
+                : undefined
+            }
+          />
           {!online ? <OfflineBanner /> : null}
           {controls}
-          {records.length > 0 ? (
-            <SearchField
-              label="Search loaded inquiries"
-              value={filter}
-              onChangeText={setFilter}
-              placeholder="Company, branch or service"
-              maxLength={120}
+          <View style={[styles.searchRow, { gap: space[8] }]}>
+            <View style={styles.search}>
+              <SearchField
+                label="Search loaded inquiries"
+                hideLabel
+                value={filter}
+                onChangeText={setFilter}
+                placeholder="Company, branch or service"
+                maxLength={120}
+              />
+            </View>
+            <IconButton
+              label="Refresh inquiries"
+              icon={RotateCcwIcon}
+              disabled={!online || page.isFetching}
+              onPress={() => {
+                refetch();
+              }}
             />
+          </View>
+          {items.length ? (
+            <AppText variant="subtitle" accessibilityRole="header">
+              Recent inquiries
+            </AppText>
           ) : null}
-          <Button
-            label="Refresh inquiries"
-            variant="secondary"
-            disabled={!online}
-            loading={page.isRefetching}
-            onPress={() => {
-              refetch();
-            }}
-          />
-          {lost ? (
-            <UnavailableState
-              title="Inbox unavailable"
-              message="Check your current company and inquiry access."
-            />
-          ) : null}
-          {!lost && !page.isFetchNextPageError && page.error ? (
+          {!page.isFetchNextPageError && page.error ? (
             <ErrorState
               title="Could not load inquiries"
               message="Try again to load your saved conversations."
@@ -128,25 +154,33 @@ function Inbox({ navigation }: NativeStackScreenProps<InquiryStack, 'Inbox'>) {
           ) : null}
         </View>
       }
-      render={({ item }) => (
-        <Card>
-          <AppText variant="subtitle">{item.offering.serviceName}</AppText>
-          <AppText color="muted">
-            {item.offering.companyName} · {item.offering.branchName}
-          </AppText>
-          <AppText variant="meta" color="muted">
-            Started {messageTime(item.createdAt)}
-          </AppText>
-          <Button
-            label="Open conversation"
-            accessibilityLabel={`Open conversation for ${item.offering.serviceName}`}
-            variant="secondary"
+      render={({ item }) => {
+        const { branchName, companyName, serviceName } = item.offering;
+        const started = 'Started ' + inquiryStartedAt(item.createdAt);
+        return (
+          <InquiryRow
+            title={serviceName}
+            label={`Open conversation for ${serviceName}`}
+            hint={`${companyName}, ${branchName}. ${started}`}
+            icon={WrenchIcon}
             onPress={() =>
               navigation.navigate('Conversation', { inquiryId: item.id })
             }
-          />
-        </Card>
-      )}
+          >
+            {access.role === 'CUSTOMER' ? (
+              <AppText variant="meta" color="muted">
+                {companyName}
+              </AppText>
+            ) : null}
+            <AppText variant="meta" color="muted">
+              {branchName}
+            </AppText>
+            <AppText variant="meta" color="muted">
+              {started}
+            </AppText>
+          </InquiryRow>
+        );
+      }}
       empty={
         online && page.isPending ? (
           <LoadingState label="Loading inquiries…" />
@@ -169,9 +203,9 @@ function Inbox({ navigation }: NativeStackScreenProps<InquiryStack, 'Inbox'>) {
       }
       footer={
         <PageFooter
-          more={!lost && page.hasNextPage}
+          more={page.hasNextPage}
           pending={page.isFetchingNextPage}
-          failed={page.isFetchNextPageError && !lost}
+          failed={page.isFetchNextPageError}
           load={() => {
             page.fetchNextPage();
           }}
@@ -241,6 +275,8 @@ export function OwnerInbox() {
 export function ManagerInbox() {
   const access = useManagerAccess();
   const client = useQueryClient();
+  const { colors, space } = useAppTheme();
+  const online = useSession(state => state.online);
   const [selected, setBusiness] = useState<string>();
   const [restricted, setRestricted] = useState(false);
   // P14 allows historical conversations on an inactive branch or business.
@@ -315,47 +351,57 @@ export function ManagerInbox() {
     };
   }, [client, scope, ready]);
 
-  const controls = (
-    <>
-      {access.members.length ? (
-        <>
+  const controls =
+    access.members.length || choices.length ? (
+      <Card
+        style={{
+          backgroundColor: colors.primarySoft,
+          borderColor: colors.primarySoft,
+          padding: space[16],
+        }}
+      >
+        {access.members.length ? (
+          <>
+            <OwnerChoice
+              label="Company"
+              disclosure
+              value={memberId ?? ''}
+              options={access.members.map(entry => ({
+                value: entry.id,
+                label: entry.companyName,
+              }))}
+              onChange={id => {
+                access.switchCompany(id);
+                setBusiness(undefined);
+                setRestricted(false);
+              }}
+            />
+            <PageControls query={access.memberships} />
+          </>
+        ) : null}
+        {choices.length ? (
           <OwnerChoice
-            label="Company"
-            value={memberId ?? ''}
-            options={access.members.map(entry => ({
-              value: entry.id,
-              label: entry.companyName,
-            }))}
-            onChange={id => {
-              access.switchCompany(id);
-              setBusiness(undefined);
-              setRestricted(false);
-            }}
+            label="Business"
+            disclosure
+            options={choices}
+            value={businessId ?? ''}
+            onChange={value => setBusiness(value)}
           />
-          <PageControls query={access.memberships} />
-        </>
-      ) : null}
-      {choices.length ? (
-        <OwnerChoice
-          label="Business"
-          options={choices}
-          value={businessId ?? ''}
-          onChange={value => setBusiness(value)}
-        />
-      ) : null}
-    </>
-  );
+        ) : null}
+      </Card>
+    ) : null;
 
   if (!ready)
     return (
       <Screen bottomInset={false}>
-        <AppHeader title="Inquiries" />
-        {controls}
+        <InquiryHeading title="Inquiries" />
+        {!online ? <OfflineBanner /> : null}
+        {!restricted && !changed ? controls : null}
         {restricted || changed ? (
-          <PermissionChangedState
-            title="Access changed"
-            message="Refresh to see inquiries for your current company and branch assignments."
-            onRefresh={() => {
+          <InquiryAccessChanged
+            online={online}
+            refreshing={access.refreshing}
+            refresh={() => {
               refresh().then(() => setRestricted(false));
             }}
           />
@@ -401,3 +447,8 @@ export function ManagerInbox() {
     />
   );
 }
+
+const styles = StyleSheet.create({
+  searchRow: { flexDirection: 'row', alignItems: 'center' },
+  search: { flex: 1, minWidth: 0 },
+});

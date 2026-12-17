@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
 import mongoose from 'mongoose';
 import request from 'supertest';
+import { io } from 'socket.io-client';
 import { demoDatabaseName, seedDemo } from '../scripts/seed-demo';
 import { createDatabase } from '../src/configs/database';
 import { startServer } from '../src/runtime';
@@ -159,8 +160,75 @@ test(
         .expect(200);
 
       const customer = await signIn('customer', 'CUSTOMER');
+      const otherCustomer = await signIn('customer-two', 'CUSTOMER');
       const owner = await signIn('owner-plumbing', 'OWNER');
       const otherOwner = await signIn('owner-electrical', 'OWNER');
+
+      const verification = await models.verificationSubmissions
+        .findOne({ companyId: pending._id })
+        .orFail();
+      const verificationPath =
+        api + '/admin/verification-submissions/' + verification.id;
+      const decision = {
+        expectedStatus: 'PENDING_REVIEW',
+        action: 'APPROVE',
+        note: 'Synthetic acceptance evidence reviewed.',
+      };
+      await client
+        .post(verificationPath + '/decision')
+        .set(owner)
+        .send(decision)
+        .expect(403);
+      await client
+        .post(verificationPath + '/decision')
+        .set(admin)
+        .send(decision)
+        .expect(409);
+      const correction = await client
+        .post(verificationPath + '/decision')
+        .set(admin)
+        .send({ ...decision, action: 'REQUEST_CORRECTION' })
+        .expect(200);
+      assert.equal(
+        correction.body.data.submission.status,
+        'CORRECTION_REQUIRED',
+      );
+      await client.get(`${api}/public/companies/${pending.id}`).expect(404);
+
+      const email = 'p22-invited@demo.servoryx.test';
+      const invitation = await client
+        .post(api + '/owner/invitations')
+        .set(owner)
+        .send({
+          email,
+          grants: [
+            {
+              scope: 'BRANCH',
+              targetId: clifton.id,
+              actions: ['BRANCH_READ', 'INQUIRY_READ', 'INQUIRY_REPLY'],
+            },
+          ],
+        })
+        .expect(201);
+      const enrollment = {
+        token: invitation.body.data.inviteToken,
+        email,
+        name: 'Acceptance Manager',
+        password: secret,
+      };
+      const enroll = () =>
+        client.post(api + '/invitations/enroll').send(enrollment);
+      const enrolled = await enroll().expect(201);
+      await enroll().expect(404);
+      const membershipId: string = enrolled.body.data.membership.id;
+      const scopedManager = await signIn('p22-invited', 'MANAGER');
+      await client
+        .get(
+          `${api}/manager/businesses/${unassigned.businessId}/branches/${unassigned.id}`,
+        )
+        .set(scopedManager)
+        .expect(404);
+
       const submission = {
         branchServiceId: offerings.body.data.items[0].branchServiceId,
         requestKey: randomUUID(),
@@ -180,6 +248,10 @@ test(
       assert.equal(replay.body.data.inquiry.id, opened.body.data.inquiry.id);
       await client.get(inquiry).set(otherOwner).expect(404);
       await client
+        .get(inquiry + '/messages')
+        .set(otherCustomer)
+        .expect(404);
+      await client
         .post(inquiry + '/messages')
         .set(owner)
         .send({
@@ -191,6 +263,44 @@ test(
           },
         })
         .expect(201);
+      const address = runtime.server.address();
+      assert.ok(address && typeof address !== 'string');
+      const socket = io(`http://127.0.0.1:${address.port}`, {
+        transports: ['websocket'],
+        reconnection: false,
+        auth: { token: scopedManager.Authorization.slice('Bearer '.length) },
+      });
+      const room = { inquiryId: opened.body.data.inquiry.id };
+      const join = () => socket.timeout(5000).emitWithAck('inquiry:join', room);
+      try {
+        if (!socket.connected)
+          await new Promise<void>((resolve, reject) => {
+            socket.once('connect', resolve);
+            socket.once('connect_error', reject);
+          });
+        assert.deepEqual(await join(), { ok: true });
+        await client
+          .post(inquiry + '/messages')
+          .set(scopedManager)
+          .send({
+            kind: 'TEXT',
+            requestKey: randomUUID(),
+            body: 'Synthetic follow-up from the assigned Manager.',
+          })
+          .expect(201);
+        const membership = `${api}/owner/memberships/${membershipId}`;
+        await client.delete(membership).set(owner).expect(204);
+        await client
+          .get(inquiry + '/messages')
+          .set(scopedManager)
+          .expect(404);
+        assert.deepEqual(await join(), {
+          ok: false,
+          code: 'INQUIRY_UNAVAILABLE',
+        });
+      } finally {
+        socket.disconnect();
+      }
       const history = await client
         .get(inquiry + '/messages')
         .set(customer)
@@ -220,7 +330,7 @@ test(
         );
         await delay(250);
       }
-      await client
+      const review = await client
         .post(inquiry + '/review')
         .set(customer)
         .send({
@@ -228,6 +338,55 @@ test(
           text: 'The example estimate made the service scope clear.',
         })
         .expect(201);
+      assert.deepEqual(
+        (
+          await client
+            .get(`${api}/public/companies/${demoCompany.id}`)
+            .expect(200)
+        ).body.data.rating,
+        { average: 3.5, count: 4 },
+      );
+      const report = await client
+        .post(api + '/reports')
+        .set(otherCustomer)
+        .send({
+          targetType: 'REVIEW',
+          targetId: review.body.data.review.id,
+          requestKey: randomUUID(),
+          reason: 'Synthetic acceptance report for a published review.',
+        })
+        .expect(201);
+      const reportDecision =
+        api + '/admin/reports/' + report.body.data.id + '/decision';
+      await client
+        .post(reportDecision)
+        .set(admin)
+        .send({
+          action: 'START',
+          expectedStatus: 'OPEN',
+          note: 'Review the synthetic case.',
+        })
+        .expect(200);
+      const resolved = await client
+        .post(reportDecision)
+        .set(admin)
+        .send({
+          action: 'RESOLVE',
+          expectedStatus: 'UNDER_REVIEW',
+          note: 'Hide this synthetic review.',
+          moderation: { expectedState: 'VISIBLE', state: 'HIDDEN' },
+        })
+        .expect(200);
+      assert.equal(resolved.body.data.status, 'RESOLVED');
+      assert.equal(resolved.body.data.audit.length, 2);
+      assert.deepEqual(
+        (
+          await client
+            .get(`${api}/public/companies/${demoCompany.id}`)
+            .expect(200)
+        ).body.data.rating,
+        { average: 3, count: 3 },
+      );
     } finally {
       await runtime?.shutdown();
       await connection.close();

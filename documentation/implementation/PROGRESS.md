@@ -1,6 +1,6 @@
 # Servoryx — implementation progress
 
-Last updated **16 December 2026**. P24 handover is complete. Project release acceptance remains open. The outstanding numbered prompt is **P22** in the [phase prompts](05-step-by-step-prompts.md), with P23 platform and release checks still pending.
+Last updated **17 December 2026**. P24 handover is complete. P22 implementation and local acceptance evidence are recorded in the [requirement matrix](29-acceptance-evidence.md); release acceptance remains open for the outstanding P22 native and participant checks and P23 release verification.
 
 ## Planning completed
 
@@ -39,7 +39,7 @@ Statuses: `PENDING`, `IN_PROGRESS`, `IMPLEMENTED_AWAITING_VERIFICATION`, `COMPLE
 | P19      | Products/portfolio                              | IMPLEMENTED_AWAITING_VERIFICATION | Scoped publishing, media and Customer galleries implemented. Live Cloudinary and native iOS verification remain open. |
 | P20      | Scoped analytics                                | IMPLEMENTED_AWAITING_VERIFICATION | Real activity, grant-scoped dashboards, API and mobile interaction checks pass. Android Owner dashboard and scope switching verified. Native iOS requires macOS/Xcode. |
 | P21      | Complete Admin/reporting                        | IMPLEMENTED_AWAITING_VERIFICATION | Admin/reporter workflows implemented. 26 API and 68 mobile tests pass. Android Admin correction and report resolution verified. Live provider and native iOS verification remain open. |
-| P22      | System quality/acceptance                       | PENDING  |                                            |
+| P22      | System quality/acceptance                       | IMPLEMENTED_AWAITING_VERIFICATION | Isolated cross-role integration, measured local API targets, Android Customer–Owner journey and live restricted storage checked. Native iOS and first-time participant acceptance remain open. |
 | P23      | App audiences/deployment/release                | IMPLEMENTED_AWAITING_VERIFICATION | Both Android debug builds and device links verified. Local HTTPS/worker smoke passed. Release signing, hosted deployment, verified public links, live push and native iOS remain open. |
 | P24      | Documentation/demo/handover                     | COMPLETE | Reproducible local setup, isolated demo seed, role guides, current versions, academic figures and 52 evidence mappings. Release blockers remain under P22/P23. |
 
@@ -1116,6 +1116,18 @@ updates and reconnect behavior.
 
 **Next prompt: P22 — Full-system quality and measured acceptance.**
 
+## 17 December 2026 — P22 Full-system quality and measured acceptance
+
+- Extended the [isolated handover journey](../../servoryx-api/tests/seed-demo.test.ts) on the real runtime. Two Customers and two tenants verify private history; Owner invites a branch-scoped Manager, who enrolls once, joins the authorized socket room and replies. Revocation blocks both REST and room rejoin. The worker produces a saved reply notification; Customer submits a review; Admin correction keeps an unverified company hidden and moderation immediately removes a review from ratings. The unchanged API suites also exercise 20-way inquiry and message races, transaction rollback, refresh/invitation replay, failed uploads and bounded Admin evidence.
+- Aligned Explore's offline notice with its [editable phone frame](../design/servoryx-mobile-ui.pen) and exposed its status and reconnect instructions to assistive technology. The Manager company switcher exposes the selected company as a control value rather than an optional hint. Added [accessibility assertions](../../servoryx-mobile/__tests__/Accessibility.test.tsx).
+- API: `npm test -- --test-concurrency=2` passed 133 tests; `npm run typecheck`, `npm run test:types`, `npm run build` and `npm run openapi:validate` (89 paths) passed. Mobile: `npm run typecheck`, `npm run lint` and `npm test -- --runInBand --silent` passed (19 suites, 82 tests on the final workspace snapshot, including concurrent media work). No new P22 dependency or client/server contract change.
+- The [timing runner and matrix](29-acceptance-evidence.md#p22-measured-acceptance) record the dataset, thresholds, concurrency and p95/max. PER-01, PER-02 and PER-04 passed locally. PER-03 separately passed on Android: 20/20 Owner analytics opens showed relevant results under 3 s, p95 1,558 ms. Restricted Cloudinary smoke verified signed bytes, expiry and unsigned original/derivative denial for disposable synthetic files. Upload times were measured separately and both cloud objects removed.
+- Built both ARM64 Android debug audiences with temporary `.p22` IDs and tested on the Android 14 V2409 over USB against a disposable replica set and isolated runtime. Customer opened a verified branch service, saw required-text validation, dismissed the keyboard and submitted. Owner replied, then Customer opened the saved notification and submitted a review. Existing app installations, sessions, local DB and demo volume were left intact.
+- Compared native Explore (light, dark and offline), Choose a service, Customer Conversation and Owner Analytics with their editable references. Android Explore wrapped at 1.5× text; verified network loss/recovery, the offline label in the accessibility tree, and hardware Back with system animations off. Restored phone settings and removed the two test packages and temporary USB mapping. iOS production JavaScript bundle and static Info.plist/three shared scheme parsing passed; no native iOS build was run.
+- Remaining: actual first-time participant results (USA-01/02/06), native iOS build/device and VoiceOver/Dynamic Type on macOS/Xcode, complete Android screen-reader/permission and live push coverage. An exploratory rapid force-stop series returned to sign-in; repeated cold restore needs a focused check separate from PER-03. The live restricted-provider smoke does not replace native picker/preview or FCM/APNs verification.
+
+**Next numbered prompt: P23** continuation for platform/release checks. P22 stays **IMPLEMENTED_AWAITING_VERIFICATION** until its outstanding acceptance evidence is available; P24 is not restarted.
+
 ## 14 December 2026 — P23 App audiences, deployment and release configuration
 
 - Added Android `customer`/`company` flavors and iOS `ServoryxCustomer`/`ServoryxCompany` schemes over the shared React Native code. Each audience has its own name, icon, IDs, links, public environment, and optional matching Firebase registration. Release uses `com.servoryxmobile.customer` and `com.servoryxmobile.company`. Debug IDs append `.debug`.
@@ -1189,6 +1201,45 @@ P22 participant tasks, timed performance runs and cross-platform accessibility/r
 | Android ARM64 debug | Customer test build compiled and installed under a disposable application ID. Reviewed Account in light and dark on the USB device against an isolated API and replica set. Dark mode survived relaunch. Password change returned to sign-in and the account accepted the new password. |
 | Android photo picker | The native picker opened. The picker did not expose the synthetic test album by name, so selecting and saving a file in that device run remains unverified. Isolated API and mobile tests covered photo upload, retry, replacement and access with controlled provider responses. |
 | iOS and cloud | Parsed the updated Info.plist. Native iOS build/runtime requires macOS and Xcode. Cloudinary is unconfigured locally and live upload and delivery remain open. |
+
+### 17 December 2026 — Media upload and preview redesign (design only)
+
+- Audited and rebuilt the seven original editable frames on Pencil page `p69lC`. The [redesign plan](../design/media-upload-redesign/plan.md) records the findings and links each 2× PNG. Preserved the page and frame IDs, verification/privacy boundaries and dark catalogue example.
+- Reviewed all seven 384 × 844 dp renders. Checked layout at 360 and 414 dp, including narrow replacement labels and the photo/CTA boundary; checked key text/CTA contrast pairs and found no unresolved component references on the page. Verified seven decodable 768 × 1688 PNGs.
+- No mobile, API, dependency or native changes. No Android/iOS or live provider checks were run; P06 verification status is unchanged.
+
+#### React Native implementation follow-up
+
+- Implemented all seven frames in the shared media flow. Owner verification opens the choose, review, progress, cancelled, failed and private-ready screens; the service catalogue shows the selected photo, its file details and publication visibility. Existing inline account, chat, company profile and showcase upload controls remain in place.
+- Upload retry retains the selected file and request key. A staged document is not a verification submission; opening a PDF still requests authorized delivery before handing off to the device. The development gallery previews all seven states with synthetic fixtures only. No API contract, dependencies, native configuration or provider settings changed.
+- Mobile `npm run typecheck`, targeted ESLint and `npm test -- --runInBand --silent` passed (19 suites, 82 tests). Coverage includes progress, cancellation with a late response, stable retry keys, offline/invalid input, scoped catalogue selection, session cleanup, and an authorized PDF preview retry with controlled responses. The iOS production JavaScript bundle passed; native iOS requires macOS/Xcode. Live raw PDF delivery was not exercised.
+- Android `:app:assembleCompanyDebug` passed for ARM64 with an isolated review application ID. On the V2409 (Android 14/API 34), compared all seven rendered gallery states with Pencil, confirmed the 45% progress indicator and Cancel-to-Retry transition, and checked that the catalogue photo and bottom actions rendered. This was a fixture walkthrough, not a real native picker or live upload/PDF delivery test.
+
+### 17 December 2026 — Inquiry inbox and chat redesign (design only)
+
+- Audited and redesigned all 12 editable frames on Pencil page `okYQ4`. The [plan and PNGs](../design/inquiry-chat-redesign/plan.md) cover branch/service selection, new inquiry, both inboxes, chat, estimates, pending/unconfirmed sends, private photo failure and changed access. Kept the original page and frame IDs.
+- Reviewed the 384 × 844 dp renders and checked layouts at 360 and 414 dp, including the quote card and bottom composer. No unresolved component references on the page. Verified all 12 distinct PNGs decode at 768 × 1688 px.
+- No mobile, API, dependency or native changes for this redesign; no Android/iOS or live messaging checks were run. P15/P16 verification status is unchanged.
+
+#### React Native implementation follow-up
+
+- Implemented all 12 `okYQ4` designs in the existing inquiry routes: branch and service selection, the new inquiry form, both inboxes, chat and quotation layouts, sending and unconfirmed drafts, the private photo failure viewer, and the Manager access-change screen. Pickers, pagination, report/review actions, and saved messages still use the existing data sources.
+- Kept server confirmation and stable retry keys, separated listed prices from quotations, and kept restricted photo bytes hidden until an authorized ticket succeeds. The photo viewer clears expired tickets. No API contract, dependency, native configuration, or production data changed.
+- ARM64 Customer and Company debug builds passed. On V2409 (Android 14), an isolated seeded API and replica set verified branch → service → new inquiry, both inboxes, an Owner quotation received by the Customer, and the Manager scope selector. Live grant revocation removed the conversation and displayed **Refresh access**. Device review used synthetic records; pending/unconfirmed and private photo failure/retry were verified in component tests, not with a live private photo.
+- Mobile TypeScript and targeted ESLint passed. The full mobile suite passed (19 suites, 84 tests); the final inquiry/discovery/live rerun passed (3 suites, 18 tests). OpenAPI validation (89 paths) and the 9 isolated inquiry API tests passed. The iOS production JavaScript bundle passed; native iOS still requires macOS/Xcode. Next numbered phase remains **P23**.
+
+### 17 December 2026 — Scoped analytics dashboards redesign (design only)
+
+- Audited and redesigned all six original frames on Pencil page `wLP4G`. Split the combined load failure and permission-change mockup into two mutually exclusive screens, for seven editable frames and [seven PNG exports](../design/scoped-analytics-redesign/plan.md). Preserved all original frame IDs and existing analytics scope rules.
+- Reviewed the 384 × 844 dp renders and checked layouts at 360 and 414 dp. Confirmed the seven UTC date rows, bar scale and totals agree (64 views, 8 inquiries, 5 visible reviews in the sample). No unresolved component references; all seven PNGs decode at 768 × 1688 px.
+- No application, dependency, native device or live analytics changes/checks; P20 implementation verification status is unchanged. The V2409 was not used for this redesign.
+
+#### React Native implementation follow-up
+
+- Converted all seven `wLP4G` frames in the existing [Analytics feature](../../servoryx-mobile/src/features/analytics/). Owner and Manager keep their existing entry points, exact authorized scopes and 30-day default. The scope picker groups listed branches using their real parent names; it does not invent locations. The 7-, 30- and 90-day choices show inclusive UTC dates.
+- Dashboard cards distinguish period activity from currently enabled offerings. The chart uses a labeled zero baseline; the virtualized daily breakdown exposes all three counts, zero days and matching totals. Load failure keeps the period and offers retry; access changes hide the protected dashboard and daily values and discard cached records for the revoked scope.
+- No API contract, backend logic, dependencies or native configuration changed.
+- Mobile `npm run typecheck`, `npm run lint` and `npm test -- --runInBand --silent --testTimeout=30000` passed (19 suites, 84 tests). The three focused analytics tests passed, including an open daily panel closing on revocation. The four API analytics cases passed (`tsx --test tests/analytics.test.ts`) using isolated replicas. The iOS production JavaScript bundle passed; native iOS still requires macOS/Xcode.
 
 **Next outstanding numbered prompt** P22, full-system quality and measured acceptance.
 

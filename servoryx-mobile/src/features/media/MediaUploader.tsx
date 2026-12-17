@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Keyboard } from 'react-native';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
 import { ApiError } from '../../services/http';
@@ -13,12 +14,17 @@ import {
   type UploadedMedia,
 } from './mediaApi';
 import { MediaPreview } from './MediaPreview';
+import { MediaTransferScreen } from './MediaTransferScreen';
 import { selectPdf, selectPhoto } from './pickers';
 import { UploadCard, type TransferState } from './UploadCard';
 
 type InputState = { file: SelectedFile; key: string };
 
-function uploadMessage(error: unknown) {
+function uploadMessage(error: unknown): {
+  message: string;
+  retry: boolean;
+  reason?: 'connection';
+} {
   switch (error instanceof ApiError ? error.code : '') {
     case 'INVALID_MEDIA':
     case 'PAYLOAD_TOO_LARGE':
@@ -29,6 +35,7 @@ function uploadMessage(error: unknown) {
       };
     case 'FORBIDDEN':
     case 'ACCOUNT_BLOCKED':
+    case 'SESSION_INVALID':
       return {
         message: 'Your access changed. Check your permissions.',
         retry: false,
@@ -48,8 +55,17 @@ function uploadMessage(error: unknown) {
         message: 'Too many attempts. Wait a minute and retry.',
         retry: true,
       };
+    case 'NETWORK':
+      return {
+        message: 'When you’re back online, retry the same file.',
+        retry: true,
+        reason: 'connection',
+      };
     default:
-      return { message: 'Check your connection and retry.', retry: true };
+      return {
+        message: 'Could not finish this upload. Try again.',
+        retry: true,
+      };
   }
 }
 
@@ -57,6 +73,7 @@ export function MediaUploader({
   title,
   scope,
   online,
+  serviceName,
   allowAnother = false,
   onChange,
   onBusyChange,
@@ -64,11 +81,13 @@ export function MediaUploader({
   title: string;
   scope: MediaScope;
   online: boolean;
+  serviceName?: string;
   allowAnother?: boolean;
   onChange?: (media: UploadedMedia | undefined) => void;
   onBusyChange?: (busy: boolean) => void;
 }) {
   const [state, setState] = useState<TransferState>({ kind: 'choose' });
+  const [showTransfer, setShowTransfer] = useState(false);
   const [ready, setReady] = useState<UploadedMedia>();
   const [picking, setPicking] = useState(false);
   const [removing, setRemoving] = useState(false);
@@ -76,7 +95,8 @@ export function MediaUploader({
   const active = useRef<AbortController | null>(null);
   const selected = useRef<InputState | null>(null);
   const acceptsPdf = scope.purpose === 'VERIFICATION_DOCUMENT';
-  const isPrivate = acceptsPdf || ['CHAT_IMAGE', 'ACCOUNT_PHOTO'].includes(scope.purpose);
+  const isPrivate =
+    acceptsPdf || ['CHAT_IMAGE', 'ACCOUNT_PHOTO'].includes(scope.purpose);
   const scopeKey = JSON.stringify(scope);
   const busy = picking || removing || state.kind === 'sending';
 
@@ -90,6 +110,7 @@ export function MediaUploader({
       active.current = null;
       selected.current = null;
       setState({ kind: 'choose' });
+      setShowTransfer(false);
       setReady(undefined);
       setPicking(false);
       setRemoving(false);
@@ -113,15 +134,17 @@ export function MediaUploader({
     try {
       const file = await picker();
       if (!file || operation.signal.aborted) return;
-      const allowed = file.type === 'application/pdf'
-        ? acceptsPdf && (file.size ?? 0) <= 10 * 1024 * 1024
-        : isSupportedPhoto(file);
+      const allowed =
+        file.type === 'application/pdf'
+          ? acceptsPdf && (file.size ?? 0) <= 10 * 1024 * 1024
+          : isSupportedPhoto(file);
       if (!allowed) {
         selected.current = null;
         setState({
           kind: 'failed',
           file: { ...file, uri: '' },
           message: 'Choose a supported file within the size limit.',
+          reason: 'selection',
         });
         return;
       }
@@ -133,6 +156,7 @@ export function MediaUploader({
       setState({
         kind: 'failed',
         message: 'Choose a file available on this device.',
+        reason: 'selection',
       });
     } finally {
       if (active.current === operation) {
@@ -175,6 +199,7 @@ export function MediaUploader({
         file,
         message: feedback.message,
         canRetry: feedback.retry,
+        reason: feedback.reason,
       });
     } finally {
       if (active.current === operation) active.current = null;
@@ -217,6 +242,72 @@ export function MediaUploader({
     onChange?.(undefined);
   }
 
+  function back() {
+    if (picking || removing) return;
+    if (state.kind === 'sending') {
+      cancel();
+      return;
+    }
+    setShowTransfer(false);
+  }
+
+  const catalogue = scope.purpose === 'SERVICE_IMAGE';
+  const preview =
+    ready && !removing && !removeError ? (
+      <MediaPreview
+        key={ready.ref.assetId}
+        media={ready.ref}
+        online={online}
+        primary={acceptsPdf && ready.ref.resourceType === 'raw'}
+      />
+    ) : null;
+
+  if (acceptsPdf || catalogue) {
+    const destination = catalogue
+      ? { kind: 'catalogue' as const, serviceName }
+      : { kind: 'verification' as const };
+    return (
+      <>
+        <Button
+          label={
+            ready
+              ? catalogue
+                ? 'View staged image'
+                : 'View staged document'
+              : state.kind !== 'choose'
+              ? 'Continue upload'
+              : catalogue
+              ? 'Choose service image'
+              : 'Add a document'
+          }
+          variant={ready ? 'secondary' : 'primary'}
+          onPress={() => {
+            Keyboard.dismiss();
+            setShowTransfer(true);
+          }}
+        />
+        {showTransfer ? (
+          <MediaTransferScreen
+            {...destination}
+            state={state}
+            preview={preview}
+            online={online}
+            picking={picking}
+            removing={removing}
+            removeError={removeError}
+            onBack={back}
+            onPick={() => choose(selectPhoto)}
+            onPdf={() => choose(selectPdf)}
+            onUpload={upload}
+            onCancel={cancel}
+            onRemove={remove}
+            onAnother={ready && allowAnother ? startAnother : undefined}
+          />
+        ) : null}
+      </>
+    );
+  }
+
   return (
     <UploadCard
       title={title}
@@ -232,13 +323,7 @@ export function MediaUploader({
       onCancel={cancel}
       onDiscard={remove}
     >
-      {ready && !removeError ? (
-        <MediaPreview
-          key={ready.ref.assetId}
-          media={ready.ref}
-          online={online}
-        />
-      ) : null}
+      {preview}
       {ready && allowAnother && !removeError ? (
         <Button
           label="Upload another file"

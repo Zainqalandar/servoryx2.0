@@ -3,16 +3,18 @@ import {
   AccessibilityInfo,
   Modal,
   Pressable,
+  StatusBar,
   StyleSheet,
   View,
+  type StyleProp,
   type ViewStyle,
 } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { AppText } from '../../components/AppText';
-import { Button, IconButton } from '../../components/Button';
-import { Screen } from '../../components/Screen';
 import { XIcon } from '../../components/icons';
 import { useAppTheme } from '../../theme/ThemeProvider';
 import { useReducedMotion } from '../../theme/useReducedMotion';
+import type { LucideIcon } from '../../components/icons';
 
 export function AnalyticsPanel({
   visible,
@@ -24,7 +26,7 @@ export function AnalyticsPanel({
   title: string;
   onClose: () => void;
 }>) {
-  const { space } = useAppTheme();
+  const { colors, mode, space } = useAppTheme();
   const reduced = useReducedMotion();
   const heading = useRef<React.ComponentRef<typeof AppText>>(null);
   return (
@@ -32,124 +34,95 @@ export function AnalyticsPanel({
       visible={visible}
       animationType={reduced ? 'none' : 'slide'}
       presentationStyle="fullScreen"
+      statusBarTranslucent
+      navigationBarTranslucent
       onRequestClose={onClose}
       onShow={() => {
         if (heading.current)
           AccessibilityInfo.sendAccessibilityEvent(heading.current, 'focus');
       }}
     >
-      <Screen>
-        <View
+      <SafeAreaProvider>
+        <StatusBar
+          barStyle={mode === 'dark' ? 'light-content' : 'dark-content'}
+        />
+        <SafeAreaView
           accessibilityViewIsModal
           onAccessibilityEscape={onClose}
-          style={{ gap: space[24] }}
+          style={[styles.flex, { backgroundColor: colors.canvas }]}
         >
-          <View style={[styles.header, { gap: space[12] }]}>
-            <AppText
-              ref={heading}
-              accessibilityRole="header"
-              variant="title"
-              style={styles.heading}
-            >
-              {title}
-            </AppText>
-            <IconButton icon={XIcon} label="Close" onPress={onClose} />
+          <View style={{ paddingTop: space[12], paddingBottom: space[16] }}>
+            <AnalyticsHeaderButton label="Close" icon={XIcon} onPress={onClose}>
+              <AppText
+                ref={heading}
+                accessibilityRole="header"
+                variant="display"
+                style={styles.flex}
+              >
+                {title}
+              </AppText>
+            </AnalyticsHeaderButton>
           </View>
           {children}
-        </View>
-      </Screen>
+        </SafeAreaView>
+      </SafeAreaProvider>
     </Modal>
   );
 }
 
-export function AnalyticsSelect<Value extends string>({
+export function AnalyticsHeaderButton({
   label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: Value;
-  options: ReadonlyArray<{ value: Value; label: string }>;
-  onChange: (option: Value) => void;
-}) {
-  const [open, setOpen] = React.useState(false);
-  const { colors, radius, sizes, space, motion } = useAppTheme();
-  const current = options.find(option => option.value === value)?.label;
-  return (
-    <>
-      <Button
-        label={`${label}: ${current ?? value}`}
-        accessibilityState={{ expanded: open }}
-        variant="secondary"
-        onPress={() => setOpen(true)}
-      />
-      <AnalyticsPanel
-        visible={open}
-        title={label}
-        onClose={() => setOpen(false)}
-      >
-        {options.map(option => (
-          <Choice
-            key={option.value}
-            label={option.label}
-            checked={option.value === value}
-            onPress={() => {
-              onChange(option.value);
-              setOpen(false);
-            }}
-            style={{
-              minHeight: sizes.touch,
-              padding: space[12],
-              borderRadius: radius.control,
-              backgroundColor:
-                option.value === value ? colors.primarySoft : colors.surface,
-            }}
-            pressedOpacity={motion.pressedOpacity}
-          />
-        ))}
-      </AnalyticsPanel>
-    </>
-  );
-}
-
-function Choice({
-  label,
-  checked,
+  icon: Icon,
   onPress,
-  style,
-  pressedOpacity,
-}: {
+  leading = false,
+  children,
+}: React.PropsWithChildren<{
   label: string;
-  checked: boolean;
+  icon: LucideIcon;
   onPress: () => void;
-  style: ViewStyle;
-  pressedOpacity: number;
-}) {
-  return (
+  leading?: boolean;
+}>) {
+  const { colors, motion, radius, sizes, space } = useAppTheme();
+  const button = (
     <Pressable
-      accessibilityRole="radio"
-      accessibilityState={{ checked }}
+      accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
       style={({ pressed }) => [
-        styles.choice,
-        style,
-        pressed && { opacity: pressedOpacity },
+        styles.center,
+        {
+          minWidth: sizes.touch,
+          minHeight: sizes.touch,
+          borderRadius: radius.control,
+          backgroundColor: pressed ? colors.primarySoft : colors.transparent,
+          opacity: pressed ? motion.pressedOpacity : 1,
+        },
       ]}
     >
-      <AppText variant="subtitle">{label}</AppText>
-      {checked ? (
-        <AppText variant="label" color="primary">
-          Selected
-        </AppText>
-      ) : null}
+      <Icon color={colors.ink} size={sizes.icon} accessible={false} />
     </Pressable>
+  );
+  return (
+    <View style={[styles.row, usePanelGutters(), { gap: space[4] }]}>
+      {leading ? button : null}
+      {children}
+      {leading ? null : button}
+    </View>
   );
 }
 
+export function usePanelGutters(): StyleProp<ViewStyle> {
+  const { sizes, space } = useAppTheme();
+  return {
+    width: '100%',
+    maxWidth: sizes.content + space[40],
+    alignSelf: 'center',
+    paddingHorizontal: space[20],
+  };
+}
+
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center' },
-  heading: { flex: 1 },
-  choice: { justifyContent: 'center' },
+  flex: { flex: 1 },
+  row: { flexDirection: 'row', alignItems: 'center' },
+  center: { justifyContent: 'center', alignItems: 'center' },
 });

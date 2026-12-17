@@ -1,37 +1,41 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useIsFocused } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import CalendarDaysIcon from 'lucide-react-native/icons/calendar-days';
+import ChevronLeftIcon from 'lucide-react-native/icons/chevron-left';
+import ListChecksIcon from 'lucide-react-native/icons/list-checks';
+import MessagesIcon from 'lucide-react-native/icons/messages-square';
 import type { AppStack } from '../../app/navigation/types';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
-import { Screen } from '../../components/Screen';
+import { ChartColumnIcon, EyeIcon, StarIcon } from '../../components/icons';
+import { BottomActionBar, Screen } from '../../components/Screen';
 import {
   EmptyState,
-  ErrorState,
   LoadingState,
   OfflineBanner,
-  PermissionChangedState,
 } from '../../components/States';
-import { Card, SectionHeader } from '../../components/Surfaces';
+import { Card, Divider, SectionHeader } from '../../components/Surfaces';
 import { useSession } from '../../services/session';
 import { useAppTheme } from '../../theme/ThemeProvider';
-import { ChatHeader } from '../inquiries/parts';
 import { denied } from '../inquiries/queries';
-import { AnalyticsPanel, AnalyticsSelect } from './AnalyticsPanel';
-import { ActivityChart, dateLabel } from './ActivityChart';
-import { ScopePicker, levelLabel } from './ScopePicker';
+import { ActivityChart } from './ActivityChart';
+import {
+  AnalyticsOption,
+  levelLabel,
+  ScopeBanner,
+  scopeIcon,
+} from './AnalyticsControls';
+import { AnalyticsHeaderButton, AnalyticsPanel } from './AnalyticsPanel';
+import { AnalyticsRecovery } from './AnalyticsRecovery';
+import { PeriodPicker } from './PeriodPicker';
+import { ScopePicker } from './ScopePicker';
 import { analyticsApi, type AnalyticsData, type AnalyticsTarget } from './api';
+import { datesFor, dayMs, periods, rangeLabel, type Period } from './periods';
 
-const dayMs = 86_400_000;
-const periods = [
-  { value: '7', label: 'Last 7 days' },
-  { value: '30', label: 'Last 30 days' },
-  { value: '90', label: 'Last 90 days' },
-] as const;
-type Period = (typeof periods)[number]['value'];
-const utcDate = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 const viewLabels = {
   company: 'Company profile',
   business: 'Business profile',
@@ -47,23 +51,20 @@ export function AnalyticsScreen({
 }: NativeStackScreenProps<AppStack, 'Analytics'>) {
   const session = useSession(state => state.session);
   const online = useSession(state => state.online);
-  const { space } = useAppTheme();
+  const { colors, space } = useAppTheme();
   const focused = useIsFocused();
   const account = session.state === 'active' ? session.accountId : '';
   const owner = session.state === 'active' && session.role === 'OWNER';
   const [target, setTarget] = useState<AnalyticsTarget | undefined>(
     route.params,
   );
-  const [picker, setPicker] = useState(false);
+  const [panel, setPanel] = useState<'scope' | 'period' | null>(null);
   const [accessLost, setAccessLost] = useState(false);
-  const [period, setPeriod] = useState<Period>('30');
+  const [period, setPeriod] = useState<Period>(30);
   const client = useQueryClient();
 
   const today = Math.floor(Date.now() / dayMs) * dayMs;
-  const dates = {
-    from: utcDate(today - (Number(period) - 1) * dayMs),
-    to: utcDate(today + dayMs),
-  };
+  const dates = datesFor(period, today);
   const selectionKey = useMemo(
     () =>
       ['analytics', account, 'dashboard', target?.scope, target?.id] as const,
@@ -88,155 +89,265 @@ export function AnalyticsScreen({
   }, [accessLost, account, client, selectionKey]);
 
   const data = enabled && !query.isError && !blocked ? query.data : undefined;
+  const failed = !blocked && online && query.isError;
+  const canShowScope = !blocked && !failed;
+  const periodLabel = periods.find(option => option.value === period)!.label;
+  const shownDates = data?.period ?? dates;
+  const dateText = `${rangeLabel(shownDates)} · UTC`;
+  const recovery = blocked || failed;
+
   return (
-    <Screen>
-      <ChatHeader title="Analytics" onBack={navigation.goBack} />
-      <Card feature>
-        <AppText variant="display" color="onFeature">
-          {data?.scope.name ?? 'Activity overview'}
-        </AppText>
-        <AppText color="featureMuted">
-          {data
-            ? data.scope.scope === 'COMPANY'
-              ? 'Company-wide activity'
-              : [
-                  data.scope.companyName,
-                  data.scope.businessName,
-                  `${levelLabel[data.scope.scope]} activity`,
-                ]
-                  .filter(Boolean)
-                  .join(' · ')
-            : 'See engagement, inquiries and feedback for a scope you can access.'}
-        </AppText>
-      </Card>
-      <Card>
-        <Button
-          label={
-            data ? `Scope: ${levelLabel[data.scope.scope]}` : 'Choose scope'
-          }
-          accessibilityState={{ expanded: picker }}
-          variant="secondary"
-          onPress={() => setPicker(true)}
-        />
-        <AnalyticsSelect
-          label="Period"
-          value={period}
-          options={periods}
-          onChange={setPeriod}
-        />
-        <AppText variant="meta" color="muted">
-          {dateLabel(dates.from)} – {dateLabel(utcDate(today), true)} UTC
-        </AppText>
-      </Card>
-      {!online ? <OfflineBanner /> : null}
-      {blocked ? (
-        <PermissionChangedState
-          title="Analytics access changed"
-          message="Choose a scope you currently have permission to view."
-          onRefresh={() => setPicker(true)}
-        />
-      ) : !target ? (
-        <EmptyState
-          title="Choose an analytics scope"
-          message="Select an available scope to see its activity."
-        />
-      ) : online && query.isError ? (
-        <ErrorState
-          title="Could not load analytics"
-          message="Try reloading activity for this scope and period."
-          onRetry={() => {
-            query.refetch();
-          }}
-        />
-      ) : online && query.isPending ? (
-        <LoadingState label="Loading analytics…" />
-      ) : null}
-      {data ? <Dashboard data={data} /> : null}
-      <AnalyticsPanel
-        visible={picker && focused}
-        title="Choose scope"
-        onClose={() => setPicker(false)}
+    <View style={[styles.screen, { backgroundColor: colors.canvas }]}>
+      <SafeAreaView edges={['top', 'left', 'right']}>
+        <View style={{ paddingVertical: space[4] }}>
+          <AnalyticsHeaderButton
+            label="Go back"
+            icon={ChevronLeftIcon}
+            leading
+            onPress={navigation.goBack}
+          >
+            <AppText variant="title" accessibilityRole="header">
+              Analytics
+            </AppText>
+          </AnalyticsHeaderButton>
+        </View>
+        <Divider />
+      </SafeAreaView>
+      <Screen
+        topInset={false}
+        bottomInset={!recovery}
+        style={{ gap: space[12] }}
+        footer={
+          recovery ? (
+            <BottomActionBar>
+              {blocked ? (
+                <Button
+                  label="Choose scope"
+                  onPress={() => setPanel('scope')}
+                />
+              ) : (
+                <>
+                  <Button
+                    label="Try again"
+                    loading={query.isFetching}
+                    onPress={() => {
+                      query.refetch();
+                    }}
+                  />
+                  <Button
+                    label="Change scope"
+                    variant="ghost"
+                    onPress={() => setPanel('scope')}
+                  />
+                </>
+              )}
+            </BottomActionBar>
+          ) : undefined
+        }
       >
-        {picker && focused ? (
-          <View style={{ gap: space[12] }}>
+        {canShowScope ? (
+          <ScopeBanner
+            icon={scopeIcon[data?.scope.scope ?? target?.scope ?? 'COMPANY']}
+            title={data?.scope.name ?? 'Choose scope'}
+            subtitle={
+              data
+                ? [
+                    data.scope.scope === 'COMPANY'
+                      ? null
+                      : data.scope.companyName,
+                    data.scope.businessName,
+                    `${levelLabel[data.scope.scope]} scope`,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')
+                : undefined
+            }
+            expanded={panel === 'scope'}
+            onPress={() => setPanel('scope')}
+          />
+        ) : null}
+        {!blocked ? (
+          <AnalyticsOption
+            kind="period"
+            icon={CalendarDaysIcon}
+            title={periodLabel}
+            subtitle={dateText}
+            label={`Period: ${periodLabel}, ${dateText}`}
+            expanded={panel === 'period'}
+            onPress={() => setPanel('period')}
+          />
+        ) : null}
+        {!online && !blocked ? <OfflineBanner /> : null}
+        {recovery ? (
+          <AnalyticsRecovery blocked={blocked} />
+        ) : !target ? (
+          <EmptyState
+            title="Choose an analytics scope"
+            message="Select an available scope to see its activity."
+          />
+        ) : online && query.isPending ? (
+          <LoadingState label="Loading analytics…" />
+        ) : null}
+        {data ? <Dashboard data={data} /> : null}
+      </Screen>
+      {panel && focused && (panel === 'scope' || !blocked) ? (
+        <AnalyticsPanel
+          visible
+          title={panel === 'scope' ? 'Choose scope' : 'Choose period'}
+          onClose={() => setPanel(null)}
+        >
+          {panel === 'scope' ? (
             <ScopePicker
+              key={blocked ? 'access-changed' : 'choose-scope'}
               account={account}
               owner={owner}
               online={online}
               target={target}
               onChoose={value => {
+                if (value.id !== target?.id || value.scope !== target?.scope) {
+                  client.removeQueries({ queryKey: selectionKey });
+                } else if (failed) {
+                  query.refetch();
+                }
                 setAccessLost(false);
                 setTarget(value);
-                setPicker(false);
+                setPanel(null);
               }}
             />
-          </View>
-        ) : null}
-      </AnalyticsPanel>
-    </Screen>
+          ) : (
+            <PeriodPicker
+              value={period}
+              today={today}
+              onChoose={value => {
+                setPeriod(value);
+                setPanel(null);
+              }}
+            />
+          )}
+        </AnalyticsPanel>
+      ) : null}
+    </View>
   );
 }
 
 function Dashboard({ data }: { data: AnalyticsData }) {
-  const { space } = useAppTheme();
+  const { colors, radius, sizes, space } = useAppTheme();
   const { width, fontScale } = useWindowDimensions();
   const columns = width >= 360 && fontScale <= 1.3;
-  const { views, inquiries, rating, enabledServices, trend } = data;
+  const { views, inquiries, rating, enabledServices } = data;
   const metrics = [
     {
-      label: 'Views',
+      label: 'Detail views',
+      icon: EyeIcon,
       value: views.total.toLocaleString(),
       caption: 'Public detail requests',
     },
     {
       label: 'Inquiries',
+      icon: MessagesIcon,
       value: inquiries.toLocaleString(),
       caption: 'New in this period',
     },
     {
       label: 'Enabled services',
+      icon: ListChecksIcon,
       value: enabledServices.toLocaleString(),
-      caption: 'Currently available by branch',
+      caption: 'Branch offerings now',
     },
     {
       label: 'Rating',
+      icon: StarIcon,
       value:
         rating.average === null
           ? 'Unrated'
           : rating.average.toFixed(1) + ' / 5',
       caption: `${rating.count.toLocaleString()} visible ${
         rating.count === 1 ? 'review' : 'reviews'
-      } in this period`,
+      }`,
     },
   ];
+
   return (
     <>
-      <View style={[columns && styles.columns, { gap: space[12] }]}>
-        {metrics.map(metric => (
-          <Card key={metric.label} style={columns && styles.metric}>
-            <AppText variant="label" color="muted">
-              {metric.label}
+      <View style={[columns && styles.columns, { gap: space[8] }]}>
+        {metrics.map(({ label, icon: Icon, value, caption }) => (
+          <Card
+            key={label}
+            style={[
+              styles.metricCard,
+              columns && styles.metric,
+              { padding: space[12], gap: space[4] },
+            ]}
+          >
+            <View style={[styles.label, { gap: space[4] }]}>
+              <View
+                style={[
+                  styles.icon,
+                  {
+                    padding: space[4],
+                    borderRadius: radius.control,
+                    backgroundColor: colors.primarySoft,
+                  },
+                ]}
+              >
+                <Icon
+                  size={sizes.smallIcon}
+                  color={colors.primary}
+                  accessible={false}
+                />
+              </View>
+              <AppText variant="label" color="muted" style={styles.screen}>
+                {label}
+              </AppText>
+            </View>
+            <AppText variant="title">{value}</AppText>
+            <AppText variant="meta" color="muted">
+              {caption}
             </AppText>
-            <AppText variant="section" color="primary">
-              {metric.value}
-            </AppText>
-            <AppText variant="meta">{metric.caption}</AppText>
           </Card>
         ))}
       </View>
       {!views.total && !inquiries && !rating.count ? (
-        <EmptyState
-          title="No activity in this period"
-          message="Views, inquiries and visible reviews will appear here when activity is recorded. Try a longer period."
-        />
+        <Card
+          style={{
+            backgroundColor: colors.primarySoft,
+            borderColor: colors.primarySoft,
+            padding: space[16],
+            gap: space[8],
+          }}
+        >
+          <View
+            style={[
+              styles.icon,
+              {
+                padding: space[8],
+                borderRadius: radius.control,
+                backgroundColor: colors.surface,
+              },
+            ]}
+          >
+            <ChartColumnIcon
+              size={sizes.icon}
+              color={colors.primary}
+              accessible={false}
+            />
+          </View>
+          <AppText variant="section" accessibilityRole="header">
+            No activity in this period
+          </AppText>
+          <AppText color="muted">
+            No views, inquiries or visible reviews were recorded. Try a longer
+            period.
+          </AppText>
+        </Card>
       ) : (
-        <ActivityChart trend={trend} />
+        <ActivityChart data={data} />
       )}
       {views.total > 0 ? (
         <Card>
           <SectionHeader title="Views by page" />
           <AppText color="muted">
-            Repeat opens count as views. Visitor totals are unavailable.
+            Repeat detail requests count as views, not unique visitors.
           </AppText>
           {Object.entries(viewLabels).map(([key, label]) => (
             <AppText key={key}>
@@ -250,6 +361,10 @@ function Dashboard({ data }: { data: AnalyticsData }) {
 }
 
 const styles = StyleSheet.create({
+  screen: { flex: 1 },
   columns: { flexDirection: 'row', flexWrap: 'wrap' },
   metric: { flexGrow: 1, flexBasis: '46%' },
+  metricCard: { minHeight: 100 },
+  label: { flexDirection: 'row', alignItems: 'center' },
+  icon: { alignSelf: 'flex-start' },
 });

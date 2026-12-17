@@ -28,6 +28,7 @@ export const sizes = {
 } as const;
 export const motion = { quick: 160, normal: 220, pressedOpacity: 0.8 } as const;
 export const typography = {
+  metric: { fontSize: 70, lineHeight: 76, fontWeight: '700' },
   display: { fontSize: 32, lineHeight: 38, fontWeight: '700' },
   title: { fontSize: 28, lineHeight: 34, fontWeight: '700' },
   section: { fontSize: 22, lineHeight: 28, fontWeight: '600' },
@@ -62,6 +63,7 @@ export const lightColors = {
   feature: '#142D3E',
   onFeature: '#F6FAF7',
   featureMuted: '#C0D2D7',
+  featureProgress: '#9AE0CC',
   accountHeroStart: '#101F32',
   accountHeroEnd: '#00595D',
   accountAvatar: '#28505B',
@@ -97,6 +99,7 @@ export const darkColors: Colors = {
   feature: '#142D3E',
   onFeature: '#F6FAF7',
   featureMuted: '#C0D2D7',
+  featureProgress: '#9AE0CC',
   accountHeroStart: '#101F32',
   accountHeroEnd: '#00595D',
   accountAvatar: '#28505B',

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useQueryClient } from '@tanstack/react-query';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { z } from 'zod';
 import { AppText } from '../../components/AppText';
@@ -284,6 +284,7 @@ export function ServiceForm({
       amount: editing?.basePrice.amount ?? '',
     },
   });
+  const serviceName = useWatch({ control: form.control, name: 'name' });
   const save = form.handleSubmit(
     ({ amount, currencyCode, categoryId, ...fields }) => {
       if (transferBusy) return;
@@ -396,6 +397,7 @@ export function ServiceForm({
         <MediaUploader
           scope={{ purpose: 'SERVICE_IMAGE', businessId: business.id }}
           title="Service image"
+          serviceName={serviceName.trim()}
           online={write.online && !write.busy}
           onBusyChange={setTransferBusy}
           onChange={value => {

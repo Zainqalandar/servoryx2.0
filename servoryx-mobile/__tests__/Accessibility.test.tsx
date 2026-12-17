@@ -4,6 +4,8 @@ import { act, renderHook, screen } from '@testing-library/react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { AppText } from '../src/components/AppText';
 import { Screen } from '../src/components/Screen';
+import { SelectField } from '../src/components/SelectField';
+import { OfflineBanner } from '../src/components/States';
 import { useReducedMotion } from '../src/theme/useReducedMotion';
 import { lightColors, darkColors } from '../src/theme/tokens';
 import { renderUI } from './support/render';
@@ -121,5 +123,37 @@ test('reduced motion responds to live OS changes and removes the listener', asyn
     expect(remove).toHaveBeenCalledTimes(1);
   } finally {
     subscribe.mockRestore();
+  }
+});
+
+test('offline feedback and the current company are accessible without relying on hints', async () => {
+  const subscription = jest
+    .spyOn(AccessibilityInfo, 'addEventListener')
+    .mockReturnValue({ remove: jest.fn() });
+  const rendered = await renderUI(
+    <>
+      <OfflineBanner message="Reconnect to refresh branch listings." />
+      <SelectField
+        label="Company"
+        triggerText="Switch company"
+        value="a"
+        options={[{ value: 'a', label: 'Demo Harbor Plumbing' }]}
+        onChange={jest.fn()}
+      />
+    </>,
+  );
+  try {
+    expect(
+      screen.getByRole('alert', {
+        name: 'You’re offline. Reconnect to refresh branch listings.',
+      }),
+    ).toHaveProp('accessibilityLiveRegion', 'polite');
+    expect(screen.getByRole('button', { name: 'Switch company' })).toHaveProp(
+      'accessibilityValue',
+      { text: 'Demo Harbor Plumbing' },
+    );
+  } finally {
+    await rendered.unmountAsync();
+    subscription.mockRestore();
   }
 });

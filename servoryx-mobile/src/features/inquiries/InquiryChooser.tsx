@@ -1,10 +1,21 @@
 import React, { useEffect, useState } from 'react';
-import { Keyboard, StyleSheet, View } from 'react-native';
+import {
+  Keyboard,
+  Pressable,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
-import { MapPinIcon } from '../../components/icons';
+import {
+  Building2Icon,
+  ChevronRightIcon,
+  MapPinIcon,
+  WrenchIcon,
+} from '../../components/icons';
 import { SelectField } from '../../components/SelectField';
 import { Card } from '../../components/Surfaces';
 import { SearchField } from '../../components/TextField';
@@ -24,8 +35,9 @@ import {
 import type { ExploreStack } from '../discovery/navigation';
 import {
   BackHeader,
-  BranchCard,
+  formattedPrice,
   PageFooter,
+  PublicPhoto,
   PublicList,
   RequestState,
   ServiceCard,
@@ -34,6 +46,8 @@ import {
 } from '../discovery/parts';
 import { usePublicBranch, usePublicPage } from '../discovery/queries';
 import type { InquirySelection } from './inquiryApi';
+import { InquiryHeading, InquiryIdentity, InquiryRow } from './InquiryVisuals';
+import { ChatHeader } from './parts';
 
 export function selectedOffering(
   branch: PublicBranch,
@@ -91,12 +105,26 @@ export function InquiryBranches({
     <PublicList
       items={branches}
       identify={item => item.id}
+      heading={
+        <ChatHeader
+          title="Contact company"
+          onBack={navigation.goBack}
+          compact
+        />
+      }
       header={
-        <View style={{ gap: space[12] }}>
-          <BackHeader title="Choose a branch" onBack={navigation.goBack} />
+        <View style={{ gap: space[16] }}>
+          <InquiryHeading
+            title="Choose a branch"
+            description="Select the location you want to contact."
+          />
           {!online ? <OfflineBanner /> : null}
           {published ? (
-            <AppText variant="subtitle">{published.name}</AppText>
+            <InquiryIdentity
+              title={published.name}
+              detail={published.address}
+              icon={Building2Icon}
+            />
           ) : null}
           {business ? (
             <SelectField
@@ -109,6 +137,11 @@ export function InquiryBranches({
               }))}
             />
           ) : null}
+          {branches.length ? (
+            <AppText variant="subtitle" accessibilityRole="header">
+              Available branches
+            </AppText>
+          ) : null}
           <RequestState
             label="available branches"
             pending={online && (business ? page.isPending : company.isPending)}
@@ -120,17 +153,23 @@ export function InquiryBranches({
         </View>
       }
       render={({ item }) => (
-        <BranchCard
-          branch={item}
-          action="Select branch"
-          open={() =>
+        <InquiryRow
+          label={`Select branch ${item.name}`}
+          hint={item.address}
+          title={item.name}
+          icon={MapPinIcon}
+          onPress={() =>
             navigation.push('InquiryServices', {
               companyId,
               businessId: item.business.id,
               branchId: item.id,
             })
           }
-        />
+        >
+          <AppText variant="meta" color="muted">
+            {item.address}
+          </AppText>
+        </InquiryRow>
       )}
       empty={
         (published && !businesses.length) ||
@@ -161,6 +200,8 @@ export function InquiryServices({
 }: NativeStackScreenProps<ExploreStack, 'InquiryServices'>) {
   const { branchId, companyId, businessId, browse } = route.params;
   const { colors, space } = useAppTheme();
+  const { width, fontScale } = useWindowDimensions();
+  const grid = !browse && width >= 350 && fontScale <= 1.3;
   const online = useSession(state => state.online);
   const [searchText, setSearchText] = useState('');
   const [submittedSearch, setSubmittedSearch] = useState('');
@@ -195,36 +236,40 @@ export function InquiryServices({
         )
       : [];
   const branchSummary = branch ? (
-    <Card
-      style={
-        browse
-          ? { backgroundColor: colors.primarySoft, borderColor: colors.primary }
-          : undefined
-      }
-    >
-      {browse ? (
+    !browse ? (
+      <InquiryIdentity
+        title={branch.name}
+        detail={`${branch.company.name} · ${branch.business.name}`}
+        icon={MapPinIcon}
+      />
+    ) : (
+      <Card
+        style={{
+          backgroundColor: colors.primarySoft,
+          borderColor: colors.primary,
+        }}
+      >
         <AppText variant="label" color="primary">
           Selected branch
         </AppText>
-      ) : null}
-      <View style={[styles.row, { gap: space[8] }]}>
-        <View style={styles.fill}>
-          <AppText variant="subtitle">{branch.name}</AppText>
-          <AppText color="muted" variant="meta">
-            {browse
-              ? `${typeLabels[branch.business.type]} · ${branch.city}, ${
-                  branch.countryCode
-                }`
-              : `${branch.company.name} · ${branch.business.name}`}
-          </AppText>
-        </View>
-        {browse ? (
+        <View style={[styles.row, { gap: space[8] }]}>
+          <View style={styles.fill}>
+            <AppText variant="subtitle">{branch.name}</AppText>
+            <AppText color="muted" variant="meta">
+              {`${typeLabels[branch.business.type]} · ${branch.city}, ${
+                branch.countryCode
+              }`}
+            </AppText>
+          </View>
           <Button
             label="Map"
             accessibilityLabel={`Show ${branch.name} on map`}
             variant="secondary"
             icon={MapPinIcon}
-            style={{ borderColor: colors.primary, paddingHorizontal: space[8] }}
+            style={{
+              borderColor: colors.primary,
+              paddingHorizontal: space[8],
+            }}
             onPress={() => {
               Keyboard.dismiss();
               navigation.push('CompanyProfile', {
@@ -234,13 +279,14 @@ export function InquiryServices({
               });
             }}
           />
-        ) : null}
-      </View>
-    </Card>
+        </View>
+      </Card>
+    )
   ) : null;
   return (
     <PublicList
       items={services}
+      columns={grid ? 2 : 1}
       grouped={browse}
       identify={item => item.branchServiceId}
       heading={
@@ -250,12 +296,21 @@ export function InquiryServices({
             onBack={navigation.goBack}
             inline
           />
-        ) : undefined
+        ) : (
+          <ChatHeader
+            title="Contact company"
+            onBack={navigation.goBack}
+            compact
+          />
+        )
       }
       header={
         <View style={{ gap: space[12] }}>
           {!browse ? (
-            <BackHeader title="Choose a service" onBack={navigation.goBack} />
+            <InquiryHeading
+              title="Choose a service"
+              description="See what’s available at this branch."
+            />
           ) : null}
           {browse ? (
             <AppText variant="title" accessibilityRole="header">
@@ -279,16 +334,18 @@ export function InquiryServices({
               maxLength={120}
             />
           ) : null}
-          {browse && branch && services.length ? (
+          {branch && services.length ? (
             <View style={[styles.summaryRow, { gap: space[8] }]}>
               <AppText variant="subtitle" accessibilityRole="header">
                 Available services
               </AppText>
-              <AppText variant="meta" color="muted">
-                {services.length}{' '}
-                {services.length === 1 ? 'service' : 'services'}
-                {page.hasNextPage ? ' shown' : ''}
-              </AppText>
+              {browse ? (
+                <AppText variant="meta" color="muted">
+                  {services.length}{' '}
+                  {services.length === 1 ? 'service' : 'services'}
+                  {page.hasNextPage ? ' shown' : ''}
+                </AppText>
+              ) : null}
             </View>
           ) : null}
           {typing && online ? (
@@ -320,26 +377,31 @@ export function InquiryServices({
       }
       render={({ item, index }) =>
         branch ? (
-          <ServiceCard
-            service={item}
-            action={browse ? 'View service' : 'Select service'}
-            dense={browse}
-            grouped={
-              browse
-                ? { first: index === 0, last: index === services.length - 1 }
-                : undefined
-            }
-            open={() => {
-              Keyboard.dismiss();
-              if (browse)
+          browse ? (
+            <ServiceCard
+              service={item}
+              dense
+              grouped={{
+                first: index === 0,
+                last: index === services.length - 1,
+              }}
+              open={() => {
+                Keyboard.dismiss();
                 navigation.push('ServiceDetail', {
                   branchId,
                   serviceId: item.serviceId,
                 });
-              else
-                navigation.push('NewInquiry', selectedOffering(branch, item));
-            }}
-          />
+              }}
+            />
+          ) : (
+            <InquiryServiceTile
+              service={item}
+              grid={grid}
+              open={() =>
+                navigation.push('NewInquiry', selectedOffering(branch, item))
+              }
+            />
+          )
         ) : null
       }
       empty={
@@ -394,9 +456,65 @@ export function InquiryServices({
   );
 }
 
+function InquiryServiceTile({
+  service,
+  grid,
+  open,
+}: {
+  service: PublicService;
+  grid: boolean;
+  open: () => void;
+}) {
+  const { colors, radius, space, sizes, motion } = useAppTheme();
+  const price = formattedPrice(service.effectivePrice);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`Select service ${service.name}`}
+      accessibilityHint={price}
+      onPress={open}
+      style={({ pressed }) => [
+        styles.serviceTile,
+        grid && styles.gridTile,
+        {
+          backgroundColor: colors.surface,
+          borderColor: colors.border,
+          borderRadius: radius.card,
+          opacity: pressed ? motion.pressedOpacity : 1,
+        },
+      ]}
+    >
+      <PublicPhoto
+        media={service.image}
+        title={service.name + ' photo'}
+        edgeToEdge
+        aspectRatio={grid ? 1.27 : 2.2}
+        placeholder={WrenchIcon}
+      />
+      <View style={{ gap: space[8], padding: space[12] }}>
+        <View style={[styles.row, { gap: space[4] }]}>
+          <AppText variant="label" style={styles.fill}>
+            {service.name}
+          </AppText>
+          <ChevronRightIcon
+            accessible={false}
+            size={sizes.smallIcon}
+            color={colors.primary}
+          />
+        </View>
+        <AppText variant="label" color="primary">
+          {price}
+        </AppText>
+      </View>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center' },
+  serviceTile: { borderWidth: 1, overflow: 'hidden' },
+  gridTile: { flex: 1, maxWidth: '50%' },
   summaryRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',

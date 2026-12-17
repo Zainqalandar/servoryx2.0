@@ -133,7 +133,6 @@ export function ExploreScreen({
           />
         </Pressable>
       </View>
-      {!online ? <OfflineBanner /> : null}
       <TypeChoices
         value={filters.businessType}
         onChange={businessType => selectFilters({ ...filters, businessType })}
@@ -141,6 +140,9 @@ export function ExploreScreen({
         segmented
       />
       <ExploreSearch open={() => navigation.navigate('Results', { filters })} />
+      {!online ? (
+        <OfflineBanner message="Reconnect to refresh branch listings." />
+      ) : null}
       <AppText variant="section" accessibilityRole="header">
         {filters.serviceArea || filters.city
           ? `Branches serving ${filters.serviceArea || filters.city}`

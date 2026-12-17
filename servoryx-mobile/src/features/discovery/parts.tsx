@@ -751,6 +751,7 @@ export function PublicList<T>({
   listRef,
   heading,
   grouped = false,
+  columns = 1,
 }: {
   items: T[];
   identify: (item: T) => string;
@@ -765,6 +766,7 @@ export function PublicList<T>({
   listRef?: React.Ref<FlatList<T>>;
   heading?: React.ReactElement;
   grouped?: boolean;
+  columns?: 1 | 2;
 }) {
   const { colors, space, sizes } = useAppTheme();
   const insets = useSafeAreaInsets();
@@ -772,6 +774,9 @@ export function PublicList<T>({
   const gutter = width >= sizes.widePhone ? space[24] : space[20];
   const list = (
     <FlatList
+      key={columns}
+      numColumns={columns}
+      columnWrapperStyle={columns === 2 ? { gap: space[12] } : undefined}
       ref={listRef}
       data={items}
       keyExtractor={identify}

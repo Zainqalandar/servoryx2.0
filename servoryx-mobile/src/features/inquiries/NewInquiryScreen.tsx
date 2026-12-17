@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Button } from '../../components/Button';
 import { BottomActionBar, KeyboardForm } from '../../components/Screen';
-import { ImageIcon, SendIcon } from '../../components/icons';
+import { ImageIcon, PlusIcon } from '../../components/icons';
 import { OfflineBanner } from '../../components/States';
 import { TextArea } from '../../components/TextField';
 import { useSession } from '../../services/session';
@@ -11,6 +11,7 @@ import { useAppTheme } from '../../theme/ThemeProvider';
 import type { ExploreStack } from '../discovery/navigation';
 import type { MediaRef } from '../media/mediaApi';
 import { inquiryApi, type OpenInquiry } from './inquiryApi';
+import { InquiryHeading, InquiryRow } from './InquiryVisuals';
 import { inquiryKeys, useInquiryAccount } from './queries';
 import { ChatHeader, ContextCard, PhotoAttachment, SendStatus } from './parts';
 import { useSubmission } from './submission';
@@ -65,7 +66,6 @@ export function NewInquiryScreen({
           {submit.phase.kind === 'idle' ? (
             <Button
               label="Send inquiry"
-              icon={SendIcon}
               disabled={!online || busy || (photoOpen && !asset)}
               onPress={write}
             />
@@ -82,9 +82,13 @@ export function NewInquiryScreen({
         </BottomActionBar>
       }
     >
-      <ChatHeader title="New inquiry" onBack={navigation.goBack} />
+      <ChatHeader title="Contact company" onBack={navigation.goBack} compact />
+      <InquiryHeading
+        title="New inquiry"
+        description="Tell the company what you need help with."
+      />
       {!online ? <OfflineBanner /> : null}
-      <ContextCard offering={selection.offering} emphasizeService />
+      <ContextCard offering={selection.offering} />
       <TextArea
         label="Describe the problem"
         placeholder="Tell the company what you need"
@@ -126,19 +130,18 @@ export function NewInquiryScreen({
             />
           ) : null}
         </>
-      ) : (
-        <Button
-          label="Add photo (optional)"
-          accessibilityLabel="Add photo"
+      ) : !submit.locked ? (
+        <InquiryRow
+          title="Add photo (optional)"
+          label="Add photo"
           icon={ImageIcon}
-          variant="secondary"
-          disabled={submit.locked}
+          trailing={PlusIcon}
           onPress={() => {
             submit.edit();
             setPhotoOpen(true);
           }}
         />
-      )}
+      ) : null}
     </KeyboardForm>
   );
 }

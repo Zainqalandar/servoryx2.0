@@ -2,7 +2,7 @@ import React from 'react';
 import { Alert } from 'react-native';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import type { AppStack } from '../../app/navigation/types';
-import { Button } from '../../components/Button';
+import { Button, IconButton } from '../../components/Button';
 import { FlagIcon } from '../../components/icons';
 import { useSession } from '../../services/session';
 import type { ReportTarget } from './api';
@@ -52,9 +52,9 @@ export function MessageReportLink({
 }) {
   const navigation = useNavigation<NavigationProp<AppStack>>();
   return (
-    <Button
+    <IconButton
       label="Report options"
-      variant="ghost"
+      icon={FlagIcon}
       onPress={() => {
         Alert.alert(
           'Report conversation content',

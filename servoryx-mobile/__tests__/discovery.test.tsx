@@ -433,7 +433,8 @@ test('opens the company directly, preserves the entry branch, and keeps service 
   expect(await screen.findByText('Choose a service')).toBeOnTheScreen();
   await press('Select service Leak inspection');
   expect(await screen.findByText('New inquiry')).toBeOnTheScreen();
-  expect(screen.getByText('Listed price · PKR 0.00')).toBeOnTheScreen();
+  expect(screen.getByText('Listed price')).toBeOnTheScreen();
+  expect(screen.getByText('PKR 0.00')).toBeOnTheScreen();
 });
 
 test('company OSM map needs no Google key and shares branch selection with the list', async () => {

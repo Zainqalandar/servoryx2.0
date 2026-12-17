@@ -13,7 +13,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '../../components/AppText';
 import { Button, IconButton } from '../../components/Button';
-import { DropletIcon, RotateCcwIcon } from '../../components/icons';
+import { InfoIcon, RotateCcwIcon } from '../../components/icons';
 import { Screen } from '../../components/Screen';
 import {
   EmptyState,
@@ -34,6 +34,7 @@ import {
   ChatPhoto,
   ContextCard,
   MessageBubble,
+  messageDay,
 } from './parts';
 import {
   denied,
@@ -149,6 +150,14 @@ function ConversationContent({
     ...live.messages,
   ]);
   const canSend = !!row && (access.allows?.(row, true) ?? true);
+  const timeline = items.map((message, index) => {
+    const day = messageDay(message.createdAt);
+    const older = items[index + 1];
+    return {
+      message,
+      day: !older || messageDay(older.createdAt) !== day ? day : undefined,
+    };
+  });
 
   function accept(message: Message) {
     live.accept([message]);
@@ -196,35 +205,17 @@ function ConversationContent({
             maxWidth: sizes.content,
             paddingHorizontal: space[16],
             paddingVertical: space[4],
+            borderBottomColor: colors.border,
           },
+          styles.headerDivider,
         ]}
       >
-        <ChatHeader title="Conversation" onBack={back} />
-        <View
-          style={[styles.identity, { gap: space[8], paddingTop: space[8] }]}
-        >
-          {access.role === 'CUSTOMER' ? (
-            <View
-              style={{
-                backgroundColor: colors.primarySoft,
-                padding: space[8],
-                borderRadius: space[8],
-              }}
-            >
-              <DropletIcon
-                size={sizes.icon}
-                color={colors.primary}
-                accessible={false}
-              />
-            </View>
-          ) : null}
-          <View style={styles.identityText}>
-            <AppText variant="subtitle">{row.offering.serviceName}</AppText>
-            <AppText color="muted" variant="meta">
-              {row.offering.companyName} · {row.offering.branchName}
-            </AppText>
-          </View>
-          {access.role === 'CUSTOMER' ? (
+        <ChatHeader
+          title={row.offering.serviceName}
+          subtitle={`${row.offering.companyName} · ${row.offering.branchName}`}
+          onBack={back}
+          compact
+          action={
             <IconButton
               label="Refresh messages"
               icon={RotateCcwIcon}
@@ -235,71 +226,76 @@ function ConversationContent({
                 live.resync();
               }}
             />
-          ) : null}
-        </View>
+          }
+        />
         <View style={styles.actions}>
           <Button
             label="Service details"
+            icon={InfoIcon}
             variant="ghost"
+            compact
             onPress={() => setContext(true)}
           />
-          {access.role !== 'CUSTOMER' ? (
-            <Button
-              label="Refresh messages"
-              variant="ghost"
-              disabled={!online}
-              loading={history.isRefetching}
-              onPress={() => {
-                refreshDetail();
-                refreshHistory();
-                live.resync();
-              }}
-            />
-          ) : null}
           {access.role === 'CUSTOMER' ? (
-            <WriteReviewLink inquiryId={id} />
+            <WriteReviewLink inquiryId={id} compact />
           ) : null}
         </View>
       </View>
       <FlatList
         testID="inquiry-messages"
         inverted={items.length > 0}
-        data={items}
-        keyExtractor={message => message.id}
+        data={timeline}
+        keyExtractor={({ message }) => message.id}
         renderItem={({ item }) => (
-          <MessageBubble
-            message={item}
-            mine={item.senderId === account}
-            showPhoto={setPhoto}
-            inquiryId={id}
-            compact={access.role === 'CUSTOMER'}
-          />
+          <View style={{ gap: space[12] }}>
+            {item.day ? (
+              <AppText
+                variant="label"
+                color="muted"
+                accessibilityRole="header"
+                style={styles.date}
+              >
+                {item.day}
+              </AppText>
+            ) : null}
+            <MessageBubble
+              message={item.message}
+              mine={item.message.senderId === account}
+              showPhoto={setPhoto}
+              inquiryId={id}
+            />
+          </View>
         )}
         style={[styles.root, styles.width, { maxWidth: sizes.content }]}
-        contentContainerStyle={{ gap: space[12], padding: space[16] }}
+        contentContainerStyle={[
+          items.length ? styles.timeline : undefined,
+          { gap: space[12], padding: space[20] },
+        ]}
         ListFooterComponent={
-          <View style={{ gap: space[12] }}>
-            {history.isFetchNextPageError ? (
-              <ErrorState
-                title="Could not load older messages"
-                message="Your current page is still available."
-                onRetry={() => {
-                  history.fetchNextPage();
-                }}
-              />
-            ) : null}
-            {history.hasNextPage && !history.isFetchNextPageError ? (
-              <Button
-                label="Load older messages"
-                variant="secondary"
-                loading={history.isFetchingNextPage}
-                disabled={!online}
-                onPress={() => {
-                  history.fetchNextPage();
-                }}
-              />
-            ) : null}
-          </View>
+          history.hasNextPage || history.isFetchNextPageError ? (
+            <View style={{ gap: space[12] }}>
+              {history.isFetchNextPageError ? (
+                <ErrorState
+                  title="Could not load older messages"
+                  message="Your current page is still available."
+                  onRetry={() => {
+                    history.fetchNextPage();
+                  }}
+                />
+              ) : null}
+              {history.hasNextPage && !history.isFetchNextPageError ? (
+                <Button
+                  label="Load older messages"
+                  variant="secondary"
+                  loading={history.isFetchingNextPage}
+                  disabled={!online}
+                  onPress={() => {
+                    history.fetchNextPage();
+                  }}
+                />
+              ) : null}
+            </View>
+          ) : undefined
         }
         ListHeaderComponent={
           history.error && !history.isFetchNextPageError ? (
@@ -373,7 +369,7 @@ function ConversationContent({
       ) : null}
       {context ? (
         <ChatModal title="Service details" close={() => setContext(false)}>
-          <ContextCard offering={row.offering} />
+          <ContextCard offering={row.offering} showBusiness />
         </ChatModal>
       ) : null}
     </KeyboardAvoidingView>
@@ -384,7 +380,8 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   width: { width: '100%', alignSelf: 'center' },
   dock: { borderTopWidth: 1 },
+  headerDivider: { borderBottomWidth: StyleSheet.hairlineWidth },
   actions: { flexDirection: 'row', flexWrap: 'wrap' },
-  identity: { flexDirection: 'row', alignItems: 'center' },
-  identityText: { flex: 1 },
+  date: { textAlign: 'center' },
+  timeline: { flexGrow: 1, justifyContent: 'flex-end' },
 });

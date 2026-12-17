@@ -11,11 +11,13 @@ export function MediaPreview({
   online,
   anonymous = false,
   loadTicket,
+  primary = false,
 }: {
   media: MediaRef;
   online: boolean;
   anonymous?: boolean;
   loadTicket?: (ref: MediaRef, signal: AbortSignal) => Promise<MediaTicket>;
+  primary?: boolean;
 }) {
   const { radius, space } = useAppTheme();
   const active = useRef<AbortController | null>(null);
@@ -49,7 +51,7 @@ export function MediaPreview({
   }, [ticket]);
 
   async function open() {
-    if (active.current || mustSignIn) return;
+    if (active.current || !online || mustSignIn) return;
     const operation = new AbortController();
     active.current = operation;
     setFailed(false);
@@ -103,7 +105,7 @@ export function MediaPreview({
               ? 'Open PDF'
               : 'Preview image'
           }
-          variant="secondary"
+          variant={primary ? 'primary' : 'secondary'}
           disabled={!online || mustSignIn}
           loading={busy}
           onPress={open}

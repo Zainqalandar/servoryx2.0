@@ -5,12 +5,19 @@ import { Button } from '../../components/Button';
 import { StarIcon } from '../../components/icons';
 import type { ReviewTarget } from './reviewApi';
 
-export function WriteReviewLink({ inquiryId }: { inquiryId: string }) {
+export function WriteReviewLink({
+  inquiryId,
+  compact = false,
+}: {
+  inquiryId: string;
+  compact?: boolean;
+}) {
   const navigation = useNavigation<NavigationProp<AppStack>>();
   return (
     <Button
       label="Review this inquiry"
       icon={StarIcon}
+      compact={compact}
       variant="ghost"
       onPress={() => navigation.navigate('InquiryReview', { inquiryId })}
     />

@@ -151,11 +151,18 @@ export function Skeleton({ label = copy.common.loading }: { label?: string }) {
     </View>
   );
 }
-export function OfflineBanner() {
+export function OfflineBanner({
+  message = copy.common.offlineBody,
+}: {
+  message?: string;
+}) {
   const { colors, space, sizes, radius } = useAppTheme();
   return (
     <View
+      accessible
       accessibilityRole="alert"
+      accessibilityLabel={`${copy.common.offline}. ${message}`}
+      accessibilityLiveRegion="polite"
       style={[
         styles.banner,
         {
@@ -171,12 +178,12 @@ export function OfflineBanner() {
         color={colors.warningInk}
         accessible={false}
       />
-      <View style={styles.flex}>
+      <View style={[styles.flex, { gap: space[4] }]}>
         <AppText variant="subtitle" color="warningInk">
           {copy.common.offline}
         </AppText>
         <AppText variant="meta" color="warningInk">
-          {copy.common.offlineBody}
+          {message}
         </AppText>
       </View>
     </View>

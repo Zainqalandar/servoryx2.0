@@ -14,9 +14,10 @@ import { typography } from '../theme/tokens';
 
 export type ButtonProps = Omit<PressableProps, 'children' | 'style'> & {
   label: string;
-  variant?: 'primary' | 'secondary' | 'ghost' | 'destructive';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'destructive' | 'dangerGhost';
   loading?: boolean;
   icon?: LucideIcon;
+  compact?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -26,6 +27,7 @@ export function Button({
   loading = false,
   disabled = false,
   icon: Icon,
+  compact = false,
   style,
   ...props
 }: ButtonProps) {
@@ -37,6 +39,8 @@ export function Button({
     ? colors.onPrimary
     : variant === 'destructive'
     ? colors.onDanger
+    : variant === 'dangerGhost'
+    ? colors.danger
     : colors.primary;
   const background = disabled
     ? colors.disabledSurface
@@ -61,10 +65,10 @@ export function Button({
       style={({ pressed }) => [
         styles.row,
         {
-          minHeight: sizes.control,
-          padding: space[12],
-          paddingHorizontal: space[16],
-          gap: space[8],
+          minHeight: compact ? sizes.touch : sizes.control,
+          padding: compact ? space[8] : space[12],
+          paddingHorizontal: compact ? space[8] : space[16],
+          gap: compact ? space[4] : space[8],
           borderRadius: radius.control,
           borderWidth: variant === 'secondary' && !disabled ? 1 : 0,
           borderColor: colors.border,
@@ -77,9 +81,16 @@ export function Button({
       {loading ? (
         <ActivityIndicator color={foreground} accessible={false} />
       ) : Icon ? (
-        <Icon size={sizes.smallIcon} color={foreground} accessible={false} />
+        <Icon
+          size={compact ? space[16] : sizes.smallIcon}
+          color={foreground}
+          accessible={false}
+        />
       ) : null}
-      <AppText variant="body" style={[styles.label, { color: foreground }]}>
+      <AppText
+        variant={compact ? 'meta' : 'body'}
+        style={[styles.label, { color: foreground }]}
+      >
         {label}
       </AppText>
     </Pressable>

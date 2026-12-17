@@ -8,6 +8,7 @@ import { renderUI } from './support/render';
 import { NewInquiryScreen } from '../src/features/inquiries/NewInquiryScreen';
 import { ExploreConversation } from '../src/features/inquiries/ExploreConversation';
 import {
+  CustomerInbox,
   ManagerInbox,
   OwnerInbox,
 } from '../src/features/inquiries/InboxNavigator';
@@ -221,7 +222,9 @@ test('keeps required text while a private photo upload fails and retries with th
   expect(uploads).toHaveLength(2);
   expect(uploads[0]).toBe(uploads[1]);
   await press('Send inquiry');
-  expect(await screen.findByText('Conversation')).toBeOnTheScreen();
+  expect(
+    await screen.findByRole('header', { name: selection.offering.serviceName }),
+  ).toBeOnTheScreen();
   expect(payload).toEqual(
     expect.objectContaining({
       attachmentAssetIds: [ref.assetId],
@@ -230,6 +233,85 @@ test('keeps required text while a private photo upload fails and retries with th
   );
   await press('View photo');
   expect(await screen.findByText('Photo couldn’t load')).toBeOnTheScreen();
+  expect(screen.getByText('Private chat photo')).toBeOnTheScreen();
+  expect(
+    screen.queryByLabelText('Photo attached to the conversation'),
+  ).toBeNull();
+  await press('Retry viewing photo');
+  expect(await screen.findByText('Photo couldn’t load')).toBeOnTheScreen();
+  expect(
+    transport.mock.calls.filter(
+      ([, request]) => request.url === '/media/fixture_asset/access',
+    ),
+  ).toHaveLength(2);
+});
+
+test('searches only loaded inquiries and keeps an unconfirmed reply as a draft until the same send succeeds', async () => {
+  let rejectSend: (error: unknown) => void = () => undefined;
+  const requests: unknown[] = [];
+  const reply = {
+    ...opening,
+    id: id('9'),
+    body: 'The left fitting is leaking.',
+  };
+  const another = {
+    ...inquiry,
+    id: id('8'),
+    offering: { ...inquiry.offering, serviceName: 'Socket inspection' },
+  };
+  authorizedMock(req => {
+    if (req.url === '/inquiries') return page([inquiry, another]);
+    if (req.url === thread) return inquiry;
+    if (req.url === thread + '/messages' && req.method === 'POST') {
+      requests.push(req.data);
+      if (requests.length === 1)
+        return new Promise((_, reject) => {
+          rejectSend = reject;
+        });
+      return reply;
+    }
+    if (req.url === thread + '/messages') return page([opening]);
+    throw new Error('Unexpected API request');
+  });
+  await renderUI(
+    <NavigationContainer>
+      <CustomerInbox />
+    </NavigationContainer>,
+  );
+  expect(await screen.findByText('Recent inquiries')).toBeOnTheScreen();
+  await act(async () =>
+    fireEvent.changeText(
+      screen.getByLabelText('Search loaded inquiries'),
+      'Clifton kitchen',
+    ),
+  );
+  expect(screen.getByText(/No matching inquiries/)).toBeOnTheScreen();
+  await act(async () =>
+    fireEvent.changeText(
+      screen.getByLabelText('Search loaded inquiries'),
+      'kitchen',
+    ),
+  );
+  expect(screen.queryByText('Socket inspection')).toBeNull();
+  await press('Open conversation for Kitchen leak inspection');
+  expect(await screen.findByText(opening.body!)).toBeOnTheScreen();
+  await act(async () =>
+    fireEvent.changeText(screen.getByLabelText('Message'), reply.body!),
+  );
+  await press('Send message');
+  expect(
+    await screen.findByText('Waiting for server confirmation.'),
+  ).toBeOnTheScreen();
+  expect(screen.getByLabelText('Your draft')).toHaveDisplayValue(reply.body!);
+  expect(screen.queryByText(reply.body!)).toBeNull();
+  await act(async () => rejectSend(new ApiError('NETWORK')));
+  expect(await screen.findByText('Send not confirmed')).toBeOnTheScreen();
+  expect(screen.getByLabelText('Your draft')).toHaveDisplayValue(reply.body!);
+  await press('Retry send');
+  expect(await screen.findByText(reply.body!)).toBeOnTheScreen();
+  expect(screen.queryByText('Send not confirmed')).toBeNull();
+  expect(requests).toHaveLength(2);
+  expect(requests[0]).toEqual(requests[1]);
 });
 
 test('Owner inbox loads older pages and sends an explicit decimal quotation', async () => {
@@ -278,6 +360,8 @@ test('Owner inbox loads older pages and sends an explicit decimal quotation', as
   expect(await screen.findByText(older.body!)).toBeOnTheScreen();
   expect(screen.getAllByText(opening.body!)).toHaveLength(1);
   await press('New quotation');
+  expect(screen.getByText('Listed price')).toBeOnTheScreen();
+  expect(screen.getByText('PKR 1,500.00')).toBeOnTheScreen();
   await act(async () =>
     fireEvent.changeText(screen.getByLabelText('Estimate amount'), '2500,5'),
   );

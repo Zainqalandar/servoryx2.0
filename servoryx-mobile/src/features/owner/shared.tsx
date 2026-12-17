@@ -10,6 +10,7 @@ import {
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
+import { ChevronDownIcon } from '../../components/icons';
 import { Screen } from '../../components/Screen';
 import { Card, FilterChip, SectionHeader } from '../../components/Surfaces';
 import {
@@ -156,12 +157,14 @@ export function OwnerChoice<T extends string>({
   options,
   onChange,
   disabled,
+  disclosure = false,
 }: {
   label: string;
   value: T;
   options: ReadonlyArray<{ value: T; label: string }>;
   onChange: (value: T) => void;
   disabled?: boolean;
+  disclosure?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const { space } = useAppTheme();
@@ -173,6 +176,7 @@ export function OwnerChoice<T extends string>({
         label={selected ?? 'Choose a value'}
         accessibilityLabel={label + ': ' + (selected ?? 'Choose a value')}
         variant="secondary"
+        icon={disclosure ? ChevronDownIcon : undefined}
         disabled={disabled}
         accessibilityState={{ expanded: open }}
         onPress={() => setOpen(current => !current)}

@@ -39,7 +39,7 @@ export function SelectField<Value extends string>({
         ref={trigger}
         accessibilityRole="button"
         accessibilityLabel={triggerText ?? `${label}: ${selectedLabel}`}
-        accessibilityHint={triggerText ? selectedLabel : undefined}
+        accessibilityValue={triggerText ? { text: selectedLabel } : undefined}
         accessibilityState={{ disabled, expanded: open }}
         disabled={disabled}
         onPress={() => setOpen(true)}
