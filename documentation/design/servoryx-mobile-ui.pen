@@ -32105,6 +32105,4122 @@
               ]
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "WBmBb",
+          "x": 0,
+          "y": 2788,
+          "name": "Search branches · Pakistan",
+          "width": 384,
+          "height": 844,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "Nx6OX",
+              "name": "System status bar",
+              "width": "fill_container",
+              "height": 40,
+              "gap": 10,
+              "padding": [
+                0,
+                22
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "c6btcj",
+                  "name": "9:41",
+                  "fill": "$ink",
+                  "fontFamily": "Inter",
+                  "fontSize": 15,
+                  "fontWeight": "700",
+                  "content": "9:41"
+                },
+                {
+                  "type": "frame",
+                  "id": "vkf6i",
+                  "name": "System icons",
+                  "gap": 5,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "Q70GH",
+                      "name": "signal",
+                      "width": 15,
+                      "height": 15,
+                      "library": "lucide",
+                      "icon": "signal",
+                      "fill": "$ink"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "PtCpI",
+                      "name": "wifi",
+                      "width": 16,
+                      "height": 16,
+                      "library": "lucide",
+                      "icon": "wifi",
+                      "fill": "$ink"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "w0Y2X",
+                      "name": "battery-full",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "battery-full",
+                      "fill": "$ink"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "kYmnB",
+              "name": "Search content",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                8,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "h3rCRV",
+                  "name": "Search header",
+                  "gap": 8,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "ZFR2v",
+                      "name": "Go back",
+                      "width": 48,
+                      "height": 48,
+                      "cornerRadius": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "kAmC6",
+                          "name": "arrow-left",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "arrow-left",
+                          "fill": "$primary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "GSF98",
+                      "name": "Search branches",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 26,
+                      "fontWeight": "700",
+                      "content": "Search branches"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "OBTr1",
+                  "name": "Single branch search field",
+                  "width": "fill_container",
+                  "height": 54,
+                  "stroke": "$controlBorder",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": 12,
+                  "gap": 10,
+                  "padding": [
+                    0,
+                    12
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "nRuXE",
+                      "name": "search",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "search",
+                      "fill": "$muted"
+                    },
+                    {
+                      "type": "text",
+                      "id": "v5swN",
+                      "name": "City, company or branch name",
+                      "width": "fill_container",
+                      "fill": "$muted",
+                      "fontFamily": "Inter",
+                      "fontSize": 15,
+                      "fontWeight": "500",
+                      "content": "City, company or branch name",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "r0vbk",
+                  "name": "Interactive map",
+                  "width": "fill_container",
+                  "height": 260,
+                  "fill": "$primarySoft",
+                  "cornerRadius": 16,
+                  "layout": "none",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "rectangle",
+                      "id": "tkZRN",
+                      "x": 0,
+                      "y": -42,
+                      "name": "Illustrative map backdrop",
+                      "width": 344,
+                      "height": 302,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "pen-refresh-media/regional-map-artwork.webp",
+                        "mode": "cover"
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "DiWiu",
+                      "x": 14,
+                      "y": 13,
+                      "name": "Basemap place name",
+                      "fill": "$surface",
+                      "cornerRadius": 8,
+                      "padding": [
+                        6,
+                        10
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "N4dPl",
+                          "name": "Pakistan",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "700",
+                          "content": "Pakistan"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Z5tsj8",
+                      "x": 8,
+                      "y": 231,
+                      "name": "Map attribution",
+                      "fill": "$surface",
+                      "cornerRadius": 6,
+                      "padding": [
+                        4,
+                        7
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "dzL7f",
+                          "name": "© OpenStreetMap contributors",
+                          "fill": "$muted",
+                          "fontFamily": "Inter",
+                          "fontSize": 10,
+                          "fontWeight": "500",
+                          "content": "© OpenStreetMap contributors"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "puQYM",
+                  "name": "Find branches across Pakistan.",
+                  "fill": "$muted",
+                  "fontFamily": "Inter",
+                  "fontSize": 14,
+                  "fontWeight": "500",
+                  "content": "Find branches across Pakistan."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "FvWi7",
+          "x": 424,
+          "y": 2788,
+          "name": "Search branches · Karachi",
+          "width": 384,
+          "height": 844,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "yRqmX",
+              "name": "System status bar",
+              "width": "fill_container",
+              "height": 40,
+              "gap": 10,
+              "padding": [
+                0,
+                22
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "lMaxm",
+                  "name": "9:41",
+                  "fill": "$ink",
+                  "fontFamily": "Inter",
+                  "fontSize": 15,
+                  "fontWeight": "700",
+                  "content": "9:41"
+                },
+                {
+                  "type": "frame",
+                  "id": "GuM7T",
+                  "name": "System icons",
+                  "gap": 5,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "BCIG4",
+                      "name": "signal",
+                      "width": 15,
+                      "height": 15,
+                      "library": "lucide",
+                      "icon": "signal",
+                      "fill": "$ink"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "nqtBP",
+                      "name": "wifi",
+                      "width": 16,
+                      "height": 16,
+                      "library": "lucide",
+                      "icon": "wifi",
+                      "fill": "$ink"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "RvFRQ",
+                      "name": "battery-full",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "battery-full",
+                      "fill": "$ink"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "NGBSt",
+              "name": "Search content",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                8,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "tKSRL",
+                  "name": "Search header",
+                  "gap": 8,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "HyjfN",
+                      "name": "Go back",
+                      "width": 48,
+                      "height": 48,
+                      "cornerRadius": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "FAmqb",
+                          "name": "arrow-left",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "arrow-left",
+                          "fill": "$primary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "p9QzGM",
+                      "name": "Search branches",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 26,
+                      "fontWeight": "700",
+                      "content": "Search branches"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "b37Iul",
+                  "name": "Single branch search field",
+                  "width": "fill_container",
+                  "height": 54,
+                  "stroke": "$controlBorder",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": 12,
+                  "gap": 10,
+                  "padding": [
+                    0,
+                    12
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "kPpGK",
+                      "name": "search",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "search",
+                      "fill": "$muted"
+                    },
+                    {
+                      "type": "text",
+                      "id": "h4chV7",
+                      "name": "Karachi",
+                      "width": "fill_container",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 15,
+                      "fontWeight": "500",
+                      "content": "Karachi",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "d0uvNl",
+                      "name": "x",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "x",
+                      "fill": "$muted"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "j0saJ",
+                  "name": "Interactive map",
+                  "width": "fill_container",
+                  "height": 260,
+                  "fill": "$primarySoft",
+                  "cornerRadius": 16,
+                  "layout": "none",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "rectangle",
+                      "id": "uGkxa",
+                      "x": 0,
+                      "y": -42,
+                      "name": "Illustrative map backdrop",
+                      "width": 344,
+                      "height": 302,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "pen-refresh-media/regional-map-artwork.webp",
+                        "mode": "cover"
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "dLsbV",
+                      "x": 14,
+                      "y": 13,
+                      "name": "Basemap place name",
+                      "fill": "$surface",
+                      "cornerRadius": 8,
+                      "padding": [
+                        6,
+                        10
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "sjBBx",
+                          "name": "Karachi",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "700",
+                          "content": "Karachi"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "x6CPe",
+                      "x": 8,
+                      "y": 231,
+                      "name": "Map attribution",
+                      "fill": "$surface",
+                      "cornerRadius": 6,
+                      "padding": [
+                        4,
+                        7
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "xfJiU",
+                          "name": "© OpenStreetMap contributors",
+                          "fill": "$muted",
+                          "fontFamily": "Inter",
+                          "fontSize": 10,
+                          "fontWeight": "500",
+                          "content": "© OpenStreetMap contributors"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "vdKHo",
+                      "x": 286,
+                      "y": 10,
+                      "name": "Fit results",
+                      "width": 48,
+                      "height": 48,
+                      "fill": "$surface",
+                      "cornerRadius": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "FgOWx",
+                          "name": "maximize",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "maximize",
+                          "fill": "$primary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "cUBAg",
+                      "x": 73,
+                      "y": 75,
+                      "name": "Branch pin",
+                      "width": 36,
+                      "height": 36,
+                      "stroke": "$onPrimary",
+                      "strokeWidth": 2,
+                      "fill": "$primary",
+                      "cornerRadius": 18,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "jp4yd",
+                          "name": "map-pin",
+                          "width": 18,
+                          "height": 18,
+                          "library": "lucide",
+                          "icon": "map-pin",
+                          "fill": "$onPrimary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "UVnz8",
+                      "x": 180,
+                      "y": 65,
+                      "name": "Branch pin",
+                      "width": 36,
+                      "height": 36,
+                      "stroke": "$onPrimary",
+                      "strokeWidth": 2,
+                      "fill": "$primary",
+                      "cornerRadius": 18,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "fr9Mb",
+                          "name": "map-pin",
+                          "width": 18,
+                          "height": 18,
+                          "library": "lucide",
+                          "icon": "map-pin",
+                          "fill": "$onPrimary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "uRzKX",
+                      "x": 121,
+                      "y": 158,
+                      "name": "Branch pin",
+                      "width": 36,
+                      "height": 36,
+                      "stroke": "$onPrimary",
+                      "strokeWidth": 2,
+                      "fill": "$primary",
+                      "cornerRadius": 18,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "A19NA",
+                          "name": "map-pin",
+                          "width": 18,
+                          "height": 18,
+                          "library": "lucide",
+                          "icon": "map-pin",
+                          "fill": "$onPrimary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "HVRa4",
+                      "x": 225,
+                      "y": 148,
+                      "name": "Branch cluster",
+                      "width": 36,
+                      "height": 36,
+                      "stroke": "$onPrimary",
+                      "strokeWidth": 2,
+                      "fill": "$primary",
+                      "cornerRadius": 18,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "SkMV3",
+                          "name": "2",
+                          "fill": "$onPrimary",
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "700",
+                          "content": "2"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "IvYCZ",
+                  "name": "Results heading",
+                  "width": "fill_container",
+                  "gap": 8,
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "eFAvX",
+                      "name": "Branches in Karachi",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 20,
+                      "fontWeight": "700",
+                      "content": "Branches in Karachi"
+                    },
+                    {
+                      "type": "text",
+                      "id": "b5dOk",
+                      "name": "5 branches",
+                      "fill": "$muted",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500",
+                      "content": "5 branches"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "v4HBtm",
+                  "name": "Karachi Saddar",
+                  "width": "fill_container",
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": 14,
+                  "gap": 10,
+                  "padding": 10,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "x5pIL3",
+                      "name": "Business category",
+                      "width": 38,
+                      "height": 38,
+                      "fill": "#F8EBCF",
+                      "cornerRadius": 10,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "ToxY8",
+                          "name": "zap",
+                          "width": 19,
+                          "height": 19,
+                          "library": "lucide",
+                          "icon": "zap",
+                          "fill": "#80520B"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ivsgD",
+                      "name": "Branch details",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 3,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "oAzPs",
+                          "name": "Karachi Saddar",
+                          "width": "fill_container",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "content": "Karachi Saddar",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "txkwi",
+                          "name": "Demo Meridian Electrical",
+                          "width": "fill_container",
+                          "fill": "$muted",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "500",
+                          "content": "Demo Meridian Electrical",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "F2Kzn",
+                          "name": "Karachi · Electrical",
+                          "width": "fill_container",
+                          "fill": "$muted",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "500",
+                          "content": "Karachi · Electrical",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "usOEv",
+                      "name": "Show on map",
+                      "width": 48,
+                      "height": 48,
+                      "cornerRadius": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "BRcxe",
+                          "name": "map-pin",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "map-pin",
+                          "fill": "$primary"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "zJfAP",
+                  "name": "Karachi Clifton",
+                  "width": "fill_container",
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": 14,
+                  "gap": 10,
+                  "padding": 10,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "f3bKci",
+                      "name": "Business category",
+                      "width": 38,
+                      "height": 38,
+                      "fill": "#DDEAF6",
+                      "cornerRadius": 10,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "tRwXP",
+                          "name": "droplet",
+                          "width": 19,
+                          "height": 19,
+                          "library": "lucide",
+                          "icon": "droplet",
+                          "fill": "#235C9A"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "i56WHD",
+                      "name": "Branch details",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 3,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "PjpPE",
+                          "name": "Karachi Clifton",
+                          "width": "fill_container",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "content": "Karachi Clifton",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "ePemQ",
+                          "name": "Demo Harbor Plumbing",
+                          "width": "fill_container",
+                          "fill": "$muted",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "500",
+                          "content": "Demo Harbor Plumbing",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "M4jKM",
+                          "name": "Karachi · Plumbing",
+                          "width": "fill_container",
+                          "fill": "$muted",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "500",
+                          "content": "Karachi · Plumbing",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "GeqOY",
+                      "name": "Show on map",
+                      "width": 48,
+                      "height": 48,
+                      "cornerRadius": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "wb9uz",
+                          "name": "map-pin",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "map-pin",
+                          "fill": "$primary"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "t7jWos",
+                  "name": "Karachi PECHS",
+                  "width": "fill_container",
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": 14,
+                  "gap": 10,
+                  "padding": 10,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "fTRoB",
+                      "name": "Business category",
+                      "width": 38,
+                      "height": 38,
+                      "fill": "#DDEAF6",
+                      "cornerRadius": 10,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "e7A61",
+                          "name": "droplet",
+                          "width": 19,
+                          "height": 19,
+                          "library": "lucide",
+                          "icon": "droplet",
+                          "fill": "#235C9A"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "cxXkw",
+                      "name": "Branch details",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 3,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "O3ddV",
+                          "name": "Karachi PECHS",
+                          "width": "fill_container",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "content": "Karachi PECHS",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "frhOb",
+                          "name": "Demo Bluewell Plumbing",
+                          "width": "fill_container",
+                          "fill": "$muted",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "500",
+                          "content": "Demo Bluewell Plumbing",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "RDdH8",
+                          "name": "Karachi · Plumbing",
+                          "width": "fill_container",
+                          "fill": "$muted",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "500",
+                          "content": "Karachi · Plumbing",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "MsSZy",
+                      "name": "Show on map",
+                      "width": 48,
+                      "height": 48,
+                      "cornerRadius": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "P2PcpO",
+                          "name": "map-pin",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "map-pin",
+                          "fill": "$primary"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "O2Fgvg",
+          "x": 848,
+          "y": 2788,
+          "name": "Search branches · Company",
+          "width": 384,
+          "height": 844,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "mIoIk",
+              "name": "System status bar",
+              "width": "fill_container",
+              "height": 40,
+              "gap": 10,
+              "padding": [
+                0,
+                22
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "BnzVc",
+                  "name": "9:41",
+                  "fill": "$ink",
+                  "fontFamily": "Inter",
+                  "fontSize": 15,
+                  "fontWeight": "700",
+                  "content": "9:41"
+                },
+                {
+                  "type": "frame",
+                  "id": "lMSkq",
+                  "name": "System icons",
+                  "gap": 5,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "iXT7y",
+                      "name": "signal",
+                      "width": 15,
+                      "height": 15,
+                      "library": "lucide",
+                      "icon": "signal",
+                      "fill": "$ink"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "Qw9QR",
+                      "name": "wifi",
+                      "width": 16,
+                      "height": 16,
+                      "library": "lucide",
+                      "icon": "wifi",
+                      "fill": "$ink"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "B7Oibn",
+                      "name": "battery-full",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "battery-full",
+                      "fill": "$ink"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "zPCCZ",
+              "name": "Search content",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                8,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "tQF7W",
+                  "name": "Search header",
+                  "gap": 8,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "WoJzP",
+                      "name": "Go back",
+                      "width": 48,
+                      "height": 48,
+                      "cornerRadius": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "eeZzd",
+                          "name": "arrow-left",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "arrow-left",
+                          "fill": "$primary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "DMB6E",
+                      "name": "Search branches",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 26,
+                      "fontWeight": "700",
+                      "content": "Search branches"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "N0adp2",
+                  "name": "Single branch search field",
+                  "width": "fill_container",
+                  "height": 54,
+                  "stroke": "$controlBorder",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": 12,
+                  "gap": 10,
+                  "padding": [
+                    0,
+                    12
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "uspT1",
+                      "name": "search",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "search",
+                      "fill": "$muted"
+                    },
+                    {
+                      "type": "text",
+                      "id": "xH4yJ",
+                      "name": "Demo Meridian Electrical",
+                      "width": "fill_container",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 15,
+                      "fontWeight": "500",
+                      "content": "Demo Meridian Electrical",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "KaWFW",
+                      "name": "x",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "x",
+                      "fill": "$muted"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "FXvAI",
+                  "name": "Interactive map",
+                  "width": "fill_container",
+                  "height": 260,
+                  "fill": "$primarySoft",
+                  "cornerRadius": 16,
+                  "layout": "none",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "rectangle",
+                      "id": "mMAEZ",
+                      "x": 0,
+                      "y": -42,
+                      "name": "Illustrative map backdrop",
+                      "width": 344,
+                      "height": 302,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "pen-refresh-media/regional-map-artwork.webp",
+                        "mode": "cover"
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "x8Yv8Z",
+                      "x": 14,
+                      "y": 13,
+                      "name": "Basemap place name",
+                      "fill": "$surface",
+                      "cornerRadius": 8,
+                      "padding": [
+                        6,
+                        10
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "R4yfB",
+                          "name": "Pakistan",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "700",
+                          "content": "Pakistan"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "KdgTx",
+                      "x": 8,
+                      "y": 231,
+                      "name": "Map attribution",
+                      "fill": "$surface",
+                      "cornerRadius": 6,
+                      "padding": [
+                        4,
+                        7
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "frfda",
+                          "name": "© OpenStreetMap contributors",
+                          "fill": "$muted",
+                          "fontFamily": "Inter",
+                          "fontSize": 10,
+                          "fontWeight": "500",
+                          "content": "© OpenStreetMap contributors"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "CpBlS",
+                      "x": 286,
+                      "y": 10,
+                      "name": "Fit results",
+                      "width": 48,
+                      "height": 48,
+                      "fill": "$surface",
+                      "cornerRadius": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "f4TZym",
+                          "name": "maximize",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "maximize",
+                          "fill": "$primary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Fxhxm",
+                      "x": 77,
+                      "y": 156,
+                      "name": "Branch pin",
+                      "width": 36,
+                      "height": 36,
+                      "stroke": "$onPrimary",
+                      "strokeWidth": 2,
+                      "fill": "$primary",
+                      "cornerRadius": 18,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "IfllQ",
+                          "name": "map-pin",
+                          "width": 18,
+                          "height": 18,
+                          "library": "lucide",
+                          "icon": "map-pin",
+                          "fill": "$onPrimary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "tdDoA",
+                      "x": 205,
+                      "y": 81,
+                      "name": "Branch pin",
+                      "width": 36,
+                      "height": 36,
+                      "stroke": "$onPrimary",
+                      "strokeWidth": 2,
+                      "fill": "$primary",
+                      "cornerRadius": 18,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "mUhNc",
+                          "name": "map-pin",
+                          "width": 18,
+                          "height": 18,
+                          "library": "lucide",
+                          "icon": "map-pin",
+                          "fill": "$onPrimary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "HysMf",
+                      "x": 157,
+                      "y": 54,
+                      "name": "Branch cluster",
+                      "width": 36,
+                      "height": 36,
+                      "stroke": "$onPrimary",
+                      "strokeWidth": 2,
+                      "fill": "$primary",
+                      "cornerRadius": 18,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "k64Rr",
+                          "name": "2",
+                          "fill": "$onPrimary",
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "700",
+                          "content": "2"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "FeqGF",
+                  "name": "Results heading",
+                  "width": "fill_container",
+                  "gap": 8,
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Pn9Hz",
+                      "name": "Search results",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 20,
+                      "fontWeight": "700",
+                      "content": "Search results"
+                    },
+                    {
+                      "type": "text",
+                      "id": "OEQpk",
+                      "name": "4 branches",
+                      "fill": "$muted",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500",
+                      "content": "4 branches"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "d7eVO",
+                  "name": "Karachi Saddar",
+                  "width": "fill_container",
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": 14,
+                  "gap": 10,
+                  "padding": 10,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "qBzCb",
+                      "name": "Business category",
+                      "width": 38,
+                      "height": 38,
+                      "fill": "#F8EBCF",
+                      "cornerRadius": 10,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "MATDr",
+                          "name": "zap",
+                          "width": 19,
+                          "height": 19,
+                          "library": "lucide",
+                          "icon": "zap",
+                          "fill": "#80520B"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "KrfKQ",
+                      "name": "Branch details",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 3,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "g4YGA",
+                          "name": "Karachi Saddar",
+                          "width": "fill_container",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "content": "Karachi Saddar",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "jYw1G",
+                          "name": "Demo Meridian Electrical",
+                          "width": "fill_container",
+                          "fill": "$muted",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "500",
+                          "content": "Demo Meridian Electrical",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "Z5hHj",
+                          "name": "Karachi · Electrical",
+                          "width": "fill_container",
+                          "fill": "$muted",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "500",
+                          "content": "Karachi · Electrical",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "STvQX",
+                      "name": "Show on map",
+                      "width": 48,
+                      "height": 48,
+                      "cornerRadius": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "Y6C6ie",
+                          "name": "map-pin",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "map-pin",
+                          "fill": "$primary"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "bITrg",
+                  "name": "Lahore Johar Town",
+                  "width": "fill_container",
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": 14,
+                  "gap": 10,
+                  "padding": 10,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "zGLDj",
+                      "name": "Business category",
+                      "width": 38,
+                      "height": 38,
+                      "fill": "#DDEAF6",
+                      "cornerRadius": 10,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "st0m5",
+                          "name": "droplet",
+                          "width": 19,
+                          "height": 19,
+                          "library": "lucide",
+                          "icon": "droplet",
+                          "fill": "#235C9A"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "I8TAt",
+                      "name": "Branch details",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 3,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "oe7A3",
+                          "name": "Lahore Johar Town",
+                          "width": "fill_container",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "content": "Lahore Johar Town",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "r1Tbq",
+                          "name": "Demo Meridian Electrical",
+                          "width": "fill_container",
+                          "fill": "$muted",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "500",
+                          "content": "Demo Meridian Electrical",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "R74K5V",
+                          "name": "Lahore · Plumbing",
+                          "width": "fill_container",
+                          "fill": "$muted",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "500",
+                          "content": "Lahore · Plumbing",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "tQrvV",
+                      "name": "Show on map",
+                      "width": 48,
+                      "height": 48,
+                      "cornerRadius": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "dtl97",
+                          "name": "map-pin",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "map-pin",
+                          "fill": "$primary"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "G6K80",
+          "x": 1272,
+          "y": 2788,
+          "name": "Search branches · Selected",
+          "width": 384,
+          "height": 844,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "IvGkx",
+              "name": "System status bar",
+              "width": "fill_container",
+              "height": 40,
+              "gap": 10,
+              "padding": [
+                0,
+                22
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "h5ANC",
+                  "name": "9:41",
+                  "fill": "$ink",
+                  "fontFamily": "Inter",
+                  "fontSize": 15,
+                  "fontWeight": "700",
+                  "content": "9:41"
+                },
+                {
+                  "type": "frame",
+                  "id": "dTs3L",
+                  "name": "System icons",
+                  "gap": 5,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "o3XEB",
+                      "name": "signal",
+                      "width": 15,
+                      "height": 15,
+                      "library": "lucide",
+                      "icon": "signal",
+                      "fill": "$ink"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "dUrw4",
+                      "name": "wifi",
+                      "width": 16,
+                      "height": 16,
+                      "library": "lucide",
+                      "icon": "wifi",
+                      "fill": "$ink"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "vNoli",
+                      "name": "battery-full",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "battery-full",
+                      "fill": "$ink"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "n7BTGo",
+              "name": "Search content",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                8,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "KrePN",
+                  "name": "Search header",
+                  "gap": 8,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "pQdnK",
+                      "name": "Go back",
+                      "width": 48,
+                      "height": 48,
+                      "cornerRadius": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "zztKB",
+                          "name": "arrow-left",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "arrow-left",
+                          "fill": "$primary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "kRa6L",
+                      "name": "Search branches",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 26,
+                      "fontWeight": "700",
+                      "content": "Search branches"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ZHyYi",
+                  "name": "Single branch search field",
+                  "width": "fill_container",
+                  "height": 54,
+                  "stroke": "$controlBorder",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": 12,
+                  "gap": 10,
+                  "padding": [
+                    0,
+                    12
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "R7PGKc",
+                      "name": "search",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "search",
+                      "fill": "$muted"
+                    },
+                    {
+                      "type": "text",
+                      "id": "EEYIQ",
+                      "name": "Karachi Saddar",
+                      "width": "fill_container",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 15,
+                      "fontWeight": "500",
+                      "content": "Karachi Saddar",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "vivrt",
+                      "name": "x",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "x",
+                      "fill": "$muted"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "sDboU",
+                  "name": "Interactive map",
+                  "width": "fill_container",
+                  "height": 260,
+                  "fill": "$primarySoft",
+                  "cornerRadius": 16,
+                  "layout": "none",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "rectangle",
+                      "id": "BXf5f",
+                      "x": 0,
+                      "y": -42,
+                      "name": "Illustrative map backdrop",
+                      "width": 344,
+                      "height": 302,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "pen-refresh-media/regional-map-artwork.webp",
+                        "mode": "cover"
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "LIyW1",
+                      "x": 14,
+                      "y": 13,
+                      "name": "Basemap place name",
+                      "fill": "$surface",
+                      "cornerRadius": 8,
+                      "padding": [
+                        6,
+                        10
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "r6Wjw",
+                          "name": "Saddar",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "700",
+                          "content": "Saddar"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "LVETG",
+                      "x": 8,
+                      "y": 231,
+                      "name": "Map attribution",
+                      "fill": "$surface",
+                      "cornerRadius": 6,
+                      "padding": [
+                        4,
+                        7
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "e7q3ii",
+                          "name": "© OpenStreetMap contributors",
+                          "fill": "$muted",
+                          "fontFamily": "Inter",
+                          "fontSize": 10,
+                          "fontWeight": "500",
+                          "content": "© OpenStreetMap contributors"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "yO0KH",
+                      "x": 286,
+                      "y": 10,
+                      "name": "Fit results",
+                      "width": 48,
+                      "height": 48,
+                      "fill": "$surface",
+                      "cornerRadius": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "Z68a1E",
+                          "name": "maximize",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "maximize",
+                          "fill": "$primary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "WT2Bj",
+                      "x": 143,
+                      "y": 83,
+                      "name": "Branch pin",
+                      "width": 36,
+                      "height": 36,
+                      "stroke": "$onPrimary",
+                      "strokeWidth": 2,
+                      "fill": "$primary",
+                      "cornerRadius": 18,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "O1HlRD",
+                          "name": "map-pin",
+                          "width": 18,
+                          "height": 18,
+                          "library": "lucide",
+                          "icon": "map-pin",
+                          "fill": "$onPrimary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "RnvLA",
+                      "x": 8,
+                      "y": 161,
+                      "name": "Selected branch preview",
+                      "width": 328,
+                      "fill": "$surface",
+                      "cornerRadius": 12,
+                      "gap": 8,
+                      "padding": 10,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "SB6QJ",
+                          "name": "Branch identity",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 3,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "AL4zt",
+                              "name": "Karachi Saddar",
+                              "fill": "$ink",
+                              "fontFamily": "Inter",
+                              "fontSize": 16,
+                              "fontWeight": "700",
+                              "content": "Karachi Saddar"
+                            },
+                            {
+                              "type": "text",
+                              "id": "DVgPR",
+                              "name": "Demo Meridian Electrical",
+                              "fill": "$muted",
+                              "fontFamily": "Inter",
+                              "fontSize": 11,
+                              "fontWeight": "500",
+                              "content": "Demo Meridian Electrical"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "oqpnp",
+                          "name": "View company action",
+                          "fill": "$primary",
+                          "cornerRadius": 10,
+                          "padding": [
+                            13,
+                            10
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "jul41",
+                              "name": "View company",
+                              "fill": "$onPrimary",
+                              "fontFamily": "Inter",
+                              "fontSize": 12,
+                              "fontWeight": "700",
+                              "content": "View company"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Ubpws",
+                  "name": "Results heading",
+                  "width": "fill_container",
+                  "gap": 8,
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "PqkPd",
+                      "name": "Search results",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 20,
+                      "fontWeight": "700",
+                      "content": "Search results"
+                    },
+                    {
+                      "type": "text",
+                      "id": "RVpEQ",
+                      "name": "1 branch",
+                      "fill": "$muted",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500",
+                      "content": "1 branch"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "KZIp5",
+                  "name": "Karachi Saddar",
+                  "width": "fill_container",
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": 14,
+                  "gap": 10,
+                  "padding": 10,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "YQTIm",
+                      "name": "Business category",
+                      "width": 38,
+                      "height": 38,
+                      "fill": "#F8EBCF",
+                      "cornerRadius": 10,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "Q9E3A4",
+                          "name": "zap",
+                          "width": 19,
+                          "height": 19,
+                          "library": "lucide",
+                          "icon": "zap",
+                          "fill": "#80520B"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Io6L5",
+                      "name": "Branch details",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 3,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "SoTjM",
+                          "name": "Karachi Saddar",
+                          "width": "fill_container",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "content": "Karachi Saddar",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "k502T",
+                          "name": "Demo Meridian Electrical",
+                          "width": "fill_container",
+                          "fill": "$muted",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "500",
+                          "content": "Demo Meridian Electrical",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "CeVOt",
+                          "name": "Karachi · Electrical",
+                          "width": "fill_container",
+                          "fill": "$muted",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "500",
+                          "content": "Karachi · Electrical",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "x1Mf4o",
+                      "name": "Show on map",
+                      "width": 48,
+                      "height": 48,
+                      "cornerRadius": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "sJd3v",
+                          "name": "map-pin",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "map-pin",
+                          "fill": "$primary"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "oT7Lb",
+          "x": 0,
+          "y": 3672,
+          "name": "Search branches · Map unavailable",
+          "width": 384,
+          "height": 844,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "Fu0co",
+              "name": "System status bar",
+              "width": "fill_container",
+              "height": 40,
+              "gap": 10,
+              "padding": [
+                0,
+                22
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "cTTU5",
+                  "name": "9:41",
+                  "fill": "$ink",
+                  "fontFamily": "Inter",
+                  "fontSize": 15,
+                  "fontWeight": "700",
+                  "content": "9:41"
+                },
+                {
+                  "type": "frame",
+                  "id": "V7IaIj",
+                  "name": "System icons",
+                  "gap": 5,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "e0e9QY",
+                      "name": "signal",
+                      "width": 15,
+                      "height": 15,
+                      "library": "lucide",
+                      "icon": "signal",
+                      "fill": "$ink"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "SExGl",
+                      "name": "wifi",
+                      "width": 16,
+                      "height": 16,
+                      "library": "lucide",
+                      "icon": "wifi",
+                      "fill": "$ink"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "cGGtf",
+                      "name": "battery-full",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "battery-full",
+                      "fill": "$ink"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "pnW7T",
+              "name": "Search content",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                8,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "DzfLY",
+                  "name": "Search header",
+                  "gap": 8,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "y4xRyP",
+                      "name": "Go back",
+                      "width": 48,
+                      "height": 48,
+                      "cornerRadius": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "ts2ww",
+                          "name": "arrow-left",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "arrow-left",
+                          "fill": "$primary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "bZeC4",
+                      "name": "Search branches",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 26,
+                      "fontWeight": "700",
+                      "content": "Search branches"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ddNGu",
+                  "name": "Single branch search field",
+                  "width": "fill_container",
+                  "height": 54,
+                  "stroke": "$controlBorder",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": 12,
+                  "gap": 10,
+                  "padding": [
+                    0,
+                    12
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "wWD9r",
+                      "name": "search",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "search",
+                      "fill": "$muted"
+                    },
+                    {
+                      "type": "text",
+                      "id": "grFjL",
+                      "name": "Karachi",
+                      "width": "fill_container",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 15,
+                      "fontWeight": "500",
+                      "content": "Karachi",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "d0ucy",
+                      "name": "x",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "x",
+                      "fill": "$muted"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "iymjp",
+                  "name": "Map fallback",
+                  "width": "fill_container",
+                  "height": 170,
+                  "fill": "$primarySoft",
+                  "cornerRadius": 16,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "GibMf",
+                      "name": "map",
+                      "width": 31,
+                      "height": 31,
+                      "library": "lucide",
+                      "icon": "map",
+                      "fill": "$primary"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Llovw",
+                      "name": "Map unavailable",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 19,
+                      "fontWeight": "700",
+                      "content": "Map unavailable"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Jr6Sv",
+                      "name": "Retry map button",
+                      "stroke": "$controlBorder",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": 12,
+                      "padding": [
+                        12,
+                        16
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "VFI9B",
+                          "name": "Retry map",
+                          "fill": "$primary",
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "700",
+                          "content": "Retry map"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "aTexe",
+                  "name": "Results heading",
+                  "width": "fill_container",
+                  "gap": 8,
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "CkjL3",
+                      "name": "Branches in Karachi",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 20,
+                      "fontWeight": "700",
+                      "content": "Branches in Karachi"
+                    },
+                    {
+                      "type": "text",
+                      "id": "c2bXPi",
+                      "name": "5 branches",
+                      "fill": "$muted",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500",
+                      "content": "5 branches"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Cb6BL",
+                  "name": "Karachi Saddar",
+                  "width": "fill_container",
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": 14,
+                  "gap": 10,
+                  "padding": 10,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "K1D97",
+                      "name": "Business category",
+                      "width": 38,
+                      "height": 38,
+                      "fill": "#F8EBCF",
+                      "cornerRadius": 10,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "Aayqk",
+                          "name": "zap",
+                          "width": 19,
+                          "height": 19,
+                          "library": "lucide",
+                          "icon": "zap",
+                          "fill": "#80520B"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "GsCx7",
+                      "name": "Branch details",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 3,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "coqoo",
+                          "name": "Karachi Saddar",
+                          "width": "fill_container",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "content": "Karachi Saddar",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "l2EnhR",
+                          "name": "Demo Meridian Electrical",
+                          "width": "fill_container",
+                          "fill": "$muted",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "500",
+                          "content": "Demo Meridian Electrical",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "cgimX",
+                          "name": "Karachi · Electrical",
+                          "width": "fill_container",
+                          "fill": "$muted",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "500",
+                          "content": "Karachi · Electrical",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "i4Kto",
+                      "name": "Open company",
+                      "width": 48,
+                      "height": 48,
+                      "cornerRadius": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "ll6G2",
+                          "name": "chevron-right",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "chevron-right",
+                          "fill": "$primary"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Vnja2",
+                  "name": "Karachi Clifton",
+                  "width": "fill_container",
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": 14,
+                  "gap": 10,
+                  "padding": 10,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "mNWa0",
+                      "name": "Business category",
+                      "width": 38,
+                      "height": 38,
+                      "fill": "#DDEAF6",
+                      "cornerRadius": 10,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "a7rSP",
+                          "name": "droplet",
+                          "width": 19,
+                          "height": 19,
+                          "library": "lucide",
+                          "icon": "droplet",
+                          "fill": "#235C9A"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "r8jL5Q",
+                      "name": "Branch details",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 3,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "VhkEf",
+                          "name": "Karachi Clifton",
+                          "width": "fill_container",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "content": "Karachi Clifton",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "Mtaes",
+                          "name": "Demo Harbor Plumbing",
+                          "width": "fill_container",
+                          "fill": "$muted",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "500",
+                          "content": "Demo Harbor Plumbing",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "faZQE",
+                          "name": "Karachi · Plumbing",
+                          "width": "fill_container",
+                          "fill": "$muted",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "500",
+                          "content": "Karachi · Plumbing",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "tffRH",
+                      "name": "Open company",
+                      "width": 48,
+                      "height": 48,
+                      "cornerRadius": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "gkVDh",
+                          "name": "chevron-right",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "chevron-right",
+                          "fill": "$primary"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "qWjq5",
+                  "name": "Karachi PECHS",
+                  "width": "fill_container",
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": 14,
+                  "gap": 10,
+                  "padding": 10,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "u4H9sS",
+                      "name": "Business category",
+                      "width": 38,
+                      "height": 38,
+                      "fill": "#DDEAF6",
+                      "cornerRadius": 10,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "AvTkS",
+                          "name": "droplet",
+                          "width": 19,
+                          "height": 19,
+                          "library": "lucide",
+                          "icon": "droplet",
+                          "fill": "#235C9A"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "kkpjl",
+                      "name": "Branch details",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 3,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "ts2FU",
+                          "name": "Karachi PECHS",
+                          "width": "fill_container",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "content": "Karachi PECHS",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "iSuTN",
+                          "name": "Demo Bluewell Plumbing",
+                          "width": "fill_container",
+                          "fill": "$muted",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "500",
+                          "content": "Demo Bluewell Plumbing",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "h20ruq",
+                          "name": "Karachi · Plumbing",
+                          "width": "fill_container",
+                          "fill": "$muted",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "500",
+                          "content": "Karachi · Plumbing",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "kJkhA",
+                      "name": "Open company",
+                      "width": 48,
+                      "height": 48,
+                      "cornerRadius": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "t7Bl3F",
+                          "name": "chevron-right",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "chevron-right",
+                          "fill": "$primary"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "K04Ea",
+          "x": 424,
+          "y": 3672,
+          "name": "Search branches · No matches",
+          "width": 384,
+          "height": 844,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "nFkGU",
+              "name": "System status bar",
+              "width": "fill_container",
+              "height": 40,
+              "gap": 10,
+              "padding": [
+                0,
+                22
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "Ao7Mc",
+                  "name": "9:41",
+                  "fill": "$ink",
+                  "fontFamily": "Inter",
+                  "fontSize": 15,
+                  "fontWeight": "700",
+                  "content": "9:41"
+                },
+                {
+                  "type": "frame",
+                  "id": "o1OnS",
+                  "name": "System icons",
+                  "gap": 5,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "aqemB",
+                      "name": "signal",
+                      "width": 15,
+                      "height": 15,
+                      "library": "lucide",
+                      "icon": "signal",
+                      "fill": "$ink"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "D3dXv",
+                      "name": "wifi",
+                      "width": 16,
+                      "height": 16,
+                      "library": "lucide",
+                      "icon": "wifi",
+                      "fill": "$ink"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "fz23R",
+                      "name": "battery-full",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "battery-full",
+                      "fill": "$ink"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "hmBvv",
+              "name": "Search content",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                8,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "ZVMNa",
+                  "name": "Search header",
+                  "gap": 8,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "fddRW",
+                      "name": "Go back",
+                      "width": 48,
+                      "height": 48,
+                      "cornerRadius": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "y5uii",
+                          "name": "arrow-left",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "arrow-left",
+                          "fill": "$primary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "JbSdI",
+                      "name": "Search branches",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 26,
+                      "fontWeight": "700",
+                      "content": "Search branches"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "OW8Wd",
+                  "name": "Single branch search field",
+                  "width": "fill_container",
+                  "height": 54,
+                  "stroke": "$controlBorder",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": 12,
+                  "gap": 10,
+                  "padding": [
+                    0,
+                    12
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "UZKoz",
+                      "name": "search",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "search",
+                      "fill": "$muted"
+                    },
+                    {
+                      "type": "text",
+                      "id": "w6hRt",
+                      "name": "No matching branch",
+                      "width": "fill_container",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 15,
+                      "fontWeight": "500",
+                      "content": "No matching branch",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "VPMjs",
+                      "name": "x",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "x",
+                      "fill": "$muted"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "bCHCc",
+                  "name": "Interactive map",
+                  "width": "fill_container",
+                  "height": 260,
+                  "fill": "$primarySoft",
+                  "cornerRadius": 16,
+                  "layout": "none",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "rectangle",
+                      "id": "SDfSi",
+                      "x": 0,
+                      "y": -42,
+                      "name": "Illustrative map backdrop",
+                      "width": 344,
+                      "height": 302,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "pen-refresh-media/regional-map-artwork.webp",
+                        "mode": "cover"
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "tqxDC",
+                      "x": 14,
+                      "y": 13,
+                      "name": "Basemap place name",
+                      "fill": "$surface",
+                      "cornerRadius": 8,
+                      "padding": [
+                        6,
+                        10
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "hKTuA",
+                          "name": "Pakistan",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "700",
+                          "content": "Pakistan"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "WGSyz",
+                      "x": 8,
+                      "y": 231,
+                      "name": "Map attribution",
+                      "fill": "$surface",
+                      "cornerRadius": 6,
+                      "padding": [
+                        4,
+                        7
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "jfqcl",
+                          "name": "© OpenStreetMap contributors",
+                          "fill": "$muted",
+                          "fontFamily": "Inter",
+                          "fontSize": 10,
+                          "fontWeight": "500",
+                          "content": "© OpenStreetMap contributors"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "HBqUf",
+                  "name": "Results heading",
+                  "width": "fill_container",
+                  "gap": 8,
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "EoRua",
+                      "name": "No branches found",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 20,
+                      "fontWeight": "700",
+                      "content": "No branches found"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "T7ATCc",
+                  "name": "Try a different city, company or branch name.",
+                  "width": 344,
+                  "fill": "$muted",
+                  "fontFamily": "Inter",
+                  "fontSize": 14,
+                  "fontWeight": "500",
+                  "content": "Try a different city, company or branch name.",
+                  "textGrowth": "fixed-width"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "owylD",
+          "x": 848,
+          "y": 3672,
+          "name": "Search branches · Loading",
+          "width": 384,
+          "height": 844,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "mtGsR",
+              "name": "System status bar",
+              "width": "fill_container",
+              "height": 40,
+              "gap": 10,
+              "padding": [
+                0,
+                22
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "Ex5cX",
+                  "name": "9:41",
+                  "fill": "$ink",
+                  "fontFamily": "Inter",
+                  "fontSize": 15,
+                  "fontWeight": "700",
+                  "content": "9:41"
+                },
+                {
+                  "type": "frame",
+                  "id": "e7Np46",
+                  "name": "System icons",
+                  "gap": 5,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "rfEVx",
+                      "name": "signal",
+                      "width": 15,
+                      "height": 15,
+                      "library": "lucide",
+                      "icon": "signal",
+                      "fill": "$ink"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "dMUqW",
+                      "name": "wifi",
+                      "width": 16,
+                      "height": 16,
+                      "library": "lucide",
+                      "icon": "wifi",
+                      "fill": "$ink"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "hmUgq",
+                      "name": "battery-full",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "battery-full",
+                      "fill": "$ink"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "HiLzN",
+              "name": "Search content",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                8,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "nHeZg",
+                  "name": "Search header",
+                  "gap": 8,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "sLmw6",
+                      "name": "Go back",
+                      "width": 48,
+                      "height": 48,
+                      "cornerRadius": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "U2jlSK",
+                          "name": "arrow-left",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "arrow-left",
+                          "fill": "$primary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "liVk8",
+                      "name": "Search branches",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 26,
+                      "fontWeight": "700",
+                      "content": "Search branches"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "FswoO",
+                  "name": "Single branch search field",
+                  "width": "fill_container",
+                  "height": 54,
+                  "stroke": "$controlBorder",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": 12,
+                  "gap": 10,
+                  "padding": [
+                    0,
+                    12
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "BnN60",
+                      "name": "search",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "search",
+                      "fill": "$muted"
+                    },
+                    {
+                      "type": "text",
+                      "id": "b1wEm",
+                      "name": "Karachi",
+                      "width": "fill_container",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 15,
+                      "fontWeight": "500",
+                      "content": "Karachi",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "IP6YC",
+                      "name": "x",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "x",
+                      "fill": "$muted"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "i7uUT4",
+                  "name": "Interactive map",
+                  "width": "fill_container",
+                  "height": 260,
+                  "fill": "$primarySoft",
+                  "cornerRadius": 16,
+                  "layout": "none",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "rectangle",
+                      "id": "ZN7gS",
+                      "x": 0,
+                      "y": -42,
+                      "name": "Illustrative map backdrop",
+                      "width": 344,
+                      "height": 302,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "pen-refresh-media/regional-map-artwork.webp",
+                        "mode": "cover"
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "TWlhl",
+                      "x": 14,
+                      "y": 13,
+                      "name": "Basemap place name",
+                      "fill": "$surface",
+                      "cornerRadius": 8,
+                      "padding": [
+                        6,
+                        10
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "p3lgH",
+                          "name": "Pakistan",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "700",
+                          "content": "Pakistan"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Uqg4y",
+                      "x": 8,
+                      "y": 231,
+                      "name": "Map attribution",
+                      "fill": "$surface",
+                      "cornerRadius": 6,
+                      "padding": [
+                        4,
+                        7
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "bqvUo",
+                          "name": "© OpenStreetMap contributors",
+                          "fill": "$muted",
+                          "fontFamily": "Inter",
+                          "fontSize": 10,
+                          "fontWeight": "500",
+                          "content": "© OpenStreetMap contributors"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "VeQjK",
+                  "name": "Results heading",
+                  "width": "fill_container",
+                  "gap": 8,
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "zUq03",
+                      "name": "Searching branches",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 20,
+                      "fontWeight": "700",
+                      "content": "Searching branches"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "vsBCN",
+                  "name": "Loading branch",
+                  "width": "fill_container",
+                  "height": 72,
+                  "fill": "$disabledSurface",
+                  "cornerRadius": 14
+                },
+                {
+                  "type": "frame",
+                  "id": "tQGVA",
+                  "name": "Loading branch",
+                  "width": "fill_container",
+                  "height": 72,
+                  "fill": "$disabledSurface",
+                  "cornerRadius": 14
+                },
+                {
+                  "type": "frame",
+                  "id": "rCQoR",
+                  "name": "Loading branch",
+                  "width": "fill_container",
+                  "height": 72,
+                  "fill": "$disabledSurface",
+                  "cornerRadius": 14
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "v97xxb",
+          "x": 1272,
+          "y": 3672,
+          "name": "Search branches · Dark",
+          "theme": {
+            "Appearance": "Dark"
+          },
+          "width": 384,
+          "height": 844,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "gEk6w",
+              "name": "System status bar",
+              "width": "fill_container",
+              "height": 40,
+              "gap": 10,
+              "padding": [
+                0,
+                22
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "f4qZz",
+                  "name": "9:41",
+                  "fill": "$ink",
+                  "fontFamily": "Inter",
+                  "fontSize": 15,
+                  "fontWeight": "700",
+                  "content": "9:41"
+                },
+                {
+                  "type": "frame",
+                  "id": "tz5mV",
+                  "name": "System icons",
+                  "gap": 5,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "DgFxO",
+                      "name": "signal",
+                      "width": 15,
+                      "height": 15,
+                      "library": "lucide",
+                      "icon": "signal",
+                      "fill": "$ink"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "b5gVw",
+                      "name": "wifi",
+                      "width": 16,
+                      "height": 16,
+                      "library": "lucide",
+                      "icon": "wifi",
+                      "fill": "$ink"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "PERu1",
+                      "name": "battery-full",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "battery-full",
+                      "fill": "$ink"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "QZ8Nc",
+              "name": "Search content",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                8,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "cqBFY",
+                  "name": "Search header",
+                  "gap": 8,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "u3wL8I",
+                      "name": "Go back",
+                      "width": 48,
+                      "height": 48,
+                      "cornerRadius": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "llFBo",
+                          "name": "arrow-left",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "arrow-left",
+                          "fill": "$primary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "Xhtu4",
+                      "name": "Search branches",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 26,
+                      "fontWeight": "700",
+                      "content": "Search branches"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "i3T3I",
+                  "name": "Single branch search field",
+                  "width": "fill_container",
+                  "height": 54,
+                  "stroke": "$controlBorder",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": 12,
+                  "gap": 10,
+                  "padding": [
+                    0,
+                    12
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "tOzJp",
+                      "name": "search",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "search",
+                      "fill": "$muted"
+                    },
+                    {
+                      "type": "text",
+                      "id": "SU06y",
+                      "name": "Karachi",
+                      "width": "fill_container",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 15,
+                      "fontWeight": "500",
+                      "content": "Karachi",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "ZXYsc",
+                      "name": "x",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "x",
+                      "fill": "$muted"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "DJ5uO",
+                  "name": "Interactive map",
+                  "width": "fill_container",
+                  "height": 260,
+                  "fill": "$primarySoft",
+                  "cornerRadius": 16,
+                  "layout": "none",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "rectangle",
+                      "id": "QYw1R",
+                      "x": 0,
+                      "y": -42,
+                      "name": "Illustrative map backdrop",
+                      "width": 344,
+                      "height": 302,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "pen-refresh-media/regional-map-artwork.webp",
+                        "mode": "cover"
+                      }
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "ewkfQ",
+                      "x": 0,
+                      "y": 0,
+                      "name": "Dark map treatment",
+                      "width": 344,
+                      "height": 260,
+                      "fill": "#122330BA"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "D2Rzc1",
+                      "x": 14,
+                      "y": 13,
+                      "name": "Basemap place name",
+                      "fill": "$surface",
+                      "cornerRadius": 8,
+                      "padding": [
+                        6,
+                        10
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "u9hDI",
+                          "name": "Karachi",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "700",
+                          "content": "Karachi"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Zwx1z",
+                      "x": 8,
+                      "y": 231,
+                      "name": "Map attribution",
+                      "fill": "$surface",
+                      "cornerRadius": 6,
+                      "padding": [
+                        4,
+                        7
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Q2DZU",
+                          "name": "© OpenStreetMap contributors",
+                          "fill": "$muted",
+                          "fontFamily": "Inter",
+                          "fontSize": 10,
+                          "fontWeight": "500",
+                          "content": "© OpenStreetMap contributors"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "UNaun",
+                      "x": 286,
+                      "y": 10,
+                      "name": "Fit results",
+                      "width": 48,
+                      "height": 48,
+                      "fill": "$surface",
+                      "cornerRadius": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "hRT4W",
+                          "name": "maximize",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "maximize",
+                          "fill": "$primary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "lVbmw",
+                      "x": 73,
+                      "y": 75,
+                      "name": "Branch pin",
+                      "width": 36,
+                      "height": 36,
+                      "stroke": "$onPrimary",
+                      "strokeWidth": 2,
+                      "fill": "$primary",
+                      "cornerRadius": 18,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "uMEue",
+                          "name": "map-pin",
+                          "width": 18,
+                          "height": 18,
+                          "library": "lucide",
+                          "icon": "map-pin",
+                          "fill": "$onPrimary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "u9HEN2",
+                      "x": 180,
+                      "y": 65,
+                      "name": "Branch pin",
+                      "width": 36,
+                      "height": 36,
+                      "stroke": "$onPrimary",
+                      "strokeWidth": 2,
+                      "fill": "$primary",
+                      "cornerRadius": 18,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "TBcrp",
+                          "name": "map-pin",
+                          "width": 18,
+                          "height": 18,
+                          "library": "lucide",
+                          "icon": "map-pin",
+                          "fill": "$onPrimary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "OqATn",
+                      "x": 121,
+                      "y": 158,
+                      "name": "Branch pin",
+                      "width": 36,
+                      "height": 36,
+                      "stroke": "$onPrimary",
+                      "strokeWidth": 2,
+                      "fill": "$primary",
+                      "cornerRadius": 18,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "CYyY8",
+                          "name": "map-pin",
+                          "width": 18,
+                          "height": 18,
+                          "library": "lucide",
+                          "icon": "map-pin",
+                          "fill": "$onPrimary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "NB6CC",
+                      "x": 225,
+                      "y": 148,
+                      "name": "Branch cluster",
+                      "width": 36,
+                      "height": 36,
+                      "stroke": "$onPrimary",
+                      "strokeWidth": 2,
+                      "fill": "$primary",
+                      "cornerRadius": 18,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "IBW6L",
+                          "name": "2",
+                          "fill": "$onPrimary",
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "700",
+                          "content": "2"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "T8WKln",
+                  "name": "Results heading",
+                  "width": "fill_container",
+                  "gap": 8,
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "tbLPV",
+                      "name": "Branches in Karachi",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 20,
+                      "fontWeight": "700",
+                      "content": "Branches in Karachi"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Wp4xY",
+                      "name": "5 branches",
+                      "fill": "$muted",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500",
+                      "content": "5 branches"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "jYi35",
+                  "name": "Karachi Saddar",
+                  "width": "fill_container",
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": 14,
+                  "gap": 10,
+                  "padding": 10,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "AaIGx",
+                      "name": "Business category",
+                      "width": 38,
+                      "height": 38,
+                      "fill": "#F8EBCF",
+                      "cornerRadius": 10,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "zeLsn",
+                          "name": "zap",
+                          "width": 19,
+                          "height": 19,
+                          "library": "lucide",
+                          "icon": "zap",
+                          "fill": "#80520B"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "sduqn",
+                      "name": "Branch details",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 3,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "wejwU",
+                          "name": "Karachi Saddar",
+                          "width": "fill_container",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "content": "Karachi Saddar",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "iMM0Q",
+                          "name": "Demo Meridian Electrical",
+                          "width": "fill_container",
+                          "fill": "$muted",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "500",
+                          "content": "Demo Meridian Electrical",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "fMZTC",
+                          "name": "Karachi · Electrical",
+                          "width": "fill_container",
+                          "fill": "$muted",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "500",
+                          "content": "Karachi · Electrical",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "DR5Ci",
+                      "name": "Show on map",
+                      "width": 48,
+                      "height": 48,
+                      "cornerRadius": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "T5eudW",
+                          "name": "map-pin",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "map-pin",
+                          "fill": "$primary"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "F4P4wa",
+                  "name": "Karachi Clifton",
+                  "width": "fill_container",
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": 14,
+                  "gap": 10,
+                  "padding": 10,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "pHmG6",
+                      "name": "Business category",
+                      "width": 38,
+                      "height": 38,
+                      "fill": "#DDEAF6",
+                      "cornerRadius": 10,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "r5Gw0",
+                          "name": "droplet",
+                          "width": 19,
+                          "height": 19,
+                          "library": "lucide",
+                          "icon": "droplet",
+                          "fill": "#235C9A"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "cL3ay",
+                      "name": "Branch details",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 3,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "WVrlh",
+                          "name": "Karachi Clifton",
+                          "width": "fill_container",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "content": "Karachi Clifton",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "LbkZv",
+                          "name": "Demo Harbor Plumbing",
+                          "width": "fill_container",
+                          "fill": "$muted",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "500",
+                          "content": "Demo Harbor Plumbing",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "NgZ3B",
+                          "name": "Karachi · Plumbing",
+                          "width": "fill_container",
+                          "fill": "$muted",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "500",
+                          "content": "Karachi · Plumbing",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "tvmFG",
+                      "name": "Show on map",
+                      "width": 48,
+                      "height": 48,
+                      "cornerRadius": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "TJZLv",
+                          "name": "map-pin",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "map-pin",
+                          "fill": "$primary"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "roZeP",
+                  "name": "Karachi PECHS",
+                  "width": "fill_container",
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": 14,
+                  "gap": 10,
+                  "padding": 10,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "V29wtN",
+                      "name": "Business category",
+                      "width": 38,
+                      "height": 38,
+                      "fill": "#DDEAF6",
+                      "cornerRadius": 10,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "w8Wphg",
+                          "name": "droplet",
+                          "width": 19,
+                          "height": 19,
+                          "library": "lucide",
+                          "icon": "droplet",
+                          "fill": "#235C9A"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "wPTNy",
+                      "name": "Branch details",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 3,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "KtITa",
+                          "name": "Karachi PECHS",
+                          "width": "fill_container",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "content": "Karachi PECHS",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "GHKiv",
+                          "name": "Demo Bluewell Plumbing",
+                          "width": "fill_container",
+                          "fill": "$muted",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "500",
+                          "content": "Demo Bluewell Plumbing",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "jS4dh",
+                          "name": "Karachi · Plumbing",
+                          "width": "fill_container",
+                          "fill": "$muted",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "500",
+                          "content": "Karachi · Plumbing",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "w5jBb",
+                      "name": "Show on map",
+                      "width": 48,
+                      "height": 48,
+                      "cornerRadius": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "z9gfwJ",
+                          "name": "map-pin",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "map-pin",
+                          "fill": "$primary"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     },

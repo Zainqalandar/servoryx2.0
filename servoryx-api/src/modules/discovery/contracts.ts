@@ -44,6 +44,40 @@ export type LocationFilters = Pick<
   'businessType' | 'countryCode' | 'city' | 'serviceArea'
 >;
 
+const directoryTerm = text(160).transform(normalizedKey).pipe(text(160));
+const directoryMatch = z.enum(['city', 'text']);
+const directoryQuery = z
+  .discriminatedUnion('mode', [
+    paginationSchema
+      .extend({
+        mode: z.literal('feed'),
+        seed: z.string().regex(/^[A-Za-z0-9_-]{1,40}$/),
+        businessType: z.enum(businessTypes).optional(),
+      })
+      .strict(),
+    paginationSchema
+      .extend({
+        mode: z.literal('search'),
+        q: directoryTerm,
+        match: directoryMatch.optional(),
+      })
+      .strict(),
+    paginationSchema
+      .extend({
+        mode: z.literal('markers'),
+        q: directoryTerm,
+        match: directoryMatch,
+      })
+      .strict(),
+  ])
+  .refine(input => input.mode !== 'search' || !input.cursor || input.match, {
+    path: ['match'],
+    message: 'Use the search match mode returned with the cursor.',
+  });
+
+export type DirectoryMatch = z.infer<typeof directoryMatch>;
+export const parseDirectory = (input: unknown) => directoryQuery.parse(input);
+
 export function scopedPage(
   input: z.output<typeof paginationSchema>,
   filters: readonly unknown[],

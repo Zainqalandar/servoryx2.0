@@ -2,9 +2,35 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import {
   discoveryApi,
   type BusinessType,
+  type DirectoryMatch,
   type Page,
-  type SearchFilters,
 } from './discoveryApi';
+
+export const useDirectoryFeed = (seed: string, type?: BusinessType) =>
+  usePublicPage(['directory-feed', seed, type], (cursor, signal) =>
+    discoveryApi.directoryFeed(seed, type, cursor, signal),
+  );
+
+export const useDirectorySearch = (q: string) =>
+  useInfiniteQuery({
+    queryKey: ['discovery', 'directory-search', q],
+    enabled: Boolean(q),
+    queryFn: ({ pageParam, signal }) =>
+      discoveryApi.directorySearch(q, pageParam, signal),
+    initialPageParam: null as { cursor: string; match: DirectoryMatch } | null,
+    getNextPageParam: last => {
+      const cursor = last.page.nextCursor;
+      return cursor ? { cursor, match: last.match } : undefined;
+    },
+  });
+
+export const useDirectoryMarkers = (q: string, match?: DirectoryMatch) =>
+  usePublicPage(
+    ['directory-markers', q, match],
+    (cursor, signal) =>
+      discoveryApi.directoryMarkers(q, match!, cursor, signal),
+    Boolean(q && match),
+  );
 
 export function usePublicPage<Result extends Page<unknown>>(
   key: readonly unknown[],
@@ -25,15 +51,12 @@ export function usePublicPage<Result extends Page<unknown>>(
   };
 }
 
-export const useSearch = (filters: SearchFilters) =>
-  usePublicPage(['search', filters], (cursor, signal) =>
-    discoveryApi.search(filters, cursor, signal),
-  );
-export const useHighlights = (filters: SearchFilters) =>
-  useQuery({
-    queryKey: ['discovery', 'highlights', filters],
-    queryFn: ({ signal }) => discoveryApi.search(filters, null, signal, 2),
-  });
+export function distinctBranches<T extends { id: string }>(
+  items: readonly T[],
+) {
+  return [...new Map(items.map(branch => [branch.id, branch])).values()];
+}
+
 export const usePublicBranch = (branchId: string) =>
   useQuery({
     queryKey: ['discovery', 'branch', branchId],

@@ -55,7 +55,7 @@ jest.mock('react-native-maps', () => {
 jest.mock('@maplibre/maplibre-react-native', () => {
   const React = require('react');
   const { View } = require('react-native');
-  const camera = { easeTo: jest.fn(), fitBounds: jest.fn(), zoomTo: jest.fn() };
+  const camera = { easeTo: jest.fn(), fitBounds: jest.fn(), zoomTo: jest.fn(), jumpTo: jest.fn() };
   return {
     Map: props => React.createElement(View, props),
     mockCompanyCamera: camera,

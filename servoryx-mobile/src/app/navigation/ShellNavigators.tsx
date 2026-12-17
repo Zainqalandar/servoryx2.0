@@ -75,6 +75,7 @@ function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   if (
     active === 'Conversation' ||
     active === 'InquiryConversation' ||
+    active === 'BranchSearch' ||
     active === 'NewInquiry'
   )
     return null;

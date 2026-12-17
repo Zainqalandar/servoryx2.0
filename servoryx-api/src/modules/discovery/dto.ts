@@ -1,4 +1,5 @@
 import type { Types } from 'mongoose';
+import { z } from 'zod';
 import type { Records } from '../../shared/persistence/models';
 import { phoneNumber } from '../../shared/contracts';
 import { email } from '../auth/contracts';
@@ -137,6 +138,58 @@ function priceSummary(link: PublicOffering) {
     name: link.service.name,
     effectivePrice: moneyDto(link.effectivePrice),
     priceSource: link.priceSource,
+  };
+}
+
+const directoryLocation = z.object({
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+});
+
+export type DirectoryRow = Pick<
+  BranchProfile,
+  | '_id'
+  | 'createdAt'
+  | 'name'
+  | 'city'
+  | 'address'
+  | 'company'
+  | 'business'
+  | 'preview'
+  | 'rating'
+> & { location?: unknown };
+
+export function directoryBranchDto(row: DirectoryRow) {
+  return {
+    id: String(row._id),
+    name: row.name,
+    city: row.city,
+    address: row.address,
+    location: directoryLocation.safeParse(row.location).data ?? null,
+    company: companySummary(row.company),
+    business: businessSummary(row.business),
+    rating: publicRating(row),
+    servicePreview: priceSummary(row.preview[0]!),
+  };
+}
+
+export type DirectoryMarkerRow = Pick<
+  BranchProfile,
+  '_id' | 'createdAt' | 'name' | 'city' | 'location' | 'company' | 'business'
+>;
+
+export function directoryMarkerDto(row: DirectoryMarkerRow) {
+  return {
+    id: String(row._id),
+    name: row.name,
+    city: row.city,
+    companyId: String(row.company._id),
+    companyName: row.company.name,
+    businessType: row.business.type,
+    location: {
+      latitude: row.location.latitude,
+      longitude: row.location.longitude,
+    },
   };
 }
 export function branchDto(

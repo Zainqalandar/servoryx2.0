@@ -2,7 +2,7 @@ import { Types, type PipelineStage } from 'mongoose';
 import { discoverableCompany } from '../companies/eligibility';
 import { businessTypes, currencies } from '../../shared/persistence/values';
 import type { Cursor } from '../../shared/pagination';
-import type { LocationFilters, PublicPage } from './contracts';
+import type { DirectoryMatch, LocationFilters, PublicPage } from './contracts';
 import { discoveryIndex } from './indexes';
 import { ratingFor } from '../reviews/pipelines';
 
@@ -237,6 +237,140 @@ export function discoveryQuery(filters: LocationFilters, page: PublicPage) {
     { $project: publicBranchFields },
   ];
   return { hint, pipeline };
+}
+
+type DirectoryFilter =
+  | {
+      mode: 'feed';
+      seed: string;
+      businessType?: LocationFilters['businessType'] | undefined;
+    }
+  | { mode: 'search' | 'markers'; q: string; match: DirectoryMatch }
+  | { mode: 'resolveCity'; q: string };
+
+function shuffledDirectoryOrder(
+  seed: string,
+  cursor?: Cursor,
+): PipelineStage[] {
+  // Recompute the cursor ID's rank in MongoDB so a 64-bit hash never rounds in JS.
+  const rank = (id: string) => ({
+    $toHashedIndexKey: { $concat: [{ $literal: seed }, { $toString: id }] },
+  });
+  const position = cursor && rank(cursor.id);
+  return [
+    { $set: { directoryRank: rank('$_id') } },
+    ...(cursor
+      ? [
+          {
+            $match: {
+              $expr: {
+                $or: [
+                  { $gt: ['$directoryRank', position] },
+                  {
+                    $and: [
+                      { $eq: ['$directoryRank', position] },
+                      { $gt: ['$_id', new Types.ObjectId(cursor.id)] },
+                    ],
+                  },
+                ],
+              },
+            },
+          },
+        ]
+      : []),
+    { $sort: { directoryRank: 1, _id: 1 } },
+  ];
+}
+
+const directoryMarkerFields = {
+  _id: 1,
+  createdAt: 1,
+  name: 1,
+  city: 1,
+  location: 1,
+  'company._id': 1,
+  'company.name': 1,
+  'business.type': 1,
+} as const;
+const validMarkerLocation = {
+  $expr: {
+    $and: [
+      { $in: [{ $type: '$location.latitude' }, ['double', 'int', 'long']] },
+      { $in: [{ $type: '$location.longitude' }, ['double', 'int', 'long']] },
+      { $gte: ['$location.latitude', -90] },
+      { $lte: ['$location.latitude', 90] },
+      { $gte: ['$location.longitude', -180] },
+      { $lte: ['$location.longitude', 180] },
+    ],
+  },
+};
+
+export function directoryQuery(
+  filters: DirectoryFilter,
+  page: Pick<PublicPage, 'limit' | 'cursor'>,
+) {
+  const city =
+    filters.mode === 'resolveCity' ||
+    (filters.mode !== 'feed' && filters.match === 'city');
+  const textMatch =
+    filters.mode !== 'resolveCity' && filters.mode !== 'feed' && !city;
+  const pattern =
+    textMatch &&
+    filters.q.replace(/[.*+?^\${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+');
+  const pipeline: PipelineStage[] = [
+    {
+      $match: {
+        ...validBranch,
+        countryCode: 'PK',
+        ...(city ? { cityKey: filters.q } : {}),
+        ...(filters.mode === 'markers' ? validMarkerLocation : {}),
+        ...(filters.mode === 'feed' ? {} : after(page.cursor)),
+      },
+    },
+    ...(filters.mode === 'feed'
+      ? shuffledDirectoryOrder(filters.seed, page.cursor)
+      : [{ $sort: newest } as const]),
+    ...publicBusinessLookup(
+      filters.mode === 'feed' ? filters.businessType : undefined,
+    ),
+    ...publicCompanyLookup(),
+    ...(pattern
+      ? [
+          {
+            $match: {
+              $or: ['city', 'name', 'company.name'].map(field => ({
+                [field]: { $regex: pattern, $options: 'i' },
+              })),
+            },
+          },
+        ]
+      : []),
+    availableOfferings('preview', 1),
+    { $match: { 'preview.0': { $exists: true } } },
+    { $limit: filters.mode === 'resolveCity' ? 1 : page.limit + 1 },
+  ];
+  if (filters.mode === 'resolveCity') pipeline.push({ $project: { city: 1 } });
+  else if (filters.mode === 'markers')
+    pipeline.push({ $project: directoryMarkerFields });
+  else
+    pipeline.push(ratingFor('branchId'), {
+      $project: {
+        _id: 1,
+        createdAt: 1,
+        name: 1,
+        city: 1,
+        address: 1,
+        location: 1,
+        company: 1,
+        business: 1,
+        preview: 1,
+        rating: 1,
+      },
+    });
+  return {
+    hint: city ? discoveryIndex.city : discoveryIndex.country,
+    pipeline,
+  };
 }
 
 export function availableCompanyProfile(id: Types.ObjectId): PipelineStage[] {

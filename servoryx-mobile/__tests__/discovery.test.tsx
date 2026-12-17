@@ -1,7 +1,7 @@
 import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { PermissionsAndroid, Platform } from 'react-native';
+import { FlatList, PermissionsAndroid } from 'react-native';
 import Geolocation from '@react-native-community/geolocation';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import type { AxiosRequestConfig } from 'axios';
@@ -126,10 +126,25 @@ const feedback = {
 
 function response(config: AxiosRequestConfig) {
   switch (config.url) {
-    case '/public/branches':
-      return config.params.cursor
-        ? page([nextBranch])
-        : page([branch], 'more_data');
+    case '/public/branch-directory': {
+      const { mode, cursor, q, businessType } = config.params;
+      if (mode === 'feed') {
+        if (businessType) return page([businessType === 'ELECTRICAL' ? electricBranch : branch]);
+        return cursor ? page([nextBranch]) : page([branch, electricBranch], 'feed_more');
+      }
+      if (mode === 'markers') {
+        const item = cursor ? nextBranch : branch;
+        return page([{
+          id: item.id, name: item.name, city: item.city, location: item.location,
+          companyId: item.company.id, companyName: item.company.name, businessType: item.business.type,
+        }], q === 'karachi' && !cursor ? 'markers_more' : null);
+      }
+      if (q === 'karachi') return {
+        ...page([cursor ? nextBranch : branch], cursor ? null : 'search_more'),
+        match: 'city', city: 'Karachi',
+      };
+      return { ...page(q === 'garden branch' ? [branch] : []), match: 'text', city: null };
+    }
     case `/public/branches/${branch.id}`:
       return branch;
     case `/public/branches/${nextBranch.id}`:
@@ -348,59 +363,64 @@ test('company previews recover from a failed request and use honest empty states
   ).toBeNull();
 });
 
-test('normalizes manual filters, validates input, paginates, and retains editable filters on back', async () => {
+const branchField = 'City, company or branch name';
+async function submitBranchSearch(term: string) {
+  const field = await screen.findByLabelText(branchField);
+  await act(async () => {
+    fireEvent.changeText(field, term);
+    fireEvent(field, 'submitEditing');
+  });
+}
+
+test('keeps the existing Explore controls and browses a stable shuffled nationwide feed', async () => {
   await openExplore();
-  await press(/Choose search location/);
-  fireEvent.changeText(screen.getByLabelText('Country code'), '451');
-  await press('Show branches');
-  expect(
-    await screen.findByText(/Enter a two-letter country code/),
-  ).toBeOnTheScreen();
-  fireEvent.changeText(screen.getByLabelText('Country code'), 'gb');
-  fireEvent.changeText(screen.getByLabelText('City'), ' London ');
-  fireEvent.changeText(screen.getByLabelText('Service area'), ' Central ');
-  await choose('Electrical');
-  await press('Show branches');
-  expect(
-    await screen.findByText('Electrical · London · GB · Central'),
-  ).toBeOnTheScreen();
-  expect(sendMock).toHaveBeenCalledWith(
-    expect.anything(),
-    expect.objectContaining({
-      url: '/public/branches',
-      params: {
-        countryCode: 'GB',
-        businessType: 'ELECTRICAL',
-        city: 'London',
-        serviceArea: 'Central',
-        limit: 20,
-      },
-    }),
-  );
+  expect(await screen.findByText('Available branches')).toBeOnTheScreen();
+  expect(await screen.findByText(electricBranch.name)).toBeOnTheScreen();
+  expect(await screen.findByText(branch.name)).toBeOnTheScreen();
+  const feedRequests = () => sendMock.mock.calls.map(([, config]) => config.params).filter(params => params?.mode === 'feed');
+  const seed = feedRequests()[0].seed;
   await press('Load more');
-  expect(await screen.findByText('2 branches shown')).toBeOnTheScreen();
-  await press('Edit filters');
-  expect(screen.getByLabelText('City')).toHaveDisplayValue('London');
+  expect(await screen.findByText(nextBranch.name)).toBeOnTheScreen();
+  expect(feedRequests()).toEqual(expect.arrayContaining([
+    expect.objectContaining({ seed, cursor: 'feed_more' }),
+  ]));
+  await choose('Electrical');
+  await waitFor(() => expect(screen.queryByText(branch.name)).toBeNull());
+  await choose('Electrical');
+  expect(await screen.findByText(branch.name)).toBeOnTheScreen();
+  const list = screen.UNSAFE_getByType(FlatList);
+  await act(async () => fireEvent(list, 'refresh'));
+  await waitFor(() => expect(feedRequests().at(-1).seed).not.toEqual(seed));
+});
+
+test('normalizes one query, pages results and restores search after viewing a company', async () => {
+  await openExplore();
+  await press('Search branches');
+  await submitBranchSearch(' KARACHI ');
+  expect(await screen.findByText('Branches in Karachi')).toBeOnTheScreen();
+  expect(sendMock).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
+    url: '/public/branch-directory', params: { mode: 'search', q: 'karachi' },
+  }));
+  await press('Load more');
+  expect(await screen.findByText('2 branches')).toBeOnTheScreen();
+  expect(sendMock).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
+    url: '/public/branch-directory',
+    params: { mode: 'search', q: 'karachi', match: 'city', cursor: 'search_more' },
+  }));
+  await press('View company Harbor Services, Clifton Branch');
+  expect(await screen.findByText('Selected from Explore')).toBeOnTheScreen();
   await press('Go back');
-  expect(await screen.findByText('2 branches shown')).toBeOnTheScreen();
-  await press('Edit filters');
-  fireEvent.changeText(screen.getByLabelText('Service area'), 'South');
-  await press('Show branches');
-  expect(
-    await screen.findByText('Electrical · London · GB · South'),
-  ).toBeOnTheScreen();
-  expect(await screen.findByText('1 branch shown')).toBeOnTheScreen();
-  await press('Go back');
-  expect(
-    await screen.findByRole('button', {
-      name: /Choose search location, London.*South/,
-    }),
-  ).toBeOnTheScreen();
+  expect(await screen.findByText('2 branches')).toBeOnTheScreen();
+  expect(screen.getByLabelText(branchField)).toHaveDisplayValue(' KARACHI ');
+  await press('Clear branch search');
+  expect(screen.queryByText('Branches in Karachi')).toBeNull();
+  expect(screen.getByLabelText(branchField)).toHaveDisplayValue('');
 });
 
 test('opens the company directly, preserves the entry branch, and keeps service and inquiry context on Back', async () => {
   await openExplore();
   await press('Search branches');
+  await submitBranchSearch('Garden Branch');
   await press('View company Harbor Services, Garden Branch');
   expect(await screen.findByText('Selected from Explore')).toBeOnTheScreen();
   expect(screen.getByText('3 branches across 2 cities')).toBeOnTheScreen();
@@ -560,74 +580,79 @@ test('company map offers retry and the list if tiles cannot load', async () => {
   expect(await screen.findByText('Garden Branch')).toBeOnTheScreen();
 });
 
-test('keeps the real result list accessible when maps are missing', async () => {
+test('keeps the real result list accessible and can retry a tile failure', async () => {
   await openExplore();
   await press('Search branches');
-  await choose('Map');
-  expect(await screen.findByText('Map is unavailable')).toBeOnTheScreen();
-  expect(Geolocation.getCurrentPosition).not.toHaveBeenCalled();
-  await press('Show branch list');
-  expect(
-    await screen.findByRole('button', {
-      name: 'View company Harbor Services, Garden Branch',
-    }),
-  ).toBeOnTheScreen();
+  await submitBranchSearch('Karachi');
+  const map = await screen.findByTestId('directory-osm-map');
+  await act(async () => fireEvent(map, 'didFailLoadingMap'));
+  expect(await screen.findByText('Map unavailable')).toBeOnTheScreen();
+  expect(await screen.findByRole('button', {
+    name: 'View company Harbor Services, Garden Branch',
+  })).toBeOnTheScreen();
+  await press('Retry map');
+  expect(await screen.findByTestId('directory-osm-map')).toBeOnTheScreen();
 });
 
-test('uses each saved marker, requests location only on demand, and recovers from denial', async () => {
-  publicConfig.mapsAvailable = true;
-  const permission = jest
-    .spyOn(PermissionsAndroid, 'request')
-    .mockResolvedValue(PermissionsAndroid.RESULTS.DENIED);
-  jest
-    .mocked(Geolocation.getCurrentPosition)
-    .mockImplementation((_success, failure) =>
-      failure?.({
-        code: 1,
-        message: 'Denied',
-        PERMISSION_DENIED: 1,
-        POSITION_UNAVAILABLE: 2,
-        TIMEOUT: 3,
-      }),
-    );
+test('maps every saved pin independently of card pages, selects off-page pins and never asks for GPS', async () => {
+  const permission = jest.spyOn(PermissionsAndroid, 'request');
   await openExplore();
   await press('Search branches');
-  await press('Load more');
-  await choose('Map');
+  const map = await screen.findByTestId('directory-osm-map');
+  await act(async () => fireEvent(map, 'didFinishRenderingMapFully'));
+  await submitBranchSearch('Karachi');
+  expect(await screen.findByText('1 shown')).toBeOnTheScreen();
+  const markerSource = () => screen.getByTestId('directory-branches');
+  await waitFor(() => expect(markerSource().props.data.features.map(
+    (marker: { geometry: { coordinates: number[] } }) => marker.geometry.coordinates,
+  )).toEqual([
+    [branch.location.longitude, branch.location.latitude],
+    [nextBranch.location.longitude, nextBranch.location.latitude],
+  ]));
+  expect(screen.queryByRole('button', { name: 'View company Harbor Services, Clifton Branch' })).toBeNull();
   expect(permission).not.toHaveBeenCalled();
   expect(Geolocation.getCurrentPosition).not.toHaveBeenCalled();
-  const map = await screen.findByTestId('native-map');
-  expect(
-    screen
-      .getAllByTestId('saved-marker')
-      .map(marker => marker.props.coordinate),
-  ).toEqual([branch.location, nextBranch.location]);
-  await act(async () =>
-    fireEvent(map, Platform.OS === 'android' ? 'mapLoaded' : 'mapReady'),
-  );
-  await act(async () =>
-    fireEvent.press(screen.getAllByTestId('saved-marker')[1]),
-  );
-  expect(
-    await screen.findByRole('button', {
-      name: 'View company Harbor Services, Clifton Branch',
-    }),
-  ).toBeOnTheScreen();
-  await press('Use my location');
-  expect(
-    await screen.findByText('Location access unavailable'),
-  ).toBeOnTheScreen();
-  if (Platform.OS === 'android')
-    expect(permission).toHaveBeenCalledWith(
-      PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION,
-    );
-  else expect(Geolocation.getCurrentPosition).toHaveBeenCalledTimes(1);
-  await choose('List');
-  expect(
-    await screen.findByRole('button', {
-      name: 'View company Harbor Services, Garden Branch',
-    }),
-  ).toBeOnTheScreen();
+  const { mockCompanyCamera } = jest.requireMock('@maplibre/maplibre-react-native');
+  mockCompanyCamera.jumpTo.mockClear();
+  const viewport = { center: [67.02, 24.85], zoom: 13 };
+  await act(async () => fireEvent(map, 'regionDidChange', { nativeEvent: viewport }));
+  await act(async () => fireEvent.press(markerSource(), {
+    stopPropagation: jest.fn(),
+    nativeEvent: { features: [{ properties: { branchId: nextBranch.id } }] },
+  }));
+  expect(await screen.findByText('Clifton Branch')).toBeOnTheScreen();
+  await press('View company');
+  expect(await screen.findByText('Selected from Explore')).toBeOnTheScreen();
+  await press('Go back');
+  expect(await screen.findByRole('button', { name: 'View company' })).toBeOnTheScreen();
+  expect(mockCompanyCamera.jumpTo).toHaveBeenCalledWith(viewport);
+  await press('Show Garden Branch on map');
+  await waitFor(() => expect(screen.queryByText('Clifton Branch')).toBeNull());
+  await press('Clear branch search');
+  await waitFor(() => expect(markerSource().props.data.features).toEqual([]));
+});
+
+test('retries a partial marker load without refetching or hiding the card list', async () => {
+  let failMarkerPage = true;
+  sendMock.mockImplementation(async (schema, config) => {
+    if (failMarkerPage && config.params?.mode === 'markers' && config.params.cursor) {
+      throw new ApiError('NETWORK');
+    }
+    return schema.parse(response(config));
+  });
+  await openExplore();
+  await press('Search branches');
+  const map = await screen.findByTestId('directory-osm-map');
+  await act(async () => fireEvent(map, 'didFinishRenderingMapFully'));
+  await submitBranchSearch('Karachi');
+  expect(await screen.findByText('Some branch locations could not load.')).toBeOnTheScreen();
+  expect(screen.getByText('1 shown')).toBeOnTheScreen();
+  expect(screen.getByTestId('directory-branches').props.data.features).toHaveLength(1);
+  failMarkerPage = false;
+  await press('Retry locations');
+  await waitFor(() => expect(screen.getByTestId('directory-branches').props.data.features).toHaveLength(2));
+  expect(screen.getByText('1 shown')).toBeOnTheScreen();
+  expect(sendMock.mock.calls.filter(([, config]) => config.params?.mode === 'search')).toHaveLength(1);
 });
 
 test('offers map retry and list navigation after the provider stops responding', async () => {
@@ -653,7 +678,7 @@ test('offers map retry and list navigation after the provider stops responding',
 
 test('recovers a failed search to an empty result and treats company 404 as unavailable', async () => {
   sendMock.mockImplementation(async (schema, config) => {
-    if (config.params?.limit === 20) throw new ApiError('NETWORK');
+    if (config.params?.mode === 'search') throw new ApiError('NETWORK');
     if (config.url === `/public/companies/${company.id}`)
       throw new ApiError('NOT_FOUND', 404);
     return schema.parse(response(config));
@@ -665,12 +690,13 @@ test('recovers a failed search to an empty result and treats company 404 as unav
   ).toBeOnTheScreen();
   await press('Go back');
   await press('Search branches');
+  await submitBranchSearch('nothing');
   expect(await screen.findByText('Could not load branches')).toBeOnTheScreen();
   sendMock.mockImplementation(async (schema, config) =>
-    schema.parse(config.params?.limit === 20 ? page([]) : response(config)),
+    schema.parse(response(config)),
   );
   await press('Try again');
   await waitFor(() =>
-    expect(screen.getByText('No matching branches')).toBeOnTheScreen(),
+    expect(screen.getByText('No branches found')).toBeOnTheScreen(),
   );
 });

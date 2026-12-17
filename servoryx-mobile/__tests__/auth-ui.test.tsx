@@ -45,6 +45,12 @@ test('registration validates fields and opens the authenticated Customer profile
     if (config.method === 'PATCH')
       return { ...identity, name: 'Updated Customer' };
     if (config.url === '/me') return identity;
+    if (config.url === '/public/branch-directory')
+      return {
+        mode: 'feed',
+        items: [],
+        page: { limit: 20, hasMore: false, nextCursor: null },
+      };
     return undefined;
   });
   await renderAsync(<App />);

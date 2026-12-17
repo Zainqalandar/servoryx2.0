@@ -1,11 +1,8 @@
-import { createContext, useContext } from 'react';
-import type { SearchFilters } from './discoveryApi';
 import type { InquirySelection } from '../inquiries/inquiryApi';
 
 export type ExploreStack = {
   Discovery: undefined;
-  Filters: { editingResults: boolean };
-  Results: { filters: SearchFilters };
+  BranchSearch: undefined;
   CompanyProfile: {
     companyId: string;
     selectedBranchId?: string;
@@ -25,16 +22,3 @@ export type ExploreStack = {
   NewInquiry: InquirySelection;
   InquiryConversation: { inquiryId: string };
 };
-
-export const initialFilters: SearchFilters = {
-  businessType: 'PLUMBING',
-  countryCode: 'PK',
-  city: '',
-  serviceArea: '',
-};
-
-export const FiltersContext = createContext({
-  filters: initialFilters,
-  selectFilters: (_next: SearchFilters) => {},
-});
-export const useDiscoveryFilters = () => useContext(FiltersContext);

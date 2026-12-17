@@ -44,18 +44,12 @@ import type {
   PublicBranch,
   PublicService,
   Rating,
-  SearchFilters,
 } from './discoveryApi';
 
 export const typeLabels: Record<BusinessType, string> = {
   PLUMBING: 'Plumbing',
   ELECTRICAL: 'Electrical',
 };
-export function locationLabel(filters: SearchFilters) {
-  return [filters.city, filters.countryCode, filters.serviceArea]
-    .filter(Boolean)
-    .join(' · ');
-}
 export const formattedPrice = (price: Money) =>
   price.currencyCode + ' ' + price.amount.replace(/\B(?=(\d{3})+\.)/g, ',');
 export function ratingLabel(rating: Rating) {
@@ -72,10 +66,12 @@ export function BackHeader({
   title,
   onBack,
   inline = false,
+  titleVariant = 'subtitle',
 }: {
   title?: string;
   onBack: () => void;
   inline?: boolean;
+  titleVariant?: 'subtitle' | 'title';
 }) {
   const { space } = useAppTheme();
   if (inline) {
@@ -83,7 +79,7 @@ export function BackHeader({
       <View style={[styles.wrap, { gap: space[8] }]}>
         <IconButton label="Go back" icon={ArrowLeftIcon} onPress={onBack} />
         <AppText
-          variant="subtitle"
+          variant={titleVariant}
           accessibilityRole="header"
           style={styles.rowContent}
         >
@@ -108,7 +104,7 @@ export function TypeChoices({
   showLabel = true,
   segmented = false,
 }: {
-  value: BusinessType;
+  value: BusinessType | undefined;
   onChange: (type: BusinessType) => void;
   showLabel?: boolean;
   segmented?: boolean;
@@ -139,6 +135,7 @@ export function TypeChoices({
             key={type}
             accessibilityRole="radio"
             accessibilityLabel={typeLabels[type]}
+            accessibilityHint={value === type ? 'Tap again to show both service types.' : undefined}
             accessibilityState={{ checked: value === type }}
             onPress={() => onChange(type)}
             style={({ pressed }) => [
@@ -459,7 +456,7 @@ export function ExploreBranchCard({
   branch,
   open,
 }: {
-  branch: PublicBranch;
+  branch: Pick<PublicBranch, 'id' | 'name' | 'city' | 'company' | 'business' | 'rating' | 'servicePreview'>;
   open: () => void;
 }) {
   const { colors, sizes, radius, space } = useAppTheme();

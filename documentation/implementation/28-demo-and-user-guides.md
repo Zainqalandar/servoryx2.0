@@ -12,6 +12,35 @@ Start the [seeded local stack](27-handover.md#start-the-local-demo) and open bot
 | Company | `manager@demo.servoryx.test` | Two tenant memberships with different scopes |
 | Company | `admin@demo.servoryx.test` | Verification queue, moderation and categories |
 
+## Optional expanded marketplace
+
+After the base demo, run `npm run seed:demo:marketplace` from the API project
+to add seven verified local companies. This adds 11 businesses, 25 branches,
+44 catalogue services and 75 enabled branch offerings (three per branch).
+The seed preserves the original demo profiles and history; reruns do not reset
+or duplicate anything. It also attaches one custom logo per company and one
+dedicated photo per catalogue service. For an existing marketplace demo, the
+next run upgrades the original seed artwork without overwriting Owner edits.
+New profiles are unrated and have no Manager assigned.
+
+| Company | Businesses | Branches | Owner login |
+| --- | --- | ---: | --- |
+| Demo Cedar Home Works | Plumbing + Electrical | 4 | `owner-cedar@demo.servoryx.test` |
+| Demo Axis Utility Works | Plumbing + Electrical | 4 | `owner-axis@demo.servoryx.test` |
+| Demo Ridge Property Care | Plumbing + Electrical | 4 | `owner-ridge@demo.servoryx.test` |
+| Demo Nova Building Services | Plumbing + Electrical | 4 | `owner-nova@demo.servoryx.test` |
+| Demo Bluewell Plumbing | Plumbing | 3 | `owner-bluewell@demo.servoryx.test` |
+| Demo Flowline Plumbing | Plumbing | 3 | `owner-flowline@demo.servoryx.test` |
+| Demo Spark Electrical | Electrical | 3 | `owner-spark@demo.servoryx.test` |
+
+Set `SERVORYX_DEMO_PASSWORD` for the new logins if you already have an
+operator-selected local password. Otherwise, the command generates one common
+local password for the seven new owners and stores it in the API project's
+ignored `.cache/marketplace-owner-password` file with owner-only permissions.
+It never changes the three existing owners' credentials. On Customer, select
+Electrical or Plumbing and tap **Search branches** to browse beyond the two
+Explore previews. See [local demo image delivery](11-media.md#local-demo-images).
+
 ## Customer
 
 1. Open **Explore** and select Plumbing, Pakistan, Karachi, Clifton. Select **Karachi Clifton** from the saved results. The service **Leak inspection** has an overridden price of **PKR 1,250.00**. Compare Lahore/Gulberg, where the same service has its **PKR 1,500.00** base price. Electrical/Karachi/Saddar has a **PKR 0.00** override for **Safety inspection**. Use List when location or map tiles are unavailable.

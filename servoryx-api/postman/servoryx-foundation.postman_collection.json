@@ -1144,11 +1144,11 @@
           ]
         },
         {
-          "name": "Download local demo Meridian logo",
+          "name": "Download local demo company logo",
           "request": {
             "method": "GET",
             "auth": { "type": "noauth" },
-            "description": "Requires DEMO_MEDIA_DIRECTORY and the local servoryx_demo catalogue.",
+            "description": "Use the local servoryx_demo API. This Meridian example requires DEMO_MEDIA_DIRECTORY; try demo_marketplace_v2_logo_cedar for a bundled logo after running the marketplace seed.",
             "url": {
               "raw": "{{baseUrl}}/api/v1/media/demo_meridian_company_logo/demo-image",
               "host": ["{{baseUrl}}"],
@@ -3510,6 +3510,121 @@
       "name": "Public discovery",
       "description": "Use saved coverage values from the development catalogue. Run search first and capture IDs locally for the detail requests.",
       "item": [
+        {
+          "name": "Browse shuffled Pakistan branches",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "description": "Publicly visible Pakistan branches only. Keep the same parameters when adding the returned nextCursor.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/public/branch-directory?mode=feed&seed=demo-marketplace&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "public",
+                "branch-directory"
+              ],
+              "query": [
+                {
+                  "key": "mode",
+                  "value": "feed"
+                },
+                {
+                  "key": "seed",
+                  "value": "demo-marketplace"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Search Pakistan branches by city, company or branch",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "description": "Try Karachi, Demo Meridian Electrical, or Karachi Saddar. Use the returned match mode with the cursor and the marker request.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/public/branch-directory?mode=search&q=Karachi&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "public",
+                "branch-directory"
+              ],
+              "query": [
+                {
+                  "key": "mode",
+                  "value": "search"
+                },
+                {
+                  "key": "q",
+                  "value": "Karachi"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Load map pins for matching Pakistan branches",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "description": "Publicly visible Pakistan branches only. Keep the same parameters when adding the returned nextCursor.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/public/branch-directory?mode=markers&q=Karachi&match=city&limit=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "public",
+                "branch-directory"
+              ],
+              "query": [
+                {
+                  "key": "mode",
+                  "value": "markers"
+                },
+                {
+                  "key": "q",
+                  "value": "Karachi"
+                },
+                {
+                  "key": "match",
+                  "value": "city"
+                },
+                {
+                  "key": "limit",
+                  "value": "100"
+                }
+              ]
+            }
+          }
+        },
         {
           "name": "Discover branches by country, city and area",
           "request": {

@@ -26,6 +26,10 @@ unset demo_password
 
 Record your chosen demo password in your local password manager before proceeding. The CLI targets only the fixed local demo database and rejects production mode. Re-running it preserves existing seed edits and credentials. A reserved identity collision rolls back the demo records. Shared credentials are for the disposable local demo. The seeder contains deterministic record IDs and synthetic data, no live passwords, upload payloads or provider credentials. Session keys, password salts and operational timestamps are generated locally. The two former missing seed commands are replaced by `seed:demo`.
 
+For a larger discovery dataset, optionally run `npm run seed:demo:marketplace`
+after the base seed. See the [expanded marketplace guide](28-demo-and-user-guides.md#optional-expanded-marketplace)
+for its owner logins, local credential setup and branch coverage.
+
 Start the API pointed at the demo database from a separate terminal. This example enables the in-app worker and disables device push for the local demo.
 
 ```bash

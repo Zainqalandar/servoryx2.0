@@ -38,6 +38,7 @@ const coordinates = object({
   longitude: { type: 'number', minimum: -180, maximum: 180 },
 });
 const count = { type: 'integer', minimum: 0 };
+const directoryMatch = { type: 'string', enum: ['city', 'text'] };
 function envelope(name: string) {
   return object({
     success: { type: 'boolean', enum: [true] },
@@ -139,6 +140,52 @@ export const discoverySchemas = {
     image: nullableObject('PublicImage'),
   }),
   PublicBranchPage: page('PublicBranch'),
+  DirectoryCoordinates: coordinates,
+  DirectoryBranch: object({
+    id,
+    name: text(160),
+    address: text(500),
+    city: text(120),
+    location: nullableObject('DirectoryCoordinates'),
+    company: ref('PublicCompanySummary'),
+    business: ref('PublicBusinessSummary'),
+    rating: ref('PublicRating'),
+    servicePreview: object(servicePreview),
+  }),
+  DirectoryMarker: object({
+    id,
+    name: text(160),
+    city: text(120),
+    companyId: id,
+    companyName: text(160),
+    businessType,
+    location: coordinates,
+  }),
+  DirectoryFeedPage: object({
+    mode: { type: 'string', enum: ['feed'] },
+    ...page('DirectoryBranch').properties,
+  }),
+  DirectorySearchPage: object({
+    mode: { type: 'string', enum: ['search'] },
+    ...page('DirectoryBranch').properties,
+    match: directoryMatch,
+    city: { ...text(120), nullable: true },
+  }),
+  DirectoryMarkerPage: object({
+    mode: { type: 'string', enum: ['markers'] },
+    ...page('DirectoryMarker').properties,
+  }),
+  PublicBranchDirectoryResponse: object({
+    success: { type: 'boolean', enum: [true] },
+    data: {
+      oneOf: [
+        'DirectoryFeedPage',
+        'DirectorySearchPage',
+        'DirectoryMarkerPage',
+      ].map(ref),
+    },
+    meta: ref('ResponseMeta'),
+  }),
   PublicCompanyBranch: object({
     id,
     name: text(160),
@@ -246,6 +293,54 @@ const branch = branches + '/{branchId}';
 const business = businesses + '/{businessId}';
 
 export const discoveryPaths = {
+  '/api/v1/public/branch-directory': {
+    get: operation(
+      'browsePakistanBranchDirectory',
+      'Browse or search publicly available Pakistan branches',
+      'Pakistan only. Feed shuffles the eligible directory using a stable seed, optionally for one business type. Search resolves an exact eligible city first, or matches a literal partial city, company or branch name. Markers use the same match and include only valid saved coordinates. Cursors are scoped to the mode and its normalized arguments. Page size defaults to 20 and is capped at 100.',
+      'PublicBranchDirectory',
+      {
+        page: true,
+        query: [
+          {
+            name: 'mode',
+            in: 'query',
+            required: true,
+            schema: { type: 'string', enum: ['feed', 'search', 'markers'] },
+          },
+          {
+            name: 'seed',
+            in: 'query',
+            schema: { type: 'string', pattern: '^[A-Za-z0-9_-]{1,40}$' },
+            description:
+              'Required for feed only. Keep it through pagination; change it to reshuffle.',
+          },
+          {
+            name: 'businessType',
+            in: 'query',
+            schema: businessType,
+            description:
+              'Optional for feed only. Omit to mix both business types.',
+          },
+          {
+            name: 'q',
+            in: 'query',
+            schema: text(160),
+            example: 'Karachi',
+            description:
+              'Required for search and markers. Only city, company and branch names are searched.',
+          },
+          {
+            name: 'match',
+            in: 'query',
+            schema: directoryMatch,
+            description:
+              'Omit for automatic resolution on the first search page. Use the returned value for subsequent search pages and all marker requests.',
+          },
+        ],
+      },
+    ),
+  },
   [branches]: {
     get: operation(
       'discoverBranches',

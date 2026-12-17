@@ -20,19 +20,11 @@ import { useAppTheme } from '../../theme/ThemeProvider';
 import { useReducedMotion } from '../../theme/useReducedMotion';
 import { MapUnavailable } from './BranchMap';
 import type { CompanyBranch } from './discoveryApi';
+import { openMapCredits, openMapStyle } from './openMapStyle';
 
-const tileStyle = {
-  light: 'https://tiles.openfreemap.org/styles/positron',
-  dark: 'https://tiles.openfreemap.org/styles/dark',
-};
 const mapTimeout = 12000;
 const maximumZoom = 18;
 const branchZoom = 15;
-const credits = [
-  ['© OpenStreetMap contributors', 'https://www.openstreetmap.org/copyright'],
-  ['OpenFreeMap', 'https://openfreemap.org/'],
-  ['© OpenMapTiles', 'https://openmaptiles.org/'],
-] as const;
 
 function position({ location }: CompanyBranch): LngLat {
   return [location.longitude, location.latitude];
@@ -247,7 +239,7 @@ function CompanyTileMap({
             style={StyleSheet.absoluteFill}
             accessibilityLabel="Map of saved branch locations"
             testID="company-osm-map"
-            mapStyle={tileStyle[mode]}
+            mapStyle={openMapStyle[mode]}
             androidView="texture"
             attribution={false}
             logo={false}
@@ -414,7 +406,7 @@ function CompanyTileMap({
             },
           ]}
         >
-          {credits.map(([label, url]) => (
+          {openMapCredits.map(([label, url]) => (
             <AppText
               key={url}
               variant="meta"

@@ -8,6 +8,7 @@ import {
   businessParams,
   companyParams,
   companyBranchQuery,
+  parseDirectory,
   parseSearch,
   scopedPage,
   serviceParams,
@@ -42,6 +43,10 @@ export function discoveryRoutes(
   router.get(
     branches,
     endpoint(req => service.search(parseSearch(req.query)), true),
+  );
+  router.get(
+    '/public/branch-directory',
+    endpoint(req => service.directory(parseDirectory(req.query)), true),
   );
   router.get(
     '/public/companies/:companyId',

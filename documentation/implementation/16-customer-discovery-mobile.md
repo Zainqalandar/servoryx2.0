@@ -9,18 +9,16 @@ existing feature pages in the same canvas.
 
 ## Search and profiles
 
-- Explore defaults to Plumbing and country code `PK`. Customers can change
-  the two-letter country code, optional city and service area names, and
-  Plumbing or Electrical. Filters are kept in the current Explore stack.
-  The [approved Explore PNG](../design/explore-service-refresh/explore-available-branches.png)
-  places the location picker and service-type controls above the compact
-  search action. The branch cards use real branch names, ratings, service
-  previews, and effective prices.
-- Search sends the saved-location filters described in
-  [the P10 contract](15-public-discovery.md). Results show the number loaded
-  so far. **Load more** follows the server cursor. Editing and applying
-  filters starts a fresh search. Back from a profile returns to the prior
-  list or map with the selected filters.
+- Explore retains its existing header, Pakistan location control, category
+  controls, search banner, and card styling. Its directory starts with a stable
+  shuffle across both categories. Tap a category to refine it or tap again to
+  clear the refinement. **Load more** continues that order; pull to refresh
+  starts a new shuffle. Cards retain real names, ratings and service prices.
+- The Pakistan control and **Search branches** both open one search field and
+  a map above the results. Search by city, company or branch name using the
+  [Pakistan directory contract](15-public-discovery.md#pakistan-branch-directory).
+  Clearing resets the map to Pakistan. Back from a profile preserves the
+  current query, loaded cards and selection.
 - An Explore highlight, search result or selected map card opens the company
   directly with the matching branch selected. The public company branch page
   supplies counts across both businesses. **Branches**, **About**, **Reviews**
@@ -77,7 +75,19 @@ around the current map center. On **Choose a service**, the selected branch
 card opens the Company Profile map centered on that branch's stored
 coordinates. Back returns to the same service chooser.
 
-### Explore map and Owner branch picker
+### Pakistan search map
+
+The dedicated Search branches screen reuses the MapLibre/OpenFreeMap setup
+above, with the Liberty street style in light mode and Dark at night. It
+needs no new native dependency or location permission. It loads saved
+pins in independent marker pages, not just the cards currently on screen. It
+fits completed results unless a customer has interacted with the map, and
+**Fit branch locations** restores the result overview. Nearby pins cluster;
+coincident pins can be opened as a list. A pin and **Show on map** both select
+the existing branch, and **View company** opens its public profile. Tile or
+marker failures leave the list usable and provide separate retry actions.
+
+### Owner branch picker
 
 The existing RN CLI projects autolink `react-native-maps@1.29.11` and
 `@react-native-community/geolocation@3.4.0`. The maps release supports Fabric
@@ -89,36 +99,25 @@ implements for older bindings and marks deprecated. The app CMake file keeps
 deprecation warnings nonfatal for the generated `react_codegen_RNMapsSpecs`
 target. React Native's standard application CMake setup handles autolinking.
 
-- Android uses Maps SDK for Android in these two screens. Set
-  `ANDROID_MAPS_API_KEY` in the ignored `.env.customer.debug` or
-  `.env.company.debug` and rebuild the matching APK. In Google Cloud, restrict
-  the key to Maps SDK for Android, the installed application ID
-  (`com.servoryxmobile.customer.debug` or `com.servoryxmobile.company.debug`)
-  and its signing certificate SHA-1.
-  Leaving the key blank gives a usable list and an explicit map-unavailable
-  state. Keep provider credentials outside tracked files.
+- The Owner picker still uses Maps SDK for Android. Set
+  `ANDROID_MAPS_API_KEY` in the ignored `.env.company.debug` and rebuild the
+  matching APK. In Google Cloud, restrict the key to Maps SDK for Android,
+  `com.servoryxmobile.company.debug` and its signing certificate SHA-1.
+  Keep provider credentials outside tracked files.
 - iOS uses Apple Maps through the existing CocoaPods project. On macOS,
   follow the [native setup guide](06-local-setup.md) for `bundle exec pod install`
   and build the CocoaPods workspace. Apple Maps needs no Google key.
-- Map pins use server-saved coordinates from the same loaded result pages as
-  the list. Tapping a pin selects its branch card. **Use my location** requests
-  approximate Android location or iOS When In Use location on demand and
-  recenters the camera. This action does not change the search filters or send
-  device coordinates to the API. List, filters and links remain usable when
-  location is denied, the app is offline with cached results, or map startup
-  times out.
 
 With a configured Android build or a Mac running an iOS build, verify the
 following on a device or simulator against a replica-backed API with a visible
 listing in its database. Use the [local API networking instructions](06-local-setup.md)
 for the target device.
 
-1. Sign in to a Customer build. Search a known saved city and area, load
-   another page, then switch to Map. Check the displayed pins and their branch
-   cards against the list.
-2. Confirm location permission is first requested from **Use my location**.
-   Deny it and return to List. Grant it on a subsequent run to check camera
-   recentering. Test map fallback on Android with a keyless build.
+1. Sign in to a Customer build. Search a known saved city, company and branch
+   by name. Check the map appears above the list, city pins finish loading
+   before card pagination, and pin selection opens the matching company.
+2. Confirm Pakistan search does not request location permission. Test map
+   fallback separately from the list, and verify retry using a connected build.
 3. Open a branch, service and linked profiles. Check back gestures, large text,
    screen reader labels, keyboard behavior and safe areas against the Pen.dev
    frames. The [progress tracker](PROGRESS.md) records completed checks.

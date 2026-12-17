@@ -37,6 +37,10 @@ const priceSummary = z.object({
   priceSource: z.enum(['BASE', 'OVERRIDE']),
 });
 const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+const coordinates = z.object({
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+});
 const branch = z.object({
   id,
   name: z.string(),
@@ -45,10 +49,7 @@ const branch = z.object({
   countryCode: z.string().regex(/^[A-Z]{2}$/),
   city: z.string(),
   serviceAreas: z.array(z.string()),
-  location: z.object({
-    latitude: z.number().min(-90).max(90),
-    longitude: z.number().min(-180).max(180),
-  }),
+  location: coordinates,
   timezone: z.string(),
   priceCurrencyCode: currency,
   workingHours: z
@@ -89,18 +90,6 @@ const service = priceSummary.extend({
   image: image.nullable(),
 });
 
-const optionalLocation = z.string().trim().max(120);
-export const searchFilters = z.object({
-  businessType,
-  countryCode: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .regex(/^[A-Z]{2}$/, 'Enter a two-letter country code, for example PK.'),
-  city: optionalLocation,
-  serviceArea: optionalLocation,
-});
-export type SearchFilters = z.infer<typeof searchFilters>;
 export type PublicBranch = z.infer<typeof branch>;
 export type PublicCompany = z.infer<typeof company>;
 export type PublicService = z.infer<typeof service>;
@@ -125,6 +114,37 @@ function pageSchema<T>(item: z.ZodType<T>) {
   });
 }
 const branches = pageSchema(branch);
+const directoryBranch = branch
+  .pick({
+    id: true,
+    name: true,
+    address: true,
+    city: true,
+    company: true,
+    business: true,
+    rating: true,
+    servicePreview: true,
+  })
+  .extend({ location: coordinates.nullable() });
+const directoryMarker = z.object({
+  id,
+  name: z.string(),
+  city: z.string(),
+  companyId: id,
+  companyName: z.string(),
+  businessType,
+  location: coordinates,
+});
+const searchMatch = z.enum(['city', 'text']);
+const directoryCards = pageSchema(directoryBranch);
+const directorySearch = directoryCards.extend({
+  match: searchMatch,
+  city: z.string().nullable(),
+});
+const directoryMarkers = pageSchema(directoryMarker);
+export type DirectoryBranch = z.infer<typeof directoryBranch>;
+export type DirectoryMarker = z.infer<typeof directoryMarker>;
+export type DirectoryMatch = z.infer<typeof searchMatch>;
 const services = pageSchema(service);
 const companyBranch = branch
   .pick({
@@ -148,6 +168,7 @@ const companyBranches = pageSchema(companyBranch).extend({
   }),
 });
 const publicPath = '/public/';
+const directoryPath = publicPath + 'branch-directory';
 const branchPath = (branchId: string) =>
   publicPath + 'branches/' + id.parse(branchId);
 const businessPath = (businessId: string) =>
@@ -156,25 +177,38 @@ const companyPath = (companyId: string) =>
   publicPath + 'companies/' + id.parse(companyId);
 
 export const discoveryApi = {
-  search(
-    filters: SearchFilters,
+  directoryFeed: (
+    seed: string,
+    type: BusinessType | undefined,
     cursor: string | null,
     signal: AbortSignal,
-    limit = 20,
-  ) {
-    const { city, serviceArea, ...required } = searchFilters.parse(filters);
-    return send(branches, {
-      url: publicPath + 'branches',
+  ) =>
+    send(directoryCards, {
+      url: directoryPath,
       signal,
-      params: {
-        ...required,
-        ...(city ? { city } : {}),
-        ...(serviceArea ? { serviceArea } : {}),
-        limit,
-        ...(cursor ? { cursor } : {}),
-      },
-    });
-  },
+      params: { mode: 'feed', seed, businessType: type, cursor },
+    }),
+  directorySearch: (
+    q: string,
+    next: { cursor: string; match: DirectoryMatch } | null,
+    signal: AbortSignal,
+  ) =>
+    send(directorySearch, {
+      url: directoryPath,
+      signal,
+      params: { mode: 'search', q, ...next },
+    }),
+  directoryMarkers: (
+    q: string,
+    match: DirectoryMatch,
+    cursor: string | null,
+    signal: AbortSignal,
+  ) =>
+    send(directoryMarkers, {
+      url: directoryPath,
+      signal,
+      params: { mode: 'markers', q, match, cursor, limit: 100 },
+    }),
   company: (companyId: string, signal: AbortSignal) =>
     send(company, {
       url: companyPath(companyId),

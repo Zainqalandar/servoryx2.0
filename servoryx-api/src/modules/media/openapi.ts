@@ -93,7 +93,7 @@ export const mediaSchemas = {
       description: 'Short-lived Cloudinary bearer URL, or a same-origin WebP path for public images on the configured local demo. Do not persist or log bearer URLs.',
       oneOf: [
         { type: 'string', format: 'uri', pattern: '^https://api\\.cloudinary\\.com/' },
-        { type: 'string', pattern: '^/api/v1/media/demo_meridian_[a-z0-9_]+/demo-image$' },
+        { type: 'string', pattern: '^/api/v1/media/demo_(meridian|marketplace)_[a-z0-9_]+/demo-image$' },
       ],
     },
     expiresAt: schema('UtcDate'),

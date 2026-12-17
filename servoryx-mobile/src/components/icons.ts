@@ -42,6 +42,7 @@ export { default as PackageIcon } from 'lucide-react-native/icons/package';
 export { default as StarIcon } from 'lucide-react-native/icons/star';
 export { default as SendIcon } from 'lucide-react-native/icons/send';
 export { default as MapIcon } from 'lucide-react-native/icons/map';
+export { default as MaximizeIcon } from 'lucide-react-native/icons/maximize';
 export { default as BadgeCheckIcon } from 'lucide-react-native/icons/badge-check';
 export { default as ClockIcon } from 'lucide-react-native/icons/clock';
 export { default as MailIcon } from 'lucide-react-native/icons/mail';

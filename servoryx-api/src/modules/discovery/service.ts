@@ -6,6 +6,8 @@ import {
   businessDto,
   companyBranchDto,
   companyDto,
+  directoryBranchDto,
+  directoryMarkerDto,
   serviceDto,
   type BranchContext,
   type BranchProfile,
@@ -14,10 +16,14 @@ import {
   type CompanyProfile,
   type CompanyBranch,
   type CompanySummary,
+  type DirectoryRow,
+  type DirectoryMarkerRow,
   type PublicOffering,
 } from './dto';
 import {
   publicPageResult,
+  scopedPage,
+  type parseDirectory,
   type parseSearch,
   type PublicPage,
 } from './contracts';
@@ -27,6 +33,7 @@ import {
   companyProfile,
   companyBranches as companyBranchesPipeline,
   discoveryQuery,
+  directoryQuery,
 } from './pipelines';
 import type { LocationFilters } from './contracts';
 
@@ -34,6 +41,65 @@ const missing = () =>
   new AppError(404, 'NOT_FOUND', 'This public listing is unavailable.');
 const maxTimeMS = 8000;
 export function createDiscoveryService(models: Models) {
+  function readDirectory<Row>({
+    pipeline,
+    hint,
+  }: ReturnType<typeof directoryQuery>) {
+    return models.branches
+      .aggregate<Row>(pipeline)
+      .hint(hint)
+      .readConcern('snapshot')
+      .option({ maxTimeMS })
+      .exec();
+  }
+  async function directory(input: ReturnType<typeof parseDirectory>) {
+    if (input.mode === 'feed') {
+      const page = scopedPage(input, [
+        'PK directory feed',
+        input.seed,
+        input.businessType,
+      ]);
+      const rows = await readDirectory<DirectoryRow>(
+        directoryQuery(input, page),
+      );
+      return {
+        mode: 'feed' as const,
+        ...publicPageResult(rows, page, directoryBranchDto),
+      };
+    }
+
+    const [city] =
+      input.match === undefined
+        ? await readDirectory<{ city: string }>(
+            directoryQuery(
+              { mode: 'resolveCity', q: input.q },
+              { limit: 1, cursor: undefined },
+            ),
+          )
+        : [];
+    const match = input.match ?? (city ? 'city' : 'text');
+    const page = scopedPage(input, [
+      'PK directory',
+      input.mode,
+      input.q,
+      match,
+    ]);
+    const query = directoryQuery({ ...input, match }, page);
+    if (input.mode === 'markers') {
+      const rows = await readDirectory<DirectoryMarkerRow>(query);
+      return {
+        mode: 'markers' as const,
+        ...publicPageResult(rows, page, directoryMarkerDto),
+      };
+    }
+    const rows = await readDirectory<DirectoryRow>(query);
+    return {
+      mode: 'search' as const,
+      ...publicPageResult(rows, page, directoryBranchDto),
+      match,
+      city: match === 'city' ? city?.city ?? rows[0]?.city ?? null : null,
+    };
+  }
   async function search(input: ReturnType<typeof parseSearch>) {
     const query = discoveryQuery(input.filters, input.page);
     const rows = await models.branches
@@ -150,6 +216,7 @@ export function createDiscoveryService(models: Models) {
     return serviceDto(row, row.preview[0]);
   }
   return {
+    directory,
     search,
     company,
     companyBranches,

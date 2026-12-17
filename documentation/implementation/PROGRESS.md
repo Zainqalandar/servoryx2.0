@@ -1533,3 +1533,102 @@ expiry, and native iOS verification remain open.
   and 9 reusable components across 13 pages. No app code changed.
 
 **Next outstanding numbered prompt** P22, full-system quality and measured acceptance.
+
+## 17 December 2026 — Local demo marketplace expansion
+
+- Ran [the additive marketplace seed](../../servoryx-api/scripts/seed-demo-marketplace.ts)
+  against `servoryx_demo`. Added seven verified synthetic companies with their
+  own Owner accounts and logos. Four offer both businesses, two offer only
+  Plumbing and one offers only Electrical. Added 11 businesses, 25 branches,
+  44 catalogue services and 75 enabled offerings across Pakistani cities.
+  Every new branch has three enabled services, including one branch-specific
+  PKR price. No Manager, inquiry or review fixtures were added.
+- The optional seed is restricted to the fixed local replica, writes all data
+  and its replay marker in one transaction, and preserves the base demo.
+  Documented the [company logins and setup](28-demo-and-user-guides.md#optional-expanded-marketplace).
+  Updated OpenAPI, Postman and the debug mobile media client to support the
+  bundled logo and catalogue WebP images through the existing publication
+  checks. No dependency or native configuration changes.
+- Live checks found 10 companies total and confirmed the original three
+  companies and related records were unchanged. All 25 new branches appeared
+  in public discovery with three valid offerings each. All 51 public asset
+  references decoded as WebP. Existing Meridian media still works; missing and
+  restricted marketplace image references returned 404. Demo Owner sign-in
+  returned 200 and sign-out returned 204. Seed replay made no writes.
+- API build, test typecheck, OpenAPI validation (89 paths) and nine isolated
+  seed/media tests passed, including rollback on a late Owner collision and
+  concurrent retries. Mobile typecheck, ESLint, 18 Discovery/Media Jest tests,
+  and Android and iOS development JavaScript bundles passed. On the Android
+  V2409 Customer debug app, Flowline logos and prices rendered in Explore
+  and Search branches showed both Flowline and Bluewell. Native iOS was not
+  run on Linux.
+
+**Next outstanding numbered prompt** P22, full-system quality and measured acceptance.
+
+## 17 December 2026 — Marketplace company logos and catalogue photos
+
+- Generated [seven original logos and 44 service-specific photos](../../servoryx-api/demo-media/marketplace/artwork-v2/README.md)
+  with the built-in ImageGen tool, one output per asset. Reviewed all 51
+  compositions and exported distinct WebP files at 384×384 for logos and
+  720×450 for service photos.
+- The [artwork upgrade](../../servoryx-api/scripts/refresh-demo-marketplace-artwork.ts)
+  stages new versioned attachments in the marketplace seed. It replaces only
+  stock fixtures, preserves Owner-edited media, and never modifies the
+  original three companies. No API contract or mobile changes were required.
+- Applied the upgrade to the live local demo: all 51 attachments succeeded.
+  Compared every live public image response byte-for-byte with its WebP.
+  Verified the new access ticket, 404 for the superseded Cedar logo, and
+  continued delivery of the original Meridian logo. Counts remained at 10
+  companies, 31 branches and 101 branch offerings. The second seed run made
+  no writes.
+- API build, API test typecheck, OpenAPI validation (89 paths), and nine
+  isolated marketplace/media tests passed, including preservation of a
+  customized company logo. No new native device run for this media-only update.
+
+**Next outstanding numbered prompt** P22, full-system quality and measured acceptance.
+
+## 17 December 2026 — Explore Pakistan branch search plan
+
+- Planning only. The [Explore Pakistan plan](../design/explore-pakistan-search/plan.md)
+  specifies a shuffled nationwide feed, one city/company/branch-name field,
+  a map above the list, and city markers that load independently of card pages.
+- Reviewed the existing Explore, discovery API and Company Profile map.
+  Checked Markdown whitespace and all 10 local links in the plan. No Pen.dev,
+  app, API, database or dependency changes; no runtime checks run.
+- Added two ImageGen design boards: [Explore and city search](../design/explore-pakistan-search/01-explore-and-city-search.png)
+  and [search interactions](../design/explore-pakistan-search/02-search-interactions.png).
+  Visually reviewed all six mockup states and checked both PNGs and their links.
+  These are design previews, not native screenshots or editable Pen.dev frames.
+- **Follow-up implementation prompt:** `Explore Pakistan search plan implement karo`.
+  Existing numbered phase P22 remains unchanged.
+
+## 17 December 2026 — Explore Pakistan implementation
+
+**Status:** `IMPLEMENTED_AWAITING_VERIFICATION` for native iOS. The Customer Explore
+layout, image banner, cards, category controls, and bottom navigation were kept.
+
+- Reviewed eight editable Search branches states on the existing
+  [Pen.dev canvas](../design/servoryx-mobile-ui.pen), including light/dark,
+  loading, selected branch, no matches and map fallback. The existing Explore
+  frames were not modified.
+- The [public directory](15-public-discovery.md#pakistan-branch-directory)
+  enforces Pakistan-only eligibility. Its feed uses a fixed-seed shuffle across
+  pages, with optional Explore category refinement and refresh reshuffling.
+  Exact city searches return branches across companies and business types;
+  other terms match literal city, company or branch names only. Published
+  pricing is unchanged. Updated OpenAPI and the Postman collection.
+- The [new search screen](../../servoryx-mobile/src/features/discovery/BranchSearchScreen.tsx)
+  pairs a single field with a [native clustered map](../../servoryx-mobile/src/features/discovery/DirectoryMap.tsx)
+  above the results. Pins page independently of cards; tile and pin-data retries
+  leave the list usable. No new dependency, key, native configuration, GPS
+  permission or database migration was needed.
+
+| Check | Result |
+| --- | --- |
+| API build, test types, OpenAPI, isolated discovery | Passed. 90 documented OpenAPI paths; 10/10 discovery tests, including invalid coordinates, PK visibility, legacy eligibility, cursor scoping, and index plans with 800 additional PK fixture branches. |
+| Local demo API, read-only | 31 unique branches from nine public companies across feed pages. One-item paging returned matching card and pin sets: Karachi 5, Demo Meridian Electrical 4 across four cities, and Karachi Saddar 1. |
+| Mobile typecheck, ESLint, Jest | Passed. 88/88 tests across 19 suites, including marker pagination/retry, no GPS request, tile retry, and restoring selected branch and camera position on Back. |
+| Android native build and USB | `:app:assembleCustomerDebug --no-daemon` passed. On the Android 14 V2409 Customer app with current Metro code, verified the preserved Explore layout, live tiles, Karachi (five results), a company name (four), a branch name (one), cluster expansion and pin → matching company profile. Back kept the Karachi map and selected branch. Also observed the usable list and a successful retry when the map fell back. |
+| iOS | Production JavaScript bundle and asset copy passed on Linux. Native build, device rendering and gestures remain unrun; macOS/Xcode required. |
+
+**Next outstanding numbered prompt:** P22, full-system quality and measured acceptance.

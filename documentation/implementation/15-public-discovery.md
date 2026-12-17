@@ -8,6 +8,7 @@ of these API requests.
 | Method and suffix | Result |
 | --- | --- |
 | `GET /branches` | Search available branches using business type and location filters. |
+| `GET /branch-directory` | Browse shuffled Pakistan branches, search by city/company/branch name, or page the matching saved map pins. |
 | `GET /companies/{companyId}` | Company name, description, public logo and cover refs, safe public contacts, employee count, rating and eligible business summaries. |
 | `GET /companies/{companyId}/branches` | Paginated public locations, company-wide branch and city counts, per-branch service counts and the optional selected branch. |
 | `GET /businesses/{businessId}` | Business description, type, company summary and rating. |
@@ -46,6 +47,26 @@ by normalized city and country. `selectedBranchId` returns its public branch
 summary in `selected` even when the row is outside the current category or
 page. A missing, unavailable or unrelated selection returns `selected: null`.
 The listing cursor binds to the company and category.
+
+## Pakistan branch directory
+
+The new Customer Explore and Search branches screens use
+`GET /api/v1/public/branch-directory`. It always filters by saved country code
+`PK` on the server. It does not search service names, addresses or coverage areas.
+
+| Mode | Example query | Behavior |
+| --- | --- | --- |
+| `feed` | `?mode=feed&seed=demo-1&limit=20` | Shuffled cards across both business types. Keep the same seed through pagination and retry; change it to reshuffle. Optional `businessType` refines only Explore. |
+| `search` | `?mode=search&q=Karachi` | Trimmed, case-insensitive search. An exact eligible city wins first. Otherwise match a literal partial city, company or branch name. Returns `match` and the resolved `city` label or `null`. |
+| `markers` | `?mode=markers&q=Karachi&match=city&limit=100` | Same matching criteria, with a compact marker DTO and valid saved coordinates only. Does not return address, pricing, ratings or contacts. |
+
+Send the returned `match` with a search continuation and each marker request.
+Send `page.nextCursor` with the same mode and normalized filters. The feed uses
+a seed-dependent MongoDB hash of the branch ID with an ID tie-breaker; changing
+the seed or category invalidates its cursor. Search and marker pages sort by
+creation time, then ID (both descending). Each page reapplies visibility checks.
+A branch with an invalid legacy location stays in the result list (`location: null`)
+but does not appear in the map results. The maximum page size is 100.
 
 ## Visibility and public fields
 

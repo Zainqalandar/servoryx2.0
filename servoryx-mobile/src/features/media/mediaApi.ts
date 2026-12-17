@@ -107,7 +107,7 @@ export function fetchMediaTicket(
 ) {
   const demoPath = `/api/v1/media/${ref.assetId}/demo-image`;
   const schema = __DEV__ && ref.visibility === 'PUBLIC' &&
-    ref.resourceType === 'image' && /^demo_meridian_[a-z0-9_]+$/.test(ref.assetId)
+    ref.resourceType === 'image' && /^demo_(meridian|marketplace)_[a-z0-9_]+$/.test(ref.assetId)
     ? mediaTicketSchema.or(z.object({
         url: z.literal(demoPath).transform(path => publicConfig.apiOrigin + path),
         expiresAt: z.iso.datetime({ precision: 3 }),

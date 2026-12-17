@@ -5,7 +5,7 @@ import { Router } from 'express';
 import { Types } from 'mongoose';
 import request from 'supertest';
 import { parseSearch } from '../src/modules/discovery/contracts';
-import { discoveryQuery } from '../src/modules/discovery/pipelines';
+import { directoryQuery, discoveryQuery } from '../src/modules/discovery/pipelines';
 import { discoveryRoutes } from '../src/modules/discovery/routes';
 import { createDiscoveryService } from '../src/modules/discovery/service';
 import { moneyValue, normalizedKey } from '../src/shared/persistence/values';
@@ -65,6 +65,218 @@ describe('public discovery and profiles on isolated MongoDB', () => {
     g.branch.city = city;
     await g.branch.save();
   }
+
+  test('searches the Pakistan directory and pages a matching marker set independently', async () => {
+    const plumbing = await graph(db.models);
+    plumbing.company.name = 'Directory North Plumbing';
+    await plumbing.company.save();
+    await place(plumbing, 'Directory City');
+    plumbing.branch.name = 'Market [Central]';
+    await plumbing.branch.save();
+    const otherCity = await anotherBranch(plumbing, {
+      city: 'Other City',
+      name: 'Market South',
+    });
+    const foreign = await anotherBranch(plumbing, {
+      city: 'Directory City',
+      countryCode: 'GB',
+    });
+    const hidden = await anotherBranch(plumbing, { city: 'Directory City' });
+    hidden.active = false;
+    await hidden.save();
+    const invalidPin = await anotherBranch(plumbing, {
+      city: 'Directory City',
+      name: 'No pin branch',
+    });
+    await db.connection.collection('branches').updateOne(
+      { _id: invalidPin._id },
+      {
+        $set: { location: { latitude: [24.9], longitude: 67 } },
+      },
+    );
+
+    const electrical = await graph(db.models);
+    await db.connection
+      .collection('businesses')
+      .updateOne(
+        { _id: electrical.business._id },
+        { $set: { type: 'ELECTRICAL' } },
+      );
+    await place(electrical, 'Directory City');
+    const companyNameMatch = await graph(db.models);
+    companyNameMatch.company.name = 'Directory City';
+    await companyNameMatch.company.save();
+    await place(companyNameMatch, 'Other City');
+    const noOffer = await graph(db.models);
+    await place(noOffer, 'Directory City');
+    noOffer.offering.enabled = false;
+    await noOffer.offering.save();
+    const unverified = await graph(db.models);
+    await place(unverified, 'Directory City');
+    await db.connection
+      .collection('companies')
+      .updateOne(
+        { _id: unverified.company._id },
+        { $set: { verificationStatus: 'DRAFT' } },
+      );
+
+    const directory = (query: object) =>
+      request(app)
+        .get(root + '/branch-directory')
+        .query(query);
+    const first = (
+      await directory({
+        mode: 'search',
+        q: ' DIRECTORY   city ',
+        limit: 1,
+      }).expect(200)
+    ).body.data;
+    assert.equal(first.match, 'city');
+    assert.equal(first.city, 'Directory City');
+    assert.equal(first.items.length, 1);
+    assert.ok(first.page.nextCursor);
+    const next = (
+      await directory({
+        mode: 'search',
+        q: 'directory city',
+        match: 'city',
+        cursor: first.page.nextCursor,
+      }).expect(200)
+    ).body.data;
+    const allCards = [...first.items, ...next.items];
+    assert.deepEqual(
+      new Set(allCards.map(item => item.id)),
+      new Set([plumbing.branch.id, electrical.branch.id, invalidPin.id]),
+    );
+    assert.equal(
+      allCards.find(item => item.id === invalidPin.id).location,
+      null,
+    );
+    assert.deepEqual(
+      new Set(allCards.map(item => item.business.type)),
+      new Set(['PLUMBING', 'ELECTRICAL']),
+    );
+    assert.ok(
+      !allCards.some(item =>
+        [
+          foreign.id,
+          hidden.id,
+          noOffer.branch.id,
+          unverified.branch.id,
+          companyNameMatch.branch.id,
+        ].includes(item.id),
+      ),
+    );
+
+    const pins = (
+      await directory({
+        mode: 'markers',
+        q: 'Directory City',
+        match: 'city',
+        limit: 1,
+      }).expect(200)
+    ).body.data;
+    const morePins = (
+      await directory({
+        mode: 'markers',
+        q: 'Directory City',
+        match: 'city',
+        cursor: pins.page.nextCursor,
+      }).expect(200)
+    ).body.data;
+    assert.deepEqual(
+      new Set([...pins.items, ...morePins.items].map(item => item.id)),
+      new Set([plumbing.branch.id, electrical.branch.id]),
+    );
+    assert.deepEqual(Object.keys(pins.items[0]).sort(), [
+      'businessType',
+      'city',
+      'companyId',
+      'companyName',
+      'id',
+      'location',
+      'name',
+    ]);
+    await directory({
+      mode: 'markers',
+      q: 'Directory City',
+      match: 'city',
+      cursor: first.page.nextCursor,
+    }).expect(400);
+    await directory({
+      mode: 'search',
+      q: 'Other City',
+      match: 'city',
+      cursor: first.page.nextCursor,
+    }).expect(400);
+    await directory({
+      mode: 'search',
+      q: 'Directory City',
+      cursor: first.page.nextCursor,
+    }).expect(400);
+    await directory({
+      mode: 'search',
+      q: 'Directory City',
+      countryCode: 'GB',
+    }).expect(400);
+
+    const byCompany = (
+      await directory({ mode: 'search', q: 'north Plumbing' }).expect(200)
+    ).body.data;
+    assert.equal(byCompany.match, 'text');
+    assert.deepEqual(
+      new Set(byCompany.items.map((item: { id: string }) => item.id)),
+      new Set([plumbing.branch.id, otherCity.id, invalidPin.id]),
+    );
+    const byBranch = (
+      await directory({ mode: 'search', q: '[central]' }).expect(200)
+    ).body.data;
+    assert.deepEqual(
+      byBranch.items.map((item: { id: string }) => item.id),
+      [plumbing.branch.id],
+    );
+    for (const q of ['.*', 'Test address', 'Fixture service']) {
+      const none = (await directory({ mode: 'search', q }).expect(200)).body
+        .data;
+      assert.deepEqual(none.items, []);
+    }
+  });
+
+  test('keeps a shuffled directory stable across pages and binds its cursor to the seed and category', async () => {
+    const g = await graph(db.models);
+    for (let i = 0; i < 6; i++)
+      await anotherBranch(g, { name: 'Feed Branch ' + i });
+    const feed = (query: object) =>
+      request(app)
+        .get(root + '/branch-directory')
+        .query({ mode: 'feed', seed: 'directory-feed-1', ...query });
+    const full = (await feed({ limit: 100 }).expect(200)).body.data;
+    const first = (await feed({ limit: 3 }).expect(200)).body.data;
+    assert.deepEqual((await feed({ limit: 3 }).expect(200)).body.data, first);
+    const remaining = (
+      await feed({ limit: 100, cursor: first.page.nextCursor }).expect(200)
+    ).body.data;
+    const ids = (items: { id: string }[]) => items.map(item => item.id);
+    assert.deepEqual(
+      ids([...first.items, ...remaining.items]),
+      ids(full.items),
+    );
+    assert.equal(new Set(ids(full.items)).size, full.items.length);
+    const reshuffled = (
+      await feed({ limit: 100, seed: 'directory-feed-2' }).expect(200)
+    ).body.data;
+    assert.deepEqual(new Set(ids(reshuffled.items)), new Set(ids(full.items)));
+    assert.notDeepEqual(ids(reshuffled.items), ids(full.items));
+    await feed({
+      seed: 'directory-feed-2',
+      cursor: first.page.nextCursor,
+    }).expect(400);
+    await feed({
+      businessType: 'PLUMBING',
+      cursor: first.page.nextCursor,
+    }).expect(400);
+    await feed({ countryCode: 'GB' }).expect(400);
+  });
 
   test('returns normalized location matches, saved markers, public profiles and a zero effective override', async () => {
     const g = await graph(db.models);
@@ -539,6 +751,8 @@ describe('public discovery and profiles on isolated MongoDB', () => {
       const location =
         i < 40
           ? { country: 'QA', city: i < 20 ? 'Plan city' : 'Other plan city' }
+          : i < 840
+          ? { country: 'PK', city: 'PK plan city ' + (i % 40) }
           : { country: 'GB', city: 'Baseline city ' + (i % 60) };
       const area = i % 4 === 0 ? 'Plan area' : 'Other area';
       return {
@@ -557,7 +771,7 @@ describe('public discovery and profiles on isolated MongoDB', () => {
     await db.connection.collection('branches').insertMany(data);
     const offeringSource = g.offering.toObject();
     await db.connection.collection('branchServices').insertMany(
-      data.slice(0, 40).map(row => ({
+      data.slice(0, 840).map(row => ({
         ...offeringSource,
         _id: new Types.ObjectId(),
         branchId: row._id,
@@ -603,5 +817,31 @@ describe('public discovery and profiles on isolated MongoDB', () => {
     }).expect(200);
     assert.equal(found.body.data.items.length, 3);
     assert.equal(found.body.data.page.hasMore, true);
+    const pkCount = await db.models.branches.countDocuments({
+      countryCode: 'PK',
+      active: true,
+    });
+    for (const scope of [
+      { mode: 'feed', seed: 'explain' },
+      { mode: 'search', match: 'city', q: 'pk plan city 0' },
+      { mode: 'markers', match: 'city', q: 'pk plan city 0' },
+    ] as const) {
+      const query = directoryQuery(scope, { limit: 3, cursor: undefined });
+      const plan = await db.models.branches
+        .aggregate(query.pipeline)
+        .hint(query.hint)
+        .explain('executionStats');
+      const explanation = JSON.stringify(plan);
+      assert.ok(explanation.includes('"indexName":"' + query.hint + '"'));
+      assert.ok(!explanation.includes('"stage":"COLLSCAN"'));
+      const cursor = plan.stages?.find(
+        (stage: Record<string, unknown>) => stage.$cursor,
+      )?.$cursor;
+      assert.ok(
+        cursor &&
+          cursor.executionStats.totalDocsExamined <=
+            (scope.mode === 'feed' ? pkCount : 20),
+      );
+    }
   });
 });

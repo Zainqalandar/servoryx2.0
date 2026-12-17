@@ -1,38 +1,32 @@
-import React, { useMemo, useState } from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
-import { Controller, useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
+import React, { useRef, useState } from 'react';
+import {
+  Image,
+  Pressable,
+  StyleSheet,
+  View,
+  type FlatList,
+} from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AppText } from '../../components/AppText';
-import { Button } from '../../components/Button';
-import { BottomActionBar, KeyboardForm, Screen } from '../../components/Screen';
-import { LoadingState, OfflineBanner } from '../../components/States';
-import { TextField } from '../../components/TextField';
+import { OfflineBanner } from '../../components/States';
 import {
   ChevronDownIcon,
   MapPinIcon,
   SearchIcon,
-  SlidersHorizontalIcon,
 } from '../../components/icons';
 import { useAppTheme } from '../../theme/ThemeProvider';
 import { useSession } from '../../services/session';
-import { searchFilters, type SearchFilters } from './discoveryApi';
-import { useDiscoveryFilters, type ExploreStack } from './navigation';
+import type { BusinessType, DirectoryBranch } from './discoveryApi';
+import type { ExploreStack } from './navigation';
 import {
-  BackHeader,
-  BranchCard,
   ExploreBranchCard,
-  isUnavailable,
-  locationLabel,
   NoBranches,
   PageFooter,
   PublicList,
   RequestState,
   TypeChoices,
-  typeLabels,
 } from './parts';
-import { useHighlights, useSearch } from './queries';
-import { BranchMap } from './BranchMap';
+import { distinctBranches, useDirectoryFeed } from './queries';
 
 const exploreHero = require('../../assets/explore-hero.webp');
 
@@ -77,34 +71,32 @@ function ExploreSearch({ open }: { open: () => void }) {
   );
 }
 
+function shuffleSeed() {
+  return Math.random().toString(36).slice(2) + Date.now().toString(36);
+}
+
 export function ExploreScreen({
   navigation,
 }: NativeStackScreenProps<ExploreStack, 'Discovery'>) {
   const { colors, sizes, space, radius } = useAppTheme();
-  const { filters, selectFilters } = useDiscoveryFilters();
-  const highlights = useHighlights(filters);
+  const [type, setType] = useState<BusinessType>();
+  const [seed, setSeed] = useState(shuffleSeed);
+  const [refreshing, setRefreshing] = useState(false);
+  const list = useRef<FlatList<DirectoryBranch>>(null);
+  const feed = useDirectoryFeed(seed, type);
+  const items = distinctBranches(feed.items);
   const online = useSession(state => state.online);
-  const displayLocation = [
-    filters.serviceArea,
-    filters.city ||
-      (filters.countryCode === 'PK' ? 'Pakistan' : filters.countryCode),
-  ]
-    .filter(Boolean)
-    .join(', ');
-  return (
-    <Screen bottomInset={false} style={{ gap: space[12] }}>
+  const openSearch = () => navigation.navigate('BranchSearch');
+  const header = (
+    <View style={{ gap: space[12] }}>
       <View style={[styles.exploreHeader, { gap: space[8] }]}>
         <AppText variant="display" accessibilityRole="header">
           Explore
         </AppText>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Choose search location, ${locationLabel(
-            filters,
-          )}`}
-          onPress={() =>
-            navigation.navigate('Filters', { editingResults: false })
-          }
+          accessibilityLabel="Search locations in Pakistan"
+          onPress={openSearch}
           style={({ pressed }) => [
             styles.locationPill,
             {
@@ -124,7 +116,7 @@ export function ExploreScreen({
             accessible={false}
           />
           <AppText variant="label" style={styles.locationLabel}>
-            {displayLocation}
+            Pakistan
           </AppText>
           <ChevronDownIcon
             color={colors.ink}
@@ -134,375 +126,90 @@ export function ExploreScreen({
         </Pressable>
       </View>
       <TypeChoices
-        value={filters.businessType}
-        onChange={businessType => selectFilters({ ...filters, businessType })}
+        value={type}
+        onChange={next => {
+          setRefreshing(false);
+          setType(type === next ? undefined : next);
+          list.current?.scrollToOffset({ offset: 0, animated: false });
+        }}
         showLabel={false}
         segmented
       />
-      <ExploreSearch open={() => navigation.navigate('Results', { filters })} />
+      <ExploreSearch open={openSearch} />
       {!online ? (
         <OfflineBanner message="Reconnect to refresh branch listings." />
       ) : null}
       <AppText variant="section" accessibilityRole="header">
-        {filters.serviceArea || filters.city
-          ? `Branches serving ${filters.serviceArea || filters.city}`
-          : 'Available branches'}
+        Available branches
       </AppText>
-      {highlights.data?.items.map(branch => (
+    </View>
+  );
+  return (
+    <PublicList
+      listRef={list}
+      header={header}
+      items={items}
+      identify={branch => branch.id}
+      render={({ item }) => (
         <ExploreBranchCard
-          key={branch.id}
-          branch={branch}
+          branch={item}
           open={() =>
             navigation.push('CompanyProfile', {
-              companyId: branch.company.id,
-              selectedBranchId: branch.id,
+              companyId: item.company.id,
+              selectedBranchId: item.id,
               fromExplore: true,
             })
           }
         />
-      ))}
-      {!highlights.data?.items.length &&
-      !highlights.isPending &&
-      !highlights.isError ? (
-        <NoBranches />
-      ) : null}
-      <RequestState
-        pending={highlights.isPending && online}
-        error={highlights.error}
-        label="branch highlights"
-        retry={() => {
-          highlights.refetch();
-        }}
-      />
-    </Screen>
-  );
-}
-
-export function FiltersScreen({
-  navigation,
-  route,
-}: NativeStackScreenProps<ExploreStack, 'Filters'>) {
-  const { filters, selectFilters } = useDiscoveryFilters();
-  const { space } = useAppTheme();
-  const { control, handleSubmit } = useForm<SearchFilters>({
-    defaultValues: filters,
-    resolver: zodResolver(searchFilters),
-  });
-  const submit = handleSubmit(next => {
-    selectFilters(next);
-    if (route.params.editingResults)
-      navigation.popTo('Results', { filters: next });
-    else navigation.replace('Results', { filters: next });
-  });
-
-  return (
-    <KeyboardForm
-      bottomInset={false}
-      style={{ gap: space[16] }}
-      footer={
-        <BottomActionBar bottomInset={false}>
-          <Button
-            label="Show branches"
-            onPress={() => {
-              submit();
-            }}
-          />
-        </BottomActionBar>
-      }
-    >
-      <BackHeader title="Search filters" onBack={navigation.goBack} />
-      <Controller
-        name="countryCode"
-        control={control}
-        render={({ field, fieldState }) => (
-          <TextField
-            label="Country code"
-            hint="Two-letter code, for example PK or GB."
-            autoCapitalize="characters"
-            autoCorrect={false}
-            maxLength={8}
-            value={field.value}
-            onChangeText={field.onChange}
-            onBlur={field.onBlur}
-            error={fieldState.error?.message}
-          />
-        )}
-      />
-      <Controller
-        name="city"
-        control={control}
-        render={({ field, fieldState }) => (
-          <TextField
-            label="City"
-            hint="Optional. Use the city name on the branch listing."
-            placeholder="Karachi"
-            maxLength={120}
-            value={field.value}
-            onChangeText={field.onChange}
-            onBlur={field.onBlur}
-            error={fieldState.error?.message}
-          />
-        )}
-      />
-      <Controller
-        name="serviceArea"
-        control={control}
-        render={({ field, fieldState }) => (
-          <TextField
-            label="Service area"
-            hint="Optional. Enter the coverage area name."
-            placeholder="Clifton"
-            maxLength={120}
-            value={field.value}
-            onChangeText={field.onChange}
-            onBlur={field.onBlur}
-            error={fieldState.error?.message}
-          />
-        )}
-      />
-      <Controller
-        name="businessType"
-        control={control}
-        render={({ field }) => (
-          <TypeChoices value={field.value} onChange={field.onChange} />
-        )}
-      />
-    </KeyboardForm>
-  );
-}
-
-export function ResultsScreen(
-  props: NativeStackScreenProps<ExploreStack, 'Results'>,
-) {
-  return (
-    <Results key={JSON.stringify(props.route.params.filters)} {...props} />
-  );
-}
-
-function Results({
-  navigation,
-  route,
-}: NativeStackScreenProps<ExploreStack, 'Results'>) {
-  const filters = route.params.filters;
-  const [view, setView] = useState<'list' | 'map'>('list');
-  const query = useSearch(filters);
-  const { space } = useAppTheme();
-  const online = useSession(state => state.online);
-  const items = useMemo(
-    () =>
-      Array.from(
-        new Map(
-          query.data?.pages.flatMap(page =>
-            page.items.map(branch => [branch.id, branch] as const),
-          ),
-        ).values(),
-      ),
-    [query.data],
-  );
-  const open = (branch: (typeof items)[number]) =>
-    navigation.push('CompanyProfile', {
-      companyId: branch.company.id,
-      selectedBranchId: branch.id,
-      fromExplore: true,
-    });
-  const editFilters = () =>
-    navigation.push('Filters', { editingResults: true });
-  const header = (
-    <View style={{ gap: space[12] }}>
-      <BackHeader title="Search results" onBack={navigation.goBack} />
-      <AppText color="muted">
-        {typeLabels[filters.businessType]} · {locationLabel(filters)}
-      </AppText>
-      {!query.isSuccess || items.length ? (
-        <Button
-          label="Edit filters"
-          variant="secondary"
-          icon={SlidersHorizontalIcon}
-          onPress={editFilters}
-        />
-      ) : null}
-      {!online ? <OfflineBanner /> : null}
-      {items.length ? (
-        <>
-          <ResultViewControl selected={view} choose={setView} />
-          <AppText variant="label" accessibilityLiveRegion="polite">
-            {items.length} {items.length === 1 ? 'branch' : 'branches'} shown
-          </AppText>
-          {view === 'map' ? (
-            <BranchMap
-              items={items}
-              open={branchId => {
-                const branch = items.find(item => item.id === branchId);
-                if (branch) open(branch);
-              }}
-              companyFirst
-              showList={() => setView('list')}
-              online={online}
-            />
-          ) : null}
-        </>
-      ) : null}
-      {query.isError && items.length && !query.isFetchNextPageError ? (
-        <RequestState
-          pending={false}
-          error={query.error}
-          retry={() => {
-            query.refetch();
-          }}
-          label="branches"
-        />
-      ) : null}
-    </View>
-  );
-
-  return (
-    <PublicList
-      header={header}
-      items={view === 'list' ? items : []}
-      identify={item => item.id}
-      render={({ item }) => (
-        <BranchCard branch={item} open={() => open(item)} companyFirst />
       )}
       empty={
-        !items.length ? (
+        feed.isSuccess ? (
+          <NoBranches />
+        ) : (
+          <RequestState
+            pending={feed.isPending && online}
+            error={feed.error}
+            label="branches"
+            retry={() => {
+              feed.refetch();
+            }}
+          />
+        )
+      }
+      refreshing={refreshing && feed.isPending && feed.isFetching}
+      onRefresh={
+        online
+          ? () => {
+              setRefreshing(true);
+              setSeed(shuffleSeed());
+            }
+          : undefined
+      }
+      footer={
+        items.length ? (
           <>
-            {query.isPending && online ? (
-              <ResultSkeleton />
-            ) : (
+            {feed.isError && !feed.isFetchNextPageError ? (
               <RequestState
                 pending={false}
-                error={query.error}
+                error={feed.error}
                 label="branches"
                 retry={() => {
-                  query.refetch();
+                  feed.refetch();
                 }}
               />
-            )}
-            {query.isSuccess ? <NoBranches edit={editFilters} /> : null}
+            ) : null}
+            <PageFooter
+              more={feed.hasNextPage}
+              pending={feed.isFetchingNextPage}
+              failed={feed.isFetchNextPageError}
+              load={() => {
+                feed.fetchNextPage({ cancelRefetch: false });
+              }}
+            />
           </>
         ) : undefined
       }
-      footer={
-        items.length && !isUnavailable(query.error) ? (
-          <PageFooter
-            more={query.hasNextPage}
-            pending={query.isFetchingNextPage}
-            failed={query.isFetchNextPageError}
-            load={() => {
-              query.fetchNextPage();
-            }}
-          />
-        ) : undefined
-      }
     />
-  );
-}
-
-function ResultViewControl({
-  selected,
-  choose,
-}: {
-  selected: 'list' | 'map';
-  choose: (value: 'list' | 'map') => void;
-}) {
-  const { colors, sizes, radius, space } = useAppTheme();
-  return (
-    <View
-      accessibilityRole="radiogroup"
-      style={[
-        styles.segment,
-        {
-          backgroundColor: colors.surface,
-          borderColor: colors.border,
-          padding: space[4],
-          gap: space[4],
-          borderRadius: radius.control,
-        },
-      ]}
-    >
-      {(['list', 'map'] as const).map(value => {
-        const active = value === selected;
-        const label = value === 'list' ? 'List' : 'Map';
-        return (
-          <Pressable
-            key={value}
-            accessibilityRole="radio"
-            accessibilityLabel={label}
-            accessibilityState={{ checked: active }}
-            onPress={() => choose(value)}
-            style={[
-              styles.segmentOption,
-              {
-                minHeight: sizes.touch,
-                borderRadius: radius.control,
-                backgroundColor: active ? colors.primary : colors.surface,
-              },
-            ]}
-          >
-            <AppText variant="label" color={active ? 'onPrimary' : 'ink'}>
-              {label}
-            </AppText>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
-
-function ResultSkeleton() {
-  const { colors, radius, space, sizes } = useAppTheme();
-  return (
-    <View style={{ gap: space[12] }}>
-      <LoadingState label="Loading branches" />
-      <View
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        style={{ gap: space[12] }}
-      >
-        {[0, 1].map(key => (
-          <View
-            key={key}
-            style={[
-              styles.skeleton,
-              {
-                backgroundColor: colors.surface,
-                borderRadius: radius.card,
-                padding: space[12],
-                gap: space[12],
-              },
-            ]}
-          >
-            <View
-              style={{
-                width: sizes.avatar,
-                height: sizes.avatar,
-                borderRadius: radius.control,
-                backgroundColor: colors.disabledSurface,
-              }}
-            />
-            <View style={[styles.skeletonCopy, { gap: space[8] }]}>
-              <View
-                style={{
-                  backgroundColor: colors.disabledSurface,
-                  borderRadius: radius.pill,
-                  height: space[12],
-                }}
-              />
-              <View
-                style={[
-                  styles.shortSkeleton,
-                  {
-                    backgroundColor: colors.disabledSurface,
-                    borderRadius: radius.pill,
-                    height: space[8],
-                  },
-                ]}
-              />
-            </View>
-          </View>
-        ))}
-      </View>
-    </View>
   );
 }
 
@@ -528,9 +235,4 @@ const styles = StyleSheet.create({
     width: '42%',
   },
   heroTitle: { maxWidth: '47%' },
-  segment: { flexDirection: 'row', borderWidth: 1 },
-  segmentOption: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  skeleton: { flexDirection: 'row', alignItems: 'center' },
-  skeletonCopy: { flex: 1 },
-  shortSkeleton: { width: '60%' },
 });
