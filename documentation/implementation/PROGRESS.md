@@ -1240,6 +1240,13 @@ P22 participant tasks, timed performance runs and cross-platform accessibility/r
 - Dashboard cards distinguish period activity from currently enabled offerings. The chart uses a labeled zero baseline; the virtualized daily breakdown exposes all three counts, zero days and matching totals. Load failure keeps the period and offers retry; access changes hide the protected dashboard and daily values and discard cached records for the revoked scope.
 - No API contract, backend logic, dependencies or native configuration changed.
 - Mobile `npm run typecheck`, `npm run lint` and `npm test -- --runInBand --silent --testTimeout=30000` passed (19 suites, 84 tests). The three focused analytics tests passed, including an open daily panel closing on revocation. The four API analytics cases passed (`tsx --test tests/analytics.test.ts`) using isolated replicas. The iOS production JavaScript bundle passed; native iOS still requires macOS/Xcode.
+- Android 14 V2409: compared the Company dashboard, scope picker and daily table against Pencil at 384 dp with the local demo API. Checked Owner company-to-branch selection, the seven-day UTC range, zero days and totals in the daily table, and hardware Back dismissing the period picker. The error and access-change states were exercised in mobile tests rather than forced on the device.
+
+### 17 December 2026 — Admin queues and reporting redesign (design only)
+
+- Audited and redesigned all 12 editable frames on Pencil page `nRfLM`, keeping the original IDs. The [redesign plan and exports](../design/admin-reporting-redesign/plan.md) cover workload, verification, restricted PDF preview, reporter intake and receipt, the moderation queue and evidence, records, categories, stale decisions and audit history.
+- Reviewed 384 × 844 dp renders; verified layouts at 360 and 414 dp, shared component references, case and revision consistency, and key action/status contrast. All 12 distinct PNGs decode at 768 × 1688 px.
+- No application, API, dependency, database or native device changes. P21 implementation verification status is unchanged.
 
 **Next outstanding numbered prompt** P22, full-system quality and measured acceptance.
 

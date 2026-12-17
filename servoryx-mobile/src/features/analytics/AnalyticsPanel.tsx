@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import {
   AccessibilityInfo,
   Modal,
+  Platform,
   Pressable,
   StatusBar,
   StyleSheet,
@@ -29,6 +30,7 @@ export function AnalyticsPanel({
   const { colors, mode, space } = useAppTheme();
   const reduced = useReducedMotion();
   const heading = useRef<React.ComponentRef<typeof AppText>>(null);
+  const barStyle = mode === 'dark' ? 'light-content' : 'dark-content';
   return (
     <Modal
       visible={visible}
@@ -38,14 +40,14 @@ export function AnalyticsPanel({
       navigationBarTranslucent
       onRequestClose={onClose}
       onShow={() => {
+        // Apply the theme after Android has created the modal's window.
+        if (Platform.OS === 'android') StatusBar.setBarStyle(barStyle);
         if (heading.current)
           AccessibilityInfo.sendAccessibilityEvent(heading.current, 'focus');
       }}
     >
       <SafeAreaProvider>
-        <StatusBar
-          barStyle={mode === 'dark' ? 'light-content' : 'dark-content'}
-        />
+        <StatusBar barStyle={barStyle} />
         <SafeAreaView
           accessibilityViewIsModal
           onAccessibilityEscape={onClose}
