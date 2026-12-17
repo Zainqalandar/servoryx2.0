@@ -7,9 +7,16 @@ import { FeatureBackground } from './FeatureBackground';
 import { ChevronRightIcon, type LucideIcon } from './icons';
 import { Card, Divider, SectionHeader } from './Surfaces';
 
-export function CompanyHero({ children }: React.PropsWithChildren) {
+export function CompanyHero({
+  children,
+  compact = false,
+}: React.PropsWithChildren<{ compact?: boolean }>) {
+  const { space } = useAppTheme();
   return (
-    <Card feature style={styles.surface}>
+    <Card
+      feature
+      style={[styles.surface, compact && { padding: space[12], gap: space[8] }]}
+    >
       <FeatureBackground />
       {children}
     </Card>
@@ -71,15 +78,24 @@ export function CompanyRow({
   icon: Icon,
   tone = 'primary',
   accessibilityLabel,
+  accessibilityHint,
+  children,
+  leading,
+  action,
+  expanded,
   onPress,
-}: {
+}: React.PropsWithChildren<{
   title: string;
   detail?: string;
   icon: LucideIcon;
   tone?: 'primary' | 'plumbing' | 'electrical' | 'muted' | 'success' | 'danger';
   accessibilityLabel?: string;
+  accessibilityHint?: string;
+  leading?: React.ReactNode;
+  action?: string;
+  expanded?: boolean;
   onPress?: () => void;
-}) {
+}>) {
   const { colors, sizes, radius, space } = useAppTheme();
   const tint = tone === 'muted' ? colors.canvas : colors[`${tone}Soft`];
   const rowStyle = [
@@ -98,19 +114,25 @@ export function CompanyRow({
   ];
   const content = (
     <>
-      <View
-        style={[
-          styles.icon,
-          {
-            width: space[40],
-            height: space[40],
-            backgroundColor: tint,
-            borderRadius: radius.control,
-          },
-        ]}
-      >
-        <Icon size={sizes.smallIcon} color={colors[tone]} accessible={false} />
-      </View>
+      {leading ?? (
+        <View
+          style={[
+            styles.icon,
+            {
+              width: space[40],
+              height: space[40],
+              backgroundColor: tint,
+              borderRadius: radius.control,
+            },
+          ]}
+        >
+          <Icon
+            size={sizes.smallIcon}
+            color={colors[tone]}
+            accessible={false}
+          />
+        </View>
+      )}
       <View style={styles.text}>
         <AppText
           style={styles.title}
@@ -123,8 +145,13 @@ export function CompanyRow({
             {detail}
           </AppText>
         ) : null}
+        {children}
       </View>
-      {onPress && tone !== 'danger' ? (
+      {onPress && action ? (
+        <AppText variant="label" color="primary">
+          {action}
+        </AppText>
+      ) : onPress && tone !== 'danger' ? (
         <ChevronRightIcon
           size={sizes.smallIcon}
           color={colors.muted}
@@ -137,7 +164,8 @@ export function CompanyRow({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? title}
-      accessibilityHint={detail}
+      accessibilityHint={accessibilityHint ?? detail}
+      accessibilityState={expanded === undefined ? undefined : { expanded }}
       style={({ pressed }) => [rowStyle, pressed && { backgroundColor: tint }]}
       onPress={onPress}
     >

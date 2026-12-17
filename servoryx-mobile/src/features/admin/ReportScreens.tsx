@@ -6,14 +6,16 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { AppStack } from '../../app/navigation/types';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
-import { KeyboardForm, Screen } from '../../components/Screen';
-import { OfflineBanner } from '../../components/States';
 import {
-  AppHeader,
-  Card,
-  FilterChip,
-  SectionHeader,
-} from '../../components/Surfaces';
+  BadgeCheckIcon,
+  EyeOffIcon,
+  FlagIcon,
+  MessageSquareIcon,
+  StarIcon,
+} from '../../components/icons';
+import { BottomActionBar, KeyboardForm, Screen } from '../../components/Screen';
+import { OfflineBanner } from '../../components/States';
+import { FilterChip, SectionHeader } from '../../components/Surfaces';
 import { TextArea } from '../../components/TextField';
 import { requestKey } from '../../services/requestKey';
 import { useSession } from '../../services/session';
@@ -29,26 +31,41 @@ import {
   type ReportStatus,
 } from './api';
 import {
+  AdminChoices,
+  AdminGraphic,
+  AdminHeading,
+  AdminIdentity,
+  AdminPanel,
+  AdminTile,
+} from './AdminVisuals';
+import {
   AuditHistory,
   changesFor,
   DecisionForm,
   formatStatus,
-  kindLabel,
   LoadPanel,
   operationError,
   Queue,
+  reportHeading,
   showDate,
   StateBadge,
   useAdminData,
   useOperation,
 } from './shared';
 
+const reportIcon = (kind: Report['targetType']) =>
+  kind === 'MESSAGE'
+    ? MessageSquareIcon
+    : kind === 'REVIEW'
+    ? StarIcon
+    : FlagIcon;
+
 export function ReportFormScreen({
   navigation,
   route,
 }: NativeStackScreenProps<AppStack, 'SubmitReport'>) {
   const target = route.params;
-  const { colors, space } = useAppTheme();
+  const { space } = useAppTheme();
   const online = useSession(state => state.online);
   const client = useQueryClient();
   const operation = useOperation();
@@ -58,52 +75,104 @@ export function ReportFormScreen({
   const [receipt, setReceipt] = useState<Report>();
   if (receipt)
     return (
-      <Screen>
-        <ChatHeader title="Your report" onBack={navigation.goBack} />
-        <Card>
+      <Screen
+        bottomInset={false}
+        style={{ gap: space[16] }}
+        footer={
+          <BottomActionBar>
+            <Button
+              label="View your reports"
+              onPress={() => navigation.replace('YourReports')}
+            />
+            <Button
+              label="Return"
+              variant="ghost"
+              onPress={navigation.goBack}
+            />
+          </BottomActionBar>
+        }
+      >
+        <ChatHeader title="Your report" onBack={navigation.goBack} compact />
+        <AdminGraphic icon={BadgeCheckIcon} tone="notice" />
+        <AdminHeading
+          title="Report received"
+          description="Track the case from Your reports."
+        />
+        <AdminTile
+          title={reportHeading(receipt.targetType)}
+          description={showDate(receipt.createdAt)}
+          icon={reportIcon(receipt.targetType)}
+        >
           <StateBadge value={receipt.status} />
-          <SectionHeader
-            title="Report received"
-            description={
-              kindLabel[receipt.targetType] +
-              ' · ' +
-              showDate(receipt.createdAt)
-            }
-          />
-          <AppText>Track the case from Your reports.</AppText>
-        </Card>
-        <Button
-          label="View your reports"
-          onPress={() => navigation.replace('YourReports')}
-        />
-        <Button
-          label="Return"
-          variant="secondary"
-          onPress={navigation.goBack}
-        />
+        </AdminTile>
       </Screen>
     );
+  function submit() {
+    const parsed = reportForm.safeParse(input);
+    if (!parsed.success) {
+      setFieldError(parsed.error.issues[0]?.message);
+      return;
+    }
+    const reason = parsed.data;
+    if (stable.current?.reason !== reason)
+      stable.current = { reason, key: requestKey() };
+    const key = stable.current.key;
+    operation.run(
+      signal => adminApi.submit(target, reason, key, signal),
+      report => {
+        setReceipt(report);
+        client.invalidateQueries({ queryKey: ['my-reports'] });
+      },
+    );
+  }
+  const message = target.targetType === 'MESSAGE';
   return (
-    <KeyboardForm topInset style={{ gap: space[16] }}>
-      <ChatHeader title="Report content" onBack={navigation.goBack} />
+    <KeyboardForm
+      bottomInset={false}
+      avoidAndroidKeyboard
+      style={{ gap: space[16] }}
+      footer={
+        <BottomActionBar>
+          <Button
+            label="Submit report"
+            disabled={!online}
+            loading={operation.busy}
+            onPress={submit}
+          />
+          <Button
+            label="Cancel"
+            variant="ghost"
+            disabled={operation.busy}
+            onPress={navigation.goBack}
+          />
+        </BottomActionBar>
+      }
+    >
+      <ChatHeader
+        title={message || target.contextId ? 'Conversation' : 'Reporting'}
+        onBack={navigation.goBack}
+        compact
+      />
+      <AdminHeading title="Report content" />
       {!online ? <OfflineBanner /> : null}
-      <Card style={{ backgroundColor: colors.primarySoft }}>
-        <AppText variant="label" color="primary">
-          {kindLabel[target.targetType]}
-        </AppText>
-        <SectionHeader title={target.title} />
-        {target.targetType === 'MESSAGE' ? (
-          <AppText color="muted">
-            The case includes this message and its attachments.
+      <AdminIdentity
+        title={reportHeading(target.targetType)}
+        icon={FlagIcon}
+        description={
+          target.contextLabel ?? (message ? undefined : target.title)
+        }
+      />
+      {message ? (
+        <AdminPanel tone="notice">
+          <AppText variant="meta">
+            This case includes the selected message and its attachments.
           </AppText>
-        ) : null}
-      </Card>
+        </AdminPanel>
+      ) : null}
       <TextArea
         label="Reason"
         placeholder="Describe what happened"
-        hint="Describe what happened. Avoid adding unrelated personal details."
-        style={styles.reason}
-        multiline
+        hint="Avoid adding unrelated personal details."
         maxLength={2000}
         value={input}
         error={fieldError}
@@ -118,48 +187,19 @@ export function ReportFormScreen({
           {operationError(operation.error)}
         </AppText>
       ) : null}
-      <Button
-        label="Submit report"
-        disabled={!online}
-        loading={operation.busy}
-        onPress={() => {
-          const parsed = reportForm.safeParse(input);
-          if (!parsed.success) {
-            setFieldError(parsed.error.issues[0]?.message);
-            return;
-          }
-          const reason = parsed.data;
-          if (stable.current?.reason !== reason)
-            stable.current = { reason, key: requestKey() };
-          const key = stable.current.key;
-          operation.run(
-            signal => adminApi.submit(target, reason, key, signal),
-            report => {
-              setReceipt(report);
-              client.invalidateQueries({ queryKey: ['my-reports'] });
-            },
-          );
-        }}
-      />
-      <Button
-        label="Cancel"
-        variant="ghost"
-        disabled={operation.busy}
-        onPress={navigation.goBack}
-      />
     </KeyboardForm>
   );
 }
 
 function ReportSummary({ row }: { row: Report }) {
   return (
-    <>
+    <AdminTile
+      title={reportHeading(row.targetType)}
+      description={showDate(row.createdAt)}
+      icon={reportIcon(row.targetType)}
+    >
       <StateBadge value={row.status} />
-      <SectionHeader
-        title={kindLabel[row.targetType]}
-        description={showDate(row.createdAt)}
-      />
-      <AppText>{row.reason}</AppText>
+      <AppText variant="meta">{row.reason}</AppText>
       {row.resultingTargetState ? (
         <AppText color="muted">
           Result · {formatStatus(row.resultingTargetState)}
@@ -170,7 +210,7 @@ function ReportSummary({ row }: { row: Report }) {
           Decided {showDate(row.decidedAt)}
         </AppText>
       ) : null}
-    </>
+    </AdminTile>
   );
 }
 
@@ -183,12 +223,11 @@ export function YourReports({
       parts={['list']}
       read={adminApi.mine}
       privateAdmin={false}
-      header={<ChatHeader title="Your reports" onBack={navigation.goBack} />}
-      render={row => (
-        <Card>
-          <ReportSummary row={row} />
-        </Card>
-      )}
+      heading={
+        <ChatHeader title="Reporting" onBack={navigation.goBack} compact />
+      }
+      header={<AdminHeading title="Your reports" />}
+      render={row => <ReportSummary row={row} />}
     />
   );
 }
@@ -199,10 +238,15 @@ const statuses: ReportStatus[] = [
   'RESOLVED',
   'DISMISSED',
 ];
+const queueTitles: Record<ReportStatus, string> = {
+  OPEN: 'Open reports',
+  UNDER_REVIEW: 'Reports under review',
+  RESOLVED: 'Resolved reports',
+  DISMISSED: 'Dismissed reports',
+};
 export function ReportQueue() {
   const navigation = useNavigation<NavigationProp<AppStack>>();
   const [status, setStatus] = useState<ReportStatus>('OPEN');
-  const { space } = useAppTheme();
   return (
     <Queue
       title="reports"
@@ -211,30 +255,30 @@ export function ReportQueue() {
       read={(cursor, signal) => adminApi.cases(status, cursor, signal)}
       header={
         <>
-          <AppHeader title="Reports" />
-          <View style={[styles.filters, { gap: space[8] }]}>
-            {statuses.map(value => (
-              <FilterChip
-                key={value}
-                label={formatStatus(value)}
-                selected={value === status}
-                onPress={() => setStatus(value)}
-              />
-            ))}
-          </View>
+          <AdminHeading title="Reports" />
+          <AdminChoices
+            value={status}
+            onChange={setStatus}
+            options={statuses.map(value => ({
+              value,
+              label: formatStatus(value),
+            }))}
+          />
+          <SectionHeader title={queueTitles[status]} />
         </>
       }
       render={row => (
-        <Card>
-          <ReportSummary row={row} />
-          <Button
-            label="Open report"
-            variant="secondary"
-            onPress={() =>
-              navigation.navigate('AdminReportDetail', { id: row.id })
-            }
-          />
-        </Card>
+        <AdminTile
+          title={reportHeading(row.targetType)}
+          description={showDate(row.createdAt)}
+          icon={reportIcon(row.targetType)}
+          label={`Open report: ${reportHeading(row.targetType)}`}
+          onPress={() =>
+            navigation.navigate('AdminReportDetail', { id: row.id })
+          }
+        >
+          <StateBadge value={row.status} />
+        </AdminTile>
       )}
     />
   );
@@ -253,6 +297,19 @@ export function AdminReportDetail({
     ['case-detail', id],
     signal => adminApi.report(id, signal),
   );
+  const final = data?.status === 'RESOLVED' || data?.status === 'DISMISSED';
+  const evidence =
+    data?.status === 'UNDER_REVIEW' && data.targetType === 'MESSAGE'
+      ? data.evidence
+      : null;
+  async function reload() {
+    const result = await query.refetch();
+    if (!result.isSuccess) return;
+    if (result.data?.status !== (action === 'START' ? 'OPEN' : 'UNDER_REVIEW'))
+      setAction(undefined);
+    setNext(undefined);
+    operation.clear();
+  }
   function decide(note: string) {
     if (!data || !action) return;
     const decision: CaseDecision =
@@ -286,8 +343,24 @@ export function AdminReportDetail({
       ? 'Dismiss report'
       : 'Resolve report';
   return (
-    <KeyboardForm topInset>
-      <ChatHeader title="Review report" onBack={navigation.goBack} />
+    <KeyboardForm
+      avoidAndroidKeyboard
+      style={{ gap: space[16] }}
+      bottomInset={!final}
+      footer={
+        final ? (
+          <BottomActionBar>
+            <Button
+              label="Back to reports"
+              variant="secondary"
+              onPress={navigation.goBack}
+            />
+          </BottomActionBar>
+        ) : undefined
+      }
+    >
+      <ChatHeader title="Reports" onBack={navigation.goBack} compact />
+      <AdminHeading title={final ? 'Decision history' : 'Review report'} />
       {!data ? (
         <LoadPanel
           label="report"
@@ -301,20 +374,35 @@ export function AdminReportDetail({
         />
       ) : (
         <>
-          <Card>
-            <ReportSummary row={data} />
-            <AppText color="muted">
-              Reported by{' '}
-              {[
-                data.reporterName,
-                data.reporterRole && formatStatus(data.reporterRole),
-              ]
-                .filter(Boolean)
-                .join(' · ') || 'Account unavailable'}
-            </AppText>
-          </Card>
-          {data.target ? (
-            <Card>
+          <AdminIdentity
+            icon={reportIcon(data.targetType)}
+            title={reportHeading(data.targetType)}
+            description={
+              final
+                ? 'Reported ' + showDate(data.createdAt)
+                : [
+                    data.reporterRole && formatStatus(data.reporterRole),
+                    showDate(data.createdAt),
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')
+            }
+          >
+            <StateBadge value={data.status} />
+          </AdminIdentity>
+          {!final ? (
+            <AdminPanel>
+              <SectionHeader title="Reason" />
+              <AppText>{data.reason}</AppText>
+              {data.reporterName ? (
+                <AppText variant="meta" color="muted">
+                  Reported by {data.reporterName}
+                </AppText>
+              ) : null}
+            </AdminPanel>
+          ) : null}
+          {!final && data.target ? (
+            <AdminPanel>
               <SectionHeader title={data.target.name} />
               <StateBadge value={data.target.state} />
               {data.target.stars ? (
@@ -323,51 +411,55 @@ export function AdminReportDetail({
               {data.target.description ? (
                 <AppText>{data.target.description}</AppText>
               ) : null}
-            </Card>
+            </AdminPanel>
           ) : null}
-          {data.evidence ? (
-            <Card>
+          {evidence ? (
+            <AdminPanel tone="notice">
               <SectionHeader
                 title="Reported message"
-                description={showDate(data.evidence.createdAt)}
+                description={showDate(evidence.createdAt)}
               />
-              {data.evidence.quotation ? (
+              {evidence.quotation ? (
                 <>
                   <AppText>
-                    {data.evidence.quotation.price.currencyCode}{' '}
-                    {data.evidence.quotation.price.amount}
+                    {evidence.quotation.price.currencyCode}{' '}
+                    {evidence.quotation.price.amount}
                   </AppText>
-                  <AppText>{data.evidence.quotation.summary}</AppText>
-                  {data.evidence.quotation.validityNote ? (
-                    <AppText>{data.evidence.quotation.validityNote}</AppText>
+                  <AppText>{evidence.quotation.summary}</AppText>
+                  {evidence.quotation.validityNote ? (
+                    <AppText>{evidence.quotation.validityNote}</AppText>
                   ) : null}
                 </>
               ) : null}
-              {data.evidence.body ? (
-                <AppText>{data.evidence.body}</AppText>
-              ) : null}
-              {data.evidence.attachments.map((asset, index) => (
-                <React.Fragment key={asset.assetId}>
-                  <AppText variant="label">Attachment {index + 1}</AppText>
-                  <MediaPreview
-                    media={asset}
-                    online={online}
-                    loadTicket={(ref, signal) =>
-                      adminApi.reportTicket(id, ref.assetId, signal)
-                    }
-                  />
-                </React.Fragment>
+              {evidence.body ? <AppText>{evidence.body}</AppText> : null}
+              {evidence.attachments.map((asset, index) => (
+                <MediaPreview
+                  key={asset.assetId}
+                  media={asset}
+                  online={online}
+                  openLabel={
+                    evidence.attachments.length > 1
+                      ? `Preview reported attachment ${index + 1}`
+                      : 'Preview reported attachment'
+                  }
+                  loadTicket={(ref, signal) =>
+                    adminApi.reportTicket(id, ref.assetId, signal)
+                  }
+                />
               ))}
-            </Card>
-          ) : data.targetType === 'MESSAGE' ? (
-            <Card>
+              <AppText variant="meta" color="muted">
+                Only this report’s message and attachments are shown.
+              </AppText>
+            </AdminPanel>
+          ) : !final && data.targetType === 'MESSAGE' ? (
+            <AdminPanel tone="notice">
               <SectionHeader title="Restricted evidence" />
               <AppText color="muted">
                 {data.status === 'OPEN'
                   ? 'Start the review to open the reported message.'
-                  : 'Reported message access closed with this case.'}
+                  : 'No reported message is currently available for review.'}
               </AppText>
-            </Card>
+            </AdminPanel>
           ) : null}
           {data.status === 'OPEN' || data.status === 'UNDER_REVIEW' ? (
             action ? (
@@ -378,9 +470,8 @@ export function AdminReportDetail({
                 operation={operation}
                 danger={next === 'REMOVED' || next === 'BLOCKED'}
                 onSave={decide}
-                reload={() => {
-                  query.refetch();
-                }}
+                reload={reload}
+                reloading={query.isRefetching}
                 onCancel={() => {
                   setAction(undefined);
                   setNext(undefined);
@@ -411,8 +502,11 @@ export function AdminReportDetail({
                 ) : null}
               </DecisionForm>
             ) : (
-              <Card>
-                <SectionHeader title="Case actions" />
+              <View style={{ gap: space[8] }}>
+                <SectionHeader
+                  title="Case actions"
+                  description="A decision note is required before saving."
+                />
                 {data.status === 'OPEN' ? (
                   <Button
                     label="Start review"
@@ -426,21 +520,44 @@ export function AdminReportDetail({
                     />
                     <Button
                       label="Dismiss report"
-                      variant="secondary"
+                      variant="ghost"
                       onPress={() => setAction('DISMISS')}
                     />
                   </>
                 )}
-              </Card>
+              </View>
             )
           ) : null}
+          {final && data.resultingTargetState ? (
+            <AdminTile
+              icon={
+                data.resultingTargetState === 'HIDDEN'
+                  ? EyeOffIcon
+                  : BadgeCheckIcon
+              }
+              title={`${reportHeading(data.targetType)} · ${formatStatus(
+                data.resultingTargetState,
+              )}`}
+            />
+          ) : null}
           {data.decision ? (
-            <Card>
+            <AdminPanel tone="notice">
               <SectionHeader title="Saved decision" />
               <AppText>{data.decision}</AppText>
-            </Card>
+            </AdminPanel>
           ) : null}
           <AuditHistory items={data.audit} />
+          {final ? (
+            <AdminPanel>
+              <SectionHeader title="Reported reason" />
+              <AppText>{data.reason}</AppText>
+              {data.reporterName ? (
+                <AppText variant="meta" color="muted">
+                  Reported by {data.reporterName}
+                </AppText>
+              ) : null}
+            </AdminPanel>
+          ) : null}
         </>
       )}
     </KeyboardForm>
@@ -448,6 +565,5 @@ export function AdminReportDetail({
 }
 
 const styles = StyleSheet.create({
-  reason: { minHeight: 120, textAlignVertical: 'top' },
   filters: { flexDirection: 'row', flexWrap: 'wrap' },
 });

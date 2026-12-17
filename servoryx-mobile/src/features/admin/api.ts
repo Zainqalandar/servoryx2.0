@@ -53,6 +53,7 @@ export type ReportTarget = {
   targetType: ReportKind;
   targetId: string;
   contextId?: string;
+  contextLabel?: string;
   title: string;
 };
 export type RecordTarget = { kind: RecordKind; id: string };

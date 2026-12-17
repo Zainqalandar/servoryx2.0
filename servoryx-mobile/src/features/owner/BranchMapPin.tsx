@@ -3,6 +3,7 @@ import { Platform, StyleSheet, View } from 'react-native';
 import MapView, { Marker, type LatLng } from 'react-native-maps';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
+import { MapPinIcon } from '../../components/icons';
 import { LoadingState, UnavailableState } from '../../components/States';
 import { publicConfig } from '../../config/publicConfig';
 import { useAppTheme } from '../../theme/ThemeProvider';
@@ -24,6 +25,7 @@ export function BranchMapPin({
     <Stack>
       <Button
         label={open ? 'Hide map' : 'Set pin on map'}
+        icon={MapPinIcon}
         accessibilityState={{ expanded: open }}
         variant="secondary"
         onPress={() => setOpen(value => !value)}

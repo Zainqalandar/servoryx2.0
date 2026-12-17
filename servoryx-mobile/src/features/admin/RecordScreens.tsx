@@ -5,7 +5,20 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { AppStack } from '../../app/navigation/types';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
-import { KeyboardForm } from '../../components/Screen';
+import {
+  BriefcaseBusinessIcon,
+  Building2Icon,
+  DropletIcon,
+  ImageIcon,
+  ListIcon,
+  MapPinIcon,
+  PackageIcon,
+  UserRoundIcon,
+  WrenchIcon,
+  ZapIcon,
+  type LucideIcon,
+} from '../../components/icons';
+import { BottomActionBar, KeyboardForm } from '../../components/Screen';
 import { OfflineBanner } from '../../components/States';
 import { Card, FilterChip, SectionHeader } from '../../components/Surfaces';
 import { TextField } from '../../components/TextField';
@@ -21,6 +34,12 @@ import {
   type ModerationState,
   type RecordKind,
 } from './api';
+import {
+  AdminChoices,
+  AdminHeading,
+  AdminPanel,
+  AdminTile,
+} from './AdminVisuals';
 import {
   AuditHistory,
   changesFor,
@@ -46,6 +65,16 @@ const plural: Record<RecordKind, string> = {
   PRODUCT: 'Products',
   CATEGORY: 'Service categories',
 };
+const recordIcon: Record<RecordKind, LucideIcon> = {
+  ACCOUNT: UserRoundIcon,
+  COMPANY: Building2Icon,
+  BUSINESS: BriefcaseBusinessIcon,
+  BRANCH: MapPinIcon,
+  SERVICE: WrenchIcon,
+  PRODUCT: PackageIcon,
+  PORTFOLIO: ImageIcon,
+  CATEGORY: ListIcon,
+};
 
 export function AdminRecords({
   navigation,
@@ -54,79 +83,124 @@ export function AdminRecords({
   const fixed = route.params?.kind;
   const parent = route.params?.parentId;
   const [kind, setKind] = useState<RecordKind>(fixed ?? 'ACCOUNT');
-  const { space } = useAppTheme();
+  const { colors, radius, sizes, space } = useAppTheme();
+  const categories = kind === 'CATEGORY';
+  const online = useSession(state => state.online);
   return (
     <Queue
       title={plural[kind].toLowerCase()}
       parts={['records', kind, parent ?? 'all']}
       read={(cursor, signal) => adminApi.records(kind, parent, cursor, signal)}
+      heading={
+        <ChatHeader title="Administration" onBack={navigation.goBack} compact />
+      }
+      dock={
+        categories ? (
+          <BottomActionBar>
+            <Button
+              label="Add category"
+              disabled={!online}
+              onPress={() => navigation.navigate('AdminCategory')}
+            />
+          </BottomActionBar>
+        ) : undefined
+      }
       header={
         <>
-          <ChatHeader
+          <AdminHeading
             title={fixed ? plural[fixed] : 'Platform records'}
-            onBack={navigation.goBack}
+            description={route.params?.title}
           />
-          {route.params?.title ? (
-            <AppText color="muted">{route.params.title}</AppText>
-          ) : null}
           {!fixed ? (
-            <View style={[styles.filters, { gap: space[8] }]}>
-              {recordKind.options.map(value => (
-                <FilterChip
-                  key={value}
-                  label={plural[value]}
-                  selected={kind === value}
-                  selection="radio"
-                  onPress={() => setKind(value)}
-                />
-              ))}
+            <View style={{ gap: space[8] }}>
+              <SectionHeader title="Record type" />
+              <AdminChoices
+                value={kind}
+                onChange={setKind}
+                options={recordKind.options.map(value => ({
+                  value,
+                  label: value === 'CATEGORY' ? 'Categories' : plural[value],
+                  icon: recordIcon[value],
+                }))}
+              />
             </View>
           ) : null}
-          {kind === 'CATEGORY' ? (
-            <Card>
-              <SectionHeader title="Supported business types" />
-              <AppText>Plumbing · Electrical</AppText>
-              <Button
-                label="Add category"
-                onPress={() => navigation.navigate('AdminCategory')}
-              />
-            </Card>
+          {categories ? (
+            <AdminPanel tone="feature">
+              <AppText variant="subtitle" color="onFeature">
+                Supported business types
+              </AppText>
+              <View style={[styles.filters, { gap: space[8] }]}>
+                {[
+                  { label: 'Plumbing', Icon: DropletIcon },
+                  { label: 'Electrical', Icon: ZapIcon },
+                ].map(({ label, Icon }) => (
+                  <View
+                    key={label}
+                    style={[
+                      styles.typeChip,
+                      {
+                        gap: space[4],
+                        padding: space[4],
+                        paddingHorizontal: space[8],
+                        backgroundColor: colors.onFeature + '1D',
+                        borderRadius: radius.pill,
+                      },
+                    ]}
+                  >
+                    <Icon
+                      accessible={false}
+                      size={sizes.smallIcon}
+                      color={colors.featureProgress}
+                    />
+                    <AppText variant="label" color="onFeature">
+                      {label}
+                    </AppText>
+                  </View>
+                ))}
+              </View>
+            </AdminPanel>
+          ) : null}
+          {!fixed || categories ? (
+            <SectionHeader title={categories ? 'Categories' : plural[kind]} />
           ) : null}
         </>
       }
-      render={item => (
-        <Card>
-          <StateBadge value={item.state} />
-          <SectionHeader
+      render={item => {
+        const description =
+          [
+            item.role && formatStatus(item.role) + ' account',
+            item.businessType && formatStatus(item.businessType),
+            item.city,
+            item.countryCode,
+          ]
+            .filter(Boolean)
+            .join(' · ') || kindLabel[item.kind];
+        const Icon = categories
+          ? item.businessType === 'ELECTRICAL'
+            ? ZapIcon
+            : DropletIcon
+          : recordIcon[item.kind];
+        return (
+          <AdminTile
             title={item.name}
-            description={
-              [
-                item.role && formatStatus(item.role),
-                item.businessType && formatStatus(item.businessType),
-                item.city,
-                item.countryCode,
-              ]
-                .filter(Boolean)
-                .join(' · ') || kindLabel[item.kind]
-            }
-          />
-          {item.verificationStatus ? (
-            <AppText variant="meta">
-              Verification · {formatStatus(item.verificationStatus)}
-            </AppText>
-          ) : null}
-          <AppText variant="meta" color="muted">
-            {showDate(item.createdAt)}
-          </AppText>
-          <Button
-            label={'Inspect ' + kindLabel[kind].toLowerCase()}
-            variant="secondary"
+            description={description}
+            icon={Icon}
+            label={`Inspect ${kindLabel[kind].toLowerCase()}: ${item.name}`}
+            hint={`${description}. ${formatStatus(item.state)}`}
             onPress={() =>
               navigation.navigate('AdminRecordDetail', { kind, id: item.id })
             }
-          />
-        </Card>
-      )}
+          >
+            <StateBadge value={item.state} />
+            {item.verificationStatus ? (
+              <AppText variant="meta">
+                Verification · {formatStatus(item.verificationStatus)}
+              </AppText>
+            ) : null}
+          </AdminTile>
+        );
+      }}
     />
   );
 }
@@ -251,6 +325,12 @@ export function AdminRecordDetail({
     ['record-detail', target.kind, target.id],
     signal => adminApi.record(target, signal),
   );
+  async function reload() {
+    const result = await query.refetch();
+    if (!result.isSuccess) return;
+    if (result.data?.state !== data?.state) setNext(undefined);
+    operation.clear();
+  }
   const label = kindLabel[target.kind].toLowerCase();
   return (
     <KeyboardForm topInset>
@@ -360,9 +440,8 @@ export function AdminRecordDetail({
                 online={online}
                 operation={operation}
                 danger={['REMOVED', 'BLOCKED', 'DISABLED'].includes(next)}
-                reload={() => {
-                  query.refetch();
-                }}
+                reload={reload}
+                reloading={query.isRefetching}
                 onCancel={() => {
                   setNext(undefined);
                   operation.clear();
@@ -548,4 +627,5 @@ function CategoryForm({
 }
 const styles = StyleSheet.create({
   filters: { flexDirection: 'row', flexWrap: 'wrap' },
+  typeChip: { flexDirection: 'row', alignItems: 'center' },
 });

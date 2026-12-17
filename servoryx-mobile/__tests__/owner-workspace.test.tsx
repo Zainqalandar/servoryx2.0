@@ -361,17 +361,21 @@ test('shows a zero override and saves explicit reset with an updated effective b
       serviceId: service.id,
     },
   });
-  expect(await screen.findByText('Effective price PKR 0.00')).toBeOnTheScreen();
+  expect(
+    await screen.findByLabelText('Current effective price, PKR 0.00'),
+  ).toBeOnTheScreen();
   await press('Reset to base price');
   expect(
     await screen.findByText(
       'Base pricing selected. Save availability to apply.',
     ),
   ).toBeOnTheScreen();
-  expect(screen.getByText('Effective price PKR 0.00')).toBeOnTheScreen();
+  expect(
+    screen.getByLabelText('Current effective price, PKR 0.00'),
+  ).toBeOnTheScreen();
   await press('Save availability');
   expect(
-    await screen.findByText('Effective price PKR 10.00'),
+    await screen.findByLabelText('Current effective price, PKR 10.00'),
   ).toBeOnTheScreen();
   expect(
     await screen.findByText('Override cleared. Base price now applies.'),
@@ -409,6 +413,61 @@ test('rejects normalized duplicate coverage and overnight overlap without roundi
     ]);
   expect(decimalAmount('0')).toBe('0.00');
   expect(decimalAmount('999999999999.9')).toBe('999999999999.90');
+});
+
+test('highlights overlapping branch hours and keeps location and hours through a retry', async () => {
+  const writes: unknown[] = [];
+  const scheduled = {
+    ...branch,
+    workingHours: branch.workingHours.map(day =>
+      day.weekday === 1
+        ? {
+            ...day,
+            intervals: [{ open: '09:00', close: '17:00', overnight: false }],
+          }
+        : day,
+    ),
+  };
+  mockApi(config => {
+    if (config.url === companyPath) return company;
+    if (config.url === businessesPath) return page([business]);
+    if (config.url === businessPath) return business;
+    if (config.url === branchPath) {
+      if (config.method === 'PATCH') {
+        writes.push(config.data);
+        if (writes.length === 1) throw new ApiError('NETWORK');
+        return { ...scheduled, ...config.data };
+      }
+      return scheduled;
+    }
+    return page([]);
+  });
+  await open({
+    name: 'BranchEdit',
+    params: { businessId: business.id, branchId: branch.id },
+  });
+  await press('Add interval');
+  fireEvent.changeText(
+    screen.getByLabelText('Coverage areas'),
+    'Garden, Clifton',
+  );
+  fireEvent.changeText(screen.getByLabelText('Opening time 2'), '16:00');
+  fireEvent.changeText(screen.getByLabelText('Closing time 2'), '18:30');
+  await press('Save branch');
+  expect(await screen.findByText('Intervals overlap')).toBeOnTheScreen();
+  expect(writes).toHaveLength(0);
+  fireEvent.changeText(screen.getByLabelText('Opening time 2'), '17:30');
+  await press('Save branch');
+  expect(
+    await screen.findByText('Couldn’t save this branch'),
+  ).toBeOnTheScreen();
+  expect(screen.getByLabelText('Coverage areas')).toHaveDisplayValue(
+    'Garden, Clifton',
+  );
+  expect(screen.getByLabelText('Opening time 2')).toHaveDisplayValue('17:30');
+  await press('Retry save');
+  expect(writes).toHaveLength(2);
+  expect(writes[1]).toEqual(writes[0]);
 });
 
 test('blocks enablement when the catalogue price uses a different currency', async () => {
@@ -479,5 +538,7 @@ test('edits a branch override using the branch currency and preserves decimal ze
   await act(async () => fireEvent.press(option));
   fireEvent.changeText(screen.getByLabelText('Override amount · PKR'), '0');
   await press('Save availability');
-  expect(await screen.findByText('Effective price PKR 0.00')).toBeOnTheScreen();
+  expect(
+    await screen.findByLabelText('Current effective price, PKR 0.00'),
+  ).toBeOnTheScreen();
 });

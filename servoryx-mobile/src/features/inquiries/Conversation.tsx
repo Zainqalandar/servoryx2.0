@@ -263,6 +263,7 @@ function ConversationContent({
               mine={item.message.senderId === account}
               showPhoto={setPhoto}
               inquiryId={id}
+              contextLabel={`${row.offering.serviceName} · ${row.offering.companyName}`}
             />
           </View>
         )}

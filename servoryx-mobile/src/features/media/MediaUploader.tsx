@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Keyboard } from 'react-native';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
+import { CompanyGroup, CompanyRow } from '../../components/CompanySurfaces';
+import { FileUpIcon, ImageIcon } from '../../components/icons';
 import { ApiError } from '../../services/http';
 import { onSessionEnd } from '../../services/queryClient';
 import { requestKey } from '../../services/requestKey';
@@ -74,6 +76,8 @@ export function MediaUploader({
   scope,
   online,
   serviceName,
+  compactTrigger = false,
+  thumbnail,
   allowAnother = false,
   onChange,
   onBusyChange,
@@ -82,8 +86,13 @@ export function MediaUploader({
   scope: MediaScope;
   online: boolean;
   serviceName?: string;
+  compactTrigger?: boolean;
+  thumbnail?: React.ReactNode;
   allowAnother?: boolean;
-  onChange?: (media: UploadedMedia | undefined) => void;
+  onChange?: (
+    media: UploadedMedia | undefined,
+    action?: 'discarded' | 'another',
+  ) => void;
   onBusyChange?: (busy: boolean) => void;
 }) {
   const [state, setState] = useState<TransferState>({ kind: 'choose' });
@@ -224,7 +233,7 @@ export function MediaUploader({
       if (operation.signal.aborted) return;
       setReady(undefined);
       setState({ kind: 'choose' });
-      onChange?.(undefined);
+      onChange?.(undefined, 'discarded');
     } catch {
       if (!operation.signal.aborted) setRemoveError(true);
     } finally {
@@ -239,7 +248,7 @@ export function MediaUploader({
     if (active.current || !ready) return;
     setReady(undefined);
     setState({ kind: 'choose' });
-    onChange?.(undefined);
+    onChange?.(undefined, 'another');
   }
 
   function back() {
@@ -266,26 +275,45 @@ export function MediaUploader({
     const destination = catalogue
       ? { kind: 'catalogue' as const, serviceName }
       : { kind: 'verification' as const };
+    const label = ready
+      ? catalogue
+        ? 'View staged image'
+        : 'View staged document'
+      : state.kind !== 'choose'
+      ? 'Continue upload'
+      : catalogue
+      ? 'Choose service image'
+      : 'Add a document';
+    function openTransfer() {
+      Keyboard.dismiss();
+      setShowTransfer(true);
+    }
     return (
       <>
-        <Button
-          label={
-            ready
-              ? catalogue
-                ? 'View staged image'
-                : 'View staged document'
-              : state.kind !== 'choose'
-              ? 'Continue upload'
-              : catalogue
-              ? 'Choose service image'
-              : 'Add a document'
-          }
-          variant={ready ? 'secondary' : 'primary'}
-          onPress={() => {
-            Keyboard.dismiss();
-            setShowTransfer(true);
-          }}
-        />
+        {compactTrigger ? (
+          <CompanyGroup>
+            <CompanyRow
+              title={state.kind === 'choose' ? title : label}
+              accessibilityLabel={
+                state.kind === 'choose' && !catalogue ? title : label
+              }
+              icon={catalogue ? ImageIcon : FileUpIcon}
+              leading={thumbnail}
+              action={
+                catalogue && state.kind === 'choose'
+                  ? 'Choose photo'
+                  : undefined
+              }
+              onPress={openTransfer}
+            />
+          </CompanyGroup>
+        ) : (
+          <Button
+            label={label}
+            variant={ready ? 'secondary' : 'primary'}
+            onPress={openTransfer}
+          />
+        )}
         {showTransfer ? (
           <MediaTransferScreen
             {...destination}

@@ -1,6 +1,5 @@
 import React from 'react';
-import { ShowcaseLink } from '../showcase/ShowcaseLink';
-import { FeedbackLink } from '../reviews/ReviewLinks';
+import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useQueryClient } from '@tanstack/react-query';
 import { useForm, Controller } from 'react-hook-form';
@@ -8,10 +7,27 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import type { z } from 'zod';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
-import { CompanyGroup, CompanyHero, CompanyRow } from '../../components/CompanySurfaces';
-import { DropletIcon, ShieldCheckIcon, UserPenIcon, UserRoundIcon, ZapIcon } from '../../components/icons';
+import {
+  CompanyGroup,
+  CompanyHero,
+  CompanyRow,
+} from '../../components/CompanySurfaces';
+import {
+  Building2Icon,
+  DropletIcon,
+  LayersIcon,
+  ListIcon,
+  MapPinIcon,
+  MessageSquareIcon,
+  PackageIcon,
+  ShieldCheckIcon,
+  UserPenIcon,
+  UserRoundIcon,
+  ZapIcon,
+} from '../../components/icons';
 import { useAppTheme } from '../../theme/ThemeProvider';
-import { KeyboardForm, Screen } from '../../components/Screen';
+import { Screen } from '../../components/Screen';
+import type { AppStack } from '../../app/navigation/types';
 import {
   EmptyState,
   OfflineBanner,
@@ -19,17 +35,17 @@ import {
 } from '../../components/States';
 import {
   AppHeader,
-  Card,
   SectionHeader,
   StatusBadge,
 } from '../../components/Surfaces';
 import { useSession } from '../../services/session';
 import { PublicList } from '../discovery/parts';
-import { CompanyStatus } from './CompanyScreens';
+import { OwnerCompanyIdentity } from './CompanyScreens';
 import { businessType, type Business, type BusinessType } from './contracts';
 import { businessForm } from './forms';
 import type { OwnerStack } from './navigation';
 import { ownerApi } from './ownerApi';
+import { OwnerForm, OwnerIdentity, OwnerTitle } from './OwnerVisuals';
 import {
   ownerKey,
   useBusiness,
@@ -91,15 +107,7 @@ export function OwnerHomeScreen({
       ) : null}
       {company ? (
         <>
-          <CompanyHero>
-            <AppText variant="title" color="onFeature">
-              {company.name}
-            </AppText>
-            <CompanyStatus company={company} />
-            <AppText variant="meta" color="featureMuted">
-              {company.employeeCount} employees
-            </AppText>
-          </CompanyHero>
+          <OwnerCompanyIdentity company={company} />
           {verified ? (
             <Stack>
               <FetchState
@@ -301,15 +309,36 @@ function BusinessForm({
     ),
   );
   return (
-    <KeyboardForm bottomInset={false}>
-      <OwnerHeader
+    <OwnerForm
+      actions={
+        <Button
+          label="Save business"
+          disabled={!write.online}
+          loading={write.busy}
+          onPress={() => {
+            submit();
+          }}
+        />
+      }
+    >
+      <OwnerTitle
+        parent="Workspace"
         title={editing ? 'Edit business' : 'Create business'}
-        scope={[companyName, ...(editing ? [editing.name] : [])]}
         back={navigation.goBack}
+      />
+      <OwnerIdentity
+        title={companyName}
+        detail="Company profile"
+        icon={Building2Icon}
       />
       {!write.online ? <OfflineBanner /> : null}
       {editing ? (
-        <StatusBadge label={typeLabel[editing.type]} />
+        <CompanyGroup title="Business type">
+          <CompanyRow
+            title={typeLabel[editing.type]}
+            icon={editing.type === 'PLUMBING' ? DropletIcon : ZapIcon}
+          />
+        </CompanyGroup>
       ) : (
         <Controller
           control={form.control}
@@ -328,34 +357,29 @@ function BusinessForm({
           )}
         />
       )}
-      <OwnerField
-        control={form.control}
-        name="name"
-        label="Business name"
-        maxLength={160}
-        editable={!write.busy}
-      />
-      <OwnerField
-        control={form.control}
-        name="description"
-        label="Business description"
-        area
-        maxLength={4000}
-        editable={!write.busy}
-      />
+      <Stack>
+        <SectionHeader title="Business details" />
+        <OwnerField
+          control={form.control}
+          name="name"
+          label="Business name"
+          maxLength={160}
+          editable={!write.busy}
+        />
+        <OwnerField
+          control={form.control}
+          name="description"
+          label="Business description"
+          area
+          maxLength={4000}
+          editable={!write.busy}
+        />
+      </Stack>
       <SaveFeedback
         error={write.error}
         conflict="This business type already exists or the company status changed. Check the workspace."
       />
-      <Button
-        label="Save business"
-        disabled={!write.online}
-        loading={write.busy}
-        onPress={() => {
-          submit();
-        }}
-      />
-    </KeyboardForm>
+    </OwnerForm>
   );
 }
 
@@ -385,6 +409,7 @@ function BusinessTools({
   companyName: string;
   navigation: NativeStackScreenProps<OwnerStack, 'Business'>['navigation'];
 }) {
+  const root = useNavigation<NavigationProp<AppStack>>();
   const business = useBusiness(id);
   const data = !business.error ? business.data : undefined;
   const branches = useOwnerPage(
@@ -400,9 +425,9 @@ function BusinessTools({
       identify={item => item.id}
       header={
         <Stack>
-          <OwnerHeader
-            title={data?.name ?? 'Business workspace'}
-            scope={[companyName, ...(data ? [typeLabel[data.type]] : [])]}
+          <OwnerTitle
+            title="Business workspace"
+            parent="Workspace"
             back={navigation.goBack}
           />
           <FetchState
@@ -415,49 +440,20 @@ function BusinessTools({
           />
           {data ? (
             <>
-              <Card>
+              <OwnerIdentity
+                title={data.name}
+                detail={companyName + ' · ' + typeLabel[data.type]}
+                icon={data.type === 'PLUMBING' ? DropletIcon : ZapIcon}
+              >
                 <StatusBadge
                   label={data.active ? 'Active business' : 'Inactive business'}
+                  tone={data.active ? 'success' : 'neutral'}
                 />
-                <AppText>{data.description}</AppText>
-                {data.active ? (
-                  <Button
-                    label="Edit business profile"
-                    variant="secondary"
-                    onPress={() =>
-                      navigation.push('BusinessEdit', { businessId: id })
-                    }
-                  />
-                ) : null}
-              </Card>
-              <ShowcaseLink
-                manage
-                label="Manage products"
-                target={{ kind: 'products', scope: 'BUSINESS', targetId: id }}
-              />
-              <ShowcaseLink
-                manage
-                label="Manage business portfolio"
-                target={{ kind: 'portfolio', scope: 'BUSINESS', targetId: id }}
-              />
-              <FeedbackLink
-                target={{ scope: 'BUSINESS', id }}
-                label="View business feedback"
-              />
-              <Button
-                label="Open service catalogue"
-                variant="secondary"
-                onPress={() => navigation.push('Catalogue', { businessId: id })}
-              />
+                <AppText variant="meta" color="featureMuted">
+                  {data.description}
+                </AppText>
+              </OwnerIdentity>
               <SectionHeader title="Branches" />
-              {data.active ? (
-                <Button
-                  label="Add branch"
-                  onPress={() =>
-                    navigation.push('BranchEdit', { businessId: id })
-                  }
-                />
-              ) : null}
             </>
           ) : null}
         </Stack>
@@ -482,26 +478,84 @@ function BusinessTools({
           </Stack>
         ) : undefined
       }
-      footer={data ? <PageControls query={branches} /> : undefined}
+      footer={
+        data ? (
+          <Stack>
+            <PageControls query={branches} />
+            {data.active ? (
+              <Button
+                label="Add branch"
+                variant="secondary"
+                onPress={() =>
+                  navigation.push('BranchEdit', { businessId: id })
+                }
+              />
+            ) : null}
+            <CompanyGroup title="Business tools">
+              {data.active ? (
+                <CompanyRow
+                  title="Edit business profile"
+                  icon={UserPenIcon}
+                  onPress={() =>
+                    navigation.push('BusinessEdit', { businessId: id })
+                  }
+                />
+              ) : null}
+              <CompanyRow
+                title="Open service catalogue"
+                icon={ListIcon}
+                onPress={() => navigation.push('Catalogue', { businessId: id })}
+              />
+              <CompanyRow
+                title="Manage products"
+                icon={PackageIcon}
+                onPress={() =>
+                  root.navigate('ManageShowcase', {
+                    kind: 'products',
+                    scope: 'BUSINESS',
+                    targetId: id,
+                  })
+                }
+              />
+              <CompanyRow
+                title="Manage business portfolio"
+                icon={LayersIcon}
+                onPress={() =>
+                  root.navigate('ManageShowcase', {
+                    kind: 'portfolio',
+                    scope: 'BUSINESS',
+                    targetId: id,
+                  })
+                }
+              />
+              <CompanyRow
+                title="View business feedback"
+                icon={MessageSquareIcon}
+                onPress={() =>
+                  root.navigate('CompanyFeedback', { scope: 'BUSINESS', id })
+                }
+              />
+            </CompanyGroup>
+          </Stack>
+        ) : undefined
+      }
       render={({ item }) => (
-        <Card>
-          <AppText variant="subtitle">{item.name}</AppText>
-          <AppText color="muted">
-            {item.city}, {item.countryCode} · {item.priceCurrencyCode}
-          </AppText>
-          <StatusBadge
-            label={item.active ? 'Active' : 'Inactive'}
-            tone={item.active ? 'success' : 'neutral'}
-          />
-          <Button
-            label="Open branch"
+        <CompanyGroup>
+          <CompanyRow
+            title={item.name}
+            detail={`${item.city} · ${item.countryCode} · ${item.priceCurrencyCode}`}
+            icon={MapPinIcon}
             accessibilityLabel={'Open branch ' + item.name}
-            variant="secondary"
             onPress={() =>
               navigation.push('Branch', { businessId: id, branchId: item.id })
             }
-          />
-        </Card>
+          >
+            <StatusBadge
+              label={item.active ? 'Active branch' : 'Inactive branch'}
+              tone={item.active ? 'success' : 'neutral'}
+            />
+          </CompanyRow>
+        </CompanyGroup>
       )}
     />
   );

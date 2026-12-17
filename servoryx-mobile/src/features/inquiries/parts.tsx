@@ -246,11 +246,13 @@ export function MessageBubble({
   mine,
   showPhoto,
   inquiryId,
+  contextLabel,
 }: {
   message: Message;
   mine: boolean;
   showPhoto: (ref: MediaRef) => void;
   inquiryId: string;
+  contextLabel?: string;
 }) {
   const { space, colors, radius } = useAppTheme();
   const sender = message.senderSide === 'COMPANY' ? 'Company' : 'Customer';
@@ -260,6 +262,7 @@ export function MessageBubble({
       messageId={message.id}
       senderId={message.senderId}
       inquiryId={inquiryId}
+      contextLabel={contextLabel}
     />
   ) : null;
   const stamp = (
@@ -373,7 +376,9 @@ export function ChatModal({
       navigationBarTranslucent
     >
       <SafeAreaProvider>
-        <StatusBar barStyle={mode === 'dark' ? 'light-content' : 'dark-content'} />
+        <StatusBar
+          barStyle={mode === 'dark' ? 'light-content' : 'dark-content'}
+        />
         <KeyboardForm
           avoidAndroidKeyboard
           bottomInset={!footer}

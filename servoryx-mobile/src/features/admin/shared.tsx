@@ -16,6 +16,7 @@ import {
   UnavailableState,
 } from '../../components/States';
 import { Card, SectionHeader, StatusBadge } from '../../components/Surfaces';
+import { RotateCcwIcon, ShieldCheckIcon } from '../../components/icons';
 import { TextField } from '../../components/TextField';
 import { ApiError } from '../../services/http';
 import { onSessionEnd } from '../../services/queryClient';
@@ -23,6 +24,7 @@ import { useSession } from '../../services/session';
 import { PageFooter, PublicList } from '../discovery/parts';
 import { denied, useInquiryAccount } from '../inquiries/queries';
 import { useAppTheme } from '../../theme/ThemeProvider';
+import { AdminGraphic, AdminHeading, AdminTile } from './AdminVisuals';
 import {
   decisionNote,
   type Audit,
@@ -36,7 +38,22 @@ export const formatStatus = (status: string) =>
     .toLowerCase()
     .replaceAll('_', ' ')
     .replace(/^./, first => first.toUpperCase());
-export const showDate = (date: string) => new Date(date).toLocaleString();
+const utcDate = new Intl.DateTimeFormat(undefined, {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+const utcClock = new Intl.DateTimeFormat(undefined, {
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+  timeZone: 'UTC',
+});
+export const showDate = (date: string) => {
+  const value = new Date(date);
+  return utcDate.format(value) + ' · ' + utcClock.format(value) + ' UTC';
+};
 export const kindLabel: Record<RecordKind | ReportKind, string> = {
   ACCOUNT: 'Account',
   COMPANY: 'Company',
@@ -49,17 +66,28 @@ export const kindLabel: Record<RecordKind | ReportKind, string> = {
   REVIEW: 'Review',
   MESSAGE: 'Conversation message',
 };
+export const reportHeading = (kind: ReportKind) =>
+  kind === 'REVIEW' ? 'Published review' : kindLabel[kind];
 export function StateBadge({ value }: { value: string }) {
   return (
     <StatusBadge
       label={formatStatus(value)}
       tone={
-        ['VERIFIED', 'APPROVED', 'RESOLVED', 'ACTIVE', 'VISIBLE'].includes(
-          value,
-        )
+        [
+          'VERIFIED',
+          'APPROVED',
+          'RESOLVED',
+          'ACTIVE',
+          'VISIBLE',
+          'OPEN',
+        ].includes(value)
           ? 'success'
           : ['BLOCKED', 'REMOVED', 'REJECTED', 'DISABLED'].includes(value)
           ? 'danger'
+          : ['PENDING_REVIEW', 'UNDER_REVIEW', 'CORRECTION_REQUIRED'].includes(
+              value,
+            )
+          ? 'warning'
           : 'neutral'
       }
     />
@@ -187,6 +215,8 @@ export function Queue<T extends { id: string }>({
   header,
   inTab = false,
   privateAdmin = true,
+  heading,
+  dock,
 }: {
   title: string;
   parts: readonly string[];
@@ -198,6 +228,8 @@ export function Queue<T extends { id: string }>({
   header: React.ReactNode;
   inTab?: boolean;
   privateAdmin?: boolean;
+  heading?: React.ReactElement;
+  dock?: React.ReactElement;
 }) {
   const { space } = useAppTheme();
   const account = useInquiryAccount();
@@ -226,7 +258,9 @@ export function Queue<T extends { id: string }>({
       : [];
   return (
     <PublicList
-      bottomInset={!inTab}
+      bottomInset={!inTab && !dock}
+      heading={heading}
+      dock={dock}
       header={<View style={{ gap: space[16] }}>{header}</View>}
       items={items}
       identify={item => item.id}
@@ -279,33 +313,59 @@ export function Queue<T extends { id: string }>({
 }
 
 export function AuditHistory({ items }: { items: Audit }) {
+  const { space } = useAppTheme();
   if (!items.length) return null;
   return (
-    <Card>
-      <SectionHeader
-        title="Decision history"
-        description="Most recent decisions first"
-      />
+    <View style={{ gap: space[8] }}>
+      <SectionHeader title="Audit trail" />
       {items.map(item => (
-        <View key={item.id} style={styles.audit}>
-          <AppText variant="label">{formatStatus(item.action)}</AppText>
-          <AppText variant="meta" color="muted">
-            {[item.actorName, showDate(item.createdAt)]
-              .filter(Boolean)
-              .join(' · ')}
-          </AppText>
+        <AdminTile
+          key={item.id}
+          icon={ShieldCheckIcon}
+          title={formatStatus(item.action)}
+          description={[item.actorName, showDate(item.createdAt)]
+            .filter(Boolean)
+            .join(' · ')}
+        >
           {item.previousState || item.newState ? (
-            <AppText>
+            <AppText variant="label" color="primary">
               {[item.previousState, item.newState]
                 .filter(Boolean)
                 .map(value => formatStatus(value!))
                 .join(' → ')}
             </AppText>
           ) : null}
-          {item.note ? <AppText>{item.note}</AppText> : null}
-        </View>
+          {item.note ? <AppText variant="meta">{item.note}</AppText> : null}
+        </AdminTile>
       ))}
-    </Card>
+    </View>
+  );
+}
+
+export const decisionChanged = (error: unknown) =>
+  error instanceof ApiError && error.status === 409;
+
+export function DecisionRecoveryActions({
+  online,
+  reloading,
+  reload,
+  cancel,
+}: {
+  online: boolean;
+  reloading?: boolean;
+  reload: () => void;
+  cancel: () => void;
+}) {
+  return (
+    <>
+      <Button
+        label="Reload record"
+        disabled={!online}
+        loading={reloading}
+        onPress={reload}
+      />
+      <Button label="Cancel decision" variant="ghost" onPress={cancel} />
+    </>
   );
 }
 
@@ -317,6 +377,10 @@ export function DecisionForm({
   online,
   danger = false,
   reload,
+  reloading,
+  stale = false,
+  recoveryInFooter = false,
+  recoveryMessage = 'Reload this record to see its current status before trying again.',
   children,
 }: React.PropsWithChildren<{
   label: string;
@@ -326,10 +390,37 @@ export function DecisionForm({
   online: boolean;
   danger?: boolean;
   reload: () => void;
+  reloading?: boolean;
+  stale?: boolean;
+  recoveryInFooter?: boolean;
+  recoveryMessage?: string;
 }>) {
   const [note, setNote] = useState('');
   const [fieldError, setFieldError] = useState<string>();
   const resultError = operation.error;
+  const { space } = useAppTheme();
+  if (stale || decisionChanged(resultError))
+    return (
+      <View style={{ gap: space[16] }}>
+        <AdminGraphic icon={RotateCcwIcon} tone="warning" />
+        <AdminHeading title="Decision changed" description={recoveryMessage} />
+        <TextField
+          label="Unsaved decision note"
+          multiline
+          editable={false}
+          value={note}
+          style={styles.note}
+        />
+        {!recoveryInFooter ? (
+          <DecisionRecoveryActions
+            online={online}
+            reloading={reloading}
+            reload={reload}
+            cancel={onCancel}
+          />
+        ) : null}
+      </View>
+    );
   return (
     <Card>
       <SectionHeader title={label} />
@@ -351,9 +442,6 @@ export function DecisionForm({
         <AppText color="danger" accessibilityRole="alert">
           {operationError(resultError)}
         </AppText>
-      ) : null}
-      {resultError instanceof ApiError && resultError.status === 409 ? (
-        <Button label="Reload record" variant="secondary" onPress={reload} />
       ) : null}
       <Button
         label={label}
@@ -394,5 +482,4 @@ export function changesFor(
 
 const styles = StyleSheet.create({
   note: { minHeight: 100, textAlignVertical: 'top' },
-  audit: { gap: 4 },
 });

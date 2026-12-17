@@ -1,4 +1,5 @@
 import React from 'react';
+import { Linking } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { act, fireEvent, screen } from '@testing-library/react-native';
@@ -153,7 +154,7 @@ test('review state gates private evidence, its ticket is report-scoped, and a sa
   );
   await press('Start review');
   expect(await screen.findByText('Reported message fixture')).toBeTruthy();
-  await press('Preview image');
+  await press('Preview reported attachment');
   expect(await screen.findByText(/Could not open this file/)).toBeTruthy();
   expect(seen).toContain(
     '/admin/reports/' + id + '/evidence/fixture-asset/access',
@@ -165,19 +166,24 @@ test('review state gates private evidence, its ticket is report-scoped, and a sa
   );
   await press('Resolve report');
   expect(await screen.findByText('Saved decision')).toBeTruthy();
+  expect(await screen.findByText('Decision history')).toBeTruthy();
   expect(screen.queryByText('Reported message fixture')).toBeNull();
   expect(screen.queryByRole('button', { name: 'Retry preview' })).toBeNull();
 });
 
 test('verification loads the selected revision and preserves the note when the decision becomes stale', async () => {
   const path = '/admin/verification-submissions/' + id;
+  let changed = false;
+  let writes = 0;
   jest.mocked(authorized).mockImplementation(async (schema, request) => {
     if (request.url?.endsWith('/decision')) {
+      writes += 1;
       expect(request.data).toEqual({
         expectedStatus: 'PENDING_REVIEW',
         action: 'REQUEST_CORRECTION',
         note: 'Update document.',
       });
+      changed = true;
       throw new ApiError('CONFLICT', 409);
     }
     expect(request.url).toBe(path);
@@ -186,7 +192,7 @@ test('verification loads the selected revision and preserves the note when the d
       companyId: accountId,
       companyName: 'Harbour Plumbing',
       revision: 2,
-      status: 'PENDING_REVIEW',
+      status: changed ? 'APPROVED' : 'PENDING_REVIEW',
       submittedAt: date,
       documentCount: 0,
       documents: [],
@@ -214,5 +220,74 @@ test('verification loads the selected revision and preserves the note when the d
     await screen.findByRole('button', { name: 'Reload record' }),
   ).toBeTruthy();
   expect(screen.getByDisplayValue('Update document.')).toBeTruthy();
+  expect(screen.getByText('Decision changed')).toBeTruthy();
+  expect(
+    screen.queryByRole('button', { name: 'Request correction' }),
+  ).toBeNull();
   expect(screen.queryByText('Correction required')).toBeNull();
+  await press('Reload record');
+  expect(await screen.findByLabelText('Approved')).toBeTruthy();
+  expect(
+    screen.queryByRole('button', { name: 'Request correction' }),
+  ).toBeNull();
+  expect(writes).toBe(1);
+});
+
+test('the protected viewer obtains a fresh revision-bound PDF ticket only when its open button is pressed', async () => {
+  const evidence = {
+    assetId: 'revision-pdf',
+    resourceType: 'raw',
+    visibility: 'RESTRICTED',
+  };
+  const url = 'https://api.cloudinary.com/v1_1/example/raw/download?fixture';
+  const calls = jest.mocked(authorized);
+  const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+  calls.mockImplementation(async (schema, request) => {
+    if (request.url?.endsWith('/access')) {
+      return schema.parse({
+        url,
+        mimeType: 'application/pdf',
+        expiresAt: new Date(Date.now() + 60_000).toISOString(),
+      });
+    }
+    return schema.parse({
+      id,
+      companyId: accountId,
+      companyName: 'Harbour Plumbing',
+      revision: 2,
+      status: 'PENDING_REVIEW',
+      submittedAt: date,
+      documentCount: 1,
+      documents: [evidence],
+      previousSubmissionId: null,
+      profile: null,
+      reviewedAt: null,
+      decisionNote: null,
+    });
+  });
+  await nav(
+    <Stack.Screen
+      name="AdminVerificationDetail"
+      component={AdminVerificationDetail}
+      initialParams={{ id }}
+    />,
+  );
+  await press('Preview restricted document 1');
+  expect(
+    await screen.findByText('Revision 2 · Restricted evidence'),
+  ).toBeTruthy();
+  expect(
+    calls.mock.calls.some(([, request]) => request.url?.endsWith('/access')),
+  ).toBe(false);
+  await press('Open secured document');
+  expect(
+    calls.mock.calls.some(
+      ([, request]) =>
+        request.method === 'POST' &&
+        request.url ===
+          `/admin/verification-submissions/${id}/evidence/revision-pdf/access`,
+    ),
+  ).toBe(true);
+  expect(open).toHaveBeenCalledWith(url);
+  open.mockRestore();
 });

@@ -45,10 +45,12 @@ export function MessageReportLink({
   messageId,
   senderId,
   inquiryId,
+  contextLabel,
 }: {
   messageId: string;
   senderId: string;
   inquiryId: string;
+  contextLabel?: string;
 }) {
   const navigation = useNavigation<NavigationProp<AppStack>>();
   return (
@@ -68,6 +70,7 @@ export function MessageReportLink({
                   targetType: 'ACCOUNT',
                   targetId: senderId,
                   contextId: inquiryId,
+                  contextLabel,
                   title: 'Report this sender',
                 }),
             },
@@ -77,6 +80,7 @@ export function MessageReportLink({
                 navigation.navigate('SubmitReport', {
                   targetType: 'MESSAGE',
                   targetId: messageId,
+                  contextLabel,
                   title: 'Report this message',
                 }),
             },

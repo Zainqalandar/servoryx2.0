@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { Modal, StyleSheet, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ShowcaseLink } from '../showcase/ShowcaseLink';
 import { FeedbackLink } from '../reviews/ReviewLinks';
 import type {
@@ -16,10 +18,21 @@ import {
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { z } from 'zod';
 import { AppText } from '../../components/AppText';
-import { Button } from '../../components/Button';
-import { KeyboardForm, Screen } from '../../components/Screen';
+import { Button, IconButton } from '../../components/Button';
+import { CompanyGroup, CompanyRow } from '../../components/CompanySurfaces';
+import { CircleAlertIcon, MapPinIcon, XIcon } from '../../components/icons';
+import { BottomActionBar, Screen } from '../../components/Screen';
 import { OfflineBanner, UnavailableState } from '../../components/States';
-import { Card, SectionHeader, StatusBadge } from '../../components/Surfaces';
+import {
+  AppHeader,
+  Card,
+  SectionHeader,
+  StatusBadge,
+} from '../../components/Surfaces';
+import { ApiError } from '../../services/http';
+import { useAppTheme } from '../../theme/ThemeProvider';
+import { useReducedMotion } from '../../theme/useReducedMotion';
+import { BackHeader } from '../discovery/parts';
 import type { Branch } from './contracts';
 import { currency } from './contracts';
 import { branchForm, splitAreas, weekdayNames } from './forms';
@@ -27,9 +40,9 @@ import type { OwnerStack } from './navigation';
 import { ownerApi } from './ownerApi';
 import { useBranch, useBusiness, useOwnerPage } from './queries';
 import { BranchMapPin } from './BranchMapPin';
+import { OwnerForm, OwnerNotice, OwnerPair, OwnerTitle } from './OwnerVisuals';
 import {
   applyFieldErrors,
-  ConfirmDeactivate,
   FetchState,
   OwnerField,
   OwnerHeader,
@@ -181,7 +194,8 @@ export function BranchEditor({
   const write = useOwnerWrite<Branch>();
   const client = useQueryClient();
   const { key, api } = useOperations();
-  const [day, setDay] = useState('0');
+  const { space } = useAppTheme();
+  const [day, setDay] = useState('1');
   const form = useForm<BranchFields>({
     resolver: zodResolver(branchForm),
     defaultValues: {
@@ -258,23 +272,66 @@ export function BranchEditor({
       }
     },
   );
+  const scheduleError = form.formState.errors.workingHours;
+  const selectedDay = Number(day);
+  const overlap = Array.isArray(scheduleError)
+    ? scheduleError[selectedDay]?.intervals?.find(
+        (interval: { open?: { message?: string } } | undefined) =>
+          interval?.open?.message?.startsWith('Overlaps'),
+      )?.open?.message
+    : undefined;
+  const requestStatus =
+    write.error instanceof ApiError ? write.error.status : undefined;
+  const retry = !!write.error && (!requestStatus || requestStatus >= 500);
   return (
-    <KeyboardForm bottomInset={false}>
-      <OwnerHeader
+    <OwnerForm
+      actions={
+        <Button
+          label={retry ? 'Retry save' : 'Save branch'}
+          loading={write.busy}
+          disabled={!write.online}
+          onPress={() => {
+            submit();
+          }}
+        />
+      }
+    >
+      <OwnerTitle
         title={branch ? 'Edit branch' : 'Add branch'}
-        scope={scope}
+        parent={scope[1] ?? scope[0] ?? 'Workspace'}
+        detail={retry ? branch?.name : undefined}
         back={back}
       />
       {!write.online ? <OfflineBanner /> : null}
+      {retry ? (
+        <OwnerNotice
+          title="Couldn’t save this branch"
+          message="Your edits are still here. Check your connection and try again."
+          tone="danger"
+          icon={CircleAlertIcon}
+        />
+      ) : (
+        <SaveFeedback error={write.error} />
+      )}
       <Stack>
         <SectionHeader title="Branch details" />
-        <OwnerField
-          name="name"
-          label="Branch name"
-          control={form.control}
-          maxLength={160}
-          editable={!write.busy}
-        />
+        <OwnerPair>
+          <OwnerField
+            name="name"
+            label="Branch name"
+            control={form.control}
+            maxLength={160}
+            editable={!write.busy}
+          />
+          <OwnerField
+            name="contactPhone"
+            label="Contact phone"
+            keyboardType="phone-pad"
+            control={form.control}
+            maxLength={40}
+            editable={!write.busy}
+          />
+        </OwnerPair>
         <OwnerField
           name="address"
           label="Address"
@@ -282,56 +339,55 @@ export function BranchEditor({
           maxLength={500}
           editable={!write.busy}
         />
-        <OwnerField
-          name="contactPhone"
-          label="Contact phone"
-          keyboardType="phone-pad"
-          control={form.control}
-          maxLength={40}
-          editable={!write.busy}
-        />
       </Stack>
-      <Card>
-        <SectionHeader title="Location and cover area" />
-        <OwnerField
-          name="countryCode"
-          label="Country code"
-          control={form.control}
-          maxLength={2}
-          autoCapitalize="characters"
-          editable={!write.busy}
-        />
-        <OwnerField
-          name="city"
-          label="City"
-          control={form.control}
-          maxLength={120}
-          editable={!write.busy}
-        />
+      <Stack>
+        <SectionHeader title="Location and coverage" />
+        <OwnerPair>
+          <OwnerField
+            name="countryCode"
+            label="Country code"
+            control={form.control}
+            maxLength={2}
+            autoCapitalize="characters"
+            editable={!write.busy}
+          />
+          <OwnerField
+            name="city"
+            label="City"
+            control={form.control}
+            maxLength={120}
+            editable={!write.busy}
+          />
+        </OwnerPair>
         <OwnerField
           name="serviceAreas"
           label="Coverage areas"
           hint="Separate areas with commas or line breaks."
           control={form.control}
           area
+          style={{ minHeight: space[40] + space[12] }}
           maxLength={6200}
           editable={!write.busy}
         />
+      </Stack>
+      <Stack>
         <SectionHeader title="Map pin" />
-        <OwnerField
-          name="latitude"
-          label="Latitude"
-          control={form.control}
-          keyboardType="numbers-and-punctuation"
-          editable={!write.busy}
-        />
-        <OwnerField
-          name="longitude"
-          label="Longitude"
-          control={form.control}
-          keyboardType="numbers-and-punctuation"
-          editable={!write.busy}
-        />
+        <OwnerPair>
+          <OwnerField
+            name="latitude"
+            label="Latitude"
+            control={form.control}
+            keyboardType="numbers-and-punctuation"
+            editable={!write.busy}
+          />
+          <OwnerField
+            name="longitude"
+            label="Longitude"
+            control={form.control}
+            keyboardType="numbers-and-punctuation"
+            editable={!write.busy}
+          />
+        </OwnerPair>
         <BranchMapPin
           location={pin}
           disabled={write.busy}
@@ -347,45 +403,58 @@ export function BranchEditor({
             });
           }}
         />
-      </Card>
-      <Card>
-        <SectionHeader
-          title="Local working hours"
-          description="A day without an interval is closed. Overnight intervals close on the following day."
-        />
-        <OwnerField
-          name="timezone"
-          label="Timezone"
-          hint="Use an IANA timezone such as Asia/Karachi or UTC."
-          control={form.control}
-          autoCapitalize="none"
-          autoCorrect={false}
-          maxLength={100}
-          editable={!write.busy}
-        />
-        <OwnerChoice
-          label="Day"
-          value={day}
-          onChange={setDay}
-          disabled={write.busy}
-          options={weekdayNames.map((label, index) => ({
-            value: String(index),
-            label,
-          }))}
-        />
+      </Stack>
+      <Stack>
+        <SectionHeader title="Working hours" description={branch?.name} />
+        <OwnerPair>
+          <OwnerField
+            name="timezone"
+            label="Timezone"
+            hint="Use an IANA timezone such as Asia/Karachi or UTC."
+            control={form.control}
+            autoCapitalize="none"
+            autoCorrect={false}
+            maxLength={100}
+            editable={!write.busy}
+          />
+          <OwnerChoice
+            label="Day"
+            disclosure
+            value={day}
+            onChange={setDay}
+            disabled={write.busy}
+            options={weekdayNames.map((label, index) => ({
+              value: String(index),
+              label,
+            }))}
+          />
+        </OwnerPair>
+        <AppText variant="subtitle" accessibilityRole="header">
+          {weekdayNames[selectedDay]} intervals
+        </AppText>
         <DayIntervals
           key={day}
-          day={Number(day)}
+          day={selectedDay}
           control={form.control}
           disabled={write.busy}
         />
-        {form.formState.errors.workingHours ? (
+        {overlap ? (
+          <OwnerNotice
+            title="Intervals overlap"
+            message={overlap}
+            tone="danger"
+            icon={CircleAlertIcon}
+          />
+        ) : null}
+        {scheduleError && !overlap && !Array.isArray(scheduleError) ? (
           <AppText color="danger" accessibilityRole="alert">
-            {form.formState.errors.workingHours.message ??
-              'Check the highlighted working hours.'}
+            {scheduleError.message ?? 'Check the highlighted working hours.'}
           </AppText>
         ) : null}
-      </Card>
+        <AppText variant="meta" color="muted">
+          A day without an interval is closed.
+        </AppText>
+      </Stack>
       <Controller
         control={form.control}
         name="priceCurrencyCode"
@@ -393,6 +462,7 @@ export function BranchEditor({
           <Stack>
             <OwnerChoice
               label="Branch currency"
+              disclosure
               options={currencies}
               value={field.value}
               onChange={field.onChange}
@@ -406,16 +476,7 @@ export function BranchEditor({
           </Stack>
         )}
       />
-      <SaveFeedback error={write.error} />
-      <Button
-        label="Save branch"
-        loading={write.busy}
-        disabled={!write.online}
-        onPress={() => {
-          submit();
-        }}
-      />
-    </KeyboardForm>
+    </OwnerForm>
   );
 }
 
@@ -437,22 +498,24 @@ function DayIntervals({
       ) : null}
       {intervals.fields.map((field, index) => (
         <Stack key={field.id}>
-          <OwnerField
-            control={control}
-            name={`${name}.${index}.open` as const}
-            label={'Opening time ' + (index + 1)}
-            placeholder="09:00"
-            maxLength={5}
-            editable={!disabled}
-          />
-          <OwnerField
-            control={control}
-            name={`${name}.${index}.close` as const}
-            label={'Closing time ' + (index + 1)}
-            placeholder="17:00"
-            maxLength={5}
-            editable={!disabled}
-          />
+          <OwnerPair>
+            <OwnerField
+              control={control}
+              name={`${name}.${index}.open` as const}
+              label={'Opening time ' + (index + 1)}
+              placeholder="09:00"
+              maxLength={5}
+              editable={!disabled}
+            />
+            <OwnerField
+              control={control}
+              name={`${name}.${index}.close` as const}
+              label={'Closing time ' + (index + 1)}
+              placeholder="17:00"
+              maxLength={5}
+              editable={!disabled}
+            />
+          </OwnerPair>
           <Controller
             control={control}
             name={`${name}.${index}.overnight` as const}
@@ -465,9 +528,9 @@ function DayIntervals({
               />
             )}
           />
-          <Button
+          <IconButton
             label={'Remove interval ' + (index + 1)}
-            variant="ghost"
+            icon={XIcon}
             onPress={() => intervals.remove(index)}
             disabled={disabled}
           />
@@ -605,21 +668,143 @@ function BranchDetails({
           onPress={() => setConfirm(true)}
         />
       ) : null}
-      <ConfirmDeactivate
-        label={branch.name}
-        kind="branch"
-        open={confirm}
-        close={() => setConfirm(false)}
-        online={write.online}
-        pending={write.busy}
-        error={write.error}
-        confirm={() => {
-          write.run(
-            () => ownerApi.deactivateBranch(branch.businessId, branch.id),
-            () => setConfirm(false),
-          );
-        }}
-      />
+      {confirm ? (
+        <BranchDeactivation
+          branch={branch}
+          businessName={scope[1]}
+          close={() => setConfirm(false)}
+        />
+      ) : null}
     </Screen>
   );
 }
+
+function BranchDeactivation({
+  branch,
+  businessName,
+  close,
+}: {
+  branch: Branch;
+  businessName?: string;
+  close: () => void;
+}) {
+  const write = useOwnerWrite<void>();
+  const reduced = useReducedMotion();
+  const { colors, space, radius } = useAppTheme();
+  const dismiss = () => {
+    if (!write.busy) close();
+  };
+  return (
+    <Modal
+      visible
+      animationType={reduced ? 'none' : 'slide'}
+      onRequestClose={dismiss}
+      statusBarTranslucent
+      navigationBarTranslucent
+    >
+      <SafeAreaProvider>
+        <Screen
+          bottomInset={false}
+          style={{ gap: space[16] }}
+          footer={
+            <BottomActionBar>
+              <Button
+                label="Deactivate branch"
+                variant="destructive"
+                disabled={!write.online || !branch.active}
+                loading={write.busy}
+                onPress={() => {
+                  write.run(
+                    () =>
+                      ownerApi.deactivateBranch(branch.businessId, branch.id),
+                    close,
+                  );
+                }}
+              />
+              <Button
+                label="Keep branch"
+                variant="secondary"
+                disabled={write.busy}
+                onPress={dismiss}
+              />
+            </BottomActionBar>
+          }
+        >
+          <BackHeader title={branch.name} onBack={dismiss} inline />
+          <View
+            style={[
+              styles.deactivateArt,
+              {
+                backgroundColor: colors.dangerSoft,
+                borderRadius: radius.feature,
+              },
+            ]}
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+          >
+            {[90, 116, 142].map((size, index) => (
+              <View
+                key={size}
+                style={[
+                  styles.deactivateRing,
+                  {
+                    width: size,
+                    height: size,
+                    borderRadius: radius.pill,
+                    borderColor: colors.danger,
+                    opacity: 0.28 - index * 0.06,
+                  },
+                ]}
+              />
+            ))}
+            <View
+              style={[
+                styles.deactivateIcon,
+                { backgroundColor: colors.surface, borderRadius: radius.pill },
+              ]}
+            >
+              <MapPinIcon
+                accessible={false}
+                size={space[32]}
+                color={colors.danger}
+              />
+            </View>
+          </View>
+          <AppHeader title="Deactivate branch?" display />
+          <CompanyGroup>
+            <CompanyRow
+              title={branch.name}
+              icon={MapPinIcon}
+              detail={[businessName, branch.city].filter(Boolean).join(' · ')}
+            />
+          </CompanyGroup>
+          <OwnerNotice
+            title="Discovery will change"
+            icon={CircleAlertIcon}
+            tone="danger"
+            message="This branch will stop accepting new inquiries and disappear from discovery. Existing records stay available."
+          />
+          <SaveFeedback error={write.error} />
+        </Screen>
+      </SafeAreaProvider>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  deactivateArt: {
+    minHeight: 146,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  deactivateIcon: {
+    width: 76,
+    height: 76,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  deactivateRing: {
+    position: 'absolute',
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+});

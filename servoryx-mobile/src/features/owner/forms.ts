@@ -131,16 +131,22 @@ const workingHours = z
         end: row.end + week,
       })),
     ].sort((left, right) => left.start - right.start);
-    const overlap = expanded.find(
+    const overlapIndex = expanded.findIndex(
       (row, index) => index > 0 && row.start < expanded[index - 1]!.end,
     );
-    if (overlap)
+    if (overlapIndex > 0) {
+      const overlap = expanded[overlapIndex]!;
+      const preceding = expanded[overlapIndex - 1]!;
+      const opening =
+        days[overlap.dayIndex]!.intervals[overlap.intervalIndex]!.open;
+      const closing =
+        days[preceding.dayIndex]!.intervals[preceding.intervalIndex]!.close;
       context.addIssue({
         code: 'custom',
         path: [overlap.dayIndex, 'intervals', overlap.intervalIndex, 'open'],
-        message:
-          'Overlaps another working interval, possibly on the previous day.',
+        message: `Overlaps another interval: opens at ${opening}, before the preceding interval ends at ${closing}.`,
       });
+    }
   });
 
 export const branchForm = z.object({

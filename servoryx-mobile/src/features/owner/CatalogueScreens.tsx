@@ -6,14 +6,16 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import type { z } from 'zod';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
-import { KeyboardForm, Screen } from '../../components/Screen';
+import { CompanyGroup, CompanyRow } from '../../components/CompanySurfaces';
+import { ListIcon, WrenchIcon } from '../../components/icons';
+import { BottomActionBar, Screen } from '../../components/Screen';
 import {
   EmptyState,
   OfflineBanner,
   UnavailableState,
 } from '../../components/States';
 import { Card, SectionHeader, StatusBadge } from '../../components/Surfaces';
-import { PublicList } from '../discovery/parts';
+import { PublicList, PublicPhoto } from '../discovery/parts';
 import { MediaPreview } from '../media/MediaPreview';
 import { MediaUploader } from '../media/MediaUploader';
 import type { MediaRef } from '../media/mediaApi';
@@ -21,6 +23,13 @@ import { currency, type Business, type Service } from './contracts';
 import { decimalAmount, serviceForm } from './forms';
 import type { OwnerStack } from './navigation';
 import { ownerApi } from './ownerApi';
+import {
+  OwnerForm,
+  OwnerIdentity,
+  OwnerPair,
+  OwnerTitle,
+} from './OwnerVisuals';
+import { useAppTheme } from '../../theme/ThemeProvider';
 import { useBusiness, useOwnerPage, useService } from './queries';
 import {
   applyFieldErrors,
@@ -85,11 +94,21 @@ function Catalogue({
           : []
       }
       identify={item => item.id}
+      dock={
+        data?.active ? (
+          <BottomActionBar bottomInset={false}>
+            <Button
+              label="Add service"
+              onPress={() => navigation.push('ServiceEdit', { businessId })}
+            />
+          </BottomActionBar>
+        ) : undefined
+      }
       header={
         <Stack>
-          <OwnerHeader
+          <OwnerTitle
             title="Service catalogue"
-            scope={[companyName, ...(data ? [data.name] : [])]}
+            parent={data?.name ?? companyName}
             back={navigation.goBack}
           />
           <FetchState
@@ -101,17 +120,13 @@ function Catalogue({
             }}
           />
           {data ? (
-            <AppText color="muted">
-              Catalogue prices are shared across branches. Availability and
-              overrides are set per branch.
-            </AppText>
-          ) : null}
-          {data?.active ? (
-            <Button
-              label="Add service"
-              onPress={() => navigation.push('ServiceEdit', { businessId })}
+            <OwnerIdentity
+              title={data.name}
+              detail="Shared across branches"
+              icon={ListIcon}
             />
           ) : null}
+          {data ? <SectionHeader title="Catalogue services" /> : null}
         </Stack>
       }
       empty={
@@ -136,29 +151,45 @@ function Catalogue({
       }
       footer={data ? <PageControls query={services} /> : undefined}
       render={({ item }) => (
-        <Card>
-          <AppText variant="subtitle">{item.name}</AppText>
-          <AppText color="primary">{priceLabel(item.basePrice)}</AppText>
-          <StatusBadge
-            label={item.active ? 'Active service' : 'Inactive service'}
-            tone={item.active ? 'success' : 'neutral'}
-          />
-          <Button
-            label={
-              item.active && data?.active ? 'Edit service' : 'View service'
+        <CompanyGroup>
+          <CompanyRow
+            title={item.name}
+            detail={'Base price · ' + priceLabel(item.basePrice)}
+            icon={WrenchIcon}
+            leading={
+              item.active && data?.active ? (
+                <ServiceThumbnail image={item.image} name={item.name} />
+              ) : undefined
             }
             accessibilityLabel={
               (item.active && data?.active
                 ? 'Edit service '
                 : 'View service ') + item.name
             }
-            variant="secondary"
             onPress={() =>
               navigation.push('ServiceEdit', { businessId, serviceId: item.id })
             }
-          />
-        </Card>
+          >
+            <StatusBadge
+              label={item.active ? 'Active' : 'Inactive'}
+              tone={item.active ? 'success' : 'neutral'}
+            />
+          </CompanyRow>
+        </CompanyGroup>
       )}
+    />
+  );
+}
+
+function ServiceThumbnail({ image, name }: { image: MediaRef; name: string }) {
+  const { sizes } = useAppTheme();
+  return (
+    <PublicPhoto
+      media={image}
+      title={name + ' image'}
+      thumbnail
+      thumbnailSize={sizes.avatar}
+      placeholder={WrenchIcon}
     />
   );
 }
@@ -260,7 +291,9 @@ export function ServiceForm({
   companyName: string;
   back: () => void;
 }) {
+  const { space } = useAppTheme();
   const [picture, setPicture] = useState<MediaRef>();
+  const [showSavedImage, setShowSavedImage] = useState(false);
   const [imageError, setImageError] = useState(false);
   const [transferBusy, setTransferBusy] = useState(false);
   const [confirm, setConfirm] = useState(false);
@@ -338,48 +371,65 @@ export function ServiceForm({
       label: 'Keep existing category',
     });
   return (
-    <KeyboardForm bottomInset={false}>
-      <OwnerHeader
+    <OwnerForm
+      actions={
+        <Button
+          label="Save service"
+          disabled={!write.online || deactivate.busy || transferBusy}
+          loading={write.busy}
+          onPress={() => {
+            save();
+          }}
+        />
+      }
+    >
+      <OwnerTitle
         title={editing ? 'Edit service' : 'Add service'}
-        scope={[companyName, business.name]}
+        parent={business.name}
+        detail={editing?.name ?? companyName}
         back={back}
       />
       {!write.online ? <OfflineBanner /> : null}
-      <OwnerField
-        name="name"
-        label="Service name"
-        control={form.control}
-        editable={!write.busy}
-        maxLength={160}
-      />
-      <OwnerField
-        name="description"
-        label="Description"
-        area
-        control={form.control}
-        editable={!write.busy}
-        maxLength={4000}
-      />
-      <Controller
-        control={form.control}
-        name="categoryId"
-        render={({ field, fieldState }) => (
-          <Stack>
-            <OwnerChoice
-              label="Category"
-              value={field.value}
-              options={options}
-              onChange={field.onChange}
-              disabled={write.busy}
-            />
-            {fieldState.error ? (
-              <AppText accessibilityRole="alert" color="danger">
-                {fieldState.error.message}
-              </AppText>
-            ) : null}
-          </Stack>
-        )}
-      />
+      <Stack>
+        <SectionHeader title="Service details" />
+        <OwnerField
+          name="name"
+          label="Service name"
+          control={form.control}
+          editable={!write.busy}
+          maxLength={160}
+        />
+        <OwnerField
+          name="description"
+          label="Description"
+          area
+          style={{ minHeight: space[40] + space[20] }}
+          control={form.control}
+          editable={!write.busy}
+          maxLength={4000}
+        />
+        <Controller
+          control={form.control}
+          name="categoryId"
+          render={({ field, fieldState }) => (
+            <Stack>
+              <OwnerChoice
+                label="Category"
+                disclosure
+                value={field.value}
+                options={options}
+                onChange={field.onChange}
+                disabled={write.busy}
+              />
+              {fieldState.error ? (
+                <AppText accessibilityRole="alert" color="danger">
+                  {fieldState.error.message}
+                </AppText>
+              ) : null}
+            </Stack>
+          )}
+        />
+      </Stack>
       <FetchState
         label="service categories"
         pending={categories.isPending}
@@ -389,14 +439,29 @@ export function ServiceForm({
         }}
       />
       <PageControls query={categories} />
-      <Card>
+      <Stack>
         <SectionHeader title="Catalogue image" />
         {editing && !picture ? (
-          <MediaPreview media={editing.image} online={write.online} />
+          showSavedImage ? (
+            <MediaPreview media={editing.image} online={write.online} />
+          ) : (
+            <Button
+              label="View saved service image"
+              variant="ghost"
+              compact
+              onPress={() => setShowSavedImage(true)}
+            />
+          )
         ) : null}
         <MediaUploader
           scope={{ purpose: 'SERVICE_IMAGE', businessId: business.id }}
           title="Service image"
+          compactTrigger
+          thumbnail={
+            editing && !picture ? (
+              <ServiceThumbnail image={editing.image} name={editing.name} />
+            ) : undefined
+          }
           serviceName={serviceName.trim()}
           online={write.online && !write.busy}
           onBusyChange={setTransferBusy}
@@ -410,43 +475,38 @@ export function ServiceForm({
             Upload a service image before saving.
           </AppText>
         ) : null}
-      </Card>
-      <Controller
-        control={form.control}
-        name="currencyCode"
-        render={({ field, fieldState }) => (
-          <Stack>
-            <OwnerChoice
-              label="Base currency"
-              value={field.value}
-              options={currencies}
-              onChange={field.onChange}
-              disabled={write.busy}
-            />
-            {fieldState.error ? (
-              <AppText accessibilityRole="alert" color="danger">
-                {fieldState.error.message}
-              </AppText>
-            ) : null}
-          </Stack>
-        )}
-      />
-      <OwnerField
-        name="amount"
-        label="Base price"
-        control={form.control}
-        keyboardType="decimal-pad"
-        editable={!write.busy}
-      />
+      </Stack>
+      <OwnerPair>
+        <Controller
+          control={form.control}
+          name="currencyCode"
+          render={({ field, fieldState }) => (
+            <Stack>
+              <OwnerChoice
+                label="Base currency"
+                disclosure
+                value={field.value}
+                options={currencies}
+                onChange={field.onChange}
+                disabled={write.busy}
+              />
+              {fieldState.error ? (
+                <AppText accessibilityRole="alert" color="danger">
+                  {fieldState.error.message}
+                </AppText>
+              ) : null}
+            </Stack>
+          )}
+        />
+        <OwnerField
+          name="amount"
+          label="Base price"
+          control={form.control}
+          keyboardType="decimal-pad"
+          editable={!write.busy}
+        />
+      </OwnerPair>
       <SaveFeedback error={write.error} />
-      <Button
-        label="Save service"
-        disabled={!write.online || deactivate.busy || transferBusy}
-        loading={write.busy}
-        onPress={() => {
-          save();
-        }}
-      />
       {editing ? (
         <>
           <Button
@@ -472,6 +532,6 @@ export function ServiceForm({
           />
         </>
       ) : null}
-    </KeyboardForm>
+    </OwnerForm>
   );
 }

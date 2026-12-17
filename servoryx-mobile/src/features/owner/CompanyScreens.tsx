@@ -10,14 +10,9 @@ import type { z } from 'zod';
 import type { AppStack, CompanyTabs } from '../../app/navigation/types';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
+import { CompanyGroup, CompanyRow } from '../../components/CompanySurfaces';
 import {
-  CompanyFormSection,
-  CompanyGroup,
-  CompanyHero,
-  CompanyRow,
-} from '../../components/CompanySurfaces';
-import {
-  ArrowRightIcon,
+  Building2Icon,
   CheckIcon,
   ClockIcon,
   ChartColumnIcon,
@@ -26,9 +21,13 @@ import {
   MessageSquareIcon,
 } from '../../components/icons';
 import { useAppTheme } from '../../theme/ThemeProvider';
-import { KeyboardForm, Screen } from '../../components/Screen';
+import { Screen } from '../../components/Screen';
 import { OfflineBanner, UnavailableState } from '../../components/States';
-import { AppHeader, StatusBadge } from '../../components/Surfaces';
+import {
+  AppHeader,
+  SectionHeader,
+  StatusBadge,
+} from '../../components/Surfaces';
 import { useSession } from '../../services/session';
 import { MediaUploader } from '../media/MediaUploader';
 import { MediaPreview } from '../media/MediaPreview';
@@ -37,6 +36,7 @@ import type { Company } from './contracts';
 import { companyForm } from './forms';
 import type { OwnerStack } from './navigation';
 import { ownerApi } from './ownerApi';
+import { OwnerForm, OwnerIdentity, OwnerTitle } from './OwnerVisuals';
 import { ownerKey, useBusinesses, useCompany, useOwnerScope } from './queries';
 import {
   applyFieldErrors,
@@ -63,6 +63,8 @@ export function CompanyStatus({ company }: { company: Company }) {
             ? 'success'
             : status === 'REJECTED'
             ? 'danger'
+            : status === 'DRAFT'
+            ? 'neutral'
             : 'warning'
         }
         verified={status === 'VERIFIED'}
@@ -71,6 +73,26 @@ export function CompanyStatus({ company }: { company: Company }) {
         <StatusBadge label="Inactive company" tone="danger" />
       ) : null}
     </Stack>
+  );
+}
+
+export function OwnerCompanyIdentity({
+  company,
+  children,
+  showAddress = true,
+}: React.PropsWithChildren<{
+  company: Company;
+  showAddress?: boolean;
+}>) {
+  return (
+    <OwnerIdentity
+      title={company.name}
+      detail={showAddress ? company.address : undefined}
+      icon={Building2Icon}
+    >
+      <CompanyStatus company={company} />
+      {children}
+    </OwnerIdentity>
   );
 }
 
@@ -116,6 +138,31 @@ export function OwnerOverview({
           : undefined,
     },
   ];
+  const openWork = () => {
+    if (verified) navigation.navigate('Workspace', { screen: 'OwnerHome' });
+    else if (company)
+      navigation.navigate('Workspace', {
+        screen: 'Verification',
+        initial: false,
+      });
+    else
+      navigation.navigate('Workspace', {
+        screen: 'CompanyEdit',
+        initial: false,
+      });
+  };
+  const next = (
+    <>
+      {!verified ? (
+        <AppText variant="meta" color="featureMuted">
+          {company?.active === false
+            ? 'Business tools are unavailable while this company is inactive.'
+            : 'Complete company verification to unlock business tools.'}
+        </AppText>
+      ) : null}
+      <Button label={action} variant="secondary" onPress={openWork} />
+    </>
+  );
   return (
     <Screen bottomInset={false} style={{ gap: space[16] }}>
       <AppHeader title="Overview" display />
@@ -130,37 +177,15 @@ export function OwnerOverview({
       />
       {company !== undefined ? (
         <>
-          <CompanyHero>
-            <AppText variant="title" color="onFeature">
-              {company?.name ?? 'Set up your company'}
-            </AppText>
-            {company ? <CompanyStatus company={company} /> : null}
-            {!verified ? (
-              <AppText color="featureMuted">
-                {company?.active === false
-                  ? 'Business tools are unavailable while this company is inactive.'
-                  : 'Complete company verification to unlock business tools.'}
-              </AppText>
-            ) : null}
-            <Button
-              label={action}
-              icon={ArrowRightIcon}
-              onPress={() => {
-                if (verified)
-                  navigation.navigate('Workspace', { screen: 'OwnerHome' });
-                else if (company)
-                  navigation.navigate('Workspace', {
-                    screen: 'Verification',
-                    initial: false,
-                  });
-                else
-                  navigation.navigate('Workspace', {
-                    screen: 'CompanyEdit',
-                    initial: false,
-                  });
-              }}
-            />
-          </CompanyHero>
+          {company ? (
+            <OwnerCompanyIdentity company={company}>
+              {next}
+            </OwnerCompanyIdentity>
+          ) : (
+            <OwnerIdentity title="Set up your company" icon={Building2Icon}>
+              {next}
+            </OwnerIdentity>
+          )}
           {company?.active ? (
             <CompanyGroup title="Company tools">
               <CompanyRow
@@ -326,22 +351,29 @@ function CompanyEditor({
     ),
   );
   return (
-    <KeyboardForm bottomInset={false} style={{ gap: space[16] }}>
-      <OwnerHeader
+    <OwnerForm
+      actions={
+        <Button
+          label={company ? 'Save company profile' : 'Create draft'}
+          loading={write.busy}
+          disabled={!write.online || logoBusy || coverBusy}
+          onPress={() => {
+            submit();
+          }}
+        />
+      }
+    >
+      <OwnerTitle
+        parent="Workspace"
         title={company ? 'Edit company profile' : 'Create company profile'}
         back={back}
-        inline
       />
       {!write.online ? <OfflineBanner /> : null}
       {company ? (
-        <CompanyHero>
-          <AppText variant="title" color="onFeature">
-            {company.name}
-          </AppText>
-          <CompanyStatus company={company} />
-        </CompanyHero>
+        <OwnerCompanyIdentity company={company} showAddress={false} />
       ) : null}
-      <CompanyFormSection title="Company details">
+      <Stack>
+        <SectionHeader title="Company details" />
         <OwnerField
           control={form.control}
           name="name"
@@ -355,13 +387,18 @@ function CompanyEditor({
           label="Description"
           area
           style={{
+            minHeight: Math.max(
+              space[40] + space[20],
+              lineHeight + fieldPadding,
+            ),
             maxHeight: Math.max(space[40] * 3, lineHeight * 4 + fieldPadding),
           }}
           maxLength={4000}
           editable={!write.busy}
         />
-      </CompanyFormSection>
-      <CompanyFormSection title="Contact information">
+      </Stack>
+      <Stack>
+        <SectionHeader title="Contact information" />
         <OwnerField
           control={form.control}
           name="contactEmail"
@@ -383,9 +420,8 @@ function CompanyEditor({
           control={form.control}
           name="address"
           label="Address"
-          area
+          multiline
           style={{
-            minHeight: space[40] * 2,
             maxHeight: Math.max(space[40] * 2, lineHeight * 2 + fieldPadding),
           }}
           maxLength={500}
@@ -399,15 +435,15 @@ function CompanyEditor({
           maxLength={7}
           editable={!write.busy}
         />
-      </CompanyFormSection>
-      <Button
-        label={showImages ? 'Hide company images' : 'Logo and cover'}
-        icon={ImageIcon}
-        variant="secondary"
-        onPress={() => setShowImages(value => !value)}
-        accessibilityState={{ expanded: showImages }}
-        disabled={write.busy}
-      />
+      </Stack>
+      <CompanyGroup>
+        <CompanyRow
+          title={showImages ? 'Hide company images' : 'Logo and cover'}
+          icon={ImageIcon}
+          expanded={showImages}
+          onPress={() => setShowImages(value => !value)}
+        />
+      </CompanyGroup>
       <View style={showImages ? undefined : styles.hidden}>
         <Stack>
           <CompanyImage
@@ -432,15 +468,7 @@ function CompanyEditor({
         error={write.error}
         conflict="A company already exists or verification changed while you were editing. Check the latest company status."
       />
-      <Button
-        label={company ? 'Save company profile' : 'Create draft'}
-        loading={write.busy}
-        disabled={!write.online || logoBusy || coverBusy}
-        onPress={() => {
-          submit();
-        }}
-      />
-    </KeyboardForm>
+    </OwnerForm>
   );
 }
 
@@ -459,35 +487,59 @@ function CompanyImage({
   online: boolean;
   onBusyChange: (busy: boolean) => void;
 }) {
+  const [expanded, setExpanded] = useState(false);
   const title = kind === 'logo' ? 'Company logo' : 'Company cover';
   return (
     <Stack>
-      {current && change === undefined ? (
-        <>
-          <AppText variant="label">{title}</AppText>
-          <MediaPreview media={current} online={online} />
-          <Button
-            label={'Remove saved ' + kind}
-            variant="secondary"
-            disabled={!online}
-            onPress={() => set(null)}
-          />
-        </>
-      ) : null}
-      {change === null ? (
-        <Button
-          label={'Keep saved ' + kind}
-          variant="secondary"
-          onPress={() => set(undefined)}
+      <CompanyGroup>
+        <CompanyRow
+          title={title}
+          icon={kind === 'logo' ? ImageIcon : LayersIcon}
+          detail={
+            change
+              ? 'Staged replacement'
+              : change === null
+              ? 'Removal not saved'
+              : current
+              ? 'Saved image'
+              : undefined
+          }
+          action={expanded ? 'Hide' : 'Upload'}
+          expanded={expanded}
+          onPress={() => setExpanded(value => !value)}
         />
-      ) : null}
-      <MediaUploader
-        title={title}
-        scope={{ purpose: kind === 'logo' ? 'COMPANY_LOGO' : 'COMPANY_COVER' }}
-        online={online}
-        onChange={value => set(value?.ref)}
-        onBusyChange={onBusyChange}
-      />
+      </CompanyGroup>
+      <View style={expanded ? undefined : styles.hidden}>
+        <Stack>
+          {current && change === undefined ? (
+            <>
+              <MediaPreview media={current} online={online} />
+              <Button
+                label={'Remove saved ' + kind}
+                variant="secondary"
+                disabled={!online}
+                onPress={() => set(null)}
+              />
+            </>
+          ) : null}
+          {change === null ? (
+            <Button
+              label={'Keep saved ' + kind}
+              variant="secondary"
+              onPress={() => set(undefined)}
+            />
+          ) : null}
+          <MediaUploader
+            title={title}
+            scope={{
+              purpose: kind === 'logo' ? 'COMPANY_LOGO' : 'COMPANY_COVER',
+            }}
+            online={online}
+            onChange={value => set(value?.ref)}
+            onBusyChange={onBusyChange}
+          />
+        </Stack>
+      </View>
     </Stack>
   );
 }

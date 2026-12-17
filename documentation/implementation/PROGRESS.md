@@ -1248,6 +1248,26 @@ P22 participant tasks, timed performance runs and cross-platform accessibility/r
 - Reviewed 384 × 844 dp renders; verified layouts at 360 and 414 dp, shared component references, case and revision consistency, and key action/status contrast. All 12 distinct PNGs decode at 768 × 1688 px.
 - No application, API, dependency, database or native device changes. P21 implementation verification status is unchanged.
 
+#### React Native implementation follow-up
+
+- Implemented all 12 `nRfLM` frames in the existing Admin and reporter routes: workload, verification queue and revision detail, dark protected document viewer, report form and receipt/history, moderation queue and evidence, platform records, categories, stale decisions and the saved audit trail.
+- Restricted previews still obtain tickets only through the selected revision or report. Stale verification decisions retain the unsaved note and require reloading the record before another save. Reports keep the existing request key and DTO, and decision history does not reopen private evidence. No backend contracts, dependencies, native configuration or persistent data changed.
+- Mobile typecheck, targeted ESLint, and the full Jest suite passed (19 suites, 85 tests). OpenAPI validation passed (89 paths), and 19 isolated moderation/company/media API tests passed. The iOS production JavaScript bundle passed; native iOS still requires macOS/Xcode.
+- Android Customer and Company ARM64 debug builds passed. On V2409 (Android 14), the isolated demo verified Admin verification navigation, the protected viewer showing **Retry preview** when a ticket was unavailable, a report from open to resolved with its audit trail, and the platform record/category selectors. The Customer submitted a report, received the saved receipt and opened Your reports. Successful PDF handoff and stale-note recovery were verified in mobile tests, not with a live document provider. Next numbered phase remains **P23**.
+
+### 17 December 2026 — Owner operations and verification redesign (design only)
+
+- Audited and rebuilt all 19 editable frames on Pencil page `Ch1Cf`, retaining their original IDs. The [redesign plan and previews](../design/owner-operations-redesign/plan.md) cover Owner hubs, company profile, verification and revision history, business and branch tools, catalogue, branch prices, retry and deactivation.
+- Checked layouts at 360, 384 and 414 dp, with representative rendered previews, and found no unresolved component references. Verified 19 distinct 768 × 1688 px PNGs, including the sample catalogue thumbnail.
+- No React Native, API, dependencies, database, native device or GitHub changes were made for this design pass. P12 implementation verification status is unchanged.
+
+#### React Native implementation follow-up
+
+- Implemented all 19 `Ch1Cf` frames in the existing Owner routes. Updated Overview and Workspace, profile and image controls, the five verification views, business editing and tools, branch location and hours, catalogue and service editing, branch pricing and currency compatibility, save failure, and deactivation confirmation.
+- The existing scoped APIs, private evidence checks, staged uploads, verification request keys and working-hour rules are unchanged. The branch price summary shows saved effective prices while edits remain in the form. A failed branch save keeps entered location and hours for retry. No backend contract, dependency, native configuration or persistent data changed.
+- Mobile TypeScript, targeted ESLint and the full Jest suite passed (19 suites, 86 tests). The focused Owner, Manager and media rerun passed (22 tests), including the new overlap/save-retry interaction. The Android Company ARM64 debug build and Android/iOS production JavaScript bundles passed. OpenAPI validation passed (89 paths) and all 8 isolated Owner/verification API tests passed, including the draft-to-discovery journey.
+- On V2409 (Android 14), the isolated demo verified Overview and Workspace, company image controls, revision history and snapshot/evidence navigation, business, branch and hours, and catalogue screens. A pending Owner saw editing and business tools locked and could still open the submitted revision. Resetting the PKR 1,250.00 override left the current price unchanged until Save, which applied the PKR 1,500.00 base price. Canceling deactivation kept the branch active. Native iOS still requires macOS/Xcode. Live provider uploads, PDF delivery and the configured map picker were not tested. Next numbered phase remains **P23**.
+
 **Next outstanding numbered prompt** P22, full-system quality and measured acceptance.
 
 ## 15 December 2026 — Customer Explore redesign

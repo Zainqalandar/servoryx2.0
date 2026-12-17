@@ -12,12 +12,14 @@ export function MediaPreview({
   anonymous = false,
   loadTicket,
   primary = false,
+  openLabel,
 }: {
   media: MediaRef;
   online: boolean;
   anonymous?: boolean;
   loadTicket?: (ref: MediaRef, signal: AbortSignal) => Promise<MediaTicket>;
   primary?: boolean;
+  openLabel?: string;
 }) {
   const { radius, space } = useAppTheme();
   const active = useRef<AbortController | null>(null);
@@ -101,9 +103,8 @@ export function MediaPreview({
           label={
             failed
               ? 'Retry preview'
-              : media.resourceType === 'raw'
-              ? 'Open PDF'
-              : 'Preview image'
+              : openLabel ??
+                (media.resourceType === 'raw' ? 'Open PDF' : 'Preview image')
           }
           variant={primary ? 'primary' : 'secondary'}
           disabled={!online || mustSignIn}
