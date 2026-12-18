@@ -46,12 +46,25 @@ function envelope(name: string) {
     meta: ref('ResponseMeta'),
   });
 }
-function page(name: string) {
+function page(name: string, maxItems = 100) {
   return object({
-    items: { type: 'array', maxItems: 100, items: ref(name) },
+    items: { type: 'array', maxItems, items: ref(name) },
     page: ref('Page'),
   });
 }
+const publicService = {
+  ...servicePreview,
+  companyId: id,
+  businessId: id,
+  branchId: id,
+  description: text(4000),
+  image: nullableObject('PublicImage'),
+};
+const cityOption = { key: text(120), name: text(120) };
+const optionList = (schema: string, maxItems: number) => object({
+  items: { type: 'array', maxItems, items: ref(schema) },
+  truncated: { type: 'boolean' },
+});
 
 export const discoverySchemas = {
   PublicImage: object({
@@ -131,14 +144,35 @@ export const discoverySchemas = {
     rating: ref('PublicRating'),
     servicePreview: object(servicePreview),
   }),
-  PublicService: object({
-    ...servicePreview,
-    companyId: id,
-    businessId: id,
-    branchId: id,
-    description: text(4000),
-    image: nullableObject('PublicImage'),
+  PublicService: object(publicService),
+  ExploreCity: object({ ...cityOption, region: text(120) }),
+  ExploreArea: object(cityOption),
+  ExploreCities: optionList('ExploreCity', 20),
+  ExploreAreas: optionList('ExploreArea', 30),
+  ExploreCitiesResponse: envelope('ExploreCities'),
+  ExploreAreasResponse: envelope('ExploreAreas'),
+  ExploreBranch: object({
+    id,
+    name: text(160),
+    address: text(500),
+    city: text(120),
+    company: ref('PublicCompanySummary'),
+    business: ref('PublicBusinessSummary'),
+    rating: ref('PublicRating'),
   }),
+  ExploreService: object({
+    ...publicService,
+    description: { type: 'string', maxLength: 240 },
+    company: ref('PublicCompanySummary'),
+    business: ref('PublicBusinessSummary'),
+    branchName: text(160),
+    city: text(120),
+    createdAt: { type: 'string', format: 'date-time' },
+  }),
+  ExploreBranchPage: page('ExploreBranch', 30),
+  ExploreServicePage: page('ExploreService', 30),
+  ExploreBranchPageResponse: envelope('ExploreBranchPage'),
+  ExploreServicePageResponse: envelope('ExploreServicePage'),
   PublicBranchPage: page('PublicBranch'),
   DirectoryCoordinates: coordinates,
   DirectoryBranch: object({
@@ -291,8 +325,65 @@ const branches = '/api/v1/public/branches';
 const businesses = '/api/v1/public/businesses';
 const branch = branches + '/{branchId}';
 const business = businesses + '/{businessId}';
+const cityKey = {
+  name: 'cityKey', in: 'query', required: true, schema: text(120), example: 'karachi',
+  description: 'A supported city key returned by the Explore city picker.',
+};
+const exploreTerm = {
+  name: 'q', in: 'query', schema: { type: 'string', maxLength: 120 },
+  description: 'Optional literal search, case-insensitive.',
+};
+const exploreFilters = (defaultLimit: number, feed = false) => [
+  { ...cityKey, required: !feed, description: feed ? 'Optional city ranking preference; not a filter.' : cityKey.description },
+  { name: 'businessType', in: 'query', schema: businessType },
+  { name: 'areaKey', in: 'query', schema: text(120), example: 'clifton', description: feed
+    ? 'Optional extra ranking preference for branches serving this saved area in the selected city. Requires cityKey.'
+    : 'Exact saved service coverage, not branch address or a distance filter.' },
+  ...(feed ? [{
+    name: 'seed',
+    in: 'query',
+    required: true,
+    schema: { type: 'string', pattern: '^[A-Za-z0-9_-]{1,40}$' },
+    example: 'explore-1',
+    description: 'Keep through pagination and retry. Change on refresh for a new shuffle.',
+  }] : []),
+  { name: 'limit', in: 'query', schema: { type: 'integer', minimum: 1, maximum: 30, default: defaultLimit } },
+  { $ref: '#/components/parameters/Cursor' },
+];
+const feedDescription =
+  'A shuffled Pakistan-wide feed. An optional selected city or area gives more slots to the city and supported surrounding cities, without hiding other cities. Business type is an actual filter. Keep the same seed and preferences with nextCursor; each page rechecks public availability.';
 
 export const discoveryPaths = {
+  '/api/v1/public/explore/feed/branches': {
+    get: operation('browseExploreBranchFeed', 'Browse the nationwide Explore branch feed',
+      feedDescription,
+      'ExploreBranchPage', { query: exploreFilters(20, true) }),
+  },
+  '/api/v1/public/explore/feed/services': {
+    get: operation('browseExploreServiceFeed', 'Browse the nationwide Explore service feed',
+      feedDescription,
+      'ExploreServicePage', { query: exploreFilters(12, true) }),
+  },
+  '/api/v1/public/explore/cities': {
+    get: operation('listExploreCities', 'Find supported Pakistani cities',
+      'Without a term, returns featured choices. Search matches supported names and aliases, including cities without available listings. Refine the search if truncated.',
+      'ExploreCities', { query: [exploreTerm] }),
+  },
+  '/api/v1/public/explore/areas': {
+    get: operation('listExploreAreas', 'Find publicly served areas in a city',
+      'Returns distinct coverage labels from eligible local branches. No distance or address matching. Refine the search if truncated.',
+      'ExploreAreas', { query: [cityKey, exploreTerm] }),
+  },
+  '/api/v1/public/explore/branches': {
+    get: operation('listExploreBranches', 'Browse available branches in one city',
+      'Only eligible local branches with at least one available offer. For the slider request limit=8. Cursors are bound to city, coverage, category, and the current feed session. Known city with no matches returns an empty page.',
+      'ExploreBranchPage', { query: exploreFilters(20) }),
+  },
+  '/api/v1/public/explore/services': {
+    get: operation('listExploreServices', 'Browse available branch-service offers in one city',
+      'Offers carry their exact branch and effective price. A newest-first keyset with company diversity within each page retains a stable cursor. Cursor is scoped to city, coverage, category and feed session. Eligibility is checked again per page.',
+      'ExploreServicePage', { query: exploreFilters(12) }),
+  },
   '/api/v1/public/branch-directory': {
     get: operation(
       'browsePakistanBranchDirectory',

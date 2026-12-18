@@ -9,13 +9,18 @@ existing feature pages in the same canvas.
 
 ## Search and profiles
 
-- Explore retains its existing header, Pakistan location control, category
-  controls, search banner, and card styling. Its directory starts with a stable
-  shuffle across both categories. Tap a category to refine it or tap again to
-  clear the refinement. **Load more** continues that order; pull to refresh
-  starts a new shuffle. Cards retain real names, ratings and service prices.
-- The Pakistan control and **Search branches** both open one search field and
-  a map above the results. Search by city, company or branch name using the
+- Explore starts with **Choose city** and saves the manual choice per Customer
+  on the device. Optional service area and **All / Plumbing / Electrical**
+  filter both the branch rail and service feed. Neither requires GPS. No
+  location means no automatic nationwide feed.
+- **Available branches** shows up to eight local branches with real company,
+  category and rating context. **See all** opens the same filtered city list.
+  **Services in [city]** pages real public branch-service offers with their
+  effective price, service photo when available, and **View service**. Pull to
+  refresh restarts paging; Back preserves the current Explore content.
+- **Search branches** still opens nationwide search in one field with a map
+  above the results. Searching does not change the chosen Explore location.
+  Search by city, company or branch name using the
   [Pakistan directory contract](15-public-discovery.md#pakistan-branch-directory).
   Clearing resets the map to Pakistan. Back from a profile preserves the
   current query, loaded cards and selection.
@@ -42,12 +47,15 @@ existing feature pages in the same canvas.
   verified company status, employee count, contact details, coverage and
   branch-local hours, including overnight intervals. Media uses P06 public
   delivery where a listing has an image.
-- The Explore hero is bundled brand photography. Branch cards use the public
-  company logo or service-type icon because the branch DTO has no branch photo.
-  Service, company and gallery photos use their own authorised media references.
-  The canvas sample photos and listing values are design fixtures.
+- Explore branch cards use the public company logo or service-type icon.
+  Service posts show the service's own authorized image, with a text-first
+  card when there is no reference. The [city-first mockups](../design/explore-city-feed/plan.md#visual-review)
+  use illustrative imagery and values. The editable canvas was left unchanged
+  at the user's request for this implementation.
 - A branch service opens the existing inquiry flow with the selected branch,
-  service and currency. Profiles link to published reviews, products or
+  service and currency. From the feed, **Start inquiry** opens a composer
+  with the same listing context; it is not a booking or checkout. Profiles
+  link to published reviews, products or
   portfolio entries at their supported scopes. Public review cards display
   the rating, comment and date, with a report action.
 

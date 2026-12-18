@@ -2,7 +2,8 @@ import { Types, type PipelineStage } from 'mongoose';
 import { discoverableCompany } from '../companies/eligibility';
 import { businessTypes, currencies } from '../../shared/persistence/values';
 import type { Cursor } from '../../shared/pagination';
-import type { DirectoryMatch, LocationFilters, PublicPage } from './contracts';
+import type { DirectoryMatch, LocationFilters, PublicPage, parseExploreListing } from './contracts';
+import type { ExploreBandFilter, ExploreFeedInput } from './exploreFeed';
 import { discoveryIndex } from './indexes';
 import { ratingFor } from '../reviews/pipelines';
 
@@ -77,9 +78,12 @@ function publicBusinessLookup(
 function availableOfferings(
   as: 'offerings' | 'preview' | 'counts',
   limit?: number,
-  options: { cursor?: Cursor; serviceId?: Types.ObjectId; search?: string } = {},
+  options: {
+    cursor?: Cursor | undefined;
+    serviceId?: Types.ObjectId;
+    search?: string;
+  } = {},
 ): PipelineStage.Lookup {
-  const search = options.search?.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return {
     $lookup: {
       from: 'branchServices',
@@ -101,71 +105,7 @@ function availableOfferings(
         },
         { $match: { $expr: sameScope } },
         ...(limit === undefined ? [] : [{ $sort: newest }]),
-        {
-          $lookup: {
-            from: 'services',
-            localField: 'serviceId',
-            foreignField: '_id',
-            as: 'service',
-            let: { companyId: '$companyId', businessId: '$businessId' },
-            pipeline: [
-              {
-                $match: {
-                  active: true,
-                  $expr: sameScope,
-                  ...(search ? { name: { $regex: search, $options: 'i' } } : {}),
-                },
-              },
-              {
-                $project: {
-                  _id: 1,
-                  name: 1,
-                  description: 1,
-                  image: 1,
-                  basePrice: 1,
-                },
-              },
-            ],
-          },
-        },
-        { $unwind: '$service' },
-        {
-          $set: {
-            effectivePrice: {
-              $ifNull: ['$overridePrice', '$service.basePrice'],
-            },
-            priceSource: {
-              $cond: [
-                { $ne: [{ $ifNull: ['$overridePrice', null] }, null] },
-                'OVERRIDE',
-                'BASE',
-              ],
-            },
-          },
-        },
-        {
-          $match: {
-            $expr: {
-              $and: [
-                { $eq: ['$effectivePrice.currencyCode', '$$currency'] },
-                { $eq: [{ $type: '$effectivePrice.amount' }, 'decimal'] },
-                {
-                  $regexMatch: {
-                    input: {
-                      $convert: {
-                        input: '$effectivePrice.amount',
-                        to: 'string',
-                        onError: '',
-                        onNull: '',
-                      },
-                    },
-                    regex: amountPattern,
-                  },
-                },
-              ],
-            },
-          },
-        },
+        ...eligibleOfferingDetails('$$currency', options.search),
         ...(limit === undefined
           ? [{ $count: 'total' }]
           : [
@@ -184,6 +124,80 @@ function availableOfferings(
       ],
     },
   };
+}
+
+function eligibleOfferingDetails(
+  currency: string,
+  term?: string,
+): (PipelineStage.Lookup | PipelineStage.Unwind | PipelineStage.Set | PipelineStage.Match)[] {
+  const search = term?.replace(/[.*+?^\${}()|[\]\\]/g, '\\$&');
+  return [
+    {
+      $lookup: {
+        from: 'services',
+        localField: 'serviceId',
+        foreignField: '_id',
+        as: 'service',
+        let: { companyId: '$companyId', businessId: '$businessId' },
+        pipeline: [
+          {
+            $match: {
+              active: true,
+              $expr: sameScope,
+              ...(search ? { name: { $regex: search, $options: 'i' } } : {}),
+            },
+          },
+          {
+            $project: {
+              _id: 1,
+              name: 1,
+              description: 1,
+              image: 1,
+              basePrice: 1,
+            },
+          },
+        ],
+      },
+    },
+    { $unwind: '$service' },
+    {
+      $set: {
+        effectivePrice: {
+          $ifNull: ['$overridePrice', '$service.basePrice'],
+        },
+        priceSource: {
+          $cond: [
+            { $ne: [{ $ifNull: ['$overridePrice', null] }, null] },
+            'OVERRIDE',
+            'BASE',
+          ],
+        },
+      },
+    },
+    {
+      $match: {
+        $expr: {
+          $and: [
+            { $eq: ['$effectivePrice.currencyCode', currency] },
+            { $eq: [{ $type: '$effectivePrice.amount' }, 'decimal'] },
+            {
+              $regexMatch: {
+                input: {
+                  $convert: {
+                    input: '$effectivePrice.amount',
+                    to: 'string',
+                    onError: '',
+                    onNull: '',
+                  },
+                },
+                regex: amountPattern,
+              },
+            },
+          ],
+        },
+      },
+    },
+  ];
 }
 
 const publicBranchFields = {
@@ -239,6 +253,197 @@ export function discoveryQuery(filters: LocationFilters, page: PublicPage) {
   return { hint, pipeline };
 }
 
+type ExploreFilter = ReturnType<typeof parseExploreListing>['filters'];
+const maxIndexedBranchSet = 200;
+
+function exploreBranches(
+  { cityKeys, areaKey }: ExploreFilter,
+  position: Record<string, unknown> = {},
+): PipelineStage.Match {
+  return {
+    $match: {
+      ...validBranch,
+      countryCode: 'PK',
+      cityKey: cityKeys.length === 1 ? cityKeys[0] : { $in: cityKeys },
+      ...(areaKey ? { serviceAreaKeys: areaKey } : {}),
+      ...position,
+    },
+  };
+}
+
+export function cityExploreQuery(
+  { filters, page, anchor }: ReturnType<typeof parseExploreListing>,
+) {
+  const pipeline: PipelineStage[] = [
+    exploreBranches(filters, { $and: [{ createdAt: { $lte: anchor } }, after(page.cursor)] }),
+    { $sort: newest },
+    ...exploreBranchCards(filters.businessType, page.limit),
+  ];
+  return { hint: exploreBranchIndex(filters), pipeline };
+}
+
+function exploreBranchCards(type: LocationFilters['businessType'] | undefined, limit: number): PipelineStage[] {
+  return [
+    ...publicBusinessLookup(type),
+    ...publicCompanyLookup(),
+    availableOfferings('preview', 1),
+    { $match: { 'preview.0': { $exists: true } } },
+    { $limit: limit + 1 },
+    ratingFor('branchId'),
+    { $project: { name: 1, address: 1, city: 1, createdAt: 1, company: 1, business: 1, rating: 1 } },
+  ];
+}
+
+function exploreBandMatch(band: ExploreBandFilter): PipelineStage.Match {
+  return { $match: { ...validBranch, countryCode: 'PK', ...band } };
+}
+
+function exploreBandIndex(band: ExploreBandFilter) {
+  if (!band.cityKey || '$nin' in band.cityKey) return discoveryIndex.country;
+  return typeof band.serviceAreaKeys === 'string'
+    ? discoveryIndex.cityArea
+    : discoveryIndex.city;
+}
+
+export function exploreFeedBranchesQuery(
+  input: ExploreFeedInput,
+  band: ExploreBandFilter,
+  afterId?: string,
+) {
+  const matched = exploreBandMatch(band);
+  const pipeline: PipelineStage[] = [
+    { $match: { ...matched.$match, createdAt: { $lte: input.anchor } } },
+    ...shuffledOrder(input.seed, afterId),
+    ...exploreBranchCards(input.businessType, input.limit),
+  ];
+  return { hint: exploreBandIndex(band), pipeline };
+}
+
+export function exploreFeedCandidates(band: ExploreBandFilter) {
+  const pipeline: PipelineStage[] = [
+    exploreBandMatch(band),
+    { $limit: maxIndexedBranchSet + 1 },
+    { $project: { _id: 1 } },
+  ];
+  return { hint: exploreBandIndex(band), pipeline };
+}
+
+function exploreBranchIndex(filters: ExploreFilter) {
+  return filters.areaKey ? discoveryIndex.cityArea : discoveryIndex.city;
+}
+
+export function cityBranchCandidates(filters: ExploreFilter) {
+  const pipeline: PipelineStage[] = [
+    exploreBranches(filters),
+    { $limit: maxIndexedBranchSet + 1 },
+    { $project: { _id: 1 } },
+  ];
+  return { hint: exploreBranchIndex(filters), pipeline };
+}
+
+export function cityServiceQuery(
+  { filters, page, anchor }: ReturnType<typeof parseExploreListing>,
+  branchIds: Types.ObjectId[],
+) {
+  const branchMatch = exploreBranches(filters);
+  const smallSet = branchIds.length <= maxIndexedBranchSet;
+  const pipeline: PipelineStage[] = [
+    {
+      $match: {
+        enabled: true,
+        ...(smallSet ? { branchId: { $in: branchIds } } : {}),
+        $and: [{ createdAt: { $lte: anchor } }, after(page.cursor)],
+      },
+    },
+    { $sort: newest },
+    ...exploreServiceCards(branchMatch, filters.businessType, page.limit),
+  ];
+  // Small sets merge indexed branch scans. For a dense city, read the global
+  // offer order and stop at the first eligible page without a large IN sort.
+  const hint = smallSet ? discoveryIndex.offerBranch : discoveryIndex.offerFeed;
+  return { hint, pipeline };
+}
+
+export function exploreFeedServicesQuery(
+  input: ExploreFeedInput,
+  band: ExploreBandFilter,
+  branchIds: Types.ObjectId[],
+  afterId?: string,
+) {
+  const smallSet = branchIds.length <= maxIndexedBranchSet;
+  const pipeline: PipelineStage[] = [
+    { $match: {
+      enabled: true,
+      createdAt: { $lte: input.anchor },
+      ...(smallSet ? { branchId: { $in: branchIds } } : {}),
+    } },
+    ...shuffledOrder(input.seed, afterId),
+    ...exploreServiceCards(exploreBandMatch(band), input.businessType, input.limit),
+  ];
+  return {
+    hint: smallSet ? discoveryIndex.offerBranch : discoveryIndex.offerFeed,
+    pipeline,
+  };
+}
+
+function exploreServiceCards(
+  branchMatch: PipelineStage.Match,
+  type: LocationFilters['businessType'] | undefined,
+  limit: number,
+): PipelineStage[] {
+  return [
+    {
+      $lookup: {
+        from: 'branches',
+        localField: 'branchId',
+        foreignField: '_id',
+        as: 'branch',
+        let: { companyId: '$companyId', businessId: '$businessId' },
+        pipeline: [
+          branchMatch,
+          { $match: { $expr: sameScope } },
+          { $project: { companyId: 1, businessId: 1, name: 1, city: 1, priceCurrencyCode: 1 } },
+        ],
+      },
+    },
+    { $unwind: '$branch' },
+    ...publicBusinessLookup(type),
+    ...publicCompanyLookup(),
+    ...eligibleOfferingDetails('$branch.priceCurrencyCode'),
+    { $limit: limit + 1 },
+    { $project: {
+      createdAt: 1,
+      company: 1,
+      business: 1,
+      branch: 1,
+      offering: { _id: '$_id', createdAt: '$createdAt', serviceId: '$serviceId', service: '$service', effectivePrice: '$effectivePrice', priceSource: '$priceSource' },
+    } },
+  ];
+}
+
+export function cityAreaQuery(cityKeys: string[], term: string) {
+  const pattern = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pipeline: PipelineStage[] = [
+    exploreBranches(
+      { cityKeys, areaKey: undefined, businessType: undefined },
+      pattern ? { serviceAreaKeys: { $regex: pattern } } : {},
+    ),
+    ...publicBusinessLookup(),
+    ...publicCompanyLookup(),
+    availableOfferings('preview', 1),
+    { $match: { 'preview.0': { $exists: true } } },
+    { $project: { areas: { $zip: { inputs: ['$serviceAreaKeys', '$serviceAreas'] } } } },
+    { $unwind: '$areas' },
+    { $project: { key: { $arrayElemAt: ['$areas', 0] }, name: { $arrayElemAt: ['$areas', 1] } } },
+    { $match: { key: pattern ? { $regex: pattern } : { $type: 'string' } } },
+    { $group: { _id: '$key', name: { $min: '$name' } } },
+    { $sort: { _id: 1 } },
+    { $limit: 31 },
+    { $project: { _id: 0, key: '$_id', name: 1 } },
+  ];
+  return { hint: discoveryIndex.city, pipeline };
+}
+
 type DirectoryFilter =
   | {
       mode: 'feed';
@@ -248,18 +453,18 @@ type DirectoryFilter =
   | { mode: 'search' | 'markers'; q: string; match: DirectoryMatch }
   | { mode: 'resolveCity'; q: string };
 
-function shuffledDirectoryOrder(
+function shuffledOrder(
   seed: string,
-  cursor?: Cursor,
+  afterId?: string,
 ): PipelineStage[] {
   // Recompute the cursor ID's rank in MongoDB so a 64-bit hash never rounds in JS.
   const rank = (id: string) => ({
     $toHashedIndexKey: { $concat: [{ $literal: seed }, { $toString: id }] },
   });
-  const position = cursor && rank(cursor.id);
+  const position = afterId && rank(afterId);
   return [
     { $set: { directoryRank: rank('$_id') } },
-    ...(cursor
+    ...(afterId
       ? [
           {
             $match: {
@@ -269,7 +474,7 @@ function shuffledDirectoryOrder(
                   {
                     $and: [
                       { $eq: ['$directoryRank', position] },
-                      { $gt: ['$_id', new Types.ObjectId(cursor.id)] },
+                      { $gt: ['$_id', new Types.ObjectId(afterId)] },
                     ],
                   },
                 ],
@@ -328,7 +533,7 @@ export function directoryQuery(
       },
     },
     ...(filters.mode === 'feed'
-      ? shuffledDirectoryOrder(filters.seed, page.cursor)
+      ? shuffledOrder(filters.seed, page.cursor?.id)
       : [{ $sort: newest } as const]),
     ...publicBusinessLookup(
       filters.mode === 'feed' ? filters.businessType : undefined,

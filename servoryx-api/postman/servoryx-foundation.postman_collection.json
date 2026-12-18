@@ -3511,6 +3511,138 @@
       "description": "Use saved coverage values from the development catalogue. Run search first and capture IDs locally for the detail requests.",
       "item": [
         {
+          "name": "Find Explore cities",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "description": "Pick a supported city. An empty term returns featured cities. Use the returned key for the other Explore reads.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/public/explore/cities?q=Karachi",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "public",
+                "explore",
+                "cities"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "Karachi"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Find city service areas",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "description": "Coverage is the saved area served by an eligible branch, not a proximity or address filter.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/public/explore/areas?cityKey=karachi&q=Clifton",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "public",
+                "explore",
+                "areas"
+              ],
+              "query": [
+                {
+                  "key": "cityKey",
+                  "value": "karachi"
+                },
+                {
+                  "key": "q",
+                  "value": "Clifton"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get local branch slider",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "description": "Client shows the first eight branches. Use the same filters and returned cursor for further pages.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/public/explore/branches?cityKey=karachi&limit=8",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "public",
+                "explore",
+                "branches"
+              ],
+              "query": [
+                {
+                  "key": "cityKey",
+                  "value": "karachi"
+                },
+                {
+                  "key": "limit",
+                  "value": "8"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Browse local service posts",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "description": "Exact offers keyed by branchServiceId. Append page.nextCursor without changing city, area, or business type.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/public/explore/services?cityKey=karachi&limit=12",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "public",
+                "explore",
+                "services"
+              ],
+              "query": [
+                {
+                  "key": "cityKey",
+                  "value": "karachi"
+                },
+                {
+                  "key": "limit",
+                  "value": "12"
+                }
+              ]
+            }
+          }
+        },
+        {
           "name": "Browse shuffled Pakistan branches",
           "request": {
             "method": "GET",

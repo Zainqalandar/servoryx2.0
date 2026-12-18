@@ -42,4 +42,8 @@ export const preferences = {
     return value === 'light' || value === 'dark' ? value : null;
   },
   saveTheme: (mode: ThemeMode) => AsyncStorage.setItem(themeKey, mode),
+  exploreLocation: (accountId: string) =>
+    AsyncStorage.getItem(`${identity}.explore-location.v1.${accountId}`),
+  saveExploreLocation: (accountId: string, value: string) =>
+    AsyncStorage.setItem(`${identity}.explore-location.v1.${accountId}`, value),
 };

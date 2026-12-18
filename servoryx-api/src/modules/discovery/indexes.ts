@@ -5,7 +5,15 @@ export const discoveryIndex = {
   city: 'discovery_country_city',
   area: 'discovery_country_area',
   cityArea: 'discovery_country_city_area',
+  offerBranch: 'branchId_1_enabled_1_createdAt_-1__id_-1',
+  // Earlier demo databases may have the same index name with an extra branch key.
+  offerFeed: 'discovery_offer_feed_v2',
 } as const;
+
+export const exploreOfferIndex: IndexSpec = [
+  { createdAt: -1, _id: -1 },
+  { name: discoveryIndex.offerFeed, partialFilterExpression: { enabled: true } },
+];
 
 const active = { partialFilterExpression: { active: true } };
 export const discoveryIndexes: IndexSpec[] = [

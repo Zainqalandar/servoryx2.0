@@ -4,7 +4,8 @@ import { useReducedMotion } from '../../theme/useReducedMotion';
 import { InquiryBranches, InquiryServices } from '../inquiries/InquiryChooser';
 import { NewInquiryScreen } from '../inquiries/NewInquiryScreen';
 import { ExploreConversation } from '../inquiries/ExploreConversation';
-import { ExploreScreen } from './SearchScreens';
+import { CityBranchesScreen, ExploreScreen } from './SearchScreens';
+import { ExploreLocationScreen } from './ExploreLocationScreen';
 import { BranchSearchScreen } from './BranchSearchScreen';
 import {
   BranchProfileScreen,
@@ -27,6 +28,8 @@ export function ExploreNavigator() {
     >
       <Stack.Screen name="Discovery" component={ExploreScreen} />
       <Stack.Screen name="BranchSearch" component={BranchSearchScreen} />
+      <Stack.Screen name="ExploreLocation" component={ExploreLocationScreen} />
+      <Stack.Screen name="CityBranches" component={CityBranchesScreen} />
       <Stack.Screen name="CompanyProfile" component={CompanyProfileScreen} />
       <Stack.Screen name="BusinessProfile" component={BusinessProfileScreen} />
       <Stack.Screen name="BranchProfile" component={BranchProfileScreen} />

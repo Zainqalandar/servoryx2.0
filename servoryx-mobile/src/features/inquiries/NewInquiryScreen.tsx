@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
 import { BottomActionBar, KeyboardForm } from '../../components/Screen';
 import { ImageIcon, PlusIcon } from '../../components/icons';
@@ -9,6 +10,8 @@ import { TextArea } from '../../components/TextField';
 import { useSession } from '../../services/session';
 import { useAppTheme } from '../../theme/ThemeProvider';
 import type { ExploreStack } from '../discovery/navigation';
+import { BackHeader, formattedPrice } from '../discovery/parts';
+import { Card } from '../../components/Surfaces';
 import type { MediaRef } from '../media/mediaApi';
 import { inquiryApi, type OpenInquiry } from './inquiryApi';
 import { InquiryHeading, InquiryRow } from './InquiryVisuals';
@@ -21,7 +24,7 @@ export function NewInquiryScreen({
   navigation,
 }: NativeStackScreenProps<ExploreStack, 'NewInquiry'>) {
   const selection = route.params;
-  const { space } = useAppTheme();
+  const { colors, space } = useAppTheme();
   const online = useSession(state => state.online);
   const account = useInquiryAccount();
   const client = useQueryClient();
@@ -82,15 +85,28 @@ export function NewInquiryScreen({
         </BottomActionBar>
       }
     >
-      <ChatHeader title="Contact company" onBack={navigation.goBack} compact />
-      <InquiryHeading
-        title="New inquiry"
-        description="Tell the company what you need help with."
-      />
+      {selection.fromCityExplore ? (
+        <BackHeader title="New inquiry" onBack={navigation.goBack} inline titleVariant="title" />
+      ) : (
+        <>
+          <ChatHeader title="Contact company" onBack={navigation.goBack} compact />
+          <InquiryHeading title="New inquiry" description="Tell the company what you need help with." />
+        </>
+      )}
       {!online ? <OfflineBanner /> : null}
-      <ContextCard offering={selection.offering} />
+      {selection.fromCityExplore ? (
+        <Card style={{ backgroundColor: colors.primarySoft, gap: space[4] }}>
+          <AppText variant="subtitle">{selection.offering.serviceName}</AppText>
+          <AppText variant="meta">{selection.offering.companyName}</AppText>
+          <AppText variant="meta" color="muted">
+            {[selection.offering.branchName, selection.city].filter(Boolean).join(' · ')}
+          </AppText>
+          <AppText variant="subtitle" color="primary">{formattedPrice(selection.offering.price)}</AppText>
+        </Card>
+      ) : <ContextCard offering={selection.offering} />}
       <TextArea
-        label="Describe the problem"
+        label={selection.fromCityExplore ? 'Your message' : 'Describe the problem'}
+        hint={selection.fromCityExplore ? 'This starts a conversation with the branch.' : undefined}
         placeholder="Tell the company what you need"
         maxLength={5000}
         value={body}

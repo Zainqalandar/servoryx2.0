@@ -14,6 +14,9 @@ import {
   text,
 } from '../../shared/persistence/values';
 import type { Types } from 'mongoose';
+import { exploreCity } from './exploreCities';
+
+export const exploreSeed = z.string().regex(/^[A-Za-z0-9_-]{1,40}$/);
 
 export const companyParams = z.strictObject({ companyId: recordId });
 export const businessParams = z.strictObject({ businessId: recordId });
@@ -51,7 +54,7 @@ const directoryQuery = z
     paginationSchema
       .extend({
         mode: z.literal('feed'),
-        seed: z.string().regex(/^[A-Za-z0-9_-]{1,40}$/),
+        seed: exploreSeed,
         businessType: z.enum(businessTypes).optional(),
       })
       .strict(),
@@ -78,15 +81,65 @@ const directoryQuery = z
 export type DirectoryMatch = z.infer<typeof directoryMatch>;
 export const parseDirectory = (input: unknown) => directoryQuery.parse(input);
 
+const exploreCityKey = z
+  .string()
+  .max(120)
+  .transform(value => normalizedKey(value).replaceAll(' ', '-'))
+  .refine(value => !!exploreCity(value), 'Choose a supported Pakistani city.');
+const exploreTerm = z.string().trim().max(120).transform(normalizedKey);
+export const exploreCitiesQuery = z.strictObject({ q: exploreTerm.default('') });
+export const exploreAreasQuery = exploreCitiesQuery.extend({
+  cityKey: exploreCityKey,
+});
+const exploreListingQuery = paginationSchema.extend({
+  cityKey: exploreCityKey,
+  areaKey: key.optional(),
+  businessType: z.enum(businessTypes).optional(),
+  limit: z
+    .string()
+    .regex(/^[1-9]\d?$/)
+    .transform(Number)
+    .pipe(z.number().max(30))
+    .optional(),
+});
+export const exploreFeedQuery = exploreListingQuery
+  .extend({ cityKey: exploreCityKey.optional(), seed: exploreSeed })
+  .refine(input => !input.areaKey || input.cityKey, {
+    path: ['areaKey'],
+    message: 'Choose a city before choosing an area.',
+  });
+const anchorLength = 13;
+
+export function parseExploreListing(
+  input: unknown,
+  stream: 'branches' | 'services',
+) {
+  const { cityKey, areaKey, businessType, cursor, limit } =
+    exploreListingQuery.parse(input);
+  const size = limit ?? (stream === 'services' ? 12 : 20);
+  const now = Date.now();
+  const stamp =
+    cursor?.slice(0, anchorLength) ?? now.toString(36).padStart(anchorLength, '0');
+  const time = Number.parseInt(stamp, 36);
+  if (!/^[0-9a-z]{13}$/.test(stamp) || !Number.isSafeInteger(time) || time > now)
+    throw new AppError(400, 'VALIDATION_ERROR', 'Cursor is invalid.');
+  return {
+    filters: { cityKeys: exploreCity(cityKey)!.branchKeys, areaKey, businessType },
+    anchor: new Date(time),
+    stamp,
+    page: scopedPage(
+      { limit: size, cursor: cursor?.slice(anchorLength) },
+      ['explore', stream, cityKey, areaKey, businessType, stamp],
+    ),
+  };
+}
+
 export function scopedPage(
   input: z.output<typeof paginationSchema>,
   filters: readonly unknown[],
 ) {
   // The prefix binds the position to the normalized query or parent, without granting access.
-  const prefix = createHash('sha256')
-    .update(JSON.stringify(filters))
-    .digest('base64url')
-    .slice(0, 22);
+  const prefix = discoveryCursorScope(filters);
   const { limit, cursor } = input;
   if (cursor && !cursor.startsWith(prefix))
     throw new AppError(
@@ -102,6 +155,12 @@ export function scopedPage(
         ? undefined
         : decodeCursor(cursor.slice(prefix.length)),
   };
+}
+export function discoveryCursorScope(filters: readonly unknown[]) {
+  return createHash('sha256')
+    .update(JSON.stringify(filters))
+    .digest('base64url')
+    .slice(0, 22);
 }
 export type PublicPage = ReturnType<typeof scopedPage>;
 

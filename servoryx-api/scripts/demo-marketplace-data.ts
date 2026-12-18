@@ -10,7 +10,7 @@ type Service = readonly [
   name: string,
   description: string,
   basePricePkr: number,
-  photo: 'pipe' | 'tank' | 'toilet' | 'drain' | 'tap' | 'panel' | 'lighting',
+  legacyPhoto?: 'pipe' | 'tank' | 'toilet' | 'drain' | 'tap' | 'panel' | 'lighting',
 ];
 
 type Business = {
@@ -20,7 +20,7 @@ type Business = {
   services: readonly Service[];
 };
 
-type Company = {
+export type MarketplaceCompany = {
   key: string;
   name: string;
   ownerName: string;
@@ -30,7 +30,7 @@ type Company = {
   businesses: readonly Business[];
 };
 
-export const marketplaceCompanies: readonly Company[] = [
+export const marketplaceCompanies: readonly MarketplaceCompany[] = [
   {
     key: 'cedar',
     name: 'Demo Cedar Home Works',

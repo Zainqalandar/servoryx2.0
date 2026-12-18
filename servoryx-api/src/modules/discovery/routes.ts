@@ -8,11 +8,16 @@ import {
   businessParams,
   companyParams,
   companyBranchQuery,
+  exploreAreasQuery,
+  exploreCitiesQuery,
   parseDirectory,
+  parseExploreListing,
   parseSearch,
   scopedPage,
   serviceParams,
 } from './contracts';
+import { findExploreCities } from './exploreCities';
+import { parseExploreFeed } from './exploreFeed';
 import type { RecordView } from '../analytics/activity';
 import type { createDiscoveryService } from './service';
 
@@ -26,7 +31,7 @@ export function discoveryRoutes(
 ) {
   const router = Router();
   function endpoint<T>(
-    work: (req: Request) => Promise<T>,
+    work: (req: Request) => Promise<T> | T,
     query = false,
     activity?: (data: T) => Parameters<RecordView>,
   ): RequestHandler {
@@ -47,6 +52,30 @@ export function discoveryRoutes(
   router.get(
     '/public/branch-directory',
     endpoint(req => service.directory(parseDirectory(req.query)), true),
+  );
+  router.get(
+    '/public/explore/cities',
+    endpoint(req => findExploreCities(exploreCitiesQuery.parse(req.query).q), true),
+  );
+  router.get(
+    '/public/explore/areas',
+    endpoint(req => service.cityAreas(exploreAreasQuery.parse(req.query)), true),
+  );
+  router.get(
+    '/public/explore/branches',
+    endpoint(req => service.cityBranches(parseExploreListing(req.query, 'branches')), true),
+  );
+  router.get(
+    '/public/explore/services',
+    endpoint(req => service.cityServices(parseExploreListing(req.query, 'services')), true),
+  );
+  router.get(
+    '/public/explore/feed/branches',
+    endpoint(req => service.feedBranches(parseExploreFeed(req.query, 'branches')), true),
+  );
+  router.get(
+    '/public/explore/feed/services',
+    endpoint(req => service.feedServices(parseExploreFeed(req.query, 'services')), true),
   );
   router.get(
     '/public/companies/:companyId',

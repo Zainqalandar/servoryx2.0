@@ -5,6 +5,7 @@ import { Router } from 'express';
 import { Types } from 'mongoose';
 import request from 'supertest';
 import { parseSearch } from '../src/modules/discovery/contracts';
+import { cityBranchDto, cityServiceDto } from '../src/modules/discovery/dto';
 import { directoryQuery, discoveryQuery } from '../src/modules/discovery/pipelines';
 import { discoveryRoutes } from '../src/modules/discovery/routes';
 import { createDiscoveryService } from '../src/modules/discovery/service';
@@ -18,6 +19,90 @@ const branches = root + '/branches';
 const money = (amount: string, currencyCode = 'PKR') => ({
   amount,
   currencyCode,
+});
+
+test('Explore shuffles nationwide and boosts coverage, city and nearby cities without excluding the rest', async () => {
+  const db = await databaseFixture();
+  try {
+    const app = fixture(
+      Router().use(discoveryRoutes(createDiscoveryService(db.models))),
+      { RATE_LIMIT_MAX: 1000 },
+    ).app;
+    const feed = (stream: 'branches' | 'services', params: object = {}) =>
+      request(app).get(root + '/explore/feed/' + stream).query({ seed: 'feed-one', ...params });
+
+    async function place(city: string, area: string, electrical = false) {
+      const entry = await graph(db.models);
+      entry.branch.city = city;
+      entry.branch.serviceAreas = [area];
+      await entry.branch.save();
+      if (electrical) {
+        await db.connection.collection('businesses').updateOne(
+          { _id: entry.business._id }, { $set: { type: 'ELECTRICAL' } },
+        );
+      }
+      return entry;
+    }
+
+    const homeArea = await place('Islamabad', 'F-10');
+    const homeCity = await place('Islamabad', 'G-11');
+    const nearby = await place('Rawalpindi', 'Satellite Town');
+    const distant = await place('Karachi', 'Clifton');
+    const legacy = await place('Unmapped Market City', 'Town Centre');
+    const localElectrical = await place('Islamabad', 'F-10', true);
+    const remoteElectrical = await place('Gwadar', 'Port Road', true);
+    const foreign = await place('Islamabad', 'F-10');
+    foreign.branch.countryCode = 'GB';
+    await foreign.branch.save();
+    const hidden = await place('Islamabad', 'F-10');
+    hidden.offering.enabled = false;
+    await hidden.offering.save();
+
+    const mixed = [homeArea, homeCity, nearby, distant, legacy, localElectrical, remoteElectrical];
+    type FeedItem = ReturnType<typeof cityBranchDto> | ReturnType<typeof cityServiceDto>;
+    type FeedResult = { items: FeedItem[]; page: { nextCursor: string | null; hasMore: boolean } };
+    const itemId = (item: FeedItem) => 'branchServiceId' in item ? item.branchServiceId : item.id;
+    for (const stream of ['branches', 'services'] as const) {
+      const ids = (entries: (typeof homeArea)[]) =>
+        entries.map(entry => stream === 'branches' ? entry.branch.id : entry.offering.id);
+      const unsigned: FeedResult = (await feed(stream).expect(200)).body.data;
+      assert.deepEqual(new Set(unsigned.items.map(itemId)), new Set(ids(mixed)));
+      assert.equal(unsigned.items.length, mixed.length);
+      const reshuffled: FeedResult = (await feed(stream, { seed: 'feed-two' }).expect(200)).body.data;
+      assert.notDeepEqual(reshuffled.items.map(itemId), unsigned.items.map(itemId));
+      await feed(stream, { areaKey: 'f-10' }).expect(400);
+
+      const settings = { cityKey: 'islamabad', areaKey: 'f-10', businessType: 'PLUMBING' };
+      const personalized: FeedResult = (await feed(stream, settings).expect(200)).body.data;
+      assert.deepEqual(personalized.items.slice(0, 3).map(itemId), ids([homeArea, nearby, homeCity]));
+      assert.deepEqual(new Set(personalized.items.slice(3).map(itemId)), new Set(ids([distant, legacy])));
+      const duplicateRequest: FeedResult = (await feed(stream, settings).expect(200)).body.data;
+      assert.deepEqual(duplicateRequest.items.map(itemId), personalized.items.map(itemId));
+
+      const first: FeedResult = (await feed(stream, { ...settings, limit: 1 }).expect(200)).body.data;
+      let cursor = first.page.nextCursor;
+      const output = first.items.map(itemId);
+      assert.ok(cursor);
+      for (const changes of [{ seed: 'other' }, { cityKey: 'karachi' }, { areaKey: 'g-11' }, { businessType: 'ELECTRICAL' }]) {
+        await feed(stream, { ...settings, ...changes, cursor }).expect(400);
+      }
+      await feed(stream === 'branches' ? 'services' : 'branches', { ...settings, cursor }).expect(400);
+      while (cursor) {
+        const following: FeedResult = (await feed(stream, { ...settings, limit: 1, cursor }).expect(200)).body.data;
+        output.push(...following.items.map(itemId));
+        assert.ok(output.length <= personalized.items.length);
+        cursor = following.page.nextCursor;
+      }
+      assert.deepEqual(output, personalized.items.map(itemId));
+
+      const electrical: FeedResult = (await feed(stream, { cityKey: 'islamabad', businessType: 'ELECTRICAL' }).expect(200)).body.data;
+      assert.deepEqual(electrical.items.map(itemId), ids([localElectrical, remoteElectrical]));
+      const emptyLocal: FeedResult = (await feed(stream, { cityKey: 'skardu' }).expect(200)).body.data;
+      assert.deepEqual(new Set(emptyLocal.items.map(itemId)), new Set(ids(mixed)));
+    }
+  } finally {
+    await db.close();
+  }
 });
 const filters = { businessType: 'PLUMBING', countryCode: 'PK' };
 type Graph = Awaited<ReturnType<typeof graph>>;
@@ -843,5 +928,108 @@ describe('public discovery and profiles on isolated MongoDB', () => {
             (scope.mode === 'feed' ? pkCount : 20),
       );
     }
+  });
+
+  test('uses supported cities independently of inventory and offers only eligible city coverage', async () => {
+    const explore = (resource: string, params: object = {}) =>
+      request(app).get(root + '/explore/' + resource).query(params);
+    const ku = (await explore('cities', { q: '  MIRPURKHAS  ' }).expect(200)).body.data;
+    assert.deepEqual(ku.items, [{ key: 'mirpur-khas', name: 'Mirpur Khas', region: 'Sindh' }]);
+    assert.deepEqual((await explore('services', { cityKey: 'skardu' }).expect(200)).body.data.items, []);
+    await explore('branches', { cityKey: 'unknown' }).expect(400);
+    await explore('services', { cityKey: 'thatta', countryCode: 'GB' }).expect(400);
+    await explore('services', { cityKey: 'thatta', limit: 31 }).expect(400);
+
+    const plumbing = await graph(db.models);
+    plumbing.branch.city = 'Thatta';
+    plumbing.branch.address = 'Station Road';
+    plumbing.branch.serviceAreas = ['Coastal Area', 'Station Road'];
+    await plumbing.branch.save();
+    plumbing.offering.overridePrice = moneyValue.parse(money('0.00'));
+    await plumbing.offering.save();
+    const local2 = await anotherBranch(plumbing, {
+      city: 'Thatta', name: 'Another local branch', serviceAreas: ['Coastal Area'],
+    });
+    const foreign = await anotherBranch(plumbing, { city: 'Thatta', countryCode: 'GB', serviceAreas: ['Foreign area'] });
+    await anotherBranch(plumbing, { city: 'Sukkur', serviceAreas: ['Coastal Area'] });
+    const hidden = await graph(db.models);
+    hidden.branch.city = 'Thatta';
+    hidden.branch.serviceAreas = ['Private area'];
+    await hidden.branch.save();
+    await db.connection.collection('companies').updateOne(
+      { _id: hidden.company._id }, { $set: { verificationStatus: 'PENDING_REVIEW' } },
+    );
+    const electrical = await graph(db.models);
+    electrical.branch.city = 'Thatta';
+    electrical.branch.serviceAreas = ['Coastal Area'];
+    await electrical.branch.save();
+    await db.connection.collection('businesses').updateOne(
+      { _id: electrical.business._id }, { $set: { type: 'ELECTRICAL' } },
+    );
+    const area = { cityKey: ' THATTA ', areaKey: ' COASTAL   AREA ' };
+    assert.deepEqual(
+      (await explore('areas', { cityKey: 'thatta', q: 'coastal' }).expect(200)).body.data.items,
+      [{ key: 'coastal area', name: 'Coastal Area' }],
+    );
+    assert.deepEqual(
+      (await explore('areas', { cityKey: 'thatta', q: '.*' }).expect(200)).body.data.items,
+      [],
+    );
+    const branches: ReturnType<typeof cityBranchDto>[] =
+      (await explore('branches', area).expect(200)).body.data.items;
+    assert.deepEqual(new Set(branches.map(item => item.id)),
+      new Set([plumbing.branch.id, local2.id, electrical.branch.id]));
+    assert.equal(branches.some(item => item.id === foreign.id), false);
+    const station: ReturnType<typeof cityBranchDto>[] =
+      (await explore('branches', { cityKey: 'thatta', areaKey: 'station road' }).expect(200)).body.data.items;
+    assert.deepEqual(station.map(item => item.id), [plumbing.branch.id]);
+
+    const first = (await explore('services', { ...area, limit: 1 }).expect(200)).body.data;
+    const cursor = first.page.nextCursor;
+    assert.ok(cursor);
+    await explore('services', { cityKey: 'sukkur', cursor }).expect(400);
+    await explore('branches', { ...area, cursor }).expect(400);
+    await explore('services', { ...area, businessType: 'PLUMBING', cursor }).expect(400);
+    const added = await anotherBranch(plumbing, { city: 'Thatta', serviceAreas: ['Coastal Area'] });
+    const rest = (await explore('services', { ...area, cursor }).expect(200)).body.data;
+    const offers = [...first.items, ...rest.items];
+    assert.equal(offers.length, 3);
+    assert.equal(new Set(offers.map(item => item.branchServiceId)).size, 3);
+    assert.equal(offers.some(item => item.branchId === added.id), false);
+    const localOffers = offers.filter(item => item.serviceId === plumbing.service.id);
+    assert.equal(localOffers.length, 2);
+    assert.deepEqual(localOffers.find(item => item.branchId === plumbing.branch.id).effectivePrice, money('0.00'));
+    assert.deepEqual(localOffers.find(item => item.branchId === local2.id).effectivePrice, money('100.00'));
+    const mixed: ReturnType<typeof cityServiceDto>[] = (await explore('services', area).expect(200)).body.data.items;
+    assert.notEqual(mixed[0]?.companyId, mixed[1]?.companyId);
+    assert.equal(mixed.some(item => item.branchId === added.id), true);
+    assert.equal(offers.every(item => item.company.verified && item.city === 'Thatta'), true);
+
+    plumbing.offering.enabled = false;
+    await plumbing.offering.save();
+    await service(plumbing).expect(404);
+    const afterDisable: ReturnType<typeof cityServiceDto>[] =
+      (await explore('services', { ...area, cursor }).expect(200)).body.data.items;
+    assert.equal(afterDisable.some(item => item.branchServiceId === plumbing.offering.id), false);
+
+    // Cross the dense-city threshold without changing eligible inventory.
+    // The ordered global scan must still recheck the city and every parent.
+    await db.connection.collection('branches').insertMany(
+      Array.from({ length: 201 }, (_, index) => ({
+        ...plumbing.branch.toObject(),
+        _id: new Types.ObjectId(),
+        name: 'No public offer ' + index,
+      })),
+    );
+    await anotherBranch(plumbing, { city: 'Sukkur', serviceAreas: ['Coastal Area'] });
+    const denseFirst = (await explore('services', { ...area, limit: 1 }).expect(200)).body.data;
+    const denseNext = (await explore('services', {
+      ...area, cursor: denseFirst.page.nextCursor,
+    }).expect(200)).body.data;
+    const denseOffers: ReturnType<typeof cityServiceDto>[] = [...denseFirst.items, ...denseNext.items];
+    assert.equal(denseOffers.length, 3);
+    assert.deepEqual(new Set(denseOffers.map(item => item.branchId)), new Set([
+      added.id, local2.id, electrical.branch.id,
+    ]));
   });
 });

@@ -145,6 +145,38 @@ const directoryMarkers = pageSchema(directoryMarker);
 export type DirectoryBranch = z.infer<typeof directoryBranch>;
 export type DirectoryMarker = z.infer<typeof directoryMarker>;
 export type DirectoryMatch = z.infer<typeof searchMatch>;
+const locationOption = z.object({
+  key: z.string().min(1).max(120),
+  name: z.string().min(1).max(120),
+});
+const cityOption = locationOption.extend({ region: z.string().min(1).max(120) });
+export const exploreLocation = z.object({
+  city: cityOption,
+  area: locationOption.optional(),
+});
+export type ExploreLocation = z.infer<typeof exploreLocation>;
+export type CityOption = z.infer<typeof cityOption>;
+export type AreaOption = z.infer<typeof locationOption>;
+export type ExploreFeedFilters = {
+  seed: string;
+  cityKey?: string;
+  areaKey?: string;
+  businessType?: BusinessType;
+};
+const cityBranch = directoryBranch.omit({ location: true, servicePreview: true });
+const cityService = service.extend({
+  company: companySummary,
+  business: businessSummary,
+  branchName: z.string(),
+  city: z.string(),
+  createdAt: z.iso.datetime(),
+});
+const cityResults = z.object({ items: z.array(cityOption).max(20), truncated: z.boolean() });
+const areaResults = z.object({ items: z.array(locationOption).max(30), truncated: z.boolean() });
+const cityBranchPage = pageSchema(cityBranch);
+const cityServicePage = pageSchema(cityService);
+export type CityBranch = z.infer<typeof cityBranch>;
+export type CityService = z.infer<typeof cityService>;
 const services = pageSchema(service);
 const companyBranch = branch
   .pick({
@@ -177,16 +209,21 @@ const companyPath = (companyId: string) =>
   publicPath + 'companies/' + id.parse(companyId);
 
 export const discoveryApi = {
-  directoryFeed: (
-    seed: string,
-    type: BusinessType | undefined,
-    cursor: string | null,
-    signal: AbortSignal,
-  ) =>
-    send(directoryCards, {
-      url: directoryPath,
+  cities: (q: string, signal: AbortSignal) =>
+    send(cityResults, { url: '/public/explore/cities', params: { q }, signal }),
+  areas: (cityKey: string, q: string, signal: AbortSignal) =>
+    send(areaResults, { url: '/public/explore/areas', params: { cityKey, q }, signal }),
+  exploreBranches: (filters: ExploreFeedFilters, limit: number, cursor: string | null, signal: AbortSignal) =>
+    send(cityBranchPage, {
+      url: '/public/explore/feed/branches',
+      params: { ...filters, limit, cursor },
       signal,
-      params: { mode: 'feed', seed, businessType: type, cursor },
+    }),
+  exploreServices: (filters: ExploreFeedFilters, cursor: string | null, signal: AbortSignal) =>
+    send(cityServicePage, {
+      url: '/public/explore/feed/services',
+      params: { ...filters, cursor },
+      signal,
     }),
   directorySearch: (
     q: string,

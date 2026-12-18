@@ -11,6 +11,8 @@ import { BranchMap } from '../src/features/discovery/BranchMap';
 import { publicConfig } from '../src/config/publicConfig';
 import { ApiError, send } from '../src/services/http';
 import { queryClient } from '../src/services/queryClient';
+import { useSession } from '../src/services/session';
+import { preferences } from '../src/services/storage';
 import type { AppStack } from '../src/app/navigation/types';
 import { PublicReviewsScreen } from '../src/features/reviews/FeedbackScreen';
 import {
@@ -25,6 +27,10 @@ import type {
 jest.mock('../src/services/http', () => ({
   ...jest.requireActual('../src/services/http'),
   send: jest.fn(),
+}));
+jest.mock('../src/services/session', () => ({
+  ...jest.requireActual('../src/services/session'),
+  restoreSession: jest.fn().mockResolvedValue(undefined),
 }));
 
 const sendMock = jest.mocked(send);
@@ -99,6 +105,22 @@ const cliftonService = {
   branchServiceId: id('9'),
   effectivePrice: { amount: '1500.00', currencyCode: 'PKR' },
 };
+const customerId = id('a');
+const karachi = { key: 'karachi', name: 'Karachi', region: 'Sindh' };
+const lahore = { key: 'lahore', name: 'Lahore', region: 'Punjab' };
+const clifton = { key: 'clifton', name: 'Clifton' };
+const localElectric = { ...electricBranch, city: 'Karachi', name: 'Saddar Branch' };
+const feedCard = { ...service, company, business, branchName: branch.name, city: branch.city, createdAt: '2026-12-14T11:00:00.000Z' };
+const remoteCard = {
+  ...feedCard,
+  branchId: electricBranch.id,
+  branchServiceId: id('e'),
+  business: electricBusiness,
+  businessId: electricBusiness.id,
+  city: electricBranch.city,
+  branchName: electricBranch.name,
+  name: 'Circuit inspection',
+};
 const page = <T,>(items: T[], cursor: string | null = null) => ({
   items,
   page: { limit: 20, nextCursor: cursor, hasMore: !!cursor },
@@ -126,6 +148,26 @@ const feedback = {
 
 function response(config: AxiosRequestConfig) {
   switch (config.url) {
+    case '/public/explore/cities':
+      return { items: [karachi, lahore].filter(city => city.name.toLowerCase().includes(config.params.q.toLowerCase())), truncated: false };
+    case '/public/explore/areas':
+      return { items: config.params.cityKey === 'karachi' ? [clifton] : [], truncated: false };
+    case '/public/explore/feed/branches': {
+      const { businessType, cursor, limit } = config.params;
+      if (businessType === 'ELECTRICAL') return page([electricBranch]);
+      const items = businessType === 'PLUMBING' ? [branch] : [branch, localElectric];
+      return cursor ? page([nextBranch]) : page(items, limit === 20 ? 'branches_more' : null);
+    }
+    case '/public/explore/feed/services': {
+      const { businessType, cursor } = config.params;
+      if (businessType === 'ELECTRICAL') return page([remoteCard]);
+      return cursor
+        ? page([{ ...feedCard, ...cliftonService, branchName: nextBranch.name }])
+        : page(
+            [{ ...feedCard, image: photo }, ...(businessType === 'PLUMBING' ? [] : [remoteCard])],
+            'services_more',
+          );
+    }
     case '/public/branch-directory': {
       const { mode, cursor, q, businessType } = config.params;
       if (mode === 'feed') {
@@ -235,8 +277,10 @@ function response(config: AxiosRequestConfig) {
   }
 }
 
-beforeEach(() => {
+beforeEach(async () => {
   queryClient.clear();
+  useSession.setState({ session: { state: 'active', role: 'CUSTOMER', accountId: customerId }, online: true });
+  await preferences.saveExploreLocation(customerId, JSON.stringify({ city: karachi }));
   sendMock.mockReset();
   sendMock.mockImplementation(async (schema, config) =>
     schema.parse(response(config)),
@@ -372,25 +416,93 @@ async function submitBranchSearch(term: string) {
   });
 }
 
-test('keeps the existing Explore controls and browses a stable shuffled nationwide feed', async () => {
+test('pages nationwide branches and offers, filters category and reshuffles on refresh', async () => {
   await openExplore();
   expect(await screen.findByText('Available branches')).toBeOnTheScreen();
-  expect(await screen.findByText(electricBranch.name)).toBeOnTheScreen();
-  expect(await screen.findByText(branch.name)).toBeOnTheScreen();
-  const feedRequests = () => sendMock.mock.calls.map(([, config]) => config.params).filter(params => params?.mode === 'feed');
-  const seed = feedRequests()[0].seed;
+  expect(await screen.findByText(localElectric.name)).toBeOnTheScreen();
+  expect(await screen.findByRole('button', { name: 'View service: Leak inspection, Garden Branch' })).toBeOnTheScreen();
+  expect(await screen.findByLabelText('Leak inspection')).toBeOnTheScreen();
+  expect(sendMock).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
+    url: '/media/published-photo/access',
+  }));
+  await press('See all branches');
+  expect(await screen.findByText('Prioritizes Karachi and surrounding cities')).toBeOnTheScreen();
   await press('Load more');
   expect(await screen.findByText(nextBranch.name)).toBeOnTheScreen();
-  expect(feedRequests()).toEqual(expect.arrayContaining([
-    expect.objectContaining({ seed, cursor: 'feed_more' }),
-  ]));
+  expect(sendMock).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
+    url: '/public/explore/feed/branches', params: expect.objectContaining({ cityKey: 'karachi', cursor: 'branches_more' }),
+  }));
+  await press('Go back');
   await choose('Electrical');
   await waitFor(() => expect(screen.queryByText(branch.name)).toBeNull());
-  await choose('Electrical');
-  expect(await screen.findByText(branch.name)).toBeOnTheScreen();
+  expect(await screen.findByRole('button', { name: 'View service: Circuit inspection, Islamabad Branch' })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'View service: Leak inspection, Garden Branch' })).toBeNull();
+  await choose('All');
+  await press('Load more');
+  expect(await screen.findByRole('button', { name: 'View service: Leak inspection, Clifton Branch' })).toBeOnTheScreen();
+  expect(sendMock).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
+    url: '/public/explore/feed/services', params: expect.objectContaining({ cityKey: 'karachi', cursor: 'services_more' }),
+  }));
+  const original = sendMock.mock.calls
+    .map(([, config]) => config)
+    .find(config => config.url === '/public/explore/feed/services' && config.params.cursor === 'services_more');
   const list = screen.UNSAFE_getByType(FlatList);
   await act(async () => fireEvent(list, 'refresh'));
-  await waitFor(() => expect(feedRequests().at(-1).seed).not.toEqual(seed));
+  await waitFor(() => expect(screen.queryByRole('button', { name: 'View service: Leak inspection, Clifton Branch' })).toBeNull());
+  expect(await screen.findByRole('button', { name: 'View service: Leak inspection, Garden Branch' })).toBeOnTheScreen();
+  const refreshed = sendMock.mock.calls
+    .map(([, config]) => config)
+    .filter(config => config.url === '/public/explore/feed/services')
+    .at(-1);
+  expect(refreshed?.params.seed).not.toBe(original?.params.seed);
+  expect(refreshed?.params.cursor).toBeNull();
+});
+
+test('browses before choosing a location, remembers a ranking preference and opens the exact offer', async () => {
+  await preferences.saveExploreLocation(customerId, 'null');
+  await openExplore();
+  expect(await screen.findByText('Services across Pakistan')).toBeOnTheScreen();
+  expect(await screen.findByRole('button', { name: 'View service: Circuit inspection, Islamabad Branch' })).toBeOnTheScreen();
+  expect(sendMock).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
+    url: '/public/explore/feed/services', params: expect.objectContaining({ cityKey: undefined, seed: expect.any(String) }),
+  }));
+  await press('Choose city');
+  await choose('Karachi, Sindh');
+  await press('Service area, All areas');
+  await choose('Clifton');
+  await press('Apply location');
+  expect(await screen.findByText('Karachi and surrounding cities take priority.')).toBeOnTheScreen();
+  expect(await screen.findByRole('button', { name: 'View service: Circuit inspection, Islamabad Branch' })).toBeOnTheScreen();
+  expect(JSON.parse((await preferences.exploreLocation(customerId))!)).toEqual({ city: karachi, area: clifton });
+  expect(sendMock).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
+    url: '/public/explore/feed/services', params: expect.objectContaining({ cityKey: 'karachi', areaKey: 'clifton' }),
+  }));
+  await press('View service: Leak inspection, Garden Branch');
+  expect(await screen.findByText('Serves Clifton')).toBeOnTheScreen();
+  await press('Start inquiry');
+  expect(await screen.findByText('New inquiry')).toBeOnTheScreen();
+  expect(screen.getByText('PKR 0.00')).toBeOnTheScreen();
+  expect(screen.getByLabelText('Your message')).toBeOnTheScreen();
+  await press('Go back');
+  await press('Go back');
+  await press('Change location, Karachi · Clifton');
+  const citySearch = await screen.findByLabelText('Search city');
+  await act(async () => {
+    fireEvent.changeText(citySearch, 'lah');
+    fireEvent(citySearch, 'submitEditing');
+  });
+  expect(screen.getByRole('button', { name: 'Apply location' })).toBeDisabled();
+  await choose('Lahore, Punjab');
+  await press('Apply location');
+  expect(await screen.findByText('Lahore and surrounding cities take priority.')).toBeOnTheScreen();
+  expect(await screen.findByRole('button', { name: 'View service: Leak inspection, Garden Branch' })).toBeOnTheScreen();
+  expect(JSON.parse((await preferences.exploreLocation(customerId))!)).toEqual({ city: lahore });
+  expect(Geolocation.getCurrentPosition).not.toHaveBeenCalled();
+  await act(async () => useSession.setState({
+    session: { state: 'active', role: 'CUSTOMER', accountId: id('b') },
+  }));
+  expect(await screen.findByText('Services across Pakistan')).toBeOnTheScreen();
+  expect(screen.queryByText('Lahore and surrounding cities take priority.')).toBeNull();
 });
 
 test('normalizes one query, pages results and restores search after viewing a company', async () => {

@@ -1,6 +1,6 @@
 import { Schema } from 'mongoose';
 import { z } from 'zod';
-import { discoveryIndexes } from '../discovery/indexes';
+import { discoveryIndexes, exploreOfferIndex } from '../discovery/indexes';
 import { defineRecord } from '../../shared/persistence/definition';
 import {
   objectId,
@@ -149,6 +149,7 @@ export const branchService = defineRecord(
     [{ branchId: 1, enabled: 1, createdAt: -1, _id: -1 }],
     [{ branchId: 1, createdAt: -1, _id: -1 }],
     [{ serviceId: 1, enabled: 1 }],
+    exploreOfferIndex,
   ],
 );
 export const category = defineRecord(

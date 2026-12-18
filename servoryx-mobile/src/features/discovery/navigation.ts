@@ -1,8 +1,11 @@
 import type { InquirySelection } from '../inquiries/inquiryApi';
+import type { AreaOption, ExploreFeedFilters, ExploreLocation } from './discoveryApi';
 
 export type ExploreStack = {
   Discovery: undefined;
   BranchSearch: undefined;
+  ExploreLocation: undefined;
+  CityBranches: { location?: ExploreLocation; filters: ExploreFeedFilters };
   CompanyProfile: {
     companyId: string;
     selectedBranchId?: string;
@@ -11,7 +14,12 @@ export type ExploreStack = {
   };
   BusinessProfile: { businessId: string };
   BranchProfile: { branchId: string };
-  ServiceDetail: { branchId: string; serviceId: string };
+  ServiceDetail: {
+    branchId: string;
+    serviceId: string;
+    coverage?: AreaOption;
+    fromCityExplore?: boolean;
+  };
   InquiryBranches: { companyId: string };
   InquiryServices: {
     companyId: string;
@@ -19,6 +27,6 @@ export type ExploreStack = {
     branchId: string;
     browse?: boolean;
   };
-  NewInquiry: InquirySelection;
+  NewInquiry: InquirySelection & { fromCityExplore?: boolean; city?: string };
   InquiryConversation: { inquiryId: string };
 };

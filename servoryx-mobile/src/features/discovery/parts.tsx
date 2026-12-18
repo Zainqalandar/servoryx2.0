@@ -181,6 +181,7 @@ export function PublicPhoto({
   thumbnailSize,
   aspectRatio,
   edgeToEdge = false,
+  subtle = false,
   placeholder: Placeholder = ImageIcon,
 }: {
   media: MediaRef | null;
@@ -191,6 +192,7 @@ export function PublicPhoto({
   thumbnailSize?: number;
   aspectRatio?: number;
   edgeToEdge?: boolean;
+  subtle?: boolean;
   placeholder?: LucideIcon;
 }) {
   const { colors, radius, space, sizes } = useAppTheme();
@@ -222,7 +224,11 @@ export function PublicPhoto({
           width: thumbnail
             ? thumbnailSize ?? sizes.avatar + space[24]
             : undefined,
-          backgroundColor: thumbnail ? colors.primarySoft : colors.feature,
+          backgroundColor: thumbnail
+            ? colors.primarySoft
+            : subtle
+            ? colors.canvas
+            : colors.feature,
           borderRadius: thumbnail ? radius.control : radius.feature,
           padding: thumbnail ? space[8] : space[16],
         },
@@ -253,8 +259,14 @@ export function PublicPhoto({
         </View>
       ) : (
         <Placeholder
-          size={thumbnail ? sizes.icon : sizes.avatar}
-          color={thumbnail ? colors.primary : colors.featureMuted}
+          size={thumbnail || subtle ? sizes.icon : sizes.avatar}
+          color={
+            thumbnail
+              ? colors.primary
+              : subtle
+              ? colors.muted
+              : colors.featureMuted
+          }
           accessible={false}
         />
       )}
@@ -449,91 +461,6 @@ export function BranchCard({
         {formattedPrice(branch.servicePreview.effectivePrice)}
       </AppText>
     </DiscoveryRow>
-  );
-}
-
-export function ExploreBranchCard({
-  branch,
-  open,
-}: {
-  branch: Pick<PublicBranch, 'id' | 'name' | 'city' | 'company' | 'business' | 'rating' | 'servicePreview'>;
-  open: () => void;
-}) {
-  const { colors, sizes, radius, space } = useAppTheme();
-  const price = formattedPrice(branch.servicePreview.effectivePrice);
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`View company ${branch.company.name}, ${branch.name}`}
-      accessibilityHint={`Verified company. ${branch.city}. ${ratingLabel(
-        branch.rating,
-      )}. ${branch.servicePreview.name}, ${price}.`}
-      onPress={open}
-      style={({ pressed }) => [
-        styles.exploreCard,
-        {
-          gap: space[12],
-          padding: space[12],
-          borderRadius: radius.card,
-          borderColor: colors.border,
-          backgroundColor: pressed ? colors.primarySoft : colors.surface,
-        },
-      ]}
-    >
-      <View style={[styles.cardHeading, { gap: space[12] }]}>
-        <PublicPhoto
-          media={branch.company.logo}
-          title={`${branch.company.name} logo`}
-          thumbnail
-          thumbnailSize={sizes.control}
-          fit="contain"
-          placeholder={
-            branch.business.type === 'PLUMBING' ? WrenchIcon : ZapIcon
-          }
-        />
-        <View style={styles.rowContent}>
-          <AppText variant="subtitle">{branch.name}</AppText>
-          <View style={[styles.wrap, { gap: space[4] }]}>
-            <AppText variant="meta" color="muted">
-              {branch.company.name}
-            </AppText>
-            <BadgeCheckIcon
-              color={colors.success}
-              size={sizes.smallIcon}
-              accessible={false}
-            />
-          </View>
-          <View style={[styles.wrap, { columnGap: space[8] }]}>
-            <AppText variant="meta" color="muted">
-              {branch.city}
-            </AppText>
-            <BranchRating rating={branch.rating} />
-          </View>
-        </View>
-        <ChevronRightIcon
-          color={colors.muted}
-          size={sizes.smallIcon}
-          accessible={false}
-        />
-      </View>
-      <View
-        style={[
-          styles.cardService,
-          {
-            borderColor: colors.border,
-            paddingTop: space[8],
-            columnGap: space[8],
-          },
-        ]}
-      >
-        <AppText variant="label" style={styles.serviceName}>
-          {branch.servicePreview.name}
-        </AppText>
-        <AppText variant="label" color="primary">
-          {price}
-        </AppText>
-      </View>
-    </Pressable>
   );
 }
 
@@ -749,6 +676,9 @@ export function PublicList<T>({
   heading,
   grouped = false,
   columns = 1,
+  windowedFeed = false,
+  onEndReached,
+  fixedTopInset = false,
 }: {
   items: T[];
   identify: (item: T) => string;
@@ -764,11 +694,15 @@ export function PublicList<T>({
   heading?: React.ReactElement;
   grouped?: boolean;
   columns?: 1 | 2;
+  windowedFeed?: boolean;
+  onEndReached?: () => void;
+  fixedTopInset?: boolean;
 }) {
   const { colors, space, sizes } = useAppTheme();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const gutter = width >= sizes.widePhone ? space[24] : space[20];
+  const fixedPaddingTop = fixedTopInset ? insets.top : 0;
   const list = (
     <FlatList
       key={columns}
@@ -779,6 +713,11 @@ export function PublicList<T>({
       keyExtractor={identify}
       refreshing={refreshing}
       onRefresh={onRefresh}
+      onEndReached={onEndReached}
+      onEndReachedThreshold={0.4}
+      initialNumToRender={windowedFeed ? 3 : undefined}
+      maxToRenderPerBatch={windowedFeed ? 4 : undefined}
+      windowSize={windowedFeed ? 5 : undefined}
       renderItem={render}
       ListHeaderComponent={header}
       ListEmptyComponent={empty}
@@ -796,14 +735,17 @@ export function PublicList<T>({
           width: Math.min(width, sizes.content),
           paddingLeft: Math.max(gutter, insets.left),
           paddingRight: Math.max(gutter, insets.right),
-          paddingTop: heading ? space[8] : space[20] + insets.top,
+          paddingTop: heading ? space[8] : space[20] + (fixedTopInset ? 0 : insets.top),
           paddingBottom: space[24] + (bottomInset ? insets.bottom : 0),
         },
       ]}
     />
   );
-  return dock || heading ? (
-    <View style={[styles.flex, { backgroundColor: colors.canvas }]}>
+  return dock || heading || fixedTopInset ? (
+    <View style={[
+      styles.flex,
+      { backgroundColor: colors.canvas, paddingTop: fixedPaddingTop },
+    ]}>
       {heading ? (
         <View
           style={[
@@ -812,7 +754,7 @@ export function PublicList<T>({
               width: Math.min(width, sizes.content),
               paddingLeft: Math.max(gutter, insets.left),
               paddingRight: Math.max(gutter, insets.right),
-              paddingTop: insets.top + space[8],
+              paddingTop: (fixedTopInset ? 0 : insets.top) + space[8],
             },
           ]}
         >
@@ -865,16 +807,6 @@ const styles = StyleSheet.create({
   segmentText: { flexShrink: 1, fontWeight: '600' },
   rowContent: { flex: 1 },
   resultRow: { flexDirection: 'row', alignItems: 'center', borderWidth: 1 },
-  exploreCard: { borderWidth: 1 },
-  cardHeading: { flexDirection: 'row', alignItems: 'center' },
-  cardService: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-    borderTopWidth: StyleSheet.hairlineWidth,
-  },
-  serviceName: { flexGrow: 1, flexShrink: 1 },
   photo: {
     overflow: 'hidden',
     alignItems: 'center',

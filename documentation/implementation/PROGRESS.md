@@ -1632,3 +1632,104 @@ layout, image banner, cards, category controls, and bottom navigation were kept.
 | iOS | Production JavaScript bundle and asset copy passed on Linux. Native build, device rendering and gestures remain unrun; macOS/Xcode required. |
 
 **Next outstanding numbered prompt:** P22, full-system quality and measured acceptance.
+
+## 17 December 2026 — City-first Customer Explore service feed plan
+
+- **Planning only.** The [city-first Explore plan](../design/explore-city-feed/plan.md)
+  proposes manual city selection, optional coverage area, a local branch slider,
+  and a paginated feed generated from eligible branch services. Nationwide branch
+  search and the existing company/inquiry flows stay separate and compatible.
+- Reviewed the existing Pakistan plan and design reference, RN Explore/search,
+  discovery filters/pricing and portfolio contracts. The proposed scale targets
+  and acceptance checks are not measured results.
+- `git diff --check` and Markdown validation passed: 10 local links, seven
+  plan sections, table rows and whitespace.
+- No app, API, database, Pen.dev, image or dependency changes. No runtime/native
+  checks run for this planning task.
+- **Next focused prompt:** `Customer Explore City Feed ke 3 UI pictures banao`.
+  Numbered phase statuses are unchanged.
+
+### City-first Customer Explore — design mockups
+
+- Generated three built-in ImageGen review images: [Karachi Explore](../design/explore-city-feed/01-karachi-explore.png),
+  [city/area picker](../design/explore-city-feed/02-city-and-area-picker.png),
+  and [service detail to inquiry](../design/explore-city-feed/03-service-to-inquiry.png).
+  The last board shows both screens and keeps service, branch and price consistent.
+- Visually reviewed labels, city selection, branch context, and primary actions.
+  Removed a duplicate inquiry affordance from the final board. Images are
+  illustrative and not native screenshots. No app/API or editable Pen.dev changes.
+- **Next focused prompt:** `Customer Explore City Feed ke approved mockups Pen.dev mein banao`.
+  Numbered phase statuses are unchanged.
+
+### City-first Customer Explore — API and mobile implementation
+
+**Status: `IMPLEMENTED_AWAITING_VERIFICATION` for native iOS.** Implemented directly
+from the approved mockups. The editable Pen.dev canvas was left unchanged at
+the user's request.
+
+- Customer Explore stores the manually selected city and optional coverage area
+  per account on the device. Both categories can be browsed together or filtered.
+  The local branch slider has a same-filter **See all** list. Paginated posts are
+  generated from real eligible branch services; the detail and inquiry keep the
+  exact branch context and price. Nationwide search/map and Portfolio are unchanged.
+- Added [four public Explore reads](15-public-discovery.md#city-first-explore),
+  matching mobile DTOs, OpenAPI and Postman examples. Feed reads use a stable
+  session cursor and current availability. City-first filtering and the ordered
+  offer index avoid downloading or hydrating nationwide pages on the phone.
+  No new package, native permission or stored-data migration.
+- **Checks:** API build, TypeScript/test types and OpenAPI validation passed
+  (94 paths). Discovery and inquiry API suites passed 20/20, including the
+  dense-city cursor/scope case. The full API run passed 136 tests; the separate
+  marketplace seed test timed out at 60 seconds in that run and passed when
+  rerun alone. Mobile TypeScript, ESLint and 89 tests across 19 suites passed;
+  the targeted discovery/inquiry rerun passed 20/20. The iOS production JS
+  bundle and 18 asset copies passed on Linux; no native iOS build was run.
+- **Android V2409 / Android 14:** ARM64 Customer debug build passed. With a
+  separate test application ID and isolated replica-backed API, verified
+  manual Karachi selection, slider, scoped **See all**, offer detail,
+  sending an inquiry and seeing the saved message, Lahore switching, and
+  opening and returning from nationwide search without changing the home city.
+  Also selected Clifton coverage, verified the scoped list, force-stopped the
+  test app, and confirmed that Karachi · Clifton restored. Removed the test app
+  and its temporary USB mapping without changing the existing app installations.
+  The isolated run showed the photo fallback; the feed's public image ticket
+  and image rendering were exercised in the mobile test, not with live Cloudinary.
+- **Scale:** Local replica-backed HTTP, Core i5-6200U, 40 samples per endpoint
+  at 20 simultaneous reads across two waves. With 100 synthetic companies,
+  2,404 offers total and 32 Karachi branches, p95 was **284 / 283 ms**
+  (branch rail / service feed). With 1,000 synthetic companies, 24,004 offers
+  total and 2,147 Karachi branches, p95 was **201 / 338 ms**; first requests
+  after seeding were **24 / 33 ms**. Responses were about 3 KB / 8.3 KB
+  without media bytes. The dense service stream used the ordered partial
+  index and looked up 37 branch records and 13 services for the first page.
+  These are local fixture results, not a production or throttled-phone SLA.
+- **Remaining:** native iOS run, VoiceOver/Dynamic Type, and measured
+  first-results timing on a throttled phone. The design canvas can be updated
+  separately when requested. Existing numbered phase statuses are unchanged.
+
+## 17 December 2026 — Five-company demo marketplace expansion
+
+- Added five verified synthetic companies to the local `servoryx_demo` database:
+  Beacon, Atlas and Indus offer both categories; Clearstream offers Plumbing
+  and Voltline offers Electrical. The new batch includes five Owner profiles,
+  eight businesses, 18 branches in 14 cities, 32 catalogue services and 54
+  enabled offerings. Each branch has three services and one price override.
+- Generated [five logos and 32 dedicated service photos](../../servoryx-api/demo-media/marketplace/artwork-v2/EXPANSION.md)
+  with built-in ImageGen. Visually reviewed all 37 compositions, validated each
+  unique WebP and compared every public image response byte-for-byte.
+- The [marketplace command](28-demo-and-user-guides.md#optional-expanded-marketplace)
+  uses a separate transaction and replay marker for the new batch. Live
+  fingerprints of the previous companies and related records remained
+  unchanged; the second run made no seed writes. The resulting demo contains
+  15 companies and 49 branches. No new reviews or Manager access were seeded.
+- The local HTTP verification found all 18 new listings and their 54 priced
+  offerings, all 37 image tickets/downloads and a successful new Owner
+  login/logout. Full runtime startup initially encountered an existing
+  discovery index with the same name but a different key pattern. The current
+  pattern now has a versioned name; confirmed both indexes remain and normal
+  startup, readiness, the Jhelum listing and its Atlas logo return successfully.
+- API build, test typecheck, OpenAPI validation (94 paths), nine isolated
+  marketplace/media tests and 11 discovery tests passed. No mobile code,
+  dependencies or API contract changes; no new Android or native iOS run.
+
+**Next outstanding numbered prompt:** P22, full-system quality and measured acceptance.

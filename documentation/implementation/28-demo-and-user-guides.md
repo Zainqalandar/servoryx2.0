@@ -15,8 +15,10 @@ Start the [seeded local stack](27-handover.md#start-the-local-demo) and open bot
 ## Optional expanded marketplace
 
 After the base demo, run `npm run seed:demo:marketplace` from the API project
-to add seven verified local companies. This adds 11 businesses, 25 branches,
-44 catalogue services and 75 enabled branch offerings (three per branch).
+to add twelve verified local companies in two additive batches. Together they
+add 19 businesses, 43 branches, 76 catalogue services and 129 enabled branch
+offerings (three per branch). If the original seven are already present, the
+command adds only the five-company expansion.
 The seed preserves the original demo profiles and history; reruns do not reset
 or duplicate anything. It also attaches one custom logo per company and one
 dedicated photo per catalogue service. For an existing marketplace demo, the
@@ -32,14 +34,19 @@ New profiles are unrated and have no Manager assigned.
 | Demo Bluewell Plumbing | Plumbing | 3 | `owner-bluewell@demo.servoryx.test` |
 | Demo Flowline Plumbing | Plumbing | 3 | `owner-flowline@demo.servoryx.test` |
 | Demo Spark Electrical | Electrical | 3 | `owner-spark@demo.servoryx.test` |
+| Demo Beacon Property Works | Plumbing + Electrical | 4 | `owner-beacon@demo.servoryx.test` |
+| Demo Atlas Utility Care | Plumbing + Electrical | 4 | `owner-atlas@demo.servoryx.test` |
+| Demo Indus Property Services | Plumbing + Electrical | 4 | `owner-indus@demo.servoryx.test` |
+| Demo Clearstream Plumbing | Plumbing | 3 | `owner-clearstream@demo.servoryx.test` |
+| Demo Voltline Electrical | Electrical | 3 | `owner-voltline@demo.servoryx.test` |
 
 Set `SERVORYX_DEMO_PASSWORD` for the new logins if you already have an
 operator-selected local password. Otherwise, the command generates one common
-local password for the seven new owners and stores it in the API project's
+local password for the seeded marketplace owners and stores it in the API project's
 ignored `.cache/marketplace-owner-password` file with owner-only permissions.
-It never changes the three existing owners' credentials. On Customer, select
-Electrical or Plumbing and tap **Search branches** to browse beyond the two
-Explore previews. See [local demo image delivery](11-media.md#local-demo-images).
+It never changes any existing owner's credentials. In the Customer app,
+use **Search branches** and look up a city or company name.
+See [local demo image delivery](11-media.md#local-demo-images).
 
 ## Customer
 

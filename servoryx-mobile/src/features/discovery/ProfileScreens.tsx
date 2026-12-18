@@ -11,6 +11,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
 import {
+  BadgeCheckIcon,
   ChevronDownIcon,
   ClockIcon,
   DropletIcon,
@@ -508,7 +509,7 @@ export function ServiceDetailScreen({
   navigation,
   route,
 }: NativeStackScreenProps<ExploreStack, 'ServiceDetail'>) {
-  const { branchId, serviceId } = route.params;
+  const { branchId, serviceId, coverage, fromCityExplore } = route.params;
   const online = useSession(state => state.online);
   const selectedBranch = usePublicBranch(branchId);
   const selectedService = useQuery({
@@ -520,15 +521,38 @@ export function ServiceDetailScreen({
     : selectedService.error ?? selectedBranch.error;
   const service = isUnavailable(error) ? undefined : selectedService.data;
   const branch = isUnavailable(error) ? undefined : selectedBranch.data;
-  const { colors, space } = useAppTheme();
+  const { colors, sizes, space } = useAppTheme();
+  const servedArea = coverage && branch?.serviceAreas.find(area =>
+    area.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase() === coverage.key,
+  );
+  const canContact = service && branch &&
+    service.companyId === branch.company.id &&
+    service.businessId === branch.business.id &&
+    service.branchId === branch.id;
+  const startInquiry = service && branch ? () =>
+    navigation.push('NewInquiry', {
+      ...selectedOffering(branch, service),
+      fromCityExplore,
+      city: branch.city,
+    }) : undefined;
   return (
-    <Screen bottomInset={false} style={{ gap: space[16] }}>
+    <Screen
+      bottomInset={Boolean(fromCityExplore && !canContact)}
+      style={{ gap: space[16] }}
+      footer={fromCityExplore && canContact && startInquiry ? (
+        <BottomActionBar>
+          <Button label="Start inquiry" disabled={!online} onPress={startInquiry} />
+        </BottomActionBar>
+      ) : undefined}
+    >
       <BackHeader
-        title={service?.name ?? 'Service details'}
+        title={fromCityExplore ? 'Service details' : service?.name ?? 'Service details'}
         onBack={navigation.goBack}
+        inline={fromCityExplore}
+        titleVariant={fromCityExplore ? 'title' : 'subtitle'}
       />
       {isUnavailable(error) ? (
-        <Button label="Back to branch" onPress={navigation.goBack} />
+        <Button label={fromCityExplore ? 'Back to results' : 'Back to branch'} onPress={navigation.goBack} />
       ) : null}
       {!online ? <OfflineBanner /> : null}
       <RequestState
@@ -546,12 +570,31 @@ export function ServiceDetailScreen({
       />
       {service && branch ? (
         <>
-          <PublicPhoto
+          {service.image || !fromCityExplore ? <PublicPhoto
             key={service.image?.assetId}
             media={service.image}
             title={service.name + ' photo'}
-          />
-          <Card style={{ backgroundColor: colors.primarySoft }}>
+            aspectRatio={fromCityExplore ? 1.6 : undefined}
+            subtle={fromCityExplore}
+          /> : null}
+          {fromCityExplore ? (
+            <>
+              <View style={{ gap: space[4] }}>
+                <AppText variant="title" accessibilityRole="header">{service.name}</AppText>
+                <AppText variant="section" color="primary">{formattedPrice(service.effectivePrice)}</AppText>
+              </View>
+              <Card style={[styles.serviceCompany, { gap: space[12] }]}>
+                <PublicPhoto media={branch.company.logo} title={branch.company.name} thumbnail thumbnailSize={sizes.brandMark} fit="contain" />
+                <View style={styles.serviceCompanyText}>
+                  <View style={[styles.serviceCompany, { gap: space[4] }]}>
+                    <AppText variant="subtitle" style={styles.serviceCompanyName}>{branch.company.name}</AppText>
+                    <BadgeCheckIcon color={colors.primary} size={sizes.smallIcon} accessible={false} />
+                  </View>
+                  <AppText variant="meta" color="muted">{branch.name} · {branch.city}</AppText>
+                </View>
+              </Card>
+            </>
+          ) : <Card style={{ backgroundColor: colors.primarySoft }}>
             <AppText variant="label" color="primary">
               Branch price
             </AppText>
@@ -564,18 +607,17 @@ export function ServiceDetailScreen({
             <AppText variant="meta" color="muted">
               {branch.address}
             </AppText>
-          </Card>
+          </Card>}
           <SectionHeader title="About this service" />
           <AppText>{service.description}</AppText>
-          {service.companyId === branch.company.id &&
-          service.businessId === branch.business.id &&
-          service.branchId === branch.id ? (
+          {servedArea ? (
+            <StatusBadge label={`Serves ${servedArea}`} tone="success" />
+          ) : null}
+          {!fromCityExplore && canContact && startInquiry ? (
             <Button
               label="Contact company"
               icon={MessageSquareIcon}
-              onPress={() =>
-                navigation.push('NewInquiry', selectedOffering(branch, service))
-              }
+              onPress={startInquiry}
             />
           ) : null}
           <ReportLink
@@ -593,6 +635,9 @@ export function ServiceDetailScreen({
 }
 
 const styles = StyleSheet.create({
+  serviceCompany: { flexDirection: 'row', alignItems: 'center' },
+  serviceCompanyText: { flex: 1 },
+  serviceCompanyName: { flexShrink: 1 },
   iconTile: { alignSelf: 'flex-start' },
   links: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
   link: { flex: 1, flexBasis: 102 },

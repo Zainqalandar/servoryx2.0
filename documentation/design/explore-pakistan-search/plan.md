@@ -2,6 +2,8 @@
 
 **Status: Implemented.** [Editable Pen.dev frames](../servoryx-mobile-ui.pen), app aur API changes ready hain. Native verification ka status [progress tracker](../../implementation/PROGRESS.md#17-december-2026--explore-pakistan-implementation) mein hai.
 
+**Proposed next revision:** [City-first Explore aur service feed](../explore-city-feed/plan.md) home ke liye selected city, branch slider aur service feed plan karta hai. Neeche implemented nationwide search aur uski historical home behavior ki reference hai.
+
 ## Visual mockups
 
 - [Explore aur city search](01-explore-and-city-search.png): mixed branch feed, Pakistan map on entry, aur Karachi ke clustered pins ke neeche branch list.

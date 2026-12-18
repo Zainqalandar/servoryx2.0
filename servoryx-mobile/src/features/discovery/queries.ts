@@ -3,12 +3,22 @@ import {
   discoveryApi,
   type BusinessType,
   type DirectoryMatch,
+  type ExploreFeedFilters,
   type Page,
 } from './discoveryApi';
 
-export const useDirectoryFeed = (seed: string, type?: BusinessType) =>
-  usePublicPage(['directory-feed', seed, type], (cursor, signal) =>
-    discoveryApi.directoryFeed(seed, type, cursor, signal),
+export const useExploreBranches = (filters: ExploreFeedFilters, limit = 20, enabled = true) =>
+  usePublicPage(
+    ['explore-branches', filters, limit],
+    (cursor, signal) => discoveryApi.exploreBranches(filters, limit, cursor, signal),
+    enabled,
+  );
+
+export const useExploreServices = (filters: ExploreFeedFilters, enabled = true) =>
+  usePublicPage(
+    ['explore-services', filters],
+    (cursor, signal) => discoveryApi.exploreServices(filters, cursor, signal),
+    enabled,
   );
 
 export const useDirectorySearch = (q: string) =>

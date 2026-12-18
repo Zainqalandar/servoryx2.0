@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { test } from 'node:test';
 import mongoose from 'mongoose';
 import { refreshMarketplaceArtwork } from '../scripts/refresh-demo-marketplace-artwork';
-import { seedMarketplace } from '../scripts/seed-demo-marketplace';
+import { seedMarketplace, seedMarketplaceExpansion } from '../scripts/seed-demo-marketplace';
 import { demoDatabaseName, seedDemo } from '../scripts/seed-demo';
 import { createModels } from '../src/shared/persistence/models';
 import { databaseFixture } from './database/fixture';
@@ -74,6 +74,26 @@ test('marketplace seed rolls back a late identity collision and safely retries',
       assetId: /^demo_marketplace_v2_/,
       status: 'ATTACHED',
     }), 50);
+
+    const original = await models.companies.find({}).sort({ _id: 1 }).lean();
+    assert.equal(await seedMarketplaceExpansion(connection, models, async () => password), 'created');
+    assert.equal(await seedMarketplaceExpansion(connection, models, async () => {
+      throw new Error('Expansion replay must not request a password.');
+    }), 'already-present');
+    assert.deepEqual(
+      await models.companies.find({ _id: { $in: original.map(company => company._id) } })
+        .sort({ _id: 1 }).lean(),
+      original,
+    );
+    assert.equal(await models.companies.countDocuments(), 15);
+    assert.equal(await models.businesses.countDocuments(), 21);
+    assert.equal(await models.branches.countDocuments(), 47);
+    assert.equal(await models.services.countDocuments(), 78);
+    assert.equal(await models.branchServices.countDocuments(), 133);
+    assert.equal(await models.mediaAssets.countDocuments({
+      assetId: /^demo_marketplace_v2_/,
+      status: 'ATTACHED',
+    }), 87);
   } finally {
     await connection.close();
     await fixture.close();

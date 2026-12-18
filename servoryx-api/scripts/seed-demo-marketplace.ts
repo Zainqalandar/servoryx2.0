@@ -9,6 +9,7 @@ import {
 } from '../src/configs/development-database';
 import { password } from '../src/modules/auth/contracts';
 import { hashPassword } from '../src/modules/auth/password';
+import { imageLimit } from '../src/modules/media/contracts';
 import { marketplaceImagePath } from '../src/modules/media/demo-media';
 import { AppError } from '../src/shared/errors';
 import {
@@ -16,11 +17,13 @@ import {
   inTransaction,
   type Models,
 } from '../src/shared/persistence/models';
-import { marketplaceCompanies } from './demo-marketplace-data';
+import { marketplaceCompanies, type MarketplaceCompany } from './demo-marketplace-data';
+import { additionalMarketplaceCompanies } from './demo-marketplace-expansion';
 import { refreshMarketplaceArtwork } from './refresh-demo-marketplace-artwork';
 import { demoDatabaseName } from './seed-demo';
 
 const seedName = 'servoryx-marketplace-v1';
+const expansionSeedName = 'servoryx-marketplace-expansion-v1';
 const baseSeed = 'servoryx-handover-v1';
 const domain = 'demo.servoryx.test';
 const demoPhone = '+920000000000';
@@ -44,6 +47,7 @@ async function imageBytes(assetId: string) {
   if (!file) throw new Error('Unexpected marketplace image identifier.');
   const content = await readFile(file);
   if (
+    content.length > imageLimit ||
     content.toString('ascii', 0, 4) !== 'RIFF' ||
     content.toString('ascii', 8, 12) !== 'WEBP'
   )
@@ -51,21 +55,42 @@ async function imageBytes(assetId: string) {
   return content.length;
 }
 
-export async function seedMarketplace(
+export function seedMarketplace(
   connection: Connection,
   models: Models,
   getPassword: () => Promise<string>,
 ) {
+  return seedMarketplaceBatch(connection, models, getPassword, seedName, marketplaceCompanies);
+}
+
+export function seedMarketplaceExpansion(
+  connection: Connection,
+  models: Models,
+  getPassword: () => Promise<string>,
+) {
+  return seedMarketplaceBatch(
+    connection, models, getPassword, expansionSeedName, additionalMarketplaceCompanies,
+  );
+}
+
+async function seedMarketplaceBatch(
+  connection: Connection,
+  models: Models,
+  getPassword: () => Promise<string>,
+  marker: string,
+  companies: readonly MarketplaceCompany[],
+) {
   if (connection.name !== demoDatabaseName || !connection.db)
     throw new Error('Expected the dedicated Servoryx demo database.');
   const runs = connection.db.collection<{ _id: string }>('demoSeedRuns');
-  if (await runs.findOne({ _id: seedName })) return 'already-present';
+  if (await runs.findOne({ _id: marker })) return 'already-present';
   if (!(await runs.findOne({ _id: baseSeed })))
     throw new Error('Run the base demo seed before adding the marketplace.');
 
   const images = new Map<string, number>();
-  for (const company of marketplaceCompanies) {
-    const logoId = `demo_marketplace_logo_${company.key}`;
+  const logoPrefix = marker === seedName ? 'demo_marketplace_logo_' : 'demo_marketplace_v2_logo_';
+  for (const company of companies) {
+    const logoId = logoPrefix + company.key;
     images.set(logoId, await imageBytes(logoId));
     for (const business of company.businesses)
       for (const [index, [, , , photo]] of business.services.entries()) {
@@ -75,25 +100,25 @@ export async function seedMarketplace(
   }
   const secret = password.parse(await getPassword());
   const credentials = new Map<string, string>();
-  for (const company of marketplaceCompanies)
+  for (const company of companies)
     credentials.set(company.key, await hashPassword(secret));
 
   try {
     return await inTransaction(connection, async session => {
-      if (await runs.findOne({ _id: seedName }, { session }))
+      if (await runs.findOne({ _id: marker }, { session }))
         return 'already-present';
-      await runs.insertOne({ _id: seedName }, { session });
+      await runs.insertOne({ _id: marker }, { session });
       const admin = await models.accounts.findOne({
         normalizedEmail: `admin@${domain}`,
         role: 'ADMIN',
         status: 'ACTIVE',
       }).session(session).orFail(() => new Error('The active demo administrator is required.'));
       if (await models.companies.exists({
-        name: { $in: marketplaceCompanies.map(company => company.name) },
+        name: { $in: companies.map(company => company.name) },
       }).session(session))
         throw new Error('A marketplace company name is already in use.');
 
-      for (const entry of marketplaceCompanies) {
+      for (const entry of companies) {
         const login = `owner-${entry.key}@${domain}`;
         const owner = await new models.accounts({
           name: entry.ownerName,
@@ -113,7 +138,7 @@ export async function seedMarketplace(
           ownerId: owner._id,
           ...profile,
         }).save({ session });
-        const logoId = `demo_marketplace_logo_${entry.key}`;
+        const logoId = logoPrefix + entry.key;
         const logo = await new models.mediaAssets({
           ...imageType,
           assetId: logoId,
@@ -243,15 +268,18 @@ export async function seedMarketplace(
     if (
       error instanceof mongo.MongoServerError &&
       error.code === 11000 &&
-      (await runs.findOne({ _id: seedName }))
+      (await runs.findOne({ _id: marker }))
     )
       return 'already-present';
     throw error;
   }
 }
 
-function serviceImageId(company: string, type: string, index: number, photo: string) {
-  return `demo_marketplace_service_${photo}_${company}_${type.toLowerCase()}_${index + 1}`;
+function serviceImageId(company: string, type: string, index: number, legacyPhoto?: string) {
+  const suffix = `${company}_${type.toLowerCase()}_${index + 1}`;
+  return legacyPhoto
+    ? `demo_marketplace_service_${legacyPhoto}_${suffix}`
+    : `demo_marketplace_v2_service_${suffix}`;
 }
 
 async function localPassword() {
@@ -298,6 +326,12 @@ async function main() {
       artwork === 'already-present'
         ? 'Marketplace artwork already present. No artwork changed.'
         : `Attached ${artwork} new marketplace logos and catalogue photos.`,
+    );
+    const expansion = await seedMarketplaceExpansion(database.connection, models, localPassword);
+    console.log(
+      expansion === 'created'
+        ? 'Five more marketplace companies added with their own artwork.'
+        : 'Marketplace expansion already present. No data changed.',
     );
   } finally {
     await database.disconnect();

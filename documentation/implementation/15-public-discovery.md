@@ -9,6 +9,10 @@ of these API requests.
 | --- | --- |
 | `GET /branches` | Search available branches using business type and location filters. |
 | `GET /branch-directory` | Browse shuffled Pakistan branches, search by city/company/branch name, or page the matching saved map pins. |
+| `GET /explore/cities` | Supported Pakistani city picker, independent of present inventory. |
+| `GET /explore/areas` | Distinct saved coverage labels from eligible branches in the selected city. |
+| `GET /explore/branches` | Available branches in one selected city, optional area and category. |
+| `GET /explore/services` | Local, public branch-service offers with exact branch pricing. |
 | `GET /companies/{companyId}` | Company name, description, public logo and cover refs, safe public contacts, employee count, rating and eligible business summaries. |
 | `GET /companies/{companyId}/branches` | Paginated public locations, company-wide branch and city counts, per-branch service counts and the optional selected branch. |
 | `GET /businesses/{businessId}` | Business description, type, company summary and rating. |
@@ -16,6 +20,45 @@ of these API requests.
 | `GET /branches/{branchId}` | Address, safe phone, coordinates, timezone, local hours, service areas, rating and newest available service preview. |
 | `GET /branches/{branchId}/services` | Paginated enabled services with compatible effective prices at this branch. Optional `search` matches a case-insensitive literal name substring before paging; use the next cursor with the same search and branch. |
 | `GET /branches/{branchId}/services/{serviceId}` | Service detail, public image ref, effective price and the branch-service ID for a later inquiry. |
+
+## City-first Explore
+
+The four `/explore` reads are additive. The previous directory, its feed mode,
+city/company/branch search, marker pages and public profiles still use their
+existing contracts.
+
+- `GET /api/v1/public/explore/cities?q=Karachi` returns canonical `key`, `name`
+  and `region`. No term returns featured cities. Search returns up to 20 matches
+  and `truncated`; it also finds supported cities without available services.
+  The [supported city directory](../../servoryx-api/src/modules/discovery/exploreCities.ts)
+  defines approved legacy spellings. Unmapped legacy cities are not guessed or
+  moved; they remain accessible in the nationwide directory using the saved name.
+- Derive area choices from `GET /api/v1/public/explore/areas?cityKey=karachi&q=Clifton`.
+  It returns up to 30 distinct `key`/`name` pairs and `truncated`. A stored area
+  is coverage, not a branch address, radius or GPS location.
+- Request `GET /api/v1/public/explore/branches?cityKey=karachi&limit=8` for
+  the slider and `limit=20` for the list. For service posts use
+  `GET /api/v1/public/explore/services?cityKey=karachi&businessType=PLUMBING&areaKey=clifton`.
+  Both reads accept the same location/filter shape, with optional `areaKey`
+  and `businessType`. The services page defaults to 12, branches to 20; both
+  are capped at 30. A supported city with no matches returns an empty page.
+- Cursor sessions use a high-water creation timestamp and a newest-first keyset.
+  Keep city, area, category and endpoint unchanged with `page.nextCursor`.
+  Company interleaving changes presentation within the page, never which
+  records get paged. A fresh first-page request starts a new session. Listing
+  eligibility is current on every read, including across pages.
+- Service entries are keyed by `branchServiceId`. They include company and
+  branch context, UTC creation time, a description preview, optional public
+  image reference and decimal-string effective price. Disabled offers,
+  incompatible prices and inactive or unverified parents do not appear. Use
+  the existing branch/service detail and inquiry endpoints for the next action.
+
+Branches use the existing location indexes. Service reads project candidate
+branch IDs first and then read the ordered offer stream in the same snapshot;
+they recheck branch scope, parents, catalogue and price before the page limit.
+The existing branch-offer index serves small candidate sets and the additive
+`discovery_offer_feed` partial index serves dense sets. The normal API startup
+ensures the index. No data migration or new service is required.
 
 ## Filters and paging
 

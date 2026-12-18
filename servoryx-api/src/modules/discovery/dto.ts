@@ -173,6 +173,40 @@ export function directoryBranchDto(row: DirectoryRow) {
   };
 }
 
+export type CityBranchRow = Omit<DirectoryRow, 'preview' | 'location'>;
+
+export function cityBranchDto(row: CityBranchRow) {
+  return {
+    id: String(row._id),
+    name: row.name,
+    address: row.address,
+    city: row.city,
+    company: companySummary(row.company),
+    business: businessSummary(row.business),
+    rating: publicRating(row),
+  };
+}
+
+export type CityServiceRow = Pick<PublicOffering, '_id' | 'createdAt'> & {
+  company: CompanySummary;
+  business: BusinessSummary;
+  branch: BranchContext & Pick<BranchProfile, 'name' | 'city'>;
+  offering: PublicOffering;
+};
+
+export function cityServiceDto(row: CityServiceRow) {
+  const service = serviceDto(row.branch, row.offering);
+  return {
+    ...service,
+    description: service.description.slice(0, 240),
+    company: companySummary(row.company),
+    business: businessSummary(row.business),
+    branchName: row.branch.name,
+    city: row.branch.city,
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
 export type DirectoryMarkerRow = Pick<
   BranchProfile,
   '_id' | 'createdAt' | 'name' | 'city' | 'location' | 'company' | 'business'
