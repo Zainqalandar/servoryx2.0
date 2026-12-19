@@ -46,8 +46,10 @@ function decode(token: string, prefix: string): FeedCursor {
 }
 
 export function parseExploreFeed(input: unknown, stream: ExploreFeedStream) {
-  const { cityKey, areaKey, businessType, seed, cursor, limit } =
+  const { cityKey, areaKey, businessType, seed, cursor, limit, q, issue } =
     exploreFeedQuery.parse(input);
+  if (stream === 'branches' && (q || issue))
+    throw new AppError(400, 'VALIDATION_ERROR', 'Search filters apply to services only.');
   const city = cityKey ? exploreCity(cityKey) : undefined;
   const nearby = city ? nearbyExploreCityKeys(city.key) : [];
   const bands: Array<ExploreBandFilter | undefined> = [
@@ -68,13 +70,14 @@ export function parseExploreFeed(input: unknown, stream: ExploreFeedStream) {
     : [areaKey ? areaBand : cityBand, nearbyBand, cityBand, nationalBand];
   const prefix = discoveryCursorScope([
     'explore-feed-v1', stream, seed, cityKey, areaKey, businessType, bands,
+    ...(q || issue ? [q, issue] : []),
   ]);
   const state: FeedCursor = cursor
     ? decode(cursor, prefix)
     : [Date.now(), 0, [null, null, null, null]];
 
   return {
-    bands, order, prefix, state, seed, businessType,
+    bands, order, prefix, state, seed, businessType, q, issue,
     anchor: new Date(state[0]),
     limit: limit ?? (stream === 'services' ? 12 : 20),
   };

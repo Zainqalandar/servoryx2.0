@@ -1,9 +1,9 @@
 import type { InquirySelection } from '../inquiries/inquiryApi';
-import type { AreaOption, ExploreFeedFilters, ExploreLocation } from './discoveryApi';
+import type { AreaOption, ExploreFeedFilters, ExploreLocation, ServiceFilters } from './discoveryApi';
 
 export type ExploreStack = {
   Discovery: undefined;
-  BranchSearch: undefined;
+  BranchSearch: { filters: ServiceFilters };
   ExploreLocation: undefined;
   CityBranches: { location?: ExploreLocation; filters: ExploreFeedFilters };
   CompanyProfile: {

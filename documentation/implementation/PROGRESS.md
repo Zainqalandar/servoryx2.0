@@ -1,6 +1,6 @@
 # Servoryx — implementation progress
 
-Last updated **17 December 2026**. P24 handover is complete. P22 implementation and local acceptance evidence are recorded in the [requirement matrix](29-acceptance-evidence.md); release acceptance remains open for the outstanding P22 native and participant checks and P23 release verification.
+Last updated **19 December 2026**. P24 handover is complete. P22 implementation and local acceptance evidence are recorded in the [requirement matrix](29-acceptance-evidence.md); release acceptance remains open for the outstanding P22 native and participant checks and P23 release verification.
 
 ## Planning completed
 
@@ -1733,3 +1733,140 @@ the user's request.
   dependencies or API contract changes; no new Android or native iOS run.
 
 **Next outstanding numbered prompt:** P22, full-system quality and measured acceptance.
+
+## 18 December 2026 — Ten-company regional demo batch
+
+- Added ten verified synthetic companies to the local `servoryx_demo`: four
+  dual-category providers, three Plumbing-only providers and three
+  Electrical-only providers. Added 10 Owner profiles, 14 businesses, 34
+  branches across 30 supported cities, 42 services and 102 enabled offerings.
+  Each new branch offers three services with one branch-specific PKR override.
+  The database now has 25 companies and 83 branches.
+- Generated and reviewed [ten logos and 42 dedicated service photos](../../servoryx-api/demo-media/marketplace/artwork-v2/REGIONAL.md)
+  with the built-in ImageGen tool. All 52 WebP outputs are unique and match
+  the live HTTP response bytes.
+- Reused the [marketplace seed](../../servoryx-api/scripts/seed-demo-marketplace.ts)
+  with a separate batch marker and one transaction. Compared record
+  fingerprints across the prior companies and related collections, confirmed
+  replay made no seed writes, and checked that all 34 new branches are
+  discoverable. Normal API runtime, readiness, all 102 priced offerings,
+  all 52 media tickets/downloads, and Owner sign-in/sign-out passed.
+- API build, test typecheck, OpenAPI validation (96 paths) and all eight
+  media tests passed. The expanded isolated seed case exceeded its previous
+  60-second budget when run alongside media tests and live import; it passed
+  in 27 seconds on an isolated rerun with a 120-second allowance. This update
+  changed no mobile code, dependencies or API contract. Native Android and
+  iOS were not rerun.
+
+**Next outstanding numbered prompt:** P22, full-system quality and measured acceptance.
+
+## 18 December 2026 — Ten additional demo marketplace companies
+
+- Added ten verified synthetic companies to `servoryx_demo`: two offer both
+  business types, four offer Plumbing, and four offer Electrical. The batch
+  adds ten Owner profiles, 12 businesses, 32 branches in 29 supported cities,
+  36 services, and 96 enabled branch offerings. Each branch has three services
+  with one branch-specific PKR rate. Live totals are 35 companies and 115
+  branches.
+- Generated [ten original logos and 36 service photos](../../servoryx-api/demo-media/marketplace/artwork-v2/FRONTIER.md)
+  with built-in ImageGen. Visually reviewed the results and verified the
+  dimensions and unique WebP bytes of all 46 assets.
+- Added the batch to the existing [demo marketplace seed](../../servoryx-api/scripts/seed-demo-marketplace.ts)
+  under its own transactional replay marker. Verified prior records were
+  preserved and a repeat run made no writes.
+- Verified normal API startup and readiness, all 32 new public branches and
+  their 96 offerings, all 46 public media tickets/downloads against the
+  bundled files, and new Owner sign-in/sign-out. API build, test typecheck,
+  OpenAPI validation (96 paths), and all nine isolated seed/media tests
+  passed. No API contract, mobile code or dependencies changed. Native
+  Android and iOS were not rerun.
+
+**Next outstanding numbered prompt:** P22, full-system quality and measured acceptance.
+
+## 18 December 2026 — Ten-company community demo batch
+
+- Added ten verified demo companies on `servoryx_demo`: two dual-category,
+  four Plumbing-only, and four Electrical-only. The batch adds ten Owner
+  profiles, 12 businesses, 32 branches in 30 supported cities, 36 catalogue
+  services, and 96 enabled offerings. Each branch has three offerings with
+  one branch-specific PKR rate. The live database now contains 45 companies
+  and 147 branches.
+- Generated and reviewed [ten logos and 36 dedicated service photos](../../servoryx-api/demo-media/marketplace/artwork-v2/COMMUNITY.md)
+  with built-in ImageGen. The 46 WebPs are unique and all media ticket and
+  download responses were checked against the bundled files.
+- Reused the existing marketplace command with a separate transactional
+  batch marker. Verified prior scoped records remained unchanged, replay
+  wrote nothing, and normal API startup, readiness, all 32 listings and
+  96 priced offerings, and Owner sign-in/sign-out passed.
+- API build, test typecheck, OpenAPI validation (96 paths), and all nine
+  isolated seed/media tests passed. No API contract, mobile code or
+  dependency changes. Native Android and iOS were not rerun.
+
+**Next outstanding numbered prompt:** P22, full-system quality and measured acceptance.
+
+## 19 December 2026 — Customer Explore feed and pinned header
+
+- Reviewed the two revised designs and added editable `Explore · Local branches`
+  and `Explore · Service cards` frames under Customer discovery and profiles
+  in `documentation/design/servoryx-mobile-ui.pen`. Implemented them in
+  `ExploreHeader.tsx`, `SearchScreens.tsx` and `CityExploreCards.tsx` with
+  bundled shortcut photos, a skyline, theme tokens and the Customer tab style.
+- The full search field and city row scroll away. The pinned bar keeps the
+  title, city picker, search and bell available. Narrow screens can show the
+  location pin alone. Scrolling back or tapping the active tab restores the
+  full header. The compact controls respect reduced motion and leave the
+  accessibility focus order at the top.
+- Branches use the selected city and coverage area when present. Service
+  recommendations keep the existing location priority and national shuffle.
+  Cards use the actual branch's price, public photo and eligible review summary.
+  Unrated branches have no numerical score. Ratings do not change the ordering.
+- Connected `BranchSearchScreen.tsx`, typed navigation, query hooks and
+  `discoveryApi.ts` to service search alongside the existing branch map.
+  The discovery API applies literal `q` and trade-specific service name
+  matches for `issue` before paging, scopes cursors to those filters and
+  returns `branchRating` from visible individual reviews. Updated OpenAPI,
+  Postman and the [API](15-public-discovery.md) and [mobile](16-customer-discovery-mobile.md)
+  guides. No dependencies or database migrations were added.
+- On V2409 with Android 14, a separate Customer debug install and isolated
+  demo API verified the city picker, shortcut results, header collapse and
+  restore, notifications, search for a leak, Clifton service details, the
+  Start inquiry button and return to the same feed position. No inquiry was
+  sent. A separate visual check used public Explore reads and media from
+  the local demo catalogue. The [branch cards](../design/explore-feed-kits/problem-and-budget-v2/android-branches.png)
+  and [scrolled services](../design/explore-feed-kits/problem-and-budget-v2/android-services.png)
+  show the app view captured on the phone, excluding system overlays.
+  Removed the test packages, temporary port mapping and isolated services.
+- API checks passed with `npm run build`, `npm run test:types`,
+  `npm run openapi:validate` (96 paths), Postman JSON parsing and
+  `node_modules/.bin/tsx --test --test-concurrency=1 tests/discovery.test.ts tests/reviews.test.ts`
+  (17 tests on isolated MongoDB).
+- Mobile `npm run typecheck`, ESLint on all changed mobile TypeScript files,
+  `npm test -- --runInBand --silent` (91 tests in 19 suites) and
+  `git diff --check` passed. Coverage includes pinned actions, empty first
+  sign-in, shortcuts, branch scope, filtering and offer navigation.
+- Android `./gradlew :app:assembleCustomerDebug -PreactNativeArchitectures=arm64-v8a --no-daemon --max-workers=3 --console=plain`
+  passed. `react-native bundle --platform ios --dev false --entry-file index.js`
+  produced a bundle and 23 assets, including all five new Explore assets.
+  Native iOS build and device verification still require macOS and Xcode.
+
+**Next outstanding numbered prompt** remains P22, full-system quality and measured acceptance.
+
+## 19 December 2026 — Direct demo feedback data for 45 companies
+
+- Added the idempotent `seed:demo:feedback` command and wrote its records directly to the local `servoryx_demo` replica set. Existing companies, reviews and the preserved `items` collection were not altered. The command uses model validation and per-company transactions, with seed markers for safe reruns.
+- Created 24 synthetic Customer accounts, 294 inquiry/first-message pairs and 294 visible reviews, with matching pending events and activity records. The local database now has 303 reviews across 45 companies: nine unrated, 15 with 1–3, 14 with 4–15 and seven with 16–32 reviews. The pending company remains unrated. The observed company rating range is 1.0–5.0; the highest review count is 30.
+- Verified all 294 new reviews have a matching inquiry, first message and Customer account with matching company/business/branch/service scope; zero broken references, duplicate inquiry reviews or out-of-range stars. The public review service returned Harbor at 2.2/20 and unrated verified Nova at null/0. A rerun added zero reviews. `npm run typecheck` and `git diff --check` passed. Native builds were not part of this data-only change.
+- Updated the demo guide to distinguish the base seed rating example from the expanded feedback fixture. The next outstanding numbered prompt remains **P22**; its native and participant acceptance checks and P23 release verification remain open.
+
+## 19 December 2026 — Service details company card
+
+- Added the editable `Service detail · long company` variant to the Customer discovery Pen.dev page. The provider card shows one-line truncation, a verified badge and a profile chevron.
+- The Service details provider card now truncates long company and branch labels, exposes the full company/branch name to assistive technology and opens the company profile with the current branch selected. Back returns to the same service.
+- Mobile `npm run typecheck`, targeted ESLint and `npm test -- --runInBand --silent __tests__/discovery.test.tsx` passed (19 tests, including 320dp/large-text navigation). On V2409 Android 14 with live Metro and the demo API, the Demo Copperleaf card showed the ellipsis, opened its company profile with Sahiwal Farid Town selected, and Back returned to Service details. `git diff --check` passed. The optional Prettier check reported formatting differences in the already modified screen and test files; no whole-file reformat was applied. No new native build or iOS device check was run.
+- No client/server contract or dependency changed. The next outstanding numbered prompt remains **P22**.
+
+## 19 December 2026 — More services from the selected branch
+
+- Added the image-reference **More from [branch]** horizontal card rail below the Service details report action. It loads the existing public branch-services endpoint, excludes the current service and keeps cards scoped to that company, business and branch. Cards show the public service photo, name and effective price and open the selected service details. Empty or unavailable listings hide the rail; loading, offline and retry states are handled.
+- **View all** opens `InquiryServices` with `browse: true` and the selected company, business and branch, matching the company profile's **View services** action. No API contract, dependency or Pen.dev file changed.
+- Mobile `npm run typecheck`, targeted ESLint and `npm test -- --runInBand --silent __tests__/discovery.test.tsx` passed (20 tests). On V2409 Android 14 with live Metro and the demo API, verified the rail's layout and photos, **View all** opening **Choose a service** for Lahore Iqbal Town, and a rail card opening its service details. No new native build or iOS device check was run. The next outstanding numbered prompt remains **P22**.

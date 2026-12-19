@@ -103,7 +103,12 @@ const exploreListingQuery = paginationSchema.extend({
     .optional(),
 });
 export const exploreFeedQuery = exploreListingQuery
-  .extend({ cityKey: exploreCityKey.optional(), seed: exploreSeed })
+  .extend({
+    cityKey: exploreCityKey.optional(),
+    seed: exploreSeed,
+    q: directoryTerm.optional(),
+    issue: z.enum(['leaks', 'sockets', 'drains', 'lighting']).optional(),
+  })
   .refine(input => !input.areaKey || input.cityKey, {
     path: ['areaKey'],
     message: 'Choose a city before choosing an area.',

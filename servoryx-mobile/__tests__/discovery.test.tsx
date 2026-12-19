@@ -1,12 +1,13 @@
 import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { FlatList, PermissionsAndroid } from 'react-native';
+import { Animated, FlatList, PermissionsAndroid } from 'react-native';
 import Geolocation from '@react-native-community/geolocation';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import type { AxiosRequestConfig } from 'axios';
 import { renderUI } from './support/render';
 import { ExploreNavigator } from '../src/features/discovery/ExploreNavigator';
+import { ExploreToolbar } from '../src/features/discovery/ExploreHeader';
 import { BranchMap } from '../src/features/discovery/BranchMap';
 import { publicConfig } from '../src/config/publicConfig';
 import { ApiError, send } from '../src/services/http';
@@ -110,7 +111,7 @@ const karachi = { key: 'karachi', name: 'Karachi', region: 'Sindh' };
 const lahore = { key: 'lahore', name: 'Lahore', region: 'Punjab' };
 const clifton = { key: 'clifton', name: 'Clifton' };
 const localElectric = { ...electricBranch, city: 'Karachi', name: 'Saddar Branch' };
-const feedCard = { ...service, company, business, branchName: branch.name, city: branch.city, createdAt: '2026-12-14T11:00:00.000Z' };
+const feedCard = { ...service, company, business, branchRating: { average: 4.5, count: 2 }, branchName: branch.name, city: branch.city, createdAt: '2026-12-14T11:00:00.000Z' };
 const remoteCard = {
   ...feedCard,
   branchId: electricBranch.id,
@@ -152,6 +153,7 @@ function response(config: AxiosRequestConfig) {
       return { items: [karachi, lahore].filter(city => city.name.toLowerCase().includes(config.params.q.toLowerCase())), truncated: false };
     case '/public/explore/areas':
       return { items: config.params.cityKey === 'karachi' ? [clifton] : [], truncated: false };
+    case '/public/explore/branches':
     case '/public/explore/feed/branches': {
       const { businessType, cursor, limit } = config.params;
       if (businessType === 'ELECTRICAL') return page([electricBranch]);
@@ -159,6 +161,8 @@ function response(config: AxiosRequestConfig) {
       return cursor ? page([nextBranch]) : page(items, limit === 20 ? 'branches_more' : null);
     }
     case '/public/explore/feed/services': {
+      if (config.params.q === 'missing') return page([]);
+      if (config.params.issue === 'leaks') return page([feedCard]);
       const { businessType, cursor } = config.params;
       if (businessType === 'ELECTRICAL') return page([remoteCard]);
       return cursor
@@ -416,9 +420,144 @@ async function submitBranchSearch(term: string) {
   });
 }
 
-test('pages nationwide branches and offers, filters category and reshuffles on refresh', async () => {
+test('pinned Explore controls appear on scroll and leave focus order at the top', async () => {
+  const scrollY = new Animated.Value(0);
+  const openLocation = jest.fn();
+  const openSearch = jest.fn();
+  await renderUI(
+    <NavigationContainer>
+      <Root.Navigator screenOptions={{ headerShown: false }}>
+        <Root.Screen name="Session">
+          {() => (
+            <ExploreToolbar
+              scrollY={scrollY}
+              location={{ city: karachi }}
+              openLocation={openLocation}
+              openSearch={openSearch}
+            />
+          )}
+        </Root.Screen>
+      </Root.Navigator>
+    </NavigationContainer>,
+  );
+  const search = 'Search services or companies';
+  const location = 'Change location, Karachi, PK';
+  expect(screen.queryByRole('button', { name: search })).toBeNull();
+  expect(screen.queryByRole('button', { name: location })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Notifications' })).toBeEnabled();
+  await act(async () => scrollY.setValue(180));
+  await press(search);
+  await press(location);
+  expect(openSearch).toHaveBeenCalledTimes(1);
+  expect(openLocation).toHaveBeenCalledTimes(1);
+  expect(screen.getByRole('button', { name: 'Notifications' })).toBeEnabled();
+  await act(async () => scrollY.setValue(0));
+  expect(screen.queryByRole('button', { name: search })).toBeNull();
+  expect(screen.queryByRole('button', { name: location })).toBeNull();
+});
+
+test('opens a problem shortcut, refines real service results and preserves offer context', async () => {
   await openExplore();
-  expect(await screen.findByText('Available branches')).toBeOnTheScreen();
+  await press('Leaks');
+  expect(await screen.findByText('4.5 (2)')).toBeOnTheScreen();
+  expect(sendMock).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
+    url: '/public/explore/feed/services',
+    params: expect.objectContaining({ issue: 'leaks', cityKey: 'karachi' }),
+  }));
+  const field = await screen.findByLabelText('Search services or companies');
+  await act(async () => {
+    fireEvent.changeText(field, ' Missing ');
+    fireEvent(field, 'submitEditing');
+  });
+  expect(await screen.findByText('No matching services')).toBeOnTheScreen();
+  await press('Clear service search');
+  await press('View service: Leak inspection, Garden Branch');
+  expect(await screen.findByText('Start inquiry')).toBeOnTheScreen();
+  await press('Go back');
+  await press('Clear leaks filter');
+  expect(await screen.findByText('Find services by name, company, branch or city.')).toBeOnTheScreen();
+});
+
+test('service details shows other branch offers and View all opens the branch service chooser', async () => {
+  const otherService: PublicService = {
+    ...service,
+    serviceId: id('c'),
+    branchServiceId: id('d'),
+    name: 'Tap repair',
+    effectivePrice: { amount: '1800.00', currencyCode: 'PKR' },
+  };
+  sendMock.mockImplementation(async (schema, config) => {
+    if (config.url === `/public/branches/${branch.id}/services`)
+      return schema.parse(page([service, otherService]));
+    if (config.url === `/public/branches/${branch.id}/services/${otherService.serviceId}`)
+      return schema.parse(otherService);
+    return schema.parse(response(config));
+  });
+  await openExplore();
+  await press('View service: Leak inspection, Garden Branch');
+  expect(await screen.findByText('More from Garden Branch')).toBeOnTheScreen();
+  expect(await screen.findByRole('button', { name: 'View service Tap repair, PKR 1,800.00' })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'View service Leak inspection, PKR 0.00' })).toBeNull();
+  await press('View service Tap repair, PKR 1,800.00');
+  expect(await screen.findByText('Tap repair')).toBeOnTheScreen();
+  await press('Go back');
+  await press('View all services at Garden Branch');
+  expect(await screen.findByText('Choose a service')).toBeOnTheScreen();
+  expect(screen.getByText('Selected branch')).toBeOnTheScreen();
+  expect(await screen.findByRole('button', { name: 'View service Tap repair' })).toBeOnTheScreen();
+});
+
+test.each([
+  { width: 390, fontScale: 1 },
+  { width: 320, fontScale: 1.6 },
+])('long Explore names keep full action labels and offer identity at $width dp', async ({ width, fontScale }) => {
+  jest.spyOn(require('react-native'), 'useWindowDimensions').mockReturnValue({
+    width, height: 720, scale: 2, fontScale,
+  });
+  const provider = { ...company, name: 'Demo Copperleaf Plumbing and Property Services' };
+  const area = 'North Karachi Industrial Area Extension Block 14';
+  const title = 'Underground water supply leakage inspection and pressure testing';
+  const listing = { ...feedCard, name: title, company: provider, branchName: area };
+  sendMock.mockImplementation(async (schema, config) => {
+    if (config.url === '/public/explore/branches')
+      return schema.parse(page([{ ...branch, company: provider, name: area }, localElectric]));
+    if (config.url === '/public/explore/feed/services')
+      return schema.parse(page([listing]));
+    if (config.url === `/public/branches/${branch.id}`)
+      return schema.parse({ ...branch, company: provider, name: area });
+    if (config.url === `/public/companies/${company.id}`)
+      return schema.parse({ ...response(config), name: provider.name });
+    return schema.parse(response(config));
+  });
+  await openExplore();
+  const names = await screen.findAllByText(provider.name);
+  expect(names).toHaveLength(2);
+  for (const text of names) {
+    expect(text).toHaveProp('numberOfLines', 1);
+    expect(text).toHaveProp('ellipsizeMode', 'tail');
+  }
+  expect(screen.getAllByText(area).map(text => text.props.numberOfLines)).toEqual([2, 1]);
+  expect(screen.getByText(title)).toHaveProp('numberOfLines', 2);
+  expect(screen.getByRole('button', { name: `View company ${provider.name}, ${area}` })).toBeEnabled();
+  expect(screen.getByRole('button', { name: `Open company profile: ${provider.name}, ${area}` })).toBeEnabled();
+  expect(screen.getByText('4.5 (2)')).toBeOnTheScreen();
+  await press(`View service: ${title}, ${area}`);
+  expect(await screen.findByText('Start inquiry')).toBeOnTheScreen();
+  const detailName = screen.getByText(provider.name);
+  expect(detailName).toHaveProp('numberOfLines', 1);
+  expect(detailName).toHaveProp('ellipsizeMode', 'tail');
+  await press(`Open company profile: ${provider.name}, ${area}`);
+  expect(await screen.findByText('Selected from Explore')).toBeOnTheScreen();
+  await press('Go back');
+  expect(await screen.findByText('Start inquiry')).toBeOnTheScreen();
+  expect(sendMock).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
+    url: `/public/branches/${listing.branchId}/services/${listing.serviceId}`,
+  }));
+});
+
+test('pages local branches and nationwide offers, filters category and reshuffles on refresh', async () => {
+  await openExplore();
+  expect(await screen.findByText('Local branches')).toBeOnTheScreen();
   expect(await screen.findByText(localElectric.name)).toBeOnTheScreen();
   expect(await screen.findByRole('button', { name: 'View service: Leak inspection, Garden Branch' })).toBeOnTheScreen();
   expect(await screen.findByLabelText('Leak inspection')).toBeOnTheScreen();
@@ -426,13 +565,14 @@ test('pages nationwide branches and offers, filters category and reshuffles on r
     url: '/media/published-photo/access',
   }));
   await press('See all branches');
-  expect(await screen.findByText('Prioritizes Karachi and surrounding cities')).toBeOnTheScreen();
+  expect(await screen.findByText('Karachi')).toBeOnTheScreen();
   await press('Load more');
   expect(await screen.findByText(nextBranch.name)).toBeOnTheScreen();
   expect(sendMock).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
-    url: '/public/explore/feed/branches', params: expect.objectContaining({ cityKey: 'karachi', cursor: 'branches_more' }),
+    url: '/public/explore/branches', params: expect.objectContaining({ cityKey: 'karachi', cursor: 'branches_more' }),
   }));
   await press('Go back');
+  await press('Filter by service type');
   await choose('Electrical');
   await waitFor(() => expect(screen.queryByText(branch.name)).toBeNull());
   expect(await screen.findByRole('button', { name: 'View service: Circuit inspection, Islamabad Branch' })).toBeOnTheScreen();
@@ -471,7 +611,7 @@ test('browses before choosing a location, remembers a ranking preference and ope
   await press('Service area, All areas');
   await choose('Clifton');
   await press('Apply location');
-  expect(await screen.findByText('Karachi and surrounding cities take priority.')).toBeOnTheScreen();
+  expect(await screen.findByText('Karachi · Clifton')).toBeOnTheScreen();
   expect(await screen.findByRole('button', { name: 'View service: Circuit inspection, Islamabad Branch' })).toBeOnTheScreen();
   expect(JSON.parse((await preferences.exploreLocation(customerId))!)).toEqual({ city: karachi, area: clifton });
   expect(sendMock).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
@@ -494,7 +634,7 @@ test('browses before choosing a location, remembers a ranking preference and ope
   expect(screen.getByRole('button', { name: 'Apply location' })).toBeDisabled();
   await choose('Lahore, Punjab');
   await press('Apply location');
-  expect(await screen.findByText('Lahore and surrounding cities take priority.')).toBeOnTheScreen();
+  expect(await screen.findByText('Lahore, PK')).toBeOnTheScreen();
   expect(await screen.findByRole('button', { name: 'View service: Leak inspection, Garden Branch' })).toBeOnTheScreen();
   expect(JSON.parse((await preferences.exploreLocation(customerId))!)).toEqual({ city: lahore });
   expect(Geolocation.getCurrentPosition).not.toHaveBeenCalled();
@@ -502,12 +642,13 @@ test('browses before choosing a location, remembers a ranking preference and ope
     session: { state: 'active', role: 'CUSTOMER', accountId: id('b') },
   }));
   expect(await screen.findByText('Services across Pakistan')).toBeOnTheScreen();
-  expect(screen.queryByText('Lahore and surrounding cities take priority.')).toBeNull();
+  expect(screen.queryByText('Lahore, PK')).toBeNull();
 });
 
 test('normalizes one query, pages results and restores search after viewing a company', async () => {
   await openExplore();
-  await press('Search branches');
+  await press('Search services or companies');
+  await tab('Branches & map');
   await submitBranchSearch(' KARACHI ');
   expect(await screen.findByText('Branches in Karachi')).toBeOnTheScreen();
   expect(sendMock).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
@@ -531,7 +672,8 @@ test('normalizes one query, pages results and restores search after viewing a co
 
 test('opens the company directly, preserves the entry branch, and keeps service and inquiry context on Back', async () => {
   await openExplore();
-  await press('Search branches');
+  await press('Search services or companies');
+  await tab('Branches & map');
   await submitBranchSearch('Garden Branch');
   await press('View company Harbor Services, Garden Branch');
   expect(await screen.findByText('Selected from Explore')).toBeOnTheScreen();
@@ -694,7 +836,8 @@ test('company map offers retry and the list if tiles cannot load', async () => {
 
 test('keeps the real result list accessible and can retry a tile failure', async () => {
   await openExplore();
-  await press('Search branches');
+  await press('Search services or companies');
+  await tab('Branches & map');
   await submitBranchSearch('Karachi');
   const map = await screen.findByTestId('directory-osm-map');
   await act(async () => fireEvent(map, 'didFailLoadingMap'));
@@ -709,7 +852,8 @@ test('keeps the real result list accessible and can retry a tile failure', async
 test('maps every saved pin independently of card pages, selects off-page pins and never asks for GPS', async () => {
   const permission = jest.spyOn(PermissionsAndroid, 'request');
   await openExplore();
-  await press('Search branches');
+  await press('Search services or companies');
+  await tab('Branches & map');
   const map = await screen.findByTestId('directory-osm-map');
   await act(async () => fireEvent(map, 'didFinishRenderingMapFully'));
   await submitBranchSearch('Karachi');
@@ -753,7 +897,8 @@ test('retries a partial marker load without refetching or hiding the card list',
     return schema.parse(response(config));
   });
   await openExplore();
-  await press('Search branches');
+  await press('Search services or companies');
+  await tab('Branches & map');
   const map = await screen.findByTestId('directory-osm-map');
   await act(async () => fireEvent(map, 'didFinishRenderingMapFully'));
   await submitBranchSearch('Karachi');
@@ -801,7 +946,8 @@ test('recovers a failed search to an empty result and treats company 404 as unav
     await screen.findByText('This listing is unavailable'),
   ).toBeOnTheScreen();
   await press('Go back');
-  await press('Search branches');
+  await press('Search services or companies');
+  await tab('Branches & map');
   await submitBranchSearch('nothing');
   expect(await screen.findByText('Could not load branches')).toBeOnTheScreen();
   sendMock.mockImplementation(async (schema, config) =>

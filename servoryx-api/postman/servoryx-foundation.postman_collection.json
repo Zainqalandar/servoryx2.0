@@ -3643,6 +3643,127 @@
           }
         },
         {
+          "name": "Browse nationwide Explore branches",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "description": "Use without a preferred city. Reuse seed and filters for the next page.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/public/explore/feed/branches?seed=explore-1&limit=8",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "public",
+                "explore",
+                "feed",
+                "branches"
+              ],
+              "query": [
+                {
+                  "key": "seed",
+                  "value": "explore-1"
+                },
+                {
+                  "key": "limit",
+                  "value": "8"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Browse recommended services",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "description": "The location affects order. Inspect branchRating and effectivePrice for the exact branch.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/public/explore/feed/services?seed=explore-1&cityKey=karachi&areaKey=clifton&limit=12",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "public",
+                "explore",
+                "feed",
+                "services"
+              ],
+              "query": [
+                {
+                  "key": "seed",
+                  "value": "explore-1"
+                },
+                {
+                  "key": "cityKey",
+                  "value": "karachi"
+                },
+                {
+                  "key": "areaKey",
+                  "value": "clifton"
+                },
+                {
+                  "key": "limit",
+                  "value": "12"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Search for a service or company",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "description": "Remove issue for a general name search, or remove q to use a problem tile. Keep the same filters and seed with page.nextCursor.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/public/explore/feed/services?seed=explore-1&cityKey=karachi&issue=leaks&q=leak",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "public",
+                "explore",
+                "feed",
+                "services"
+              ],
+              "query": [
+                {
+                  "key": "seed",
+                  "value": "explore-1"
+                },
+                {
+                  "key": "cityKey",
+                  "value": "karachi"
+                },
+                {
+                  "key": "issue",
+                  "value": "leaks"
+                },
+                {
+                  "key": "q",
+                  "value": "leak"
+                }
+              ]
+            }
+          }
+        },
+        {
           "name": "Browse shuffled Pakistan branches",
           "request": {
             "method": "GET",

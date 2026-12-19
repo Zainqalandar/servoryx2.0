@@ -23,7 +23,13 @@ import { OfflineBanner } from '../../components/States';
 import { SearchField } from '../../components/TextField';
 import { useSession } from '../../services/session';
 import { useAppTheme } from '../../theme/ThemeProvider';
-import type { DirectoryBranch, DirectoryMarker } from './discoveryApi';
+import { CityServiceCard } from './CityExploreCards';
+import { useExplorePreference } from './explorePreference';
+import type {
+  CityService,
+  DirectoryBranch,
+  DirectoryMarker,
+} from './discoveryApi';
 import { DirectoryMap } from './DirectoryMap';
 import type { ExploreStack } from './navigation';
 import {
@@ -37,6 +43,7 @@ import {
   distinctBranches,
   useDirectoryMarkers,
   useDirectorySearch,
+  useExploreServices,
 } from './queries';
 
 const debounceMs = 300;
@@ -45,8 +52,14 @@ const normalize = (value: string) =>
 
 export function BranchSearchScreen({
   navigation,
+  route,
 }: NativeStackScreenProps<ExploreStack, 'BranchSearch'>) {
-  const { space } = useAppTheme();
+  const { space, colors, sizes, radius } = useAppTheme();
+  const { filters } = route.params;
+  const preference = useExplorePreference();
+  const [issue, setIssue] = useState(filters.issue);
+  const [mapMode, setMapMode] = useState(false);
+  const serviceList = useRef<FlatList<CityService>>(null);
   const [input, setInput] = useState('');
   const [submitted, setSubmitted] = useState('');
   const [selection, setSelection] = useState<DirectoryMarker>();
@@ -58,7 +71,12 @@ export function BranchSearchScreen({
   const normalized = normalize(input);
   const term = normalized === submitted ? submitted : '';
   const tooLong = normalized.length > 160;
-  const results = useDirectorySearch(tooLong ? '' : term);
+  const results = useDirectorySearch(mapMode && !tooLong ? term : '');
+  const searchingServices = !mapMode && !tooLong && (!normalized || !!term);
+  const services = useExploreServices(
+    { ...filters, issue, q: term || undefined },
+    searchingServices && Boolean(term || issue),
+  );
   const firstPage = results.data?.pages[0];
   const items = useMemo(
     () =>
@@ -115,6 +133,7 @@ export function BranchSearchScreen({
   function changeText(value: string) {
     setInput(value);
     if (normalize(value) !== normalized) {
+      serviceList.current?.scrollToOffset({ offset: 0, animated: false });
       setSelection(undefined);
       setFocus(undefined);
       list.current?.scrollToOffset({ offset: 0, animated: false });
@@ -146,18 +165,59 @@ export function BranchSearchScreen({
     list.current?.scrollToOffset({ offset: 0, animated: true });
   }
 
+  const searchLabel = mapMode
+    ? 'City, company or branch name'
+    : 'Search services or companies';
   const heading = (
     <View style={{ gap: space[12] }}>
       <BackHeader
-        title="Search branches"
+        title="Search"
         titleVariant="title"
         inline
         onBack={navigation.goBack}
       />
+      <View
+        style={[
+          styles.switcher,
+          {
+            backgroundColor: colors.surface,
+            padding: space[4],
+            borderRadius: radius.control,
+          },
+        ]}
+      >
+        {['Services', 'Branches & map'].map((label, index) => {
+          const selected = mapMode === (index === 1);
+          return (
+            <Pressable
+              key={label}
+              accessibilityRole="tab"
+              accessibilityState={{ selected }}
+              onPress={() => setMapMode(index === 1)}
+              style={[
+                styles.flex,
+                styles.category,
+                {
+                  minHeight: sizes.touch,
+                  borderRadius: radius.control,
+                  backgroundColor: selected
+                    ? colors.primarySoft
+                    : colors.surface,
+                },
+              ]}
+            >
+              <AppText variant="label" color={selected ? 'primary' : 'ink'}>
+                {label}
+              </AppText>
+            </Pressable>
+          );
+        })}
+      </View>
       <SearchField
-        label="City, company or branch name"
+        label={searchLabel}
         hideLabel
-        placeholder="City, company or branch name"
+        placeholder={searchLabel}
+        autoFocus={!filters.issue}
         value={input}
         onChangeText={changeText}
         maxLength={160}
@@ -171,7 +231,7 @@ export function BranchSearchScreen({
           input ? (
             <IconButton
               icon={XIcon}
-              label="Clear branch search"
+              label={mapMode ? 'Clear branch search' : 'Clear service search'}
               onPress={() => changeText('')}
             />
           ) : undefined
@@ -179,6 +239,117 @@ export function BranchSearchScreen({
       />
     </View>
   );
+  if (!mapMode) {
+    const showResults = searchingServices && Boolean(issue || term);
+    const offers = showResults ? services.items : [];
+    const location = preference.data;
+    return (
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <PublicList
+          listRef={serviceList}
+          heading={heading}
+          bottomInset
+          windowedFeed
+          header={
+            <View style={{ gap: space[8] }}>
+              {!online && <OfflineBanner />}
+              {issue && (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Clear ${issue} filter`}
+                  onPress={() => {
+                    serviceList.current?.scrollToOffset({
+                      offset: 0,
+                      animated: false,
+                    });
+                    setIssue(undefined);
+                  }}
+                  style={[
+                    styles.chip,
+                    {
+                      backgroundColor: colors.primarySoft,
+                      borderRadius: radius.pill,
+                      paddingHorizontal: space[12],
+                      minHeight: sizes.touch,
+                      gap: space[8],
+                    },
+                  ]}
+                >
+                  <AppText variant="label" color="primary">
+                    {issue[0].toUpperCase() + issue.slice(1)}
+                  </AppText>
+                  <XIcon
+                    size={sizes.smallIcon}
+                    color={colors.primary}
+                    accessible={false}
+                  />
+                </Pressable>
+              )}
+              {filters.businessType && (
+                <AppText variant="meta">
+                  {typeLabels[filters.businessType]} services
+                </AppText>
+              )}
+            </View>
+          }
+          items={offers}
+          identify={item => item.branchServiceId}
+          render={({ item }) => (
+            <CityServiceCard
+              service={item}
+              selectedCity={location?.city.name}
+              openCompany={() => openCompany(item.branchId, item.company.id)}
+              openService={() => {
+                Keyboard.dismiss();
+                navigation.push('ServiceDetail', {
+                  branchId: item.branchId,
+                  serviceId: item.serviceId,
+                  fromCityExplore: true,
+                  coverage:
+                    location &&
+                    normalize(location.city.name) === normalize(item.city)
+                      ? location.area
+                      : undefined,
+                });
+              }}
+            />
+          )}
+          empty={
+            !issue && !normalized ? (
+              <AppText color="muted">
+                Find services by name, company, branch or city.
+              </AppText>
+            ) : tooLong ? undefined : showResults && services.isSuccess ? (
+              <AppText color="muted" accessibilityLiveRegion="polite">
+                No matching services
+              </AppText>
+            ) : (
+              <RequestState
+                pending={online && (!showResults || services.isPending)}
+                error={showResults ? services.error : null}
+                label="services"
+                retry={() => services.refetch()}
+              />
+            )
+          }
+          footer={
+            online && offers.length ? (
+              <PageFooter
+                more={services.hasNextPage}
+                pending={services.isFetchingNextPage}
+                failed={services.isFetchNextPageError}
+                load={() => services.fetchNextPage({ cancelRefetch: false })}
+              />
+            ) : undefined
+          }
+        />
+      </KeyboardAvoidingView>
+    );
+  }
+
   const header = (
     <View style={{ gap: space[12] }}>
       {!online ? <OfflineBanner /> : null}
@@ -421,6 +592,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   grow: { flex: 1 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
+  switcher: { flexDirection: 'row' },
+  chip: { flexDirection: 'row', alignSelf: 'flex-start', alignItems: 'center' },
   result: { flexDirection: 'row', alignItems: 'center', borderWidth: 1 },
   open: { flex: 1, flexDirection: 'row', alignItems: 'center' },
   category: { alignItems: 'center', justifyContent: 'center' },

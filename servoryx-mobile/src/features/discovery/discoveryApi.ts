@@ -157,17 +157,23 @@ export const exploreLocation = z.object({
 export type ExploreLocation = z.infer<typeof exploreLocation>;
 export type CityOption = z.infer<typeof cityOption>;
 export type AreaOption = z.infer<typeof locationOption>;
+export type ExploreIssue = 'leaks' | 'sockets' | 'drains' | 'lighting';
 export type ExploreFeedFilters = {
   seed: string;
   cityKey?: string;
   areaKey?: string;
   businessType?: BusinessType;
 };
+export type ServiceFilters = ExploreFeedFilters & {
+  q?: string;
+  issue?: ExploreIssue;
+};
 const cityBranch = directoryBranch.omit({ location: true, servicePreview: true });
 const cityService = service.extend({
   company: companySummary,
   business: businessSummary,
   branchName: z.string(),
+  branchRating: rating.optional(),
   city: z.string(),
   createdAt: z.iso.datetime(),
 });
@@ -213,13 +219,13 @@ export const discoveryApi = {
     send(cityResults, { url: '/public/explore/cities', params: { q }, signal }),
   areas: (cityKey: string, q: string, signal: AbortSignal) =>
     send(areaResults, { url: '/public/explore/areas', params: { cityKey, q }, signal }),
-  exploreBranches: (filters: ExploreFeedFilters, limit: number, cursor: string | null, signal: AbortSignal) =>
+  exploreBranches: ({ seed, ...filters }: ExploreFeedFilters, limit: number, cursor: string | null, signal: AbortSignal) =>
     send(cityBranchPage, {
-      url: '/public/explore/feed/branches',
-      params: { ...filters, limit, cursor },
+      url: filters.cityKey ? '/public/explore/branches' : '/public/explore/feed/branches',
+      params: { ...filters, seed: filters.cityKey ? undefined : seed, limit, cursor },
       signal,
     }),
-  exploreServices: (filters: ExploreFeedFilters, cursor: string | null, signal: AbortSignal) =>
+  exploreServices: (filters: ServiceFilters, cursor: string | null, signal: AbortSignal) =>
     send(cityServicePage, {
       url: '/public/explore/feed/services',
       params: { ...filters, cursor },

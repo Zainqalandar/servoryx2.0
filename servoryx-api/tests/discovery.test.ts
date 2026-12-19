@@ -59,6 +59,25 @@ test('Explore shuffles nationwide and boosts coverage, city and nearby cities wi
     await hidden.offering.save();
 
     const mixed = [homeArea, homeCity, nearby, distant, legacy, localElectrical, remoteElectrical];
+    for (const entry of [homeArea, homeCity, localElectrical, hidden]) {
+      entry.service.name = 'Tap leak (indoor)';
+      await entry.service.save();
+    }
+    const search = { issue: 'leaks', q: 'LEAK (indoor)', limit: 1 };
+    const matches = (await feed('services', search).expect(200)).body.data;
+    assert.deepEqual(matches.items[0].branchRating, { average: null, count: 0 });
+    const nextSearch = { ...search, cursor: matches.page.nextCursor };
+    assert.ok(nextSearch.cursor);
+    const more = (await feed('services', nextSearch).expect(200)).body.data;
+    assert.equal(more.page.hasMore, false);
+    assert.deepEqual(new Set([matches.items[0].branchId, more.items[0].branchId]),
+      new Set([homeArea.branch.id, homeCity.branch.id]));
+    await feed('services', { ...nextSearch, q: 'tap' }).expect(400);
+    await feed('services', { ...nextSearch, issue: 'drains' }).expect(400);
+    await feed('services', { issue: 'unknown' }).expect(400);
+    await feed('branches', search).expect(400);
+    assert.deepEqual((await feed('services', { q: '.*' }).expect(200)).body.data.items, []);
+    assert.equal((await feed('services', { q: homeArea.company.name }).expect(200)).body.data.items.length, mixed.length);
     type FeedItem = ReturnType<typeof cityBranchDto> | ReturnType<typeof cityServiceDto>;
     type FeedResult = { items: FeedItem[]; page: { nextCursor: string | null; hasMore: boolean } };
     const itemId = (item: FeedItem) => 'branchServiceId' in item ? item.branchServiceId : item.id;
@@ -785,6 +804,11 @@ describe('public discovery and profiles on isolated MongoDB', () => {
         await review.save();
       }
     }
+    const feed = await request(app).get(root + '/explore/feed/services')
+      .query({ seed: 'reviews', q: 'Second option' }).expect(200);
+    const card = feed.body.data.items.find((item: { branchId: string }) => item.branchId === g.branch.id);
+    assert.deepEqual(card.branchRating, { average: 3, count: 2 });
+    assert.ok(!JSON.stringify(feed.body).includes('Private test source'));
     for (const endpoint of [company(g), business(g), branch(g)]) {
       const response = await endpoint.expect(200);
       assert.deepEqual(response.body.data.rating, { average: 3, count: 2 });

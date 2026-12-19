@@ -187,7 +187,7 @@ export function cityBranchDto(row: CityBranchRow) {
   };
 }
 
-export type CityServiceRow = Pick<PublicOffering, '_id' | 'createdAt'> & {
+export type CityServiceRow = Pick<PublicOffering, '_id' | 'createdAt'> & Rated & {
   company: CompanySummary;
   business: BusinessSummary;
   branch: BranchContext & Pick<BranchProfile, 'name' | 'city'>;
@@ -202,6 +202,7 @@ export function cityServiceDto(row: CityServiceRow) {
     company: companySummary(row.company),
     business: businessSummary(row.business),
     branchName: row.branch.name,
+    branchRating: publicRating(row),
     city: row.branch.city,
     createdAt: row.createdAt.toISOString(),
   };

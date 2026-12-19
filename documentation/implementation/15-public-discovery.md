@@ -21,11 +21,16 @@ of these API requests.
 | `GET /branches/{branchId}/services` | Paginated enabled services with compatible effective prices at this branch. Optional `search` matches a case-insensitive literal name substring before paging; use the next cursor with the same search and branch. |
 | `GET /branches/{branchId}/services/{serviceId}` | Service detail, public image ref, effective price and the branch-service ID for a later inquiry. |
 
+## Explore home and service search
+
+- `GET /api/v1/public/explore/feed/branches?seed=explore-1&limit=8` returns public Pakistan branch cards. When a city is selected, the app uses the strict city branch route below.
+- `GET /api/v1/public/explore/feed/services?seed=explore-1&cityKey=karachi&areaKey=clifton` returns available offers. Both service list routes include `branchRating`, the branch's visible review average and count, including `{"average":null,"count":0}` for unrated branches.
+- Service search accepts `q=leak` (1–160 characters) for a literal, case-insensitive substring of service, company, branch or city name. Shortcuts send `issue=leaks`, `sockets`, `drains` or `lighting`. These match service names within the corresponding trade using a fixed vocabulary. For example, sockets include switches and electrical outlets. An optional query narrows the results before pagination. The branch feed rejects these two parameters.
+- Each feed requires a seed of 1–40 letters, digits, underscores or hyphens. A city preference mixes that city, supported nearby cities and the rest of Pakistan. With an area, the first turn is for branches covering it in the chosen city. Empty groups are skipped. Without a city the feed is national and area is invalid. Business type filters both feeds. Keep the same seed and filters with `page.nextCursor`, including search parameters. Refresh starts a new shuffle. Defaults are 12 services and 20 branches, maximum 30. Each page rechecks eligibility and branch pricing.
+
 ## City-first Explore
 
-The four `/explore` reads are additive. The previous directory, its feed mode,
-city/company/branch search, marker pages and public profiles still use their
-existing contracts.
+The following location picker and strict city reads share the same public eligibility rules.
 
 - `GET /api/v1/public/explore/cities?q=Karachi` returns canonical `key`, `name`
   and `region`. No term returns featured cities. Search returns up to 20 matches
@@ -93,13 +98,13 @@ The listing cursor binds to the company and category.
 
 ## Pakistan branch directory
 
-The new Customer Explore and Search branches screens use
+The **Branches & map** tab uses the search and marker modes of
 `GET /api/v1/public/branch-directory`. It always filters by saved country code
 `PK` on the server. It does not search service names, addresses or coverage areas.
 
 | Mode | Example query | Behavior |
 | --- | --- | --- |
-| `feed` | `?mode=feed&seed=demo-1&limit=20` | Shuffled cards across both business types. Keep the same seed through pagination and retry; change it to reshuffle. Optional `businessType` refines only Explore. |
+| `feed` | `?mode=feed&seed=demo-1&limit=20` | Shuffled directory cards across both business types. Keep the same seed through pagination and retry. Change it to reshuffle. Optional `businessType` applies to this mode. |
 | `search` | `?mode=search&q=Karachi` | Trimmed, case-insensitive search. An exact eligible city wins first. Otherwise match a literal partial city, company or branch name. Returns `match` and the resolved `city` label or `null`. |
 | `markers` | `?mode=markers&q=Karachi&match=city&limit=100` | Same matching criteria, with a compact marker DTO and valid saved coordinates only. Does not return address, pricing, ratings or contacts. |
 
@@ -129,8 +134,7 @@ ownership and membership records, grants, credentials and sessions stay out
 of public DTOs. The rating summary counts visible individual reviews in the
 returned company, business or branch scope and rounds their average to one
 decimal. A scope without visible reviews returns
-`{"average":null,"count":0}`. Review publication and moderation remain in
-later phases. Product listings and portfolio content remain in P19.
+`{"average":null,"count":0}`. See [reviews](22-reviews-and-ratings.md) and [public galleries](23-products-and-portfolio.md) for their visibility rules.
 
 ## Indexes and verification
 

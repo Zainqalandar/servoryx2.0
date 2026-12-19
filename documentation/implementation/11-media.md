@@ -39,8 +39,8 @@ On the local `servoryx_demo` API on MongoDB port `27018`, set
 `DEMO_MEDIA_DIRECTORY=../.cache/demo-meridian-media` in the ignored API `.env`
 when that directory holds the generated logo, service and portfolio WebP files.
 Restart the API and reload the debug mobile app. The original Meridian logos,
-services and portfolio use that directory. The marketplace batches' twelve
-branded logos and 76 service-specific photos are bundled in the API's
+services and portfolio use that directory. The marketplace batches' 42
+branded logos and 190 service-specific photos are bundled in the API's
 `demo-media/marketplace/artwork-v2` directory and do not need this setting.
 Re-run the marketplace seed once to replace the original stock artwork on an
 existing local demo. It skips listings whose media was already edited. Both sources

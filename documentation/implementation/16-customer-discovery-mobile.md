@@ -9,21 +9,14 @@ existing feature pages in the same canvas.
 
 ## Search and profiles
 
-- Explore starts with **Choose city** and saves the manual choice per Customer
-  on the device. Optional service area and **All / Plumbing / Electrical**
-  filter both the branch rail and service feed. Neither requires GPS. No
-  location means no automatic nationwide feed.
-- **Available branches** shows up to eight local branches with real company,
-  category and rating context. **See all** opens the same filtered city list.
-  **Services in [city]** pages real public branch-service offers with their
-  effective price, service photo when available, and **View service**. Pull to
-  refresh restarts paging; Back preserves the current Explore content.
-- **Search branches** still opens nationwide search in one field with a map
-  above the results. Searching does not change the chosen Explore location.
-  Search by city, company or branch name using the
-  [Pakistan directory contract](15-public-discovery.md#pakistan-branch-directory).
-  Clearing resets the map to Pakistan. Back from a profile preserves the
-  current query, loaded cards and selection.
+- Explore opens across Pakistan until the Customer chooses a city. The city and optional coverage area are saved on the device per account. The header collapses to a pinned title, location control, search and notifications. The pin remains tappable when only the icon fits. Scroll back or tap the active Explore tab to return to the full header.
+- **What needs fixing?** offers Leaks, Sockets, Drains and Lighting. Each opens matching service results. The adjacent filter toggles **All / Plumbing / Electrical** for the branch rail and recommendations. A shortcut searches its own trade.
+- **Local branches** shows up to eight branches for the selected city and coverage area. **See all** pages the same scope. With no location, **Available branches** uses the national feed.
+- **Recommended for you** prioritizes the chosen area, city and surrounding cities and includes offers across Pakistan. The card shows the actual branch, its review summary, service photo when available, category, description and exact price. Whole prices omit trailing zeros on these cards. Tap the company for its profile or **View service** for the selected branch offer. Pull to refresh starts a new service shuffle.
+- **Long names** use the space left by the badge, rating and actions. Company names use one line. The branch rail allows two lines for the area and aligns the company names along the bottom. The service footer allows one line for the area. Service titles and descriptions each have two lines. Text that exceeds these limits ends in an ellipsis. Action labels retain the complete names for screen readers.
+- On **Service details**, the provider card above **About this service** keeps the company and branch labels to one line with an ellipsis. The whole card opens the company profile with that branch selected; its accessibility label retains the full names. Back returns to the same service.
+- Below the service report action, **More from [branch]** previews other enabled services from the same branch in a horizontal photo, name and effective-price rail. The current service is excluded. A card opens that service's details, and **View all** opens the existing selected-branch **Choose a service** screen used by the company profile's **View services** action. The rail is hidden when there are no other available services.
+- **Search services or companies** opens service results for a name, company, branch or city. **Branches & map** switches to the [Pakistan directory](15-public-discovery.md#pakistan-branch-directory) with the same search text. Search leaves the preferred location intact. Clearing the map search resets it to Pakistan. Back from a profile preserves the query and selection.
 - An Explore highlight, search result or selected map card opens the company
   directly with the matching branch selected. The public company branch page
   supplies counts across both businesses. **Branches**, **About**, **Reviews**
@@ -49,9 +42,7 @@ existing feature pages in the same canvas.
   delivery where a listing has an image.
 - Explore branch cards use the public company logo or service-type icon.
   Service posts show the service's own authorized image, with a text-first
-  card when there is no reference. The [city-first mockups](../design/explore-city-feed/plan.md#visual-review)
-  use illustrative imagery and values. The editable canvas was left unchanged
-  at the user's request for this implementation.
+  card when there is no reference. See the [expanded Explore](../design/explore-feed-kits/problem-and-budget-v2/01-explore-local-branches.png) and [scrolled service cards](../design/explore-feed-kits/problem-and-budget-v2/02-explore-service-cards.png) for the approved visual references. The four shortcut pictures and header illustration are bundled with the app.
 - A branch service opens the existing inquiry flow with the selected branch,
   service and currency. From the feed, **Start inquiry** opens a composer
   with the same listing context; it is not a booking or checkout. Profiles
@@ -85,7 +76,7 @@ coordinates. Back returns to the same service chooser.
 
 ### Pakistan search map
 
-The dedicated Search branches screen reuses the MapLibre/OpenFreeMap setup
+The **Branches & map** tab reuses the MapLibre/OpenFreeMap setup
 above, with the Liberty street style in light mode and Dark at night. It
 needs no new native dependency or location permission. It loads saved
 pins in independent marker pages, not just the cards currently on screen. It
@@ -121,7 +112,8 @@ following on a device or simulator against a replica-backed API with a visible
 listing in its database. Use the [local API networking instructions](06-local-setup.md)
 for the target device.
 
-1. Sign in to a Customer build. Search a known saved city, company and branch
+1. Sign in to a Customer build. Open search and select **Branches & map**.
+   Search a known saved city, company and branch
    by name. Check the map appears above the list, city pins finish loading
    before card pagination, and pin selection opens the matching company.
 2. Confirm Pakistan search does not request location permission. Test map

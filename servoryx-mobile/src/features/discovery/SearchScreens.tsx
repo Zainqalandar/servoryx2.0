@@ -1,5 +1,8 @@
 import React, { useRef, useState } from 'react';
 import {
+  Animated,
+  useAnimatedValue,
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -8,23 +11,25 @@ import {
   type FlatList,
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useScrollToTop } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
 import {
-  ChevronDownIcon,
+  SlidersHorizontalIcon,
   DropletIcon,
-  MapPinIcon,
-  SearchIcon,
   ZapIcon,
 } from '../../components/icons';
 import { EmptyState, OfflineBanner, Skeleton } from '../../components/States';
 import { useSession } from '../../services/session';
 import { useAppTheme } from '../../theme/ThemeProvider';
+import { ExploreSearchBar, ExploreToolbar } from './ExploreHeader';
 import { CityBranchCard, CityServiceCard } from './CityExploreCards';
 import type {
   BusinessType,
   CityService,
   ExploreFeedFilters,
+  ExploreIssue,
 } from './discoveryApi';
 import { useExplorePreference } from './explorePreference';
 import type { ExploreStack } from './navigation';
@@ -43,6 +48,29 @@ import {
 
 const newSeed = () =>
   Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 14);
+const shortcuts = [
+  {
+    issue: 'leaks',
+    title: 'Leaks',
+    icon: require('../../assets/explore-leaks.webp'),
+  },
+  {
+    issue: 'sockets',
+    title: 'Sockets',
+    icon: require('../../assets/explore-sockets.webp'),
+  },
+  {
+    issue: 'drains',
+    title: 'Drains',
+    icon: require('../../assets/explore-drains.webp'),
+  },
+  {
+    issue: 'lighting',
+    title: 'Lighting',
+    icon: require('../../assets/explore-lighting.webp'),
+  },
+] as const;
+
 const cityNameKey = (name: string) =>
   name.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
 
@@ -55,7 +83,10 @@ export function ExploreScreen({
   const location = preference.data;
   const openLocation = () => navigation.navigate('ExploreLocation');
   const [businessType, setType] = useState<BusinessType>();
-  const [edition, setEdition] = useState(() => ({ seed: newSeed(), refreshed: false }));
+  const [edition, setEdition] = useState(() => ({
+    seed: newSeed(),
+    refreshed: false,
+  }));
   const list = useRef<FlatList<CityService>>(null);
   const filters: ExploreFeedFilters = {
     seed: edition.seed,
@@ -63,7 +94,12 @@ export function ExploreScreen({
     areaKey: location?.area?.key,
     businessType,
   };
-  const scope = [filters.cityKey, filters.areaKey, businessType, edition.seed].join('|');
+  const scope = [
+    filters.cityKey,
+    filters.areaKey,
+    businessType,
+    edition.seed,
+  ].join('|');
   const lastScope = useRef(scope);
   React.useEffect(() => {
     if (lastScope.current !== scope) {
@@ -80,172 +116,223 @@ export function ExploreScreen({
     ).values(),
   ];
   const online = useSession(state => state.online);
-  const cardWidth = Math.min(width - space[40], fontScale > 1.25 ? 280 : 196);
+  const [showFilters, setShowFilters] = useState(false);
+  const insets = useSafeAreaInsets();
+  const scrollY = useAnimatedValue(0);
+  useScrollToTop(list);
+  const gutterLeft = Math.max(space[16], insets.left);
+  const gutterRight = Math.max(space[16], insets.right);
+  const contentWidth =
+    Math.min(width, sizes.content) - gutterLeft - gutterRight;
+  const cardWidth = Math.min(
+    contentWidth,
+    Math.max(164 * fontScale, (contentWidth - space[12]) / 2),
+  );
+  const tileSize = Math.max((contentWidth - 3 * space[8]) / 4, 72 * fontScale);
   const openBranch = (companyId: string, branchId: string) =>
     navigation.push('CompanyProfile', {
       companyId,
       selectedBranchId: branchId,
       fromExplore: true,
     });
-
-  function refresh() {
-    setEdition({ seed: newSeed(), refreshed: true });
-  }
-
-  const locationLabel = location
-    ? location.area
-      ? `${location.city.name} · ${location.area.name}`
-      : `${location.city.name}, PK`
-    : 'Choose city';
+  const search = (issue?: ExploreIssue) =>
+    navigation.navigate('BranchSearch', {
+      filters: {
+        ...filters,
+        issue,
+        businessType: issue ? undefined : businessType,
+      },
+    });
+  const headerActions = { location, openLocation, openSearch: () => search() };
+  const insetStyle = {
+    alignSelf: 'center' as const,
+    width: '100%' as const,
+    maxWidth: sizes.content,
+    paddingLeft: gutterLeft,
+    paddingRight: gutterRight,
+  };
   const header = (
-    <View style={{ gap: space[12] }}>
-      <View style={[styles.wrap, styles.spread, { gap: space[8] }]}>
-        <AppText variant="display" accessibilityRole="header">
-          Explore
-        </AppText>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={
-            location ? `Change location, ${locationLabel}` : locationLabel
-          }
-          onPress={openLocation}
-          style={({ pressed }) => [
-            styles.control,
-            {
-              maxWidth: '100%',
-              minHeight: sizes.touch,
-              gap: space[4],
-              padding: space[8],
-              borderColor: colors.controlBorder,
-              borderRadius: radius.control,
-              backgroundColor: pressed ? colors.primarySoft : colors.surface,
-            },
-          ]}
-        >
-          <MapPinIcon
-            color={colors.primary}
-            size={sizes.smallIcon}
-            accessible={false}
-          />
-          <AppText variant="label" style={styles.shrink}>
-            {locationLabel}
-          </AppText>
-          <ChevronDownIcon
-            color={colors.ink}
-            size={sizes.smallIcon}
-            accessible={false}
-          />
-        </Pressable>
-      </View>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => navigation.navigate('BranchSearch')}
-        style={({ pressed }) => [
-          styles.control,
-          {
-            minHeight: sizes.control,
-            padding: space[12],
-            gap: space[8],
-            borderColor: colors.controlBorder,
-            borderRadius: radius.control,
-            backgroundColor: colors.surface,
-            opacity: pressed ? motion.pressedOpacity : 1,
-          },
+    <>
+      <ExploreSearchBar {...headerActions} />
+      <View
+        style={[
+          insetStyle,
+          { gap: space[4], paddingTop: space[4], paddingBottom: space[12] },
         ]}
       >
-        <SearchIcon
-          color={colors.muted}
-          size={sizes.smallIcon}
-          accessible={false}
-        />
-        <AppText color="muted">Search branches</AppText>
-      </Pressable>
-      <CategoryPicker value={businessType} onChange={setType} />
-      {!online ? (
-        <OfflineBanner
-          message={
-            items.length || branches.items.length
-              ? 'Showing last loaded results. Reconnect to refresh.'
-              : 'Reconnect to load Explore listings.'
-          }
-        />
-      ) : null}
-          <View style={[styles.wrap, styles.spread, { gap: space[4] }]}>
-            <AppText variant="section" accessibilityRole="header">
-              Available branches
-            </AppText>
-            {branches.items.length ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="See all branches"
-                onPress={() =>
-                  navigation.push('CityBranches', { filters, location: location ?? undefined })
-                }
-                style={[
-                  styles.railLink,
-                  {
-                    minHeight: sizes.touch,
-                    paddingHorizontal: space[4],
-                  },
-                ]}
-              >
-                <AppText variant="label" color="primary">
-                  See all
-                </AppText>
-              </Pressable>
-            ) : null}
-          </View>
-          {branches.items.length ? (
-            <ScrollView
-              key={scope}
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ gap: space[8] }}
-            >
-              {distinctBranches(branches.items).map(branch => (
-                <CityBranchCard
-                  key={branch.id}
-                  branch={branch}
-                  width={cardWidth}
-                  onPress={() => openBranch(branch.company.id, branch.id)}
-                />
-              ))}
-            </ScrollView>
-          ) : branches.isSuccess ? (
-            <AppText variant="meta" color="muted">
-              No matching branches.
-            </AppText>
-          ) : null}
-          {online && branches.isPending ? (
-            <Skeleton label="Loading branches" />
-          ) : (
-            <RequestState
-              pending={false}
-              error={branches.error}
-              label="branches"
-              retry={() => branches.refetch()}
-            />
-          )}
-          <AppText variant="section" accessibilityRole="header">
-            {location ? 'Services for you' : 'Services across Pakistan'}
+        {!online && (
+          <OfflineBanner
+            message={
+              items.length || branches.items.length
+                ? 'Showing last loaded results. Reconnect to refresh.'
+                : 'Reconnect to load Explore listings.'
+            }
+          />
+        )}
+        <View style={[styles.line, styles.spread, { gap: space[8] }]}>
+          <AppText
+            variant="section"
+            style={styles.strong}
+            accessibilityRole="header"
+          >
+            What needs fixing?
           </AppText>
-          {location ? (
-            <AppText variant="meta" color="muted">
-              {location.city.name} and surrounding cities take priority.
-            </AppText>
-          ) : null}
-    </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Filter by service type"
+            accessibilityState={{ expanded: showFilters }}
+            onPress={() => setShowFilters(!showFilters)}
+            style={[
+              styles.line,
+              styles.filter,
+              { minWidth: sizes.touch, minHeight: sizes.touch, gap: space[4] },
+            ]}
+          >
+            {businessType && (
+              <AppText variant="label" color="primary">
+                {typeLabels[businessType]}
+              </AppText>
+            )}
+            <SlidersHorizontalIcon
+              color={colors.primary}
+              size={sizes.smallIcon}
+              accessible={false}
+            />
+          </Pressable>
+        </View>
+        {showFilters && (
+          <CategoryPicker value={businessType} onChange={setType} />
+        )}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: space[8] }}
+        >
+          {shortcuts.map(({ issue, title, icon }) => (
+            <Pressable
+              key={issue}
+              accessibilityRole="button"
+              accessibilityLabel={title}
+              onPress={() => search(issue)}
+              style={({ pressed }) => [
+                styles.tile,
+                {
+                  width: tileSize,
+                  gap: space[4],
+                  opacity: pressed ? motion.pressedOpacity : 1,
+                },
+              ]}
+            >
+              <Image
+                source={icon}
+                accessible={false}
+                style={{
+                  width: tileSize,
+                  height: tileSize,
+                  borderRadius: radius.control,
+                }}
+              />
+              <AppText variant="meta" style={styles.strong}>
+                {title}
+              </AppText>
+            </Pressable>
+          ))}
+        </ScrollView>
+        <View
+          style={[
+            styles.line,
+            styles.spread,
+            { gap: space[4], minHeight: sizes.touch },
+          ]}
+        >
+          <AppText
+            variant="section"
+            style={styles.strong}
+            accessibilityRole="header"
+          >
+            {location ? 'Local branches' : 'Available branches'}
+          </AppText>
+          {!!branches.items.length && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="See all branches"
+              onPress={() =>
+                navigation.push('CityBranches', {
+                  filters,
+                  location: location ?? undefined,
+                })
+              }
+              style={[
+                styles.railLink,
+                { minHeight: sizes.touch, paddingHorizontal: space[4] },
+              ]}
+            >
+              <AppText variant="body" style={styles.strong} color="primary">
+                See all
+              </AppText>
+            </Pressable>
+          )}
+        </View>
+        {branches.items.length ? (
+          <ScrollView
+            key={scope}
+            horizontal
+            snapToInterval={cardWidth + space[12]}
+            decelerationRate="fast"
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ gap: space[12] }}
+          >
+            {distinctBranches(branches.items).map(branch => (
+              <CityBranchCard
+                key={branch.id}
+                branch={branch}
+                selectedCity={location?.city.name}
+                width={cardWidth}
+                onPress={() => openBranch(branch.company.id, branch.id)}
+              />
+            ))}
+          </ScrollView>
+        ) : branches.isSuccess ? (
+          <AppText variant="meta" color="muted">
+            No matching branches.
+          </AppText>
+        ) : null}
+        {online && branches.isPending ? (
+          <Skeleton label="Loading branches" />
+        ) : (
+          <RequestState
+            pending={false}
+            error={branches.error}
+            label="branches"
+            retry={() => branches.refetch()}
+          />
+        )}
+        <AppText
+          variant="section"
+          accessibilityRole="header"
+          style={[styles.strong, { marginTop: space[12] }]}
+        >
+          {location ? 'Recommended for you' : 'Services across Pakistan'}
+        </AppText>
+      </View>
+    </>
   );
   const empty = services.isSuccess ? (
     <View style={{ gap: space[8] }}>
       <EmptyState
         title="No matching services"
-        message={businessType
-          ? 'View all categories to browse other services.'
-          : 'There are no available services to show right now.'}
+        message={
+          businessType
+            ? 'View all categories to browse other services.'
+            : 'There are no available services to show right now.'
+        }
       />
       {businessType ? (
-        <Button variant="secondary" label="View all categories" onPress={() => setType(undefined)} />
+        <Button
+          variant="secondary"
+          label="View all categories"
+          onPress={() => setType(undefined)}
+        />
       ) : null}
     </View>
   ) : online && services.isPending ? (
@@ -264,56 +351,80 @@ export function ExploreScreen({
       services.fetchNextPage({ cancelRefetch: false });
   }
   return (
-    <PublicList
-      listRef={list}
-      header={header}
-      items={items}
-      identify={item => item.branchServiceId}
-      render={({ item }) => (
-        <CityServiceCard
-          service={item}
-          openCompany={() => openBranch(item.company.id, item.branchId)}
-          openService={() =>
-            navigation.push('ServiceDetail', {
-              branchId: item.branchId,
-              serviceId: item.serviceId,
-              coverage: location && cityNameKey(location.city.name) === cityNameKey(item.city)
-                ? location.area
-                : undefined,
-              fromCityExplore: true,
-            })
-          }
-        />
-      )}
-      empty={empty}
-      windowedFeed
-      fixedTopInset
-      refreshing={edition.refreshed && (branches.isLoading || services.isLoading)}
-      onRefresh={online ? refresh : undefined}
-      onEndReached={services.isFetchNextPageError ? undefined : loadMore}
-      footer={
-        items.length ? (
-          <>
-            {services.isError && !services.isFetchNextPageError ? (
-              <RequestState
-                pending={false}
-                error={services.error}
-                  label="services"
-                  retry={() => services.refetch()}
-              />
-            ) : null}
-            {online ? (
-              <PageFooter
-                more={services.hasNextPage}
-                pending={services.isFetchingNextPage}
-                failed={services.isFetchNextPageError}
-                load={loadMore}
-              />
-            ) : null}
-          </>
-        ) : undefined
-      }
-    />
+    <View style={[styles.screen, { backgroundColor: colors.surface }]}>
+      <ExploreToolbar {...headerActions} scrollY={scrollY} />
+      <Animated.FlatList
+        ref={list}
+        data={items}
+        keyExtractor={item => item.branchServiceId}
+        ListHeaderComponent={header}
+        ListEmptyComponent={<View style={insetStyle}>{empty}</View>}
+        renderItem={({ item }) => (
+          <View style={[insetStyle, { marginBottom: space[16] }]}>
+            <CityServiceCard
+              service={item}
+              selectedCity={location?.city.name}
+              openCompany={() => openBranch(item.company.id, item.branchId)}
+              openService={() =>
+                navigation.push('ServiceDetail', {
+                  branchId: item.branchId,
+                  serviceId: item.serviceId,
+                  coverage:
+                    location &&
+                    cityNameKey(location.city.name) === cityNameKey(item.city)
+                      ? location.area
+                      : undefined,
+                  fromCityExplore: true,
+                })
+              }
+            />
+          </View>
+        )}
+        onScroll={Animated.event(
+          [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+          { useNativeDriver: true },
+        )}
+        scrollEventThrottle={16}
+        initialNumToRender={3}
+        maxToRenderPerBatch={4}
+        windowSize={5}
+        removeClippedSubviews={false}
+        onEndReachedThreshold={0.4}
+        refreshing={
+          edition.refreshed && (branches.isLoading || services.isLoading)
+        }
+        onRefresh={
+          online
+            ? () => setEdition({ seed: newSeed(), refreshed: true })
+            : undefined
+        }
+        onEndReached={services.isFetchNextPageError ? undefined : loadMore}
+        ListFooterComponent={
+          <View style={[insetStyle, { paddingBottom: space[24] }]}>
+            {items.length ? (
+              <>
+                {services.isError && !services.isFetchNextPageError ? (
+                  <RequestState
+                    pending={false}
+                    error={services.error}
+                    label="services"
+                    retry={() => services.refetch()}
+                  />
+                ) : null}
+                {online ? (
+                  <PageFooter
+                    more={services.hasNextPage}
+                    pending={services.isFetchingNextPage}
+                    failed={services.isFetchNextPageError}
+                    load={loadMore}
+                  />
+                ) : null}
+              </>
+            ) : undefined}
+          </View>
+        }
+      />
+    </View>
   );
 }
 
@@ -411,7 +522,11 @@ export function CityBranchesScreen({
           {location || filters.businessType ? (
             <AppText variant="meta" color="muted">
               {[
-                location ? `Prioritizes ${location.city.name} and surrounding cities` : undefined,
+                location
+                  ? `${location.city.name}${
+                      location.area ? ' · ' + location.area.name : ''
+                    }`
+                  : undefined,
                 filters.businessType && typeLabels[filters.businessType],
               ]
                 .filter(Boolean)
@@ -483,9 +598,13 @@ export function CityBranchesScreen({
 }
 
 const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  line: { flexDirection: 'row', alignItems: 'center' },
+  filter: { justifyContent: 'flex-end', flexShrink: 1 },
+  tile: { alignItems: 'center' },
+  strong: { fontWeight: '700' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
   spread: { justifyContent: 'space-between' },
   control: { flexDirection: 'row', alignItems: 'center', borderWidth: 1 },
   railLink: { justifyContent: 'center' },
-  shrink: { flexShrink: 1 },
 });

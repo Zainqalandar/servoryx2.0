@@ -5,13 +5,14 @@ import { ShowcaseLink } from '../showcase/ShowcaseLink';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import type { AppStack } from '../../app/navigation/types';
 import type { ReviewTarget } from '../reviews/reviewApi';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
 import {
   BadgeCheckIcon,
+  ChevronRightIcon,
   ChevronDownIcon,
   ClockIcon,
   DropletIcon,
@@ -48,6 +49,7 @@ import {
   typeLabels,
 } from './parts';
 import { usePublicBranch, usePublicPage } from './queries';
+import { MoreFromBranch } from './MoreFromBranch';
 
 const weekdays = [
   'Sunday',
@@ -521,7 +523,7 @@ export function ServiceDetailScreen({
     : selectedService.error ?? selectedBranch.error;
   const service = isUnavailable(error) ? undefined : selectedService.data;
   const branch = isUnavailable(error) ? undefined : selectedBranch.data;
-  const { colors, sizes, space } = useAppTheme();
+  const { colors, motion, sizes, space } = useAppTheme();
   const servedArea = coverage && branch?.serviceAreas.find(area =>
     area.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase() === coverage.key,
   );
@@ -583,16 +585,40 @@ export function ServiceDetailScreen({
                 <AppText variant="title" accessibilityRole="header">{service.name}</AppText>
                 <AppText variant="section" color="primary">{formattedPrice(service.effectivePrice)}</AppText>
               </View>
-              <Card style={[styles.serviceCompany, { gap: space[12] }]}>
-                <PublicPhoto media={branch.company.logo} title={branch.company.name} thumbnail thumbnailSize={sizes.brandMark} fit="contain" />
-                <View style={styles.serviceCompanyText}>
-                  <View style={[styles.serviceCompany, { gap: space[4] }]}>
-                    <AppText variant="subtitle" style={styles.serviceCompanyName}>{branch.company.name}</AppText>
-                    <BadgeCheckIcon color={colors.primary} size={sizes.smallIcon} accessible={false} />
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Open company profile: ${branch.company.name}, ${branch.name}`}
+                accessibilityHint="Opens the verified company profile"
+                onPress={() => navigation.push('CompanyProfile', {
+                  companyId: branch.company.id,
+                  selectedBranchId: branch.id,
+                  fromExplore: true,
+                })}
+                style={({ pressed }) => ({
+                  opacity: pressed ? motion.pressedOpacity : 1,
+                })}
+              >
+                <Card style={[styles.serviceCompany, { gap: space[12] }]}>
+                  <PublicPhoto media={branch.company.logo} title={branch.company.name} thumbnail thumbnailSize={sizes.brandMark} fit="contain" />
+                  <View style={styles.serviceCompanyText}>
+                    <View style={[styles.serviceCompany, { gap: space[4] }]}>
+                      <AppText
+                        variant="subtitle"
+                        style={styles.serviceCompanyName}
+                        numberOfLines={1}
+                        ellipsizeMode="tail"
+                      >
+                        {branch.company.name}
+                      </AppText>
+                      <BadgeCheckIcon color={colors.primary} size={sizes.smallIcon} accessible={false} />
+                    </View>
+                    <AppText variant="meta" color="muted" numberOfLines={1} ellipsizeMode="tail">
+                      {branch.name} · {branch.city}
+                    </AppText>
                   </View>
-                  <AppText variant="meta" color="muted">{branch.name} · {branch.city}</AppText>
-                </View>
-              </Card>
+                  <ChevronRightIcon color={colors.muted} size={sizes.smallIcon} accessible={false} />
+                </Card>
+              </Pressable>
             </>
           ) : <Card style={{ backgroundColor: colors.primarySoft }}>
             <AppText variant="label" color="primary">
@@ -628,6 +654,24 @@ export function ServiceDetailScreen({
               title: service.name,
             }}
           />
+          {canContact ? (
+            <MoreFromBranch
+              branch={branch}
+              current={service}
+              openService={nextServiceId => navigation.push('ServiceDetail', {
+                branchId: branch.id,
+                serviceId: nextServiceId,
+                coverage,
+                fromCityExplore,
+              })}
+              viewAll={() => navigation.push('InquiryServices', {
+                companyId: branch.company.id,
+                businessId: branch.business.id,
+                branchId: branch.id,
+                browse: true,
+              })}
+            />
+          ) : null}
         </>
       ) : null}
     </Screen>
@@ -635,9 +679,9 @@ export function ServiceDetailScreen({
 }
 
 const styles = StyleSheet.create({
-  serviceCompany: { flexDirection: 'row', alignItems: 'center' },
-  serviceCompanyText: { flex: 1 },
-  serviceCompanyName: { flexShrink: 1 },
+  serviceCompany: { flexDirection: 'row', alignItems: 'center', minWidth: 0 },
+  serviceCompanyText: { flex: 1, minWidth: 0 },
+  serviceCompanyName: { flex: 1, minWidth: 0 },
   iconTile: { alignSelf: 'flex-start' },
   links: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
   link: { flex: 1, flexBasis: 102 },

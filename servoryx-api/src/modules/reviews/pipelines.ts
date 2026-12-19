@@ -35,11 +35,11 @@ function visibleReviews(scope: ReviewField) {
   };
 }
 
-export function ratingFor(scope: ReviewField): PipelineStage.Lookup {
+export function ratingFor(scope: ReviewField, localField: '_id' | 'branchId' = '_id'): PipelineStage.Lookup {
   return {
     $lookup: {
       from: 'reviews',
-      localField: '_id',
+      localField,
       foreignField: scope,
       as: 'rating',
       let: parentScope,

@@ -166,6 +166,7 @@ export const discoverySchemas = {
     company: ref('PublicCompanySummary'),
     business: ref('PublicBusinessSummary'),
     branchName: text(160),
+    branchRating: ref('PublicRating'),
     city: text(120),
     createdAt: { type: 'string', format: 'date-time' },
   }),
@@ -362,7 +363,13 @@ export const discoveryPaths = {
   '/api/v1/public/explore/feed/services': {
     get: operation('browseExploreServiceFeed', 'Browse the nationwide Explore service feed',
       feedDescription,
-      'ExploreServicePage', { query: exploreFilters(12, true) }),
+      'ExploreServicePage', { query: [
+        ...exploreFilters(12, true),
+        { name: 'q', in: 'query', schema: text(160), example: 'leak',
+          description: 'Literal case-insensitive part of the service, company, branch or city name. Keep search filters with nextCursor.' },
+        { name: 'issue', in: 'query', schema: { type: 'string', enum: ['leaks', 'sockets', 'drains', 'lighting'] },
+          description: 'Match service names in the corresponding trade. Combined with q and businessType before paging.' },
+      ] }),
   },
   '/api/v1/public/explore/cities': {
     get: operation('listExploreCities', 'Find supported Pakistani cities',

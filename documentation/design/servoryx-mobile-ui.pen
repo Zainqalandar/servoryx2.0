@@ -36221,6 +36221,2780 @@
               ]
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "Pb8Gg",
+          "x": 3520,
+          "y": 2380,
+          "name": "Explore · Local branches",
+          "theme": {
+            "Appearance": "Light"
+          },
+          "width": 390,
+          "height": 844,
+          "fill": "$canvas",
+          "cornerRadius": 24,
+          "layout": "none",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "Ak0jf",
+              "x": 0,
+              "y": 0,
+              "name": "Explore header",
+              "width": 390,
+              "height": 182,
+              "fill": "#006155",
+              "layout": "none",
+              "clip": true,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "w7u3j",
+                  "x": 24,
+                  "y": 9,
+                  "name": "9:41",
+                  "fill": "#FFFFFF",
+                  "fontFamily": "Inter",
+                  "fontSize": 14,
+                  "fontWeight": "700",
+                  "content": "9:41"
+                },
+                {
+                  "type": "icon",
+                  "id": "IV5Ah",
+                  "x": 301,
+                  "y": 9,
+                  "name": "signal",
+                  "width": 17,
+                  "height": 17,
+                  "library": "lucide",
+                  "icon": "signal",
+                  "fill": "#FFFFFF"
+                },
+                {
+                  "type": "icon",
+                  "id": "xCA0m",
+                  "x": 324,
+                  "y": 9,
+                  "name": "wifi",
+                  "width": 17,
+                  "height": 17,
+                  "library": "lucide",
+                  "icon": "wifi",
+                  "fill": "#FFFFFF"
+                },
+                {
+                  "type": "icon",
+                  "id": "o8Z3Vn",
+                  "x": 347,
+                  "y": 9,
+                  "name": "battery",
+                  "width": 17,
+                  "height": 17,
+                  "library": "lucide",
+                  "icon": "battery",
+                  "fill": "#FFFFFF"
+                },
+                {
+                  "type": "text",
+                  "id": "Dl8Qf",
+                  "x": 16,
+                  "y": 39,
+                  "name": "Explore",
+                  "fill": "#FFFFFF",
+                  "fontFamily": "Inter",
+                  "fontSize": 32,
+                  "fontWeight": "800",
+                  "content": "Explore"
+                },
+                {
+                  "type": "icon",
+                  "id": "hg03C",
+                  "x": 345,
+                  "y": 43,
+                  "name": "bell",
+                  "width": 24,
+                  "height": 24,
+                  "library": "lucide",
+                  "icon": "bell",
+                  "fill": "#FFFFFF"
+                },
+                {
+                  "type": "icon",
+                  "id": "qOJ9Q",
+                  "x": 16,
+                  "y": 90,
+                  "name": "map-pin",
+                  "width": 18,
+                  "height": 18,
+                  "library": "lucide",
+                  "icon": "map-pin",
+                  "fill": "#FFFFFF"
+                },
+                {
+                  "type": "text",
+                  "id": "Ll2ji",
+                  "x": 38,
+                  "y": 89,
+                  "name": "Karachi, PK",
+                  "fill": "#FFFFFF",
+                  "fontFamily": "Inter",
+                  "fontSize": 15,
+                  "fontWeight": "600",
+                  "content": "Karachi, PK"
+                },
+                {
+                  "type": "icon",
+                  "id": "C40urM",
+                  "x": 131,
+                  "y": 90,
+                  "name": "chevron-down",
+                  "width": 18,
+                  "height": 18,
+                  "library": "lucide",
+                  "icon": "chevron-down",
+                  "fill": "#FFFFFF"
+                },
+                {
+                  "type": "frame",
+                  "id": "BTMnB",
+                  "x": 170,
+                  "y": 55,
+                  "name": "City skyline",
+                  "opacity": 0.55,
+                  "width": 163,
+                  "height": 55,
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "../../servoryx-mobile/src/assets/explore-skyline.png",
+                    "mode": "cover"
+                  },
+                  "layout": "none",
+                  "clip": true
+                },
+                {
+                  "type": "frame",
+                  "id": "YxIEc",
+                  "x": 16,
+                  "y": 119,
+                  "name": "Search services or companies",
+                  "width": 358,
+                  "height": 48,
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 12,
+                  "layout": "none",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "gSz0m",
+                      "x": 13,
+                      "y": 12,
+                      "name": "search",
+                      "width": 23,
+                      "height": 23,
+                      "library": "lucide",
+                      "icon": "search",
+                      "fill": "$ink"
+                    },
+                    {
+                      "type": "text",
+                      "id": "QROBf",
+                      "x": 46,
+                      "y": 14,
+                      "name": "Search services or companies",
+                      "fill": "$muted",
+                      "fontFamily": "Inter",
+                      "fontSize": 15,
+                      "fontWeight": "400",
+                      "content": "Search services or companies"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "FQOwp",
+              "x": 16,
+              "y": 201,
+              "name": "What needs fixing?",
+              "fill": "$ink",
+              "fontFamily": "Inter",
+              "fontSize": 22,
+              "fontWeight": "700",
+              "content": "What needs fixing?"
+            },
+            {
+              "type": "icon",
+              "id": "p3aJg",
+              "x": 348,
+              "y": 203,
+              "name": "sliders-horizontal",
+              "width": 21,
+              "height": 21,
+              "library": "lucide",
+              "icon": "sliders-horizontal",
+              "fill": "$primary"
+            },
+            {
+              "type": "frame",
+              "id": "C4ca5",
+              "x": 16,
+              "y": 241,
+              "name": "Leaks",
+              "width": 82,
+              "height": 82,
+              "fill": {
+                "type": "image",
+                "enabled": true,
+                "url": "../../servoryx-mobile/src/assets/explore-leaks.webp",
+                "mode": "cover"
+              },
+              "cornerRadius": 13,
+              "layout": "none",
+              "clip": true
+            },
+            {
+              "type": "text",
+              "id": "A6Kh5F",
+              "x": 37,
+              "y": 331,
+              "name": "Leaks",
+              "fill": "$ink",
+              "fontFamily": "Inter",
+              "fontSize": 14,
+              "fontWeight": "600",
+              "content": "Leaks"
+            },
+            {
+              "type": "frame",
+              "id": "a8UHe",
+              "x": 108,
+              "y": 241,
+              "name": "Sockets",
+              "width": 82,
+              "height": 82,
+              "fill": {
+                "type": "image",
+                "enabled": true,
+                "url": "../../servoryx-mobile/src/assets/explore-sockets.webp",
+                "mode": "cover"
+              },
+              "cornerRadius": 13,
+              "layout": "none",
+              "clip": true
+            },
+            {
+              "type": "text",
+              "id": "FjXdb",
+              "x": 123,
+              "y": 331,
+              "name": "Sockets",
+              "fill": "$ink",
+              "fontFamily": "Inter",
+              "fontSize": 14,
+              "fontWeight": "600",
+              "content": "Sockets"
+            },
+            {
+              "type": "frame",
+              "id": "O7rAC",
+              "x": 200,
+              "y": 241,
+              "name": "Drains",
+              "width": 82,
+              "height": 82,
+              "fill": {
+                "type": "image",
+                "enabled": true,
+                "url": "../../servoryx-mobile/src/assets/explore-drains.webp",
+                "mode": "cover"
+              },
+              "cornerRadius": 13,
+              "layout": "none",
+              "clip": true
+            },
+            {
+              "type": "text",
+              "id": "KdOzg",
+              "x": 219,
+              "y": 331,
+              "name": "Drains",
+              "fill": "$ink",
+              "fontFamily": "Inter",
+              "fontSize": 14,
+              "fontWeight": "600",
+              "content": "Drains"
+            },
+            {
+              "type": "frame",
+              "id": "eyYCE",
+              "x": 292,
+              "y": 241,
+              "name": "Lighting",
+              "width": 82,
+              "height": 82,
+              "fill": {
+                "type": "image",
+                "enabled": true,
+                "url": "../../servoryx-mobile/src/assets/explore-lighting.webp",
+                "mode": "cover"
+              },
+              "cornerRadius": 13,
+              "layout": "none",
+              "clip": true
+            },
+            {
+              "type": "text",
+              "id": "nD5c2",
+              "x": 305,
+              "y": 331,
+              "name": "Lighting",
+              "fill": "$ink",
+              "fontFamily": "Inter",
+              "fontSize": 14,
+              "fontWeight": "600",
+              "content": "Lighting"
+            },
+            {
+              "type": "text",
+              "id": "Rxorh",
+              "x": 16,
+              "y": 378,
+              "name": "Local branches",
+              "fill": "$ink",
+              "fontFamily": "Inter",
+              "fontSize": 22,
+              "fontWeight": "700",
+              "content": "Local branches"
+            },
+            {
+              "type": "text",
+              "id": "SrVnH",
+              "x": 322,
+              "y": 383,
+              "name": "See all",
+              "fill": "$primary",
+              "fontFamily": "Inter",
+              "fontSize": 15,
+              "fontWeight": "700",
+              "content": "See all"
+            },
+            {
+              "type": "frame",
+              "id": "evaO4",
+              "x": 16,
+              "y": 420,
+              "name": "Branch summary",
+              "width": 174,
+              "height": 120,
+              "fill": "#E6F3FF",
+              "cornerRadius": 15,
+              "layout": "none",
+              "clip": true,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "R2vasz",
+                  "x": 12,
+                  "y": 11,
+                  "name": "Company logo",
+                  "width": 39,
+                  "height": 39,
+                  "cornerRadius": 8,
+                  "layout": "none",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "UaXot",
+                      "x": -25.6,
+                      "y": -294.40000000000003,
+                      "name": "Artwork",
+                      "width": 373.6,
+                      "height": 673.2,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "explore-feed-kits/problem-and-budget-v2/02-explore-service-cards.png",
+                        "mode": "cover"
+                      },
+                      "layout": "none",
+                      "clip": true
+                    }
+                  ]
+                },
+                {
+                  "type": "icon",
+                  "id": "S0b59o",
+                  "x": 88,
+                  "y": 24,
+                  "name": "star",
+                  "width": 15,
+                  "height": 15,
+                  "library": "lucide",
+                  "icon": "star",
+                  "fill": "#EFA413"
+                },
+                {
+                  "type": "text",
+                  "id": "Y38wMB",
+                  "x": 107,
+                  "y": 23,
+                  "name": "5.0 (1)",
+                  "fill": "$ink",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "600",
+                  "content": "5.0 (1)"
+                },
+                {
+                  "type": "text",
+                  "id": "aN4uU",
+                  "x": 12,
+                  "y": 61,
+                  "name": "Clifton branch",
+                  "fill": "$ink",
+                  "fontFamily": "Inter",
+                  "fontSize": 16,
+                  "fontWeight": "700",
+                  "content": "Clifton branch"
+                },
+                {
+                  "type": "icon",
+                  "id": "jmZNE",
+                  "x": 146,
+                  "y": 62,
+                  "name": "chevron-right",
+                  "width": 17,
+                  "height": 17,
+                  "library": "lucide",
+                  "icon": "chevron-right",
+                  "fill": "$ink"
+                },
+                {
+                  "type": "text",
+                  "id": "PsXYq",
+                  "x": 12,
+                  "y": 88,
+                  "name": "Harbor Plumbing",
+                  "fill": "$muted",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "400",
+                  "content": "Harbor Plumbing"
+                },
+                {
+                  "type": "icon",
+                  "id": "wdpeU",
+                  "x": 122,
+                  "y": 88,
+                  "name": "badge-check",
+                  "width": 16,
+                  "height": 16,
+                  "library": "lucide",
+                  "icon": "badge-check",
+                  "fill": "$primary"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "J5BiI",
+              "x": 200,
+              "y": 420,
+              "name": "Branch summary",
+              "width": 174,
+              "height": 120,
+              "fill": "#FFF2E3",
+              "cornerRadius": 15,
+              "layout": "none",
+              "clip": true,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "LpbCt",
+                  "x": 12,
+                  "y": 11,
+                  "name": "Company logo",
+                  "width": 39,
+                  "height": 39,
+                  "cornerRadius": 8,
+                  "layout": "none",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "f4pDe",
+                      "x": -25.6,
+                      "y": -543.2,
+                      "name": "Artwork",
+                      "width": 373.6,
+                      "height": 673.2,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "explore-feed-kits/problem-and-budget-v2/02-explore-service-cards.png",
+                        "mode": "cover"
+                      },
+                      "layout": "none",
+                      "clip": true
+                    }
+                  ]
+                },
+                {
+                  "type": "icon",
+                  "id": "sxFPj",
+                  "x": 88,
+                  "y": 24,
+                  "name": "star",
+                  "width": 15,
+                  "height": 15,
+                  "library": "lucide",
+                  "icon": "star",
+                  "fill": "#EFA413"
+                },
+                {
+                  "type": "text",
+                  "id": "r8gEiJ",
+                  "x": 107,
+                  "y": 23,
+                  "name": "4.5 (2)",
+                  "fill": "$ink",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "600",
+                  "content": "4.5 (2)"
+                },
+                {
+                  "type": "text",
+                  "id": "jK75J",
+                  "x": 12,
+                  "y": 61,
+                  "name": "Saddar branch",
+                  "fill": "$ink",
+                  "fontFamily": "Inter",
+                  "fontSize": 16,
+                  "fontWeight": "700",
+                  "content": "Saddar branch"
+                },
+                {
+                  "type": "icon",
+                  "id": "Dtba3",
+                  "x": 146,
+                  "y": 62,
+                  "name": "chevron-right",
+                  "width": 17,
+                  "height": 17,
+                  "library": "lucide",
+                  "icon": "chevron-right",
+                  "fill": "$ink"
+                },
+                {
+                  "type": "text",
+                  "id": "izTn7",
+                  "x": 12,
+                  "y": 88,
+                  "name": "Meridian Electrical",
+                  "fill": "$muted",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "400",
+                  "content": "Meridian Electrical"
+                },
+                {
+                  "type": "icon",
+                  "id": "nD1KN",
+                  "x": 132,
+                  "y": 88,
+                  "name": "badge-check",
+                  "width": 16,
+                  "height": 16,
+                  "library": "lucide",
+                  "icon": "badge-check",
+                  "fill": "$primary"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "hdA77",
+              "x": 16,
+              "y": 561,
+              "name": "Recommended for you",
+              "fill": "$ink",
+              "fontFamily": "Inter",
+              "fontSize": 22,
+              "fontWeight": "700",
+              "content": "Recommended for you"
+            },
+            {
+              "type": "frame",
+              "id": "Pwhzr",
+              "x": 16,
+              "y": 604,
+              "name": "Service offer",
+              "width": 358,
+              "height": 154,
+              "stroke": "$border",
+              "strokeWidth": 1,
+              "fill": "$surface",
+              "cornerRadius": 15,
+              "layout": "none",
+              "clip": true,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "zJwsl",
+                  "x": 0,
+                  "y": 0,
+                  "name": "Service photo",
+                  "width": 358,
+                  "height": 114,
+                  "layout": "none",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "bl0Nz",
+                      "x": -16,
+                      "y": -132,
+                      "name": "Catalogue image",
+                      "width": 430,
+                      "height": 775,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "explore-feed-kits/problem-and-budget-v2/02-explore-service-cards.png",
+                        "mode": "cover"
+                      },
+                      "layout": "none",
+                      "clip": true
+                    },
+                    {
+                      "type": "frame",
+                      "id": "lagtp",
+                      "x": 9,
+                      "y": 9,
+                      "name": "Business type",
+                      "width": 116,
+                      "height": 33,
+                      "fill": "$surface",
+                      "cornerRadius": 14,
+                      "layout": "none",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "Nk2YQ",
+                          "x": 9,
+                          "y": 6,
+                          "name": "droplet",
+                          "width": 16,
+                          "height": 16,
+                          "library": "lucide",
+                          "icon": "droplet",
+                          "fill": "#2772C7"
+                        },
+                        {
+                          "type": "text",
+                          "id": "lpmq2",
+                          "x": 30,
+                          "y": 6,
+                          "name": "Plumbing",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "600",
+                          "content": "Plumbing"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "jOLrg",
+                  "x": 11,
+                  "y": 124,
+                  "name": "Leak inspection",
+                  "fill": "$ink",
+                  "fontFamily": "Inter",
+                  "fontSize": 18,
+                  "fontWeight": "700",
+                  "content": "Leak inspection"
+                },
+                {
+                  "type": "text",
+                  "id": "RiCk1",
+                  "x": 249,
+                  "y": 124,
+                  "name": "PKR 1,250",
+                  "fill": "$primary",
+                  "fontFamily": "Inter",
+                  "fontSize": 18,
+                  "fontWeight": "700",
+                  "content": "PKR 1,250"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "qeqPB",
+              "x": 0,
+              "y": 771,
+              "name": "Customer navigation",
+              "width": 390,
+              "height": 73,
+              "stroke": "$border",
+              "strokeWidth": {
+                "top": 1
+              },
+              "fill": "$surface",
+              "gap": 4,
+              "padding": [
+                7,
+                12
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "U8DXs",
+                  "name": "Explore",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 11,
+                  "layout": "vertical",
+                  "gap": 4,
+                  "padding": [
+                    7,
+                    0
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "UznIv",
+                      "name": "compass",
+                      "width": 19,
+                      "height": 19,
+                      "library": "lucide",
+                      "icon": "compass",
+                      "fill": "$primary"
+                    },
+                    {
+                      "type": "text",
+                      "id": "PN9cO",
+                      "name": "Explore",
+                      "fill": "$primary",
+                      "fontFamily": "Inter",
+                      "fontSize": 11,
+                      "fontWeight": "650",
+                      "lineHeight": 1.25,
+                      "content": "Explore"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "QFUrh",
+                  "name": "Inquiries",
+                  "width": "fill_container",
+                  "cornerRadius": 11,
+                  "layout": "vertical",
+                  "gap": 4,
+                  "padding": [
+                    7,
+                    0
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "cJime",
+                      "name": "message-square",
+                      "width": 19,
+                      "height": 19,
+                      "library": "lucide",
+                      "icon": "message-square",
+                      "fill": "$muted"
+                    },
+                    {
+                      "type": "text",
+                      "id": "EftGk",
+                      "name": "Inquiries",
+                      "fill": "$muted",
+                      "fontFamily": "Inter",
+                      "fontSize": 11,
+                      "fontWeight": "500",
+                      "lineHeight": 1.25,
+                      "content": "Inquiries"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "b84d4",
+                  "name": "Account",
+                  "width": "fill_container",
+                  "cornerRadius": 11,
+                  "layout": "vertical",
+                  "gap": 4,
+                  "padding": [
+                    7,
+                    0
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "FtKAj",
+                      "name": "user",
+                      "width": 19,
+                      "height": 19,
+                      "library": "lucide",
+                      "icon": "user",
+                      "fill": "$muted"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Pi7zg",
+                      "name": "Account",
+                      "fill": "$muted",
+                      "fontFamily": "Inter",
+                      "fontSize": 11,
+                      "fontWeight": "500",
+                      "lineHeight": 1.25,
+                      "content": "Account"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "ifL98",
+          "x": 3960,
+          "y": 2380,
+          "name": "Explore · Service cards",
+          "theme": {
+            "Appearance": "Light"
+          },
+          "width": 390,
+          "height": 844,
+          "fill": "$canvas",
+          "cornerRadius": 24,
+          "layout": "none",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "AiDwH",
+              "x": 0,
+              "y": 0,
+              "name": "Explore header",
+              "width": 390,
+              "height": 80,
+              "fill": "#006155",
+              "layout": "none",
+              "clip": true,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "ZyGIm",
+                  "x": 24,
+                  "y": 9,
+                  "name": "9:41",
+                  "fill": "#FFFFFF",
+                  "fontFamily": "Inter",
+                  "fontSize": 14,
+                  "fontWeight": "700",
+                  "content": "9:41"
+                },
+                {
+                  "type": "icon",
+                  "id": "XlRT0",
+                  "x": 301,
+                  "y": 9,
+                  "name": "signal",
+                  "width": 17,
+                  "height": 17,
+                  "library": "lucide",
+                  "icon": "signal",
+                  "fill": "#FFFFFF"
+                },
+                {
+                  "type": "icon",
+                  "id": "mFsmG",
+                  "x": 324,
+                  "y": 9,
+                  "name": "wifi",
+                  "width": 17,
+                  "height": 17,
+                  "library": "lucide",
+                  "icon": "wifi",
+                  "fill": "#FFFFFF"
+                },
+                {
+                  "type": "icon",
+                  "id": "J6Bom",
+                  "x": 347,
+                  "y": 9,
+                  "name": "battery",
+                  "width": 17,
+                  "height": 17,
+                  "library": "lucide",
+                  "icon": "battery",
+                  "fill": "#FFFFFF"
+                },
+                {
+                  "type": "text",
+                  "id": "eWmts",
+                  "x": 16,
+                  "y": 40,
+                  "name": "Explore",
+                  "fill": "#FFFFFF",
+                  "fontFamily": "Inter",
+                  "fontSize": 23,
+                  "fontWeight": "800",
+                  "content": "Explore"
+                },
+                {
+                  "type": "icon",
+                  "id": "IOWTv",
+                  "x": 345,
+                  "y": 43,
+                  "name": "bell",
+                  "width": 24,
+                  "height": 24,
+                  "library": "lucide",
+                  "icon": "bell",
+                  "fill": "#FFFFFF"
+                },
+                {
+                  "type": "icon",
+                  "id": "tWwjo",
+                  "x": 123,
+                  "y": 45,
+                  "name": "map-pin",
+                  "width": 18,
+                  "height": 18,
+                  "library": "lucide",
+                  "icon": "map-pin",
+                  "fill": "#FFFFFF"
+                },
+                {
+                  "type": "text",
+                  "id": "VdV6f",
+                  "x": 145,
+                  "y": 44,
+                  "name": "Karachi, PK",
+                  "fill": "#FFFFFF",
+                  "fontFamily": "Inter",
+                  "fontSize": 15,
+                  "fontWeight": "600",
+                  "content": "Karachi, PK"
+                },
+                {
+                  "type": "icon",
+                  "id": "dKbGy",
+                  "x": 238,
+                  "y": 45,
+                  "name": "chevron-down",
+                  "width": 18,
+                  "height": 18,
+                  "library": "lucide",
+                  "icon": "chevron-down",
+                  "fill": "#FFFFFF"
+                },
+                {
+                  "type": "icon",
+                  "id": "r0AGVu",
+                  "x": 299,
+                  "y": 43,
+                  "name": "search",
+                  "width": 23,
+                  "height": 23,
+                  "library": "lucide",
+                  "icon": "search",
+                  "fill": "#FFFFFF"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "jo3qJ",
+              "x": 16,
+              "y": 100,
+              "name": "Recommended for you",
+              "fill": "$ink",
+              "fontFamily": "Inter",
+              "fontSize": 22,
+              "fontWeight": "700",
+              "content": "Recommended for you"
+            },
+            {
+              "type": "frame",
+              "id": "g30oN1",
+              "x": 16,
+              "y": 146,
+              "name": "Service offer",
+              "width": 358,
+              "height": 290,
+              "stroke": "$border",
+              "strokeWidth": 1,
+              "fill": "$surface",
+              "cornerRadius": 15,
+              "layout": "none",
+              "clip": true,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "SvZow",
+                  "x": 0,
+                  "y": 0,
+                  "name": "Service photo",
+                  "width": 358,
+                  "height": 129,
+                  "layout": "none",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "ILXGe",
+                      "x": -16,
+                      "y": -132,
+                      "name": "Catalogue image",
+                      "width": 430,
+                      "height": 775,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "explore-feed-kits/problem-and-budget-v2/02-explore-service-cards.png",
+                        "mode": "cover"
+                      },
+                      "layout": "none",
+                      "clip": true
+                    },
+                    {
+                      "type": "frame",
+                      "id": "k9fq9c",
+                      "x": 9,
+                      "y": 9,
+                      "name": "Business type",
+                      "width": 116,
+                      "height": 33,
+                      "fill": "$surface",
+                      "cornerRadius": 14,
+                      "layout": "none",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "YUlZ9",
+                          "x": 9,
+                          "y": 6,
+                          "name": "droplet",
+                          "width": 16,
+                          "height": 16,
+                          "library": "lucide",
+                          "icon": "droplet",
+                          "fill": "#2772C7"
+                        },
+                        {
+                          "type": "text",
+                          "id": "ukMWQ",
+                          "x": 30,
+                          "y": 6,
+                          "name": "Plumbing",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "600",
+                          "content": "Plumbing"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "VHF2A",
+                  "x": 11,
+                  "y": 141,
+                  "name": "Leak inspection",
+                  "fill": "$ink",
+                  "fontFamily": "Inter",
+                  "fontSize": 18,
+                  "fontWeight": "700",
+                  "content": "Leak inspection"
+                },
+                {
+                  "type": "text",
+                  "id": "CNVhJ",
+                  "x": 249,
+                  "y": 141,
+                  "name": "PKR 1,250",
+                  "fill": "$primary",
+                  "fontFamily": "Inter",
+                  "fontSize": 18,
+                  "fontWeight": "700",
+                  "content": "PKR 1,250"
+                },
+                {
+                  "type": "text",
+                  "id": "G7KSz",
+                  "x": 12,
+                  "y": 172,
+                  "name": "Find the source of a tap or pipe leak.",
+                  "fill": "$muted",
+                  "fontFamily": "Inter",
+                  "fontSize": 14,
+                  "fontWeight": "400",
+                  "content": "Find the source of a tap or pipe leak."
+                },
+                {
+                  "type": "frame",
+                  "id": "XOSzi",
+                  "x": 12,
+                  "y": 207,
+                  "name": "Divider",
+                  "width": 334,
+                  "height": 1,
+                  "fill": "$border",
+                  "layout": "none",
+                  "clip": true
+                },
+                {
+                  "type": "frame",
+                  "id": "Sp1Xd",
+                  "x": 10,
+                  "y": 228,
+                  "name": "Company logo",
+                  "width": 39,
+                  "height": 39,
+                  "cornerRadius": 8,
+                  "layout": "none",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "c6NMMP",
+                      "x": -25.6,
+                      "y": -294.40000000000003,
+                      "name": "Artwork",
+                      "width": 373.6,
+                      "height": 673.2,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "explore-feed-kits/problem-and-budget-v2/02-explore-service-cards.png",
+                        "mode": "cover"
+                      },
+                      "layout": "none",
+                      "clip": true
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "KQsn9",
+                  "x": 56,
+                  "y": 227,
+                  "name": "Harbor Plumbing",
+                  "fill": "$ink",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "700",
+                  "content": "Harbor Plumbing"
+                },
+                {
+                  "type": "icon",
+                  "id": "LFaa3",
+                  "x": 169,
+                  "y": 227,
+                  "name": "badge-check",
+                  "width": 16,
+                  "height": 16,
+                  "library": "lucide",
+                  "icon": "badge-check",
+                  "fill": "$primary"
+                },
+                {
+                  "type": "text",
+                  "id": "YP69F",
+                  "x": 56,
+                  "y": 250,
+                  "name": "Clifton",
+                  "fill": "$muted",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "400",
+                  "content": "Clifton"
+                },
+                {
+                  "type": "icon",
+                  "id": "nuRfG",
+                  "x": 111,
+                  "y": 251,
+                  "name": "star",
+                  "width": 15,
+                  "height": 15,
+                  "library": "lucide",
+                  "icon": "star",
+                  "fill": "#EFA413"
+                },
+                {
+                  "type": "text",
+                  "id": "GJO8A",
+                  "x": 130,
+                  "y": 250,
+                  "name": "5.0 (1)",
+                  "fill": "$ink",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "600",
+                  "content": "5.0 (1)"
+                },
+                {
+                  "type": "frame",
+                  "id": "Twgw9",
+                  "x": 226,
+                  "y": 227,
+                  "name": "View service",
+                  "width": 122,
+                  "height": 44,
+                  "fill": "$primarySoft",
+                  "cornerRadius": 12,
+                  "layout": "none",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "lhl5u",
+                      "x": 10,
+                      "y": 13,
+                      "name": "View service",
+                      "fill": "$primary",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "700",
+                      "content": "View service"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "AoROf",
+                      "x": 96,
+                      "y": 13,
+                      "name": "chevron-right",
+                      "width": 18,
+                      "height": 18,
+                      "library": "lucide",
+                      "icon": "chevron-right",
+                      "fill": "$primary"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "FF9b2",
+              "x": 16,
+              "y": 456,
+              "name": "Service offer",
+              "width": 358,
+              "height": 290,
+              "stroke": "$border",
+              "strokeWidth": 1,
+              "fill": "$surface",
+              "cornerRadius": 15,
+              "layout": "none",
+              "clip": true,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "tHrcp",
+                  "x": 0,
+                  "y": 0,
+                  "name": "Service photo",
+                  "width": 358,
+                  "height": 129,
+                  "layout": "none",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Zh7Q2",
+                      "x": -16,
+                      "y": -414,
+                      "name": "Catalogue image",
+                      "width": 430,
+                      "height": 775,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "explore-feed-kits/problem-and-budget-v2/02-explore-service-cards.png",
+                        "mode": "cover"
+                      },
+                      "layout": "none",
+                      "clip": true
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ELV2Y",
+                      "x": 9,
+                      "y": 9,
+                      "name": "Business type",
+                      "width": 116,
+                      "height": 33,
+                      "fill": "$surface",
+                      "cornerRadius": 14,
+                      "layout": "none",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "EBYcJ",
+                          "x": 9,
+                          "y": 6,
+                          "name": "zap",
+                          "width": 16,
+                          "height": 16,
+                          "library": "lucide",
+                          "icon": "zap",
+                          "fill": "#D99D18"
+                        },
+                        {
+                          "type": "text",
+                          "id": "M7gpE",
+                          "x": 30,
+                          "y": 6,
+                          "name": "Electrical",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "600",
+                          "content": "Electrical"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "HSasp",
+                  "x": 11,
+                  "y": 141,
+                  "name": "Switch replacement",
+                  "fill": "$ink",
+                  "fontFamily": "Inter",
+                  "fontSize": 18,
+                  "fontWeight": "700",
+                  "content": "Switch replacement"
+                },
+                {
+                  "type": "text",
+                  "id": "u37A3",
+                  "x": 266,
+                  "y": 141,
+                  "name": "PKR 900",
+                  "fill": "$primary",
+                  "fontFamily": "Inter",
+                  "fontSize": 18,
+                  "fontWeight": "700",
+                  "content": "PKR 900"
+                },
+                {
+                  "type": "text",
+                  "id": "ksTVn",
+                  "x": 12,
+                  "y": 172,
+                  "name": "Replace a worn or faulty wall switch.",
+                  "fill": "$muted",
+                  "fontFamily": "Inter",
+                  "fontSize": 14,
+                  "fontWeight": "400",
+                  "content": "Replace a worn or faulty wall switch."
+                },
+                {
+                  "type": "frame",
+                  "id": "Xf2Hf",
+                  "x": 12,
+                  "y": 207,
+                  "name": "Divider",
+                  "width": 334,
+                  "height": 1,
+                  "fill": "$border",
+                  "layout": "none",
+                  "clip": true
+                },
+                {
+                  "type": "frame",
+                  "id": "m9AD68",
+                  "x": 10,
+                  "y": 228,
+                  "name": "Company logo",
+                  "width": 39,
+                  "height": 39,
+                  "cornerRadius": 8,
+                  "layout": "none",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "hCxV4",
+                      "x": -25.6,
+                      "y": -543.2,
+                      "name": "Artwork",
+                      "width": 373.6,
+                      "height": 673.2,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "explore-feed-kits/problem-and-budget-v2/02-explore-service-cards.png",
+                        "mode": "cover"
+                      },
+                      "layout": "none",
+                      "clip": true
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "Tcia9",
+                  "x": 56,
+                  "y": 227,
+                  "name": "Meridian Electrical",
+                  "fill": "$ink",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "700",
+                  "content": "Meridian Electrical"
+                },
+                {
+                  "type": "icon",
+                  "id": "V1drJh",
+                  "x": 182,
+                  "y": 227,
+                  "name": "badge-check",
+                  "width": 16,
+                  "height": 16,
+                  "library": "lucide",
+                  "icon": "badge-check",
+                  "fill": "$primary"
+                },
+                {
+                  "type": "text",
+                  "id": "pWSYi",
+                  "x": 56,
+                  "y": 250,
+                  "name": "Saddar",
+                  "fill": "$muted",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "400",
+                  "content": "Saddar"
+                },
+                {
+                  "type": "icon",
+                  "id": "vf6Xb",
+                  "x": 111,
+                  "y": 251,
+                  "name": "star",
+                  "width": 15,
+                  "height": 15,
+                  "library": "lucide",
+                  "icon": "star",
+                  "fill": "#EFA413"
+                },
+                {
+                  "type": "text",
+                  "id": "dyV9x",
+                  "x": 130,
+                  "y": 250,
+                  "name": "4.5 (2)",
+                  "fill": "$ink",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "600",
+                  "content": "4.5 (2)"
+                },
+                {
+                  "type": "frame",
+                  "id": "W4I0xo",
+                  "x": 226,
+                  "y": 227,
+                  "name": "View service",
+                  "width": 122,
+                  "height": 44,
+                  "fill": "$primarySoft",
+                  "cornerRadius": 12,
+                  "layout": "none",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "U9rc1h",
+                      "x": 10,
+                      "y": 13,
+                      "name": "View service",
+                      "fill": "$primary",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "700",
+                      "content": "View service"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "Vodaq",
+                      "x": 96,
+                      "y": 13,
+                      "name": "chevron-right",
+                      "width": 18,
+                      "height": 18,
+                      "library": "lucide",
+                      "icon": "chevron-right",
+                      "fill": "$primary"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "B0KKf",
+              "x": 0,
+              "y": 771,
+              "name": "Customer navigation",
+              "width": 390,
+              "height": 73,
+              "stroke": "$border",
+              "strokeWidth": {
+                "top": 1
+              },
+              "fill": "$surface",
+              "gap": 4,
+              "padding": [
+                7,
+                12
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "ohCvG",
+                  "name": "Explore",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": 11,
+                  "layout": "vertical",
+                  "gap": 4,
+                  "padding": [
+                    7,
+                    0
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "OzKiA",
+                      "name": "compass",
+                      "width": 19,
+                      "height": 19,
+                      "library": "lucide",
+                      "icon": "compass",
+                      "fill": "$primary"
+                    },
+                    {
+                      "type": "text",
+                      "id": "xfTon",
+                      "name": "Explore",
+                      "fill": "$primary",
+                      "fontFamily": "Inter",
+                      "fontSize": 11,
+                      "fontWeight": "650",
+                      "lineHeight": 1.25,
+                      "content": "Explore"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "qHkYp",
+                  "name": "Inquiries",
+                  "width": "fill_container",
+                  "cornerRadius": 11,
+                  "layout": "vertical",
+                  "gap": 4,
+                  "padding": [
+                    7,
+                    0
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "CX2Vd",
+                      "name": "message-square",
+                      "width": 19,
+                      "height": 19,
+                      "library": "lucide",
+                      "icon": "message-square",
+                      "fill": "$muted"
+                    },
+                    {
+                      "type": "text",
+                      "id": "b1gF7",
+                      "name": "Inquiries",
+                      "fill": "$muted",
+                      "fontFamily": "Inter",
+                      "fontSize": 11,
+                      "fontWeight": "500",
+                      "lineHeight": 1.25,
+                      "content": "Inquiries"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Lqm5d",
+                  "name": "Account",
+                  "width": "fill_container",
+                  "cornerRadius": 11,
+                  "layout": "vertical",
+                  "gap": 4,
+                  "padding": [
+                    7,
+                    0
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "bIJKf",
+                      "name": "user",
+                      "width": 19,
+                      "height": 19,
+                      "library": "lucide",
+                      "icon": "user",
+                      "fill": "$muted"
+                    },
+                    {
+                      "type": "text",
+                      "id": "k9w6G",
+                      "name": "Account",
+                      "fill": "$muted",
+                      "fontFamily": "Inter",
+                      "fontSize": 11,
+                      "fontWeight": "500",
+                      "lineHeight": 1.25,
+                      "content": "Account"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "Nv8Hh",
+          "x": 4400,
+          "y": 2380,
+          "name": "Explore · Long names",
+          "theme": {
+            "Appearance": "Light"
+          },
+          "width": 390,
+          "height": 640,
+          "fill": "$canvas",
+          "cornerRadius": 24,
+          "layout": "none",
+          "clip": true,
+          "children": [
+            {
+              "type": "text",
+              "id": "kadQG",
+              "x": 16,
+              "y": 24,
+              "name": "Local branches",
+              "fill": "$ink",
+              "fontFamily": "Inter",
+              "fontSize": 22,
+              "fontWeight": "700",
+              "content": "Local branches"
+            },
+            {
+              "type": "text",
+              "id": "DfJSP",
+              "x": 322,
+              "y": 29,
+              "name": "See all",
+              "fill": "$primary",
+              "fontFamily": "Inter",
+              "fontSize": 15,
+              "fontWeight": "700",
+              "content": "See all"
+            },
+            {
+              "type": "frame",
+              "id": "mv8uB",
+              "x": 16,
+              "y": 66,
+              "name": "Branch summary",
+              "width": 174,
+              "height": 144,
+              "fill": "#E6F3FF",
+              "cornerRadius": 15,
+              "layout": "none",
+              "clip": true,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "GpfCz",
+                  "x": 12,
+                  "y": 11,
+                  "name": "Company logo",
+                  "width": 39,
+                  "height": 39,
+                  "cornerRadius": 8,
+                  "layout": "none",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "BoYtt",
+                      "x": -25.6,
+                      "y": -294.40000000000003,
+                      "name": "Artwork",
+                      "width": 373.6,
+                      "height": 673.2,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "explore-feed-kits/problem-and-budget-v2/02-explore-service-cards.png",
+                        "mode": "cover"
+                      },
+                      "layout": "none",
+                      "clip": true
+                    }
+                  ]
+                },
+                {
+                  "type": "icon",
+                  "id": "PL5uZ",
+                  "x": 88,
+                  "y": 24,
+                  "name": "star",
+                  "width": 15,
+                  "height": 15,
+                  "library": "lucide",
+                  "icon": "star",
+                  "fill": "#EFA413"
+                },
+                {
+                  "type": "text",
+                  "id": "ROVqa",
+                  "x": 107,
+                  "y": 23,
+                  "name": "5.0 (1)",
+                  "fill": "$ink",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "600",
+                  "content": "5.0 (1)"
+                },
+                {
+                  "type": "text",
+                  "id": "dj6Hs",
+                  "x": 12,
+                  "y": 72,
+                  "name": "Clifton branch",
+                  "fill": "$ink",
+                  "fontFamily": "Inter",
+                  "fontSize": 16,
+                  "fontWeight": "700",
+                  "content": "Clifton branch"
+                },
+                {
+                  "type": "icon",
+                  "id": "GuTJe",
+                  "x": 146,
+                  "y": 73,
+                  "name": "chevron-right",
+                  "width": 17,
+                  "height": 17,
+                  "library": "lucide",
+                  "icon": "chevron-right",
+                  "fill": "$ink"
+                },
+                {
+                  "type": "text",
+                  "id": "tHQW1",
+                  "x": 12,
+                  "y": 112,
+                  "name": "Harbor Plumbing",
+                  "fill": "$muted",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "400",
+                  "content": "Harbor Plumbing"
+                },
+                {
+                  "type": "icon",
+                  "id": "RFn6R",
+                  "x": 122,
+                  "y": 112,
+                  "name": "badge-check",
+                  "width": 16,
+                  "height": 16,
+                  "library": "lucide",
+                  "icon": "badge-check",
+                  "fill": "$primary"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "V7Ah4p",
+              "x": 200,
+              "y": 66,
+              "name": "Branch summary",
+              "width": 174,
+              "height": 144,
+              "fill": "#FFF2E3",
+              "cornerRadius": 15,
+              "layout": "none",
+              "clip": true,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "o0TYi",
+                  "x": 12,
+                  "y": 11,
+                  "name": "Company logo",
+                  "width": 39,
+                  "height": 39,
+                  "cornerRadius": 8,
+                  "layout": "none",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "EbmDi",
+                      "x": -25.6,
+                      "y": -543.2,
+                      "name": "Artwork",
+                      "width": 373.6,
+                      "height": 673.2,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "explore-feed-kits/problem-and-budget-v2/02-explore-service-cards.png",
+                        "mode": "cover"
+                      },
+                      "layout": "none",
+                      "clip": true
+                    }
+                  ]
+                },
+                {
+                  "type": "icon",
+                  "id": "j3ZTYr",
+                  "x": 88,
+                  "y": 24,
+                  "name": "star",
+                  "width": 15,
+                  "height": 15,
+                  "library": "lucide",
+                  "icon": "star",
+                  "fill": "#EFA413"
+                },
+                {
+                  "type": "text",
+                  "id": "HKfYs",
+                  "x": 107,
+                  "y": 23,
+                  "name": "4.5 (2)",
+                  "fill": "$ink",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "600",
+                  "content": "4.5 (2)"
+                },
+                {
+                  "type": "text",
+                  "id": "eHMiM",
+                  "x": 12,
+                  "y": 61,
+                  "name": "Two line area",
+                  "fill": "$ink",
+                  "fontFamily": "Inter",
+                  "fontSize": 16,
+                  "fontWeight": "700",
+                  "content": "North Karachi\nIndustrial Area…"
+                },
+                {
+                  "type": "icon",
+                  "id": "GHJmV",
+                  "x": 146,
+                  "y": 73,
+                  "name": "chevron-right",
+                  "width": 17,
+                  "height": 17,
+                  "library": "lucide",
+                  "icon": "chevron-right",
+                  "fill": "$ink"
+                },
+                {
+                  "type": "text",
+                  "id": "HXrMD",
+                  "x": 12,
+                  "y": 112,
+                  "name": "Company preview",
+                  "fill": "$muted",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "400",
+                  "content": "Demo Copperleaf…"
+                },
+                {
+                  "type": "icon",
+                  "id": "aOve2",
+                  "x": 141,
+                  "y": 112,
+                  "name": "badge-check",
+                  "width": 16,
+                  "height": 16,
+                  "library": "lucide",
+                  "icon": "badge-check",
+                  "fill": "$primary"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "pyAuc",
+              "x": 16,
+              "y": 235,
+              "name": "Recommended for you",
+              "fill": "$ink",
+              "fontFamily": "Inter",
+              "fontSize": 22,
+              "fontWeight": "700",
+              "content": "Recommended for you"
+            },
+            {
+              "type": "frame",
+              "id": "U1rwMn",
+              "x": 16,
+              "y": 281,
+              "name": "Service offer",
+              "width": 358,
+              "height": 319,
+              "stroke": "$border",
+              "strokeWidth": 1,
+              "fill": "$surface",
+              "cornerRadius": 15,
+              "layout": "none",
+              "clip": true,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "jh5nA",
+                  "x": 0,
+                  "y": 0,
+                  "name": "Service photo",
+                  "width": 358,
+                  "height": 129,
+                  "layout": "none",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "X8cE9n",
+                      "x": -16,
+                      "y": -414,
+                      "name": "Catalogue image",
+                      "width": 430,
+                      "height": 775,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "explore-feed-kits/problem-and-budget-v2/02-explore-service-cards.png",
+                        "mode": "cover"
+                      },
+                      "layout": "none",
+                      "clip": true
+                    },
+                    {
+                      "type": "frame",
+                      "id": "kFArL",
+                      "x": 9,
+                      "y": 9,
+                      "name": "Business type",
+                      "width": 116,
+                      "height": 33,
+                      "fill": "$surface",
+                      "cornerRadius": 14,
+                      "layout": "none",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "IoPkh",
+                          "x": 9,
+                          "y": 6,
+                          "name": "zap",
+                          "width": 16,
+                          "height": 16,
+                          "library": "lucide",
+                          "icon": "zap",
+                          "fill": "#D99D18"
+                        },
+                        {
+                          "type": "text",
+                          "id": "sdOC2",
+                          "x": 30,
+                          "y": 6,
+                          "name": "Electrical",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "600",
+                          "content": "Electrical"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "zkgBz",
+                  "x": 11,
+                  "y": 141,
+                  "name": "Two line service title",
+                  "fill": "$ink",
+                  "fontFamily": "Inter",
+                  "fontSize": 18,
+                  "fontWeight": "700",
+                  "content": "Commercial switch and\nsocket replacement…"
+                },
+                {
+                  "type": "text",
+                  "id": "jfbEG",
+                  "x": 266,
+                  "y": 152,
+                  "name": "PKR 900",
+                  "fill": "$primary",
+                  "fontFamily": "Inter",
+                  "fontSize": 18,
+                  "fontWeight": "700",
+                  "content": "PKR 900"
+                },
+                {
+                  "type": "text",
+                  "id": "CQXFG",
+                  "x": 12,
+                  "y": 197,
+                  "name": "Replace a worn or faulty wall switch.",
+                  "fill": "$muted",
+                  "fontFamily": "Inter",
+                  "fontSize": 14,
+                  "fontWeight": "400",
+                  "content": "Replace a worn or faulty wall switch."
+                },
+                {
+                  "type": "frame",
+                  "id": "S78vgo",
+                  "x": 12,
+                  "y": 232,
+                  "name": "Divider",
+                  "width": 334,
+                  "height": 1,
+                  "fill": "$border",
+                  "layout": "none",
+                  "clip": true
+                },
+                {
+                  "type": "frame",
+                  "id": "OZHaU",
+                  "x": 10,
+                  "y": 253,
+                  "name": "Company logo",
+                  "width": 39,
+                  "height": 39,
+                  "cornerRadius": 8,
+                  "layout": "none",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "KAEEn",
+                      "x": -25.6,
+                      "y": -543.2,
+                      "name": "Artwork",
+                      "width": 373.6,
+                      "height": 673.2,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "explore-feed-kits/problem-and-budget-v2/02-explore-service-cards.png",
+                        "mode": "cover"
+                      },
+                      "layout": "none",
+                      "clip": true
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "BgFPQ",
+                  "x": 56,
+                  "y": 252,
+                  "name": "Company preview",
+                  "fill": "$ink",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "700",
+                  "content": "Demo Copperleaf…"
+                },
+                {
+                  "type": "icon",
+                  "id": "tqvLz",
+                  "x": 185,
+                  "y": 252,
+                  "name": "badge-check",
+                  "width": 16,
+                  "height": 16,
+                  "library": "lucide",
+                  "icon": "badge-check",
+                  "fill": "$primary"
+                },
+                {
+                  "type": "text",
+                  "id": "GaJLg",
+                  "x": 56,
+                  "y": 275,
+                  "name": "Branch preview",
+                  "fill": "$muted",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "400",
+                  "content": "North Karac…"
+                },
+                {
+                  "type": "icon",
+                  "id": "m9SGn",
+                  "x": 147,
+                  "y": 276,
+                  "name": "star",
+                  "width": 15,
+                  "height": 15,
+                  "library": "lucide",
+                  "icon": "star",
+                  "fill": "#EFA413"
+                },
+                {
+                  "type": "text",
+                  "id": "t3JcbV",
+                  "x": 166,
+                  "y": 275,
+                  "name": "4.5 (2)",
+                  "fill": "$ink",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "600",
+                  "content": "4.5 (2)"
+                },
+                {
+                  "type": "frame",
+                  "id": "TAjUF",
+                  "x": 226,
+                  "y": 252,
+                  "name": "View service",
+                  "width": 122,
+                  "height": 44,
+                  "fill": "$primarySoft",
+                  "cornerRadius": 12,
+                  "layout": "none",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "IBNyy",
+                      "x": 10,
+                      "y": 13,
+                      "name": "View service",
+                      "fill": "$primary",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "700",
+                      "content": "View service"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "r8h0MY",
+                      "x": 96,
+                      "y": 13,
+                      "name": "chevron-right",
+                      "width": 18,
+                      "height": 18,
+                      "library": "lucide",
+                      "icon": "chevron-right",
+                      "fill": "$primary"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "KkvtC",
+          "x": 5744,
+          "y": 0,
+          "name": "Service detail · long company",
+          "theme": {
+            "Appearance": "Light"
+          },
+          "width": 390,
+          "height": 844,
+          "fill": "$canvas",
+          "layout": "vertical",
+          "padding": 20,
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "gleor",
+              "name": "Status bar",
+              "width": "fill_container",
+              "height": 40,
+              "gap": 10,
+              "padding": [
+                0,
+                22
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "jg2rv",
+                  "name": "9:41",
+                  "fill": "$ink",
+                  "fontFamily": "Inter",
+                  "fontSize": 15,
+                  "fontWeight": "700",
+                  "content": "9:41"
+                },
+                {
+                  "type": "frame",
+                  "id": "JJBGc",
+                  "name": "System icons",
+                  "gap": 5,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "H0Oc4",
+                      "name": "signal",
+                      "width": 15,
+                      "height": 15,
+                      "library": "lucide",
+                      "icon": "signal",
+                      "fill": "$ink"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "MCc47",
+                      "name": "wifi",
+                      "width": 16,
+                      "height": 16,
+                      "library": "lucide",
+                      "icon": "wifi",
+                      "fill": "$ink"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "idvHD",
+                      "name": "battery-full",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "battery-full",
+                      "fill": "$ink"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "jPM4y",
+              "name": "Content",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 13,
+              "padding": [
+                8,
+                20,
+                16,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "joGv4",
+                  "name": "Page header",
+                  "width": "fill_container",
+                  "height": 48,
+                  "gap": 4,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "vhpMl",
+                      "name": "Back",
+                      "width": 40,
+                      "height": 40,
+                      "gap": 10,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "z25NSd",
+                          "name": "arrow-left",
+                          "width": 23,
+                          "height": 23,
+                          "library": "lucide",
+                          "icon": "arrow-left",
+                          "fill": "$ink"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "pn5TV",
+                      "name": "Service details",
+                      "width": "fill_container",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 21,
+                      "fontWeight": "700",
+                      "content": "Service details",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Wofhn",
+                  "name": "Service photo",
+                  "width": 350,
+                  "height": 211,
+                  "fill": "$feature",
+                  "cornerRadius": 12,
+                  "layout": "none",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "rectangle",
+                      "id": "p7BhW",
+                      "x": -700,
+                      "y": -82.67204301075267,
+                      "name": "Service photo photo",
+                      "width": 1400,
+                      "height": 752.6881720430107,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "explore-photo-samples.webp",
+                        "mode": "stretch"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "QywbS",
+                  "name": "Service identity and company link",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "n0PFZr",
+                      "name": "Service name",
+                      "width": "fill_container",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 22,
+                      "fontWeight": "700",
+                      "content": "Drain cleaning",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "oYZZj",
+                      "name": "Service price",
+                      "fill": "$primary",
+                      "fontFamily": "Inter",
+                      "fontSize": 20,
+                      "fontWeight": "700",
+                      "content": "PKR 2,500.00"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Y09117",
+                      "name": "Open company profile",
+                      "context": "Tap opens the verified company profile",
+                      "width": "fill_container",
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": 16,
+                      "gap": 10,
+                      "padding": 12,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "nQc5D",
+                          "name": "Company logo",
+                          "width": 40,
+                          "height": 40,
+                          "fill": "$primarySoft",
+                          "cornerRadius": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "TAEnr",
+                              "name": "Logo initial",
+                              "fill": "$primary",
+                              "fontFamily": "Inter",
+                              "fontSize": 22,
+                              "fontWeight": "800",
+                              "content": "H"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "h2TkXG",
+                          "name": "Company summary",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 3,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "J5JoV",
+                              "name": "Verified company name row",
+                              "width": "fill_container",
+                              "gap": 4,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "vaGSd",
+                                  "name": "Long name with ellipsis",
+                                  "width": "fill_container",
+                                  "height": 21,
+                                  "fill": "$ink",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 16,
+                                  "fontWeight": "700",
+                                  "content": "Demo Harborstone…",
+                                  "textGrowth": "fixed-width-height"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "fnBD1",
+                                  "name": "Verified badge",
+                                  "width": 16,
+                                  "height": 16,
+                                  "library": "lucide",
+                                  "icon": "badge-check",
+                                  "fill": "$primary"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "gTWEK",
+                              "name": "Branch and city",
+                              "width": "fill_container",
+                              "fill": "$muted",
+                              "fontFamily": "Inter",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "Clifton branch · Karachi",
+                              "textGrowth": "fixed-width"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "icon",
+                          "id": "VfNMh",
+                          "name": "Open profile chevron",
+                          "width": 18,
+                          "height": 18,
+                          "library": "lucide",
+                          "icon": "chevron-right",
+                          "fill": "$muted"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "PQYo9",
+                  "name": "About this service",
+                  "width": "fill_container",
+                  "fill": "$ink",
+                  "fontFamily": "Inter",
+                  "fontSize": 22,
+                  "fontWeight": "700",
+                  "content": "About this service",
+                  "textGrowth": "fixed-width"
+                },
+                {
+                  "type": "text",
+                  "id": "AeG4x",
+                  "name": "Clearing slow or blocked household drains.",
+                  "width": "fill_container",
+                  "fill": "$ink",
+                  "fontFamily": "Inter",
+                  "fontSize": 14,
+                  "fontWeight": "normal",
+                  "content": "Clearing slow or blocked household drains.",
+                  "textGrowth": "fixed-width"
+                },
+                {
+                  "type": "frame",
+                  "id": "YhmfG",
+                  "name": "Contact company",
+                  "width": "fill_container",
+                  "height": 48,
+                  "fill": "$primary",
+                  "cornerRadius": 12,
+                  "gap": 10,
+                  "padding": [
+                    0,
+                    12
+                  ],
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "lE3NM",
+                      "name": "message-square",
+                      "width": 18,
+                      "height": 18,
+                      "library": "lucide",
+                      "icon": "message-square",
+                      "fill": "$onPrimary"
+                    },
+                    {
+                      "type": "text",
+                      "id": "UE82D",
+                      "name": "Contact company",
+                      "fill": "$onPrimary",
+                      "fontFamily": "Inter",
+                      "fontSize": 15,
+                      "fontWeight": "700",
+                      "content": "Contact company"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "l6iqmo",
+                  "name": "Report service",
+                  "width": "fill_container",
+                  "height": 48,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": 12,
+                  "gap": 10,
+                  "padding": [
+                    0,
+                    12
+                  ],
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "ogM4n",
+                      "name": "flag",
+                      "width": 18,
+                      "height": 18,
+                      "library": "lucide",
+                      "icon": "flag",
+                      "fill": "$primary"
+                    },
+                    {
+                      "type": "text",
+                      "id": "B5Gsrv",
+                      "name": "Report service",
+                      "fill": "$primary",
+                      "fontFamily": "Inter",
+                      "fontSize": 15,
+                      "fontWeight": "700",
+                      "content": "Report service"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "PaPXT",
+              "name": "Customer navigation",
+              "width": "fill_container",
+              "height": 72,
+              "stroke": "$border",
+              "strokeWidth": {
+                "top": 1
+              },
+              "fill": "$surface",
+              "gap": 10,
+              "padding": [
+                6,
+                12,
+                12,
+                12
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "XCXjj",
+                  "name": "Explore",
+                  "width": "fill_container",
+                  "height": 54,
+                  "fill": "$primarySoft",
+                  "cornerRadius": 14,
+                  "layout": "vertical",
+                  "gap": 3,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "EkgoN",
+                      "name": "compass",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "compass",
+                      "fill": "$primary"
+                    },
+                    {
+                      "type": "text",
+                      "id": "NfyrF",
+                      "name": "Explore",
+                      "fill": "$primary",
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "600",
+                      "content": "Explore"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "G1ut97",
+                  "name": "Inquiries",
+                  "width": "fill_container",
+                  "height": 54,
+                  "fill": "$surface",
+                  "cornerRadius": 14,
+                  "layout": "vertical",
+                  "gap": 3,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "qPBgx",
+                      "name": "message-square",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "message-square",
+                      "fill": "$muted"
+                    },
+                    {
+                      "type": "text",
+                      "id": "u8XLZs",
+                      "name": "Inquiries",
+                      "fill": "$muted",
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "600",
+                      "content": "Inquiries"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "cAOPp",
+                  "name": "Account",
+                  "width": "fill_container",
+                  "height": 54,
+                  "fill": "$surface",
+                  "cornerRadius": 14,
+                  "layout": "vertical",
+                  "gap": 3,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "oq0Gj",
+                      "name": "user-round",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "user-round",
+                      "fill": "$muted"
+                    },
+                    {
+                      "type": "text",
+                      "id": "I3Ctc",
+                      "name": "Account",
+                      "fill": "$muted",
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "600",
+                      "content": "Account"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     },

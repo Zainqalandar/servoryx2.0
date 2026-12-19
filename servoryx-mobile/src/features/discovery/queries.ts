@@ -4,6 +4,7 @@ import {
   type BusinessType,
   type DirectoryMatch,
   type ExploreFeedFilters,
+  type ServiceFilters,
   type Page,
 } from './discoveryApi';
 
@@ -14,7 +15,7 @@ export const useExploreBranches = (filters: ExploreFeedFilters, limit = 20, enab
     enabled,
   );
 
-export const useExploreServices = (filters: ExploreFeedFilters, enabled = true) =>
+export const useExploreServices = (filters: ServiceFilters, enabled = true) =>
   usePublicPage(
     ['explore-services', filters],
     (cursor, signal) => discoveryApi.exploreServices(filters, cursor, signal),

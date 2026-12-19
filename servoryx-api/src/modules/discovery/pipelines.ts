@@ -378,7 +378,7 @@ export function exploreFeedServicesQuery(
       ...(smallSet ? { branchId: { $in: branchIds } } : {}),
     } },
     ...shuffledOrder(input.seed, afterId),
-    ...exploreServiceCards(exploreBandMatch(band), input.businessType, input.limit),
+    ...exploreServiceCards(exploreBandMatch(band), input.businessType, input.limit, input),
   ];
   return {
     hint: smallSet ? discoveryIndex.offerBranch : discoveryIndex.offerFeed,
@@ -386,11 +386,26 @@ export function exploreFeedServicesQuery(
   };
 }
 
+function literalSearch(term: string) {
+  return term.replace(/[.*+?^\${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+');
+}
+
+// Match catalogue names within the right trade (e.g. a water outlet is not a socket).
+const issueMatches = {
+  leaks: { type: 'PLUMBING', name: /leak|seep|drip/i },
+  drains: { type: 'PLUMBING', name: /drain|clog|blockage|sink trap|waste pipe/i },
+  sockets: { type: 'ELECTRICAL', name: /socket|outlet|switch|plug point/i },
+  lighting: { type: 'ELECTRICAL', name: /light|lamp|bulb|lantern|\bled\b/i },
+};
+
 function exploreServiceCards(
   branchMatch: PipelineStage.Match,
   type: LocationFilters['businessType'] | undefined,
   limit: number,
+  search?: Pick<ExploreFeedInput, 'q' | 'issue'>,
 ): PipelineStage[] {
+  const issue = search?.issue && issueMatches[search.issue];
+  const term = search?.q && literalSearch(search.q);
   return [
     {
       $lookup: {
@@ -410,9 +425,19 @@ function exploreServiceCards(
     ...publicBusinessLookup(type),
     ...publicCompanyLookup(),
     ...eligibleOfferingDetails('$branch.priceCurrencyCode'),
+    ...(issue ? [{ $match: { 'business.type': issue.type, 'service.name': issue.name } }] : []),
+    ...(term ? [{
+      $match: {
+        $or: ['service.name', 'company.name', 'branch.name', 'branch.city'].map(field => ({
+          [field]: { $regex: term, $options: 'i' },
+        })),
+      },
+    }] : []),
     { $limit: limit + 1 },
+    ratingFor('branchId', 'branchId'),
     { $project: {
       createdAt: 1,
+      rating: 1,
       company: 1,
       business: 1,
       branch: 1,

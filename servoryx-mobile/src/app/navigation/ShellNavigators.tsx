@@ -146,7 +146,7 @@ function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
               },
             ]}
           >
-            {showPillSelection ? (
+            {showPillSelection && route.name !== 'Explore' ? (
               <View
                 pointerEvents="none"
                 style={[

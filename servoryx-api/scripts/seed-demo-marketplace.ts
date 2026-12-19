@@ -19,11 +19,17 @@ import {
 } from '../src/shared/persistence/models';
 import { marketplaceCompanies, type MarketplaceCompany } from './demo-marketplace-data';
 import { additionalMarketplaceCompanies } from './demo-marketplace-expansion';
+import { regionalMarketplaceCompanies } from './demo-marketplace-regional';
+import { frontierMarketplaceCompanies } from './demo-marketplace-frontier';
+import { communityMarketplaceCompanies } from './demo-marketplace-community';
 import { refreshMarketplaceArtwork } from './refresh-demo-marketplace-artwork';
 import { demoDatabaseName } from './seed-demo';
 
 const seedName = 'servoryx-marketplace-v1';
 const expansionSeedName = 'servoryx-marketplace-expansion-v1';
+const regionalSeedName = 'servoryx-marketplace-regional-v1';
+const frontierSeedName = 'servoryx-marketplace-frontier-v1';
+const communitySeedName = 'servoryx-marketplace-community-v1';
 const baseSeed = 'servoryx-handover-v1';
 const domain = 'demo.servoryx.test';
 const demoPhone = '+920000000000';
@@ -70,6 +76,36 @@ export function seedMarketplaceExpansion(
 ) {
   return seedMarketplaceBatch(
     connection, models, getPassword, expansionSeedName, additionalMarketplaceCompanies,
+  );
+}
+
+export function seedRegionalMarketplace(
+  connection: Connection,
+  models: Models,
+  getPassword: () => Promise<string>,
+) {
+  return seedMarketplaceBatch(
+    connection, models, getPassword, regionalSeedName, regionalMarketplaceCompanies,
+  );
+}
+
+export function seedFrontierMarketplace(
+  connection: Connection,
+  models: Models,
+  getPassword: () => Promise<string>,
+) {
+  return seedMarketplaceBatch(
+    connection, models, getPassword, frontierSeedName, frontierMarketplaceCompanies,
+  );
+}
+
+export function seedCommunityMarketplace(
+  connection: Connection,
+  models: Models,
+  getPassword: () => Promise<string>,
+) {
+  return seedMarketplaceBatch(
+    connection, models, getPassword, communitySeedName, communityMarketplaceCompanies,
   );
 }
 
@@ -249,8 +285,11 @@ async function seedMarketplaceBatch(
               priceCurrencyCode: 'PKR',
               workingHours,
             }).save({ session });
-            // Give each branch a different three-service selection.
-            const excluded = (index + serviceIds.length - 1) % serviceIds.length;
+            // Older four-service catalogues vary one listing by location.
+            // The newer three-service catalogues are fully offered at every branch.
+            const excluded = serviceIds.length > 3
+              ? (index + serviceIds.length - 1) % serviceIds.length
+              : -1;
             for (const [serviceIndex, serviceId] of serviceIds.entries()) {
               if (serviceIndex === excluded) continue;
               await new models.branchServices({
@@ -332,6 +371,24 @@ async function main() {
       expansion === 'created'
         ? 'Five more marketplace companies added with their own artwork.'
         : 'Marketplace expansion already present. No data changed.',
+    );
+    const regional = await seedRegionalMarketplace(database.connection, models, localPassword);
+    console.log(
+      regional === 'created'
+        ? 'Ten regional marketplace companies added with their own artwork.'
+        : 'Regional marketplace batch already present. No data changed.',
+    );
+    const frontier = await seedFrontierMarketplace(database.connection, models, localPassword);
+    console.log(
+      frontier === 'created'
+        ? 'Ten more marketplace companies added with their own artwork.'
+        : 'Frontier marketplace batch already present. No data changed.',
+    );
+    const community = await seedCommunityMarketplace(database.connection, models, localPassword);
+    console.log(
+      community === 'created'
+        ? 'Ten community marketplace companies added with their own artwork.'
+        : 'Community marketplace batch already present. No data changed.',
     );
   } finally {
     await database.disconnect();

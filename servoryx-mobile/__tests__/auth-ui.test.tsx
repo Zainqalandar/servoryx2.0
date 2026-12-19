@@ -45,12 +45,14 @@ test('registration validates fields and opens the authenticated Customer profile
     if (config.method === 'PATCH')
       return { ...identity, name: 'Updated Customer' };
     if (config.url === '/me') return identity;
-    if (config.url === '/public/branch-directory')
-      return {
-        mode: 'feed',
+    if (
+      config.url === '/public/explore/feed/branches' ||
+      config.url === '/public/explore/feed/services'
+    )
+      return _schema.parse({
         items: [],
-        page: { limit: 20, hasMore: false, nextCursor: null },
-      };
+        page: { limit: config.params.limit ?? 12, hasMore: false, nextCursor: null },
+      });
     return undefined;
   });
   await renderAsync(<App />);
@@ -73,6 +75,7 @@ test('registration validates fields and opens the authenticated Customer profile
   await act(async () => {
     fireEvent.press(screen.getByRole('button', { name: 'Create account' }));
   });
+  expect(await screen.findByText('No matching services')).toBeOnTheScreen();
   fireEvent.press(await screen.findByRole('tab', { name: 'Account' }));
   expect(await screen.findByText(identity.email)).toBeOnTheScreen();
   expect(screen.queryByRole('tab', { name: 'Workspace' })).toBeNull();

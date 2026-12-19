@@ -15,15 +15,25 @@ Start the [seeded local stack](27-handover.md#start-the-local-demo) and open bot
 ## Optional expanded marketplace
 
 After the base demo, run `npm run seed:demo:marketplace` from the API project
-to add twelve verified local companies in two additive batches. Together they
-add 19 businesses, 43 branches, 76 catalogue services and 129 enabled branch
-offerings (three per branch). If the original seven are already present, the
-command adds only the five-company expansion.
+to add 42 verified local companies in five additive batches. Together they
+add 57 businesses, 141 branches, 190 catalogue services and 423 enabled branch
+offerings (three per branch). If the first 32 marketplace companies
+are already present, the command adds only the latest ten-company batch.
 The seed preserves the original demo profiles and history; reruns do not reset
 or duplicate anything. It also attaches one custom logo per company and one
 dedicated photo per catalogue service. For an existing marketplace demo, the
 next run upgrades the original seed artwork without overwriting Owner edits.
-New profiles are unrated and have no Manager assigned.
+New profiles have no Manager assigned. They begin unrated until the optional
+feedback fixture below is applied.
+
+For a 45-company rating spread, run `npm run seed:demo:feedback` from the API
+project after the marketplace seed. It writes directly to `servoryx_demo` and
+requires all 45 companies. The fixture keeps existing feedback and adds valid
+inquiries, first messages, events and reviews using 24 synthetic Customer
+accounts. Nine companies remain unrated (including the pending company), 15
+have 1–3 reviews, 14 have 4–15 and seven have 16–32. Ratings vary from 1 to 5.
+Rerunning the command adds nothing. The synthetic accounts have random
+unpublished passwords and are used only to anchor demo feedback.
 
 | Company | Businesses | Branches | Owner login |
 | --- | --- | ---: | --- |
@@ -39,6 +49,36 @@ New profiles are unrated and have no Manager assigned.
 | Demo Indus Property Services | Plumbing + Electrical | 4 | `owner-indus@demo.servoryx.test` |
 | Demo Clearstream Plumbing | Plumbing | 3 | `owner-clearstream@demo.servoryx.test` |
 | Demo Voltline Electrical | Electrical | 3 | `owner-voltline@demo.servoryx.test` |
+| Demo Safeguard Home Works | Plumbing + Electrical | 4 | `owner-safeguard@demo.servoryx.test` |
+| Demo Copperleaf Property Care | Plumbing + Electrical | 4 | `owner-copperleaf@demo.servoryx.test` |
+| Demo Delta Works Services | Plumbing + Electrical | 4 | `owner-deltaworks@demo.servoryx.test` |
+| Demo Cedarvale Maintenance | Plumbing + Electrical | 4 | `owner-cedarvale@demo.servoryx.test` |
+| Demo Pipebrook Plumbing | Plumbing | 3 | `owner-pipebrook@demo.servoryx.test` |
+| Demo Watercrest Plumbing | Plumbing | 3 | `owner-watercrest@demo.servoryx.test` |
+| Demo Basinline Plumbing | Plumbing | 3 | `owner-basinline@demo.servoryx.test` |
+| Demo Brightarc Electrical | Electrical | 3 | `owner-brightarc@demo.servoryx.test` |
+| Demo Relaypoint Electrical | Electrical | 3 | `owner-relaypoint@demo.servoryx.test` |
+| Demo Gridlane Electrical | Electrical | 3 | `owner-gridlane@demo.servoryx.test` |
+| Demo Summitline Home Services | Plumbing + Electrical | 4 | `owner-summit@demo.servoryx.test` |
+| Demo Harborstone Utility Services | Plumbing + Electrical | 4 | `owner-harborstone@demo.servoryx.test` |
+| Demo Meadowpipe Plumbing | Plumbing | 3 | `owner-meadowpipe@demo.servoryx.test` |
+| Demo Marshflow Plumbing | Plumbing | 3 | `owner-marshflow@demo.servoryx.test` |
+| Demo Valvecrest Plumbing | Plumbing | 3 | `owner-valvecrest@demo.servoryx.test` |
+| Demo Glacierpipe Plumbing | Plumbing | 3 | `owner-glacierpipe@demo.servoryx.test` |
+| Demo Ambervolt Electrical | Electrical | 3 | `owner-ambervolt@demo.servoryx.test` |
+| Demo Circuitgrove Electrical | Electrical | 3 | `owner-circuitgrove@demo.servoryx.test` |
+| Demo Citybeam Electrical | Electrical | 3 | `owner-citybeam@demo.servoryx.test` |
+| Demo Lumenridge Electrical | Electrical | 3 | `owner-lumenridge@demo.servoryx.test` |
+| Demo Terracepoint Home Services | Plumbing + Electrical | 4 | `owner-terrace@demo.servoryx.test` |
+| Demo Stonebridge Utility Care | Plumbing + Electrical | 4 | `owner-stonebridge@demo.servoryx.test` |
+| Demo Mistwater Plumbing | Plumbing | 3 | `owner-mistwater@demo.servoryx.test` |
+| Demo Pinebrook Plumbing | Plumbing | 3 | `owner-pinebrook@demo.servoryx.test` |
+| Demo Riverbend Plumbing | Plumbing | 3 | `owner-riverbend@demo.servoryx.test` |
+| Demo Duneflow Plumbing | Plumbing | 3 | `owner-duneflow@demo.servoryx.test` |
+| Demo Switchharbor Electrical | Electrical | 3 | `owner-switchharbor@demo.servoryx.test` |
+| Demo Arcstone Electrical | Electrical | 3 | `owner-arcstone@demo.servoryx.test` |
+| Demo Halobeam Electrical | Electrical | 3 | `owner-halobeam@demo.servoryx.test` |
+| Demo Saffronvolt Electrical | Electrical | 3 | `owner-saffronvolt@demo.servoryx.test` |
 
 Set `SERVORYX_DEMO_PASSWORD` for the new logins if you already have an
 operator-selected local password. Otherwise, the command generates one common
@@ -51,7 +91,7 @@ See [local demo image delivery](11-media.md#local-demo-images).
 ## Customer
 
 1. Open **Explore** and select Plumbing, Pakistan, Karachi, Clifton. Select **Karachi Clifton** from the saved results. The service **Leak inspection** has an overridden price of **PKR 1,250.00**. Compare Lahore/Gulberg, where the same service has its **PKR 1,500.00** base price. Electrical/Karachi/Saddar has a **PKR 0.00** override for **Safety inspection**. Use List when location or map tiles are unavailable.
-2. Open the branch, business and company profiles. Review the branch hours, coverage, contact and available services. Demo Harbor Plumbing starts at **3.0 from 3 reviews**, from Clifton (5) and Gulberg (2, 2). Demo Meridian Electrical starts unrated. Products and portfolio have demo metadata, with image fallbacks until live media is added.
+2. Open the branch, business and company profiles. Review the branch hours, coverage, contact and available services. With the base seed alone, Demo Harbor Plumbing starts at **3.0 from 3 reviews**, from Clifton (5) and Gulberg (2, 2), while Demo Meridian Electrical is unrated. The optional feedback fixture adds a varied rating spread, so read the current totals in the app. Products and portfolio have demo metadata, with image fallbacks until live media is added.
 3. Select **Contact company**, choose the branch and enabled service and send a first text. For example, ask what the leak inspection covers. A selected photo requires a working Cloudinary upload. On a failed send keep your text and use Retry. View the saved conversation from **Inquiries**.
 4. After the company replies, open the same conversation to see the saved text or quotation. The quotation describes an estimate. Open the notification history if you missed a reply. Use the review action on an owned inquiry without an existing review. The first three seeded reviewed inquiries already used their one review.
 
@@ -71,7 +111,7 @@ See [local demo image delivery](11-media.md#local-demo-images).
 ## Admin
 
 1. Sign in on Company with the seeded Admin and open **Verification**. Demo Horizon Services is pending. Open the submitted profile and revision. The synthetic document displays an unavailable preview and cannot satisfy approval; to demonstrate a successful approval, configure Cloudinary and use a newly submitted real test document. The request-correction decision on the seeded pending revision can be used to demonstrate state history.
-2. Open **Reports** and inspect the seeded review report. The queue opens case-scoped evidence. Resolve or dismiss after reviewing the target; hiding the Clifton review changes the public Harbor aggregate to 2.0 across 2 reviews, so do the rating demonstration before moderation.
+2. Open **Reports** and inspect the seeded review report. The queue opens case-scoped evidence. Resolve or dismiss after reviewing the target; hiding the Clifton review changes the public Harbor aggregate. With the base seed alone, it becomes 2.0 across 2 reviews. Do the rating demonstration before moderation.
 3. Use Overview to open platform records/categories. Inspect one record and its permitted actions. To demonstrate private message review, first report a message from an authorized participant and inspect that exact report; the Admin case opens the reported message only.
 
 ## Suggested presentation order
