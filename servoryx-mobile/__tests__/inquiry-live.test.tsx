@@ -2,7 +2,7 @@ import React from 'react';
 import { AppState, type AppStateStatus } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { act, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { renderUI } from './support/render';
 import { Conversation } from '../src/features/inquiries/Conversation';
 import { openInquiryConnection } from '../src/features/inquiries/liveConnection';
@@ -91,9 +91,37 @@ test('deduplicates live deliveries, closes on background, recovers REST pages fr
     return stop;
   });
   const cursors: string[] = [];
+  const reads: string[] = [];
   let available = false;
   jest.mocked(authorized).mockImplementation(async (schema, config) => {
     if (config.url === route) return schema.parse(row);
+    if (config.url === route + '/read') {
+      reads.push(config.data.messageId);
+      return schema.parse({ recorded: true });
+    }
+    if (config.url === route + '/timeline')
+      return schema.parse({
+        ...page([], 'checkpoint'),
+        items: [
+          {
+            inquiry: row,
+            message: opening,
+            unread: 0,
+            staff: null,
+            first: false,
+            available: true,
+            image: null,
+            identity: {
+              ...row.offering,
+              city: 'Karachi',
+              verified: true,
+              logo: null,
+              businessType: 'PLUMBING',
+              customerName: null,
+            },
+          },
+        ],
+      });
     if (config.url === route + '/messages') {
       if (!config.params.after)
         return schema.parse(page([opening], 'checkpoint'));
@@ -133,6 +161,15 @@ test('deduplicates live deliveries, closes on background, recovers REST pages fr
       await screen.findByText(opening.body!, {}, { timeout: 5000 }),
     ).toBeOnTheScreen();
     await waitFor(() => expect(events).toHaveLength(1));
+    await fireEvent(
+      screen.getByTestId('inquiry-messages'),
+      'viewableItemsChanged',
+      {
+        viewableItems: [{ index: 0 }],
+        changed: [],
+      },
+    );
+    await waitFor(() => expect(reads).toEqual([opening.id]));
     await act(async () => {
       events[0]!.joined();
       events[0]!.message(live);
@@ -142,6 +179,8 @@ test('deduplicates live deliveries, closes on background, recovers REST pages fr
       await screen.findByText(live.body!, {}, { timeout: 5000 }),
     ).toBeOnTheScreen();
     expect(screen.getAllByText(live.body!)).toHaveLength(1);
+    // A live prepend can leave the same row index in view on Android.
+    await waitFor(() => expect(reads).toEqual([opening.id, live.id]));
     await act(async () => {
       lifecycle.forEach(listener => listener('background'));
       events[0]!.message(missed);
@@ -164,6 +203,7 @@ test('deduplicates live deliveries, closes on background, recovers REST pages fr
     expect(screen.getAllByText(live.body!)).toHaveLength(1);
     expect(cursors).toContain('checkpoint');
     expect(cursors).toContain('next_checkpoint');
+    await waitFor(() => expect(reads.at(-1)).toBe(missed.id));
 
     await act(async () => events[1]!.denied());
     expect(

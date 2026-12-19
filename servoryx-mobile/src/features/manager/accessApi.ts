@@ -17,8 +17,8 @@ export const actionLabel = {
   CATALOGUE_MANAGE: 'Manage the shared catalogue',
   PRODUCT_MANAGE: 'Manage products',
   POST_MANAGE: 'Manage portfolio posts',
-  INQUIRY_READ: 'Read inquiries',
-  INQUIRY_REPLY: 'Reply to inquiries',
+  INQUIRY_READ: 'Read messages',
+  INQUIRY_REPLY: 'Reply to messages',
   REVIEW_READ: 'Read reviews',
   ANALYTICS_READ: 'Read analytics at this scope',
 } as const;

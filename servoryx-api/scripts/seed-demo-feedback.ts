@@ -127,7 +127,7 @@ async function feedbackPlan(
 }
 
 async function ensureCustomers(connection: Connection, models: Models) {
-  const runs = connection.db!.collection("demoSeedRuns");
+  const runs = connection.db!.collection<{ _id: string; target?: number }>("demoSeedRuns");
   if (await runs.findOne({ _id: `${seedName}:customers` })) return;
   const credentials: string[] = [];
   for (let index = 0; index < customerCount; index++)
@@ -155,7 +155,7 @@ async function seedCompany(
   companyId: string,
   target: number
 ) {
-  const runs = connection.db!.collection("demoSeedRuns");
+  const runs = connection.db!.collection<{ _id: string; target?: number }>("demoSeedRuns");
   const marker = `${seedName}:company:${companyId}`;
   if (await runs.findOne({ _id: marker })) return 0;
   const before = await models.reviews.countDocuments({
@@ -187,6 +187,7 @@ async function seedCompany(
           (index + number(`${companyId}:offset`, offerings.length)) %
             offerings.length
         ];
+      if (!offering) throw new Error("Missing feedback offering.");
       const inquiryId = id(`inquiry:${key}`);
       const messageId = id(`message:${key}`);
       const daysAgo = 3 + number(`${key}:age`, 85);
@@ -235,6 +236,7 @@ async function seedCompany(
       const variation = number(`${key}:stars`, 5) - 2;
       const stars = Math.max(1, Math.min(5, baseline + variation));
       const options = remarks[stars];
+      if (!options?.length) throw new Error("Missing feedback examples.");
       const review = await new models.reviews({
         _id: id(`review:${key}`),
         inquiryId,

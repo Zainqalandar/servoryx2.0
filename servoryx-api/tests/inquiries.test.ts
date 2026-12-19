@@ -545,6 +545,139 @@ describe('P14 atomic inquiry and message contracts', () => {
     await send(id, later).expect(201);
   });
 
+  test('groups by customer and branch, paginates the timeline, keeps reads personal and team replies shared', async () => {
+    const api = '/api/v1/conversations';
+    const otherCustomer = await f.account('branch-chat-customer', 'CUSTOMER');
+    otherCustomer.actor.name = 'Branch Chat Tester';
+    await otherCustomer.actor.save();
+    const owner = f.verified.owner;
+    const scope = { businessId: primary.business.id };
+    const anotherService = await f.db.models.services.create({
+      ...scope,
+      name: 'Kitchen plumbing inspection',
+      description: 'Another service at the same branch',
+      image: primary.service.image,
+      basePrice: { amount: '1200.00', currencyCode: 'PKR' },
+    });
+    const anotherOffering = await f.db.models.branchServices.create({
+      branchId: primary.branch.id,
+      serviceId: anotherService._id,
+    });
+    const first = (await start(opening(), otherCustomer).expect(201)).body.data;
+    const second = (
+      await start(opening(anotherOffering.id), otherCustomer).expect(201)
+    ).body.data;
+    const sibling = (
+      await start(opening(siblingBranch.link.id), otherCustomer).expect(201)
+    ).body.data;
+    const older = first.inquiry.id;
+    const newer = second.inquiry.id;
+    const timeline = root + '/' + older + '/timeline';
+    const read = (id: string, messageId: string, actor: Account) =>
+      request(f.app)
+        .post(root + '/' + id + '/read')
+        .set(actor.headers)
+        .send({ messageId });
+    await page(api, f.admin).expect(403);
+    await page(api, manager).expect(400);
+    await page(timeline, customer).expect(404);
+    await page(timeline, otherOwner).expect(404);
+    await page(root + '/' + sibling.inquiry.id + '/timeline', manager).expect(
+      404,
+    );
+    const list = (
+      await page(api, otherCustomer).query({ limit: 1 }).expect(200)
+    ).body.data;
+    assert.equal(list.items[0].inquiry.id, sibling.inquiry.id);
+    const rest = (
+      await page(api, otherCustomer)
+        .query({ cursor: list.page.nextCursor })
+        .expect(200)
+    ).body.data;
+    assert.equal(rest.items.length, 1);
+    assert.equal(rest.items[0].inquiry.id, newer);
+    assert.equal(rest.items[0].identity.customerName, null);
+    const options = (
+      await page(api + '/branches', manager)
+        .query(scope)
+        .expect(200)
+    ).body.data;
+    assert.deepEqual(
+      options.items.map((i: { id: string }) => i.id),
+      [primary.branch.id],
+    );
+    const filters = { ...scope, q: otherCustomer.actor.name };
+    const inbox = async (actor: Account, filter = 'all') =>
+      (
+        await page(api, actor)
+          .query({ ...filters, filter })
+          .expect(200)
+      ).body.data;
+    assert.equal((await inbox(manager)).unreadMessages, 2);
+    await read(older, second.firstMessage.id, manager).expect(404);
+    await read(older, first.firstMessage.id, customer).expect(404);
+    await Promise.all(
+      [1, 2].map(() => read(older, first.firstMessage.id, manager).expect(200)),
+    );
+    assert.equal((await inbox(manager, 'unread')).unreadMessages, 1);
+    assert.equal((await inbox(owner, 'unread')).unreadMessages, 3);
+    const reply = (
+      await send(
+        older,
+        { kind: 'TEXT', body: 'Team reply', requestKey: randomUUID() },
+        inherited,
+      ).expect(201)
+    ).body.data;
+    assert.equal((await inbox(manager, 'unanswered')).items.length, 0);
+    assert.equal((await inbox(manager)).items[0].staff.role, 'MANAGER');
+    const updated = (
+      await page(api, otherCustomer).query({ filter: 'unread' }).expect(200)
+    ).body.data;
+    assert.equal(updated.items[0].message.id, reply.id);
+    assert.equal(updated.items[0].staff, null);
+    assert.equal(updated.unreadMessages, 1);
+    const head = (
+      await page(timeline, otherCustomer).query({ limit: 2 }).expect(200)
+    ).body.data;
+    assert.deepEqual(
+      head.items.map((r: { message: { id: string } }) => r.message.id),
+      [reply.id, second.firstMessage.id],
+    );
+    const tail = (
+      await page(timeline, otherCustomer)
+        .query({ cursor: head.page.nextCursor })
+        .expect(200)
+    ).body.data;
+    assert.equal(tail.items.length, 1);
+    assert.equal(tail.items[0].first, true);
+    const topics = (
+      await page(root + '/' + older + '/discussions', otherCustomer).expect(200)
+    ).body.data;
+    assert.equal(topics.items.length, 2);
+    assert.equal(topics.items[1].inquiry.branchServiceId, anotherOffering.id);
+    const byService = (
+      await page(api, otherCustomer)
+        .query({ q: 'Kitchen plumbing' })
+        .expect(200)
+    ).body.data;
+    assert.equal(byService.items.length, 1);
+    assert.equal(byService.items[0].message.id, reply.id);
+    await page(root + '/' + older + '/discussions', otherCustomer)
+      .query({ kind: 'IMAGE' })
+      .expect(400);
+    await read(older, reply.id, otherCustomer).expect(200);
+    await read(older, first.firstMessage.id, otherCustomer).expect(200);
+    assert.equal(
+      (await page(api, otherCustomer).expect(200)).body.data.unreadMessages,
+      0,
+    );
+    assert.equal(
+      (await page(api, otherCustomer).query({ q: '.*' }).expect(200)).body.data
+        .items.length,
+      0,
+    );
+  });
+
   test('applies live tenant, Manager branch/action, inherited business and Admin restrictions', async () => {
     const id = (await start().expect(201)).body.data.inquiry.id;
     const sister = (await start(opening(siblingBranch.link.id)).expect(201))
@@ -637,6 +770,10 @@ describe('P14 atomic inquiry and message contracts', () => {
       randomUUID(),
     );
     await page(messages(id), manager).expect(404);
+    await page(root + '/' + id + '/timeline', manager).expect(404);
+    await page('/api/v1/conversations', manager)
+      .query({ businessId: primary.business.id })
+      .expect(403);
     await page(root, manager)
       .query({ businessId: primary.business.id })
       .expect(403);

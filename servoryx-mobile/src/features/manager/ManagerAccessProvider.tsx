@@ -197,3 +197,6 @@ export function useManagerAccess() {
   if (!context) throw new Error('Manager access must be inside its workspace.');
   return context;
 }
+export function useOptionalManagerAccess() {
+  return useContext(ManagerContext);
+}

@@ -268,7 +268,7 @@ export function NotificationsScreen({
         ) : page.isSuccess ? (
           <EmptyState
             title={unread ? 'No unread notifications' : 'No notifications yet'}
-            message="New inquiry and account updates will appear here."
+            message="New messages and account updates will appear here."
           />
         ) : undefined
       }

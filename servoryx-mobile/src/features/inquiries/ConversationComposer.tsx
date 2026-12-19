@@ -2,7 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { Keyboard, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { AppText } from '../../components/AppText';
 import { Button, IconButton } from '../../components/Button';
-import { FileTextIcon, ImageIcon, SendIcon } from '../../components/icons';
+import {
+  FileTextIcon,
+  ImageIcon,
+  PlusIcon,
+  SendIcon,
+} from '../../components/icons';
 import { BottomActionBar } from '../../components/Screen';
 import { OfflineBanner } from '../../components/States';
 import { TextArea, TextField } from '../../components/TextField';
@@ -33,10 +38,12 @@ export function ConversationComposer({
   inquiry,
   company,
   onAccepted,
+  onDirty,
   onDenied,
 }: {
   inquiry: Inquiry;
   company: boolean;
+  onDirty: (dirty: boolean) => void;
   onAccepted: (message: Message) => void;
   onDenied?: () => void;
 }) {
@@ -46,6 +53,7 @@ export function ConversationComposer({
   const pinQuoteActions = fontScale <= 1.5 && height >= 560;
   const online = useSession(state => state.online);
   const [mode, setMode] = useState<'TEXT' | 'IMAGE' | 'QUOTATION'>('TEXT');
+  const [actions, setActions] = useState(false);
   const [modal, setModal] = useState(false);
   const [body, setBody] = useState('');
   const [photo, setPhoto] = useState<MediaRef>();
@@ -77,6 +85,9 @@ export function ConversationComposer({
   const error =
     submission.phase.kind === 'failed' ? submission.phase.error : undefined;
   const { locked } = submission;
+  useEffect(() => {
+    onDirty(!!body || mode !== 'TEXT' || locked);
+  }, [body, mode, locked, onDirty]);
   useEffect(() => {
     if (
       error instanceof ApiError &&
@@ -167,19 +178,27 @@ export function ConversationComposer({
   return (
     <View style={{ gap: space[8] }}>
       {!online ? <OfflineBanner /> : null}
-      {company || (mode === 'TEXT' && (pending || error)) ? (
+      {mode === 'TEXT' && (pending || error) ? (
         draft
       ) : (
         <View style={[styles.composer, { gap: space[8] }]}>
           {mode === 'TEXT' ? (
             <IconButton
-              label="Add photo"
+              label={company ? 'Message options' : 'Add photo'}
+              icon={PlusIcon}
+              disabled={locked}
+              onPress={company ? () => setActions(v => !v) : addPhoto}
+            />
+          ) : null}
+          <View style={styles.draft}>{draft}</View>
+          {company && mode === 'TEXT' ? (
+            <IconButton
+              label="Attach image"
               icon={ImageIcon}
               disabled={locked}
               onPress={addPhoto}
             />
           ) : null}
-          <View style={styles.draft}>{draft}</View>
           {mode === 'TEXT' && !error && !pending ? (
             <IconButton
               label="Send message"
@@ -191,13 +210,16 @@ export function ConversationComposer({
           ) : null}
         </View>
       )}
-      {company && mode === 'TEXT' && !locked ? (
+      {company && actions && mode === 'TEXT' && !locked ? (
         <View style={[styles.actions, { gap: space[8] }]}>
           <Button
             label="Add photo"
             variant="secondary"
             disabled={locked}
-            onPress={addPhoto}
+            onPress={() => {
+              setActions(false);
+              addPhoto();
+            }}
           />
           <Button
             label="New quotation"
@@ -206,13 +228,11 @@ export function ConversationComposer({
             onPress={() => {
               submission.edit();
               setValidate(false);
+              setActions(false);
               setMode('QUOTATION');
               setModal(true);
             }}
           />
-          {!error && !pending ? (
-            <Button label="Send message" onPress={write} disabled={!online} />
-          ) : null}
         </View>
       ) : null}
       {!modal && mode !== 'TEXT' ? (

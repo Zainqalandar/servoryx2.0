@@ -164,6 +164,7 @@ export async function startServer(
         models.companyMemberships,
         models.accessGrants,
         models.inquiries,
+        models.inquiryReads,
         models.messages,
         models.pendingEvents,
         models.notifications,

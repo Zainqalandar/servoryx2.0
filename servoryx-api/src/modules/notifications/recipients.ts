@@ -14,7 +14,7 @@ type Destination =
   | { kind: 'INQUIRY'; inquiryId: string; canReply: boolean }
   | { kind: 'ACCOUNT' };
 export const notificationTitle = {
-  INQUIRY_CREATED: 'New inquiry',
+  INQUIRY_CREATED: 'New message',
   MESSAGE_CREATED: 'New reply',
   INVITATION_ACCEPTED: 'Company invitation accepted',
   MEMBERSHIP_REVOKED: 'Company access changed',

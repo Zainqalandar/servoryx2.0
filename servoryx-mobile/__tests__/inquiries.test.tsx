@@ -72,6 +72,30 @@ const page = (items: unknown[], nextCursor: string | null = null) => ({
   items,
   page: { limit: 20, hasMore: !!nextCursor, nextCursor },
 });
+function entry(message: Message = opening, topic: Inquiry = inquiry) {
+  return {
+    inquiry: topic,
+    message,
+    first: message.id === opening.id,
+    unread: 0,
+    staff: null,
+    available: true,
+    image: null,
+    identity: {
+      ...topic.offering,
+      city: 'Karachi',
+      businessType: 'PLUMBING',
+      verified: true,
+      logo: null,
+      customerName: 'Ahmed Ali',
+    },
+  };
+}
+const inbox = (items: Inquiry[]) => ({
+  ...page(items.map(i => entry(opening, i))),
+  unreadChats: 0,
+  unreadMessages: 0,
+});
 const newChat = () =>
   renderUI(
     <NavigationContainer>
@@ -93,7 +117,13 @@ const newChat = () =>
   );
 const authorizedMock = (respond: (request: AxiosRequestConfig) => unknown) =>
   transport.mockImplementation(async (schema, request) =>
-    schema.parse(await respond(request)),
+    schema.parse(
+      request.url === '/conversations/branches'
+        ? page([])
+        : request.url?.endsWith('/read')
+        ? { recorded: true }
+        : await respond(request),
+    ),
   );
 async function press(name: string) {
   const button = await screen.findByRole('button', { name }, { timeout: 4000 });
@@ -113,30 +143,32 @@ afterEach(() => queryClient.clear());
 test('keeps the initial draft and key after a lost response, then opens the one accepted conversation', async () => {
   const writes: unknown[] = [];
   authorizedMock(req => {
+    if (req.url === '/conversations') return inbox([]);
     if (req.url === '/inquiries' && req.method === 'POST') {
       writes.push(req.data);
       if (writes.length === 1) throw new ApiError('NETWORK');
       return { inquiry, firstMessage: opening };
     }
     if (req.url === thread) return inquiry;
-    if (req.url === thread + '/messages') return page([opening, opening]);
+    if (req.url === thread + '/timeline') return page([entry(), entry()]);
     throw new Error('Unexpected API request');
   });
   await newChat();
-  await press('Send inquiry');
+  await screen.findByLabelText('Your message');
+  await press('Send message');
   expect(screen.getByText(/Enter a message to start/)).toBeOnTheScreen();
   expect(writes).toHaveLength(0);
   await act(async () =>
     fireEvent.changeText(
-      screen.getByLabelText('Describe the problem'),
+      screen.getByLabelText('Your message'),
       '  ' + opening.body + '  ',
     ),
   );
-  await press('Send inquiry');
+  await press('Send message');
   expect(
     await screen.findByText(/Send could not be confirmed/),
   ).toBeOnTheScreen();
-  expect(screen.getByLabelText('Describe the problem')).toHaveDisplayValue(
+  expect(screen.getByLabelText('Your message')).toHaveDisplayValue(
     '  ' + opening.body + '  ',
   );
   expect(screen.queryByText('Conversation')).toBeNull();
@@ -170,7 +202,7 @@ test('keeps required text while a private photo upload fails and retries with th
     assetId: 'fixture_asset',
     resourceType: 'image',
     visibility: 'RESTRICTED',
-  };
+  } as const;
   authorizedMock(req => {
     if (req.url === '/media') {
       const data = req.data as FormData;
@@ -187,6 +219,7 @@ test('keeps required text while a private photo upload fails and retries with th
         status: 'UPLOADED',
       };
     }
+    if (req.url === '/conversations') return inbox([]);
     if (req.url === '/inquiries') {
       payload = req.data;
       return {
@@ -195,35 +228,33 @@ test('keeps required text while a private photo upload fails and retries with th
       };
     }
     if (req.url === thread) return inquiry;
-    if (req.url === thread + '/messages')
-      return page([{ ...opening, kind: 'IMAGE', attachments: [ref] }]);
+    if (req.url === thread + '/timeline')
+      return page([entry({ ...opening, kind: 'IMAGE', attachments: [ref] })]);
     if (req.url === '/media/fixture_asset/access')
       throw new ApiError('NOT_FOUND', 404);
     throw new Error('Unexpected API request');
   });
   await newChat();
+  await screen.findByLabelText('Your message');
   await act(async () =>
-    fireEvent.changeText(
-      screen.getByLabelText('Describe the problem'),
-      opening.body!,
-    ),
+    fireEvent.changeText(screen.getByLabelText('Your message'), opening.body!),
   );
   await press('Add photo');
   await press('Choose photo');
   await press('Upload file');
   expect(await screen.findByText('Upload failed')).toBeOnTheScreen();
-  expect(screen.getByLabelText('Describe the problem')).toHaveDisplayValue(
+  expect(screen.getByLabelText('Your message')).toHaveDisplayValue(
     opening.body!,
   );
-  expect(screen.getByRole('button', { name: 'Send inquiry' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Send message' })).toBeDisabled();
   expect(payload).toBeUndefined();
   await press('Retry upload');
   expect(await screen.findByText('Ready · Private')).toBeOnTheScreen();
   expect(uploads).toHaveLength(2);
   expect(uploads[0]).toBe(uploads[1]);
-  await press('Send inquiry');
+  await press('Send message');
   expect(
-    await screen.findByRole('header', { name: selection.offering.serviceName }),
+    await screen.findByText(selection.offering.companyName),
   ).toBeOnTheScreen();
   expect(payload).toEqual(
     expect.objectContaining({
@@ -246,7 +277,7 @@ test('keeps required text while a private photo upload fails and retries with th
   ).toHaveLength(2);
 });
 
-test('searches only loaded inquiries and keeps an unconfirmed reply as a draft until the same send succeeds', async () => {
+test('searches conversations on the server and keeps an unconfirmed reply as a draft until the same send succeeds', async () => {
   let rejectSend: (error: unknown) => void = () => undefined;
   const requests: unknown[] = [];
   const reply = {
@@ -260,7 +291,14 @@ test('searches only loaded inquiries and keeps an unconfirmed reply as a draft u
     offering: { ...inquiry.offering, serviceName: 'Socket inspection' },
   };
   authorizedMock(req => {
-    if (req.url === '/inquiries') return page([inquiry, another]);
+    if (req.url === '/conversations')
+      return inbox(
+        req.params.q === 'Clifton kitchen'
+          ? []
+          : req.params.q === 'kitchen'
+          ? [inquiry]
+          : [inquiry, another],
+      );
     if (req.url === thread) return inquiry;
     if (req.url === thread + '/messages' && req.method === 'POST') {
       requests.push(req.data);
@@ -270,7 +308,7 @@ test('searches only loaded inquiries and keeps an unconfirmed reply as a draft u
         });
       return reply;
     }
-    if (req.url === thread + '/messages') return page([opening]);
+    if (req.url === thread + '/timeline') return page([entry()]);
     throw new Error('Unexpected API request');
   });
   await renderUI(
@@ -278,22 +316,24 @@ test('searches only loaded inquiries and keeps an unconfirmed reply as a draft u
       <CustomerInbox />
     </NavigationContainer>,
   );
-  expect(await screen.findByText('Recent inquiries')).toBeOnTheScreen();
+  expect(await screen.findByText('Messages')).toBeOnTheScreen();
   await act(async () =>
     fireEvent.changeText(
-      screen.getByLabelText('Search loaded inquiries'),
+      screen.getByLabelText('Search conversations'),
       'Clifton kitchen',
     ),
   );
-  expect(screen.getByText(/No matching inquiries/)).toBeOnTheScreen();
+  expect(
+    await screen.findByText(/No matching conversations/),
+  ).toBeOnTheScreen();
   await act(async () =>
     fireEvent.changeText(
-      screen.getByLabelText('Search loaded inquiries'),
+      screen.getByLabelText('Search conversations'),
       'kitchen',
     ),
   );
   expect(screen.queryByText('Socket inspection')).toBeNull();
-  await press('Open conversation for Kitchen leak inspection');
+  await press('Open chat with Harbour Plumbing, Clifton branch');
   expect(await screen.findByText(opening.body!)).toBeOnTheScreen();
   await act(async () =>
     fireEvent.changeText(screen.getByLabelText('Message'), reply.body!),
@@ -327,9 +367,9 @@ test('Owner inbox loads older pages and sends an explicit decimal quotation', as
   let quote: Message | undefined;
   let submitted: unknown;
   authorizedMock(req => {
-    if (req.url === '/inquiries') return page([inquiry]);
+    if (req.url === '/conversations') return inbox([inquiry]);
     if (req.url === thread) return inquiry;
-    if (req.url === thread + '/messages') {
+    if (req.url === thread + '/messages' || req.url === thread + '/timeline') {
       if (req.method === 'POST') {
         submitted = req.data;
         quote = {
@@ -344,8 +384,8 @@ test('Owner inbox loads older pages and sends an explicit decimal quotation', as
         return quote;
       }
       return req.params.cursor
-        ? page([opening, older])
-        : page(quote ? [quote, opening] : [opening], 'older');
+        ? page([entry(), entry(older)])
+        : page(quote ? [entry(quote), entry()] : [entry()], 'older');
     }
     throw new Error('Unexpected API request');
   });
@@ -354,14 +394,15 @@ test('Owner inbox loads older pages and sends an explicit decimal quotation', as
       <OwnerInbox />
     </NavigationContainer>,
   );
-  await press('Open conversation for Kitchen leak inspection');
+  await press('Open chat with Ahmed Ali, Clifton branch');
   expect(await screen.findByText(opening.body!)).toBeOnTheScreen();
   await press('Load older messages');
   expect(await screen.findByText(older.body!)).toBeOnTheScreen();
   expect(screen.getAllByText(opening.body!)).toHaveLength(1);
+  await press('Message options');
   await press('New quotation');
   expect(screen.getByText('Listed price')).toBeOnTheScreen();
-  expect(screen.getByText('PKR 1,500.00')).toBeOnTheScreen();
+  expect(screen.getAllByText('PKR 1,500.00').length).toBeGreaterThan(0);
   await act(async () =>
     fireEvent.changeText(screen.getByLabelText('Estimate amount'), '2500,5'),
   );
@@ -430,15 +471,15 @@ test('Manager inbox applies selected business, hides a wrong branch, and drops i
               },
             ],
       );
-    if (req.url === '/inquiries') {
+    if (req.url === '/conversations') {
       expect(req.params.businessId).toBe(selection.businessId);
-      return page([inquiry, neighbor]);
+      return inbox([inquiry, neighbor]);
     }
     if (req.url === thread) {
       if (revoked) throw new ApiError('NOT_FOUND', 404);
       return inquiry;
     }
-    if (req.url === thread + '/messages') return page([opening]);
+    if (req.url === thread + '/timeline') return page([entry()]);
     throw new Error('Unexpected API request');
   });
   await renderUI(
@@ -448,12 +489,13 @@ test('Manager inbox applies selected business, hides a wrong branch, and drops i
       </ManagerAccessProvider>
     </NavigationContainer>,
   );
-  await press('Open conversation for Kitchen leak inspection');
+  await press('Open chat with Ahmed Ali, Clifton branch');
   expect(await screen.findByText(opening.body!)).toBeOnTheScreen();
   expect(screen.queryByText('Wrong branch service')).toBeNull();
   expect(screen.getByText(/access allows you to read/)).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: 'Send message' })).toBeNull();
   revoked = true;
+  await press('Chat details');
   await press('Refresh messages');
   expect(await screen.findByText('Access changed')).toBeOnTheScreen();
   expect(screen.queryByText(opening.body!)).toBeNull();
@@ -462,5 +504,108 @@ test('Manager inbox applies selected business, hides a wrong branch, and drops i
     expect(
       queryClient.getQueriesData({ queryKey: ['inquiries', managerId] }),
     ).toHaveLength(0),
+  );
+});
+
+test('returns to the existing service conversation without creating an empty inquiry', async () => {
+  const writes: unknown[] = [];
+  authorizedMock(req => {
+    if (req.method === 'POST') writes.push(req.data);
+    if (req.url === '/conversations') return inbox([inquiry]);
+    if (req.url === thread) return inquiry;
+    if (req.url === thread + '/timeline') return page([entry()]);
+    throw new Error('Unexpected request');
+  });
+  await newChat();
+  expect(await screen.findByText(opening.body!)).toBeOnTheScreen();
+  expect(screen.queryByText('Asking about')).toBeNull();
+  expect(writes).toHaveLength(0);
+});
+test('another service in the same branch keeps the timeline and submits the new offering once', async () => {
+  const old = {
+    ...inquiry,
+    branchServiceId: id('a'),
+    serviceId: id('b'),
+    offering: { ...inquiry.offering, serviceName: 'Drain cleaning' },
+  };
+  const writes: unknown[] = [];
+  authorizedMock(req => {
+    if (req.url === '/conversations')
+      return inbox(req.params.branchServiceId ? [] : [old]);
+    if (req.url === thread) return old;
+    if (req.url === thread + '/timeline') return page([entry(opening, old)]);
+    if (req.url === '/inquiries') {
+      writes.push(req.data);
+      return { inquiry: { ...inquiry, id: id('2') }, firstMessage: opening };
+    }
+    throw new Error('Unexpected request');
+  });
+  await newChat();
+  expect(await screen.findByText(opening.body!)).toBeOnTheScreen();
+  expect(screen.getByText('Asking about')).toBeOnTheScreen();
+  expect(screen.getByText('Drain cleaning')).toBeOnTheScreen();
+  expect(writes).toHaveLength(0);
+  await act(async () =>
+    fireEvent.changeText(screen.getByLabelText('Your message'), 'New question'),
+  );
+  await press('Send message');
+  expect(writes).toEqual([
+    expect.objectContaining({
+      branchServiceId: selection.branchServiceId,
+      body: 'New question',
+    }),
+  ]);
+});
+test('switching service targets the selected inquiry and a typed draft locks the selector', async () => {
+  const alt = {
+    ...inquiry,
+    id: id('d'),
+    branchServiceId: id('e'),
+    serviceId: id('f'),
+    offering: { ...inquiry.offering, serviceName: 'Tap repair' },
+  };
+  const other = {
+    ...opening,
+    id: id('8'),
+    inquiryId: alt.id,
+    body: 'Question about the tap',
+  };
+  const messages = [entry(), entry(other, alt)];
+  const replies: string[] = [];
+  authorizedMock(req => {
+    if (req.url === '/conversations') return inbox([inquiry]);
+    if (req.url === thread) return inquiry;
+    if (req.url === '/inquiries/' + alt.id) return alt;
+    if (req.url?.endsWith('/timeline') || req.url?.endsWith('/discussions'))
+      return page(messages);
+    if (req.method === 'POST' && req.url?.endsWith('/messages')) {
+      replies.push(req.url);
+      return { ...other, id: id('9'), body: 'Follow up' };
+    }
+    throw new Error('Unexpected request');
+  });
+  await renderUI(
+    <NavigationContainer>
+      <CustomerInbox />
+    </NavigationContainer>,
+  );
+  await press('Open chat with Harbour Plumbing, Clifton branch');
+  await screen.findByText(other.body);
+  await press('Switch discussion');
+  await press('Discuss Tap repair');
+  expect(await screen.findByText('Discussing · Tap repair')).toBeOnTheScreen();
+  await act(async () =>
+    fireEvent.changeText(screen.getByLabelText('Message'), 'Follow up'),
+  );
+  await press('Switch discussion');
+  expect(
+    await screen.findByRole('button', {
+      name: 'Discuss Kitchen leak inspection',
+    }),
+  ).toBeDisabled();
+  await press('Close');
+  await press('Send message');
+  await waitFor(() =>
+    expect(replies).toEqual(['/inquiries/' + alt.id + '/messages']),
   );
 });

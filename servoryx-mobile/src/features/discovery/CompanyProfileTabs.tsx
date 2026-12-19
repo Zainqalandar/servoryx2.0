@@ -6,7 +6,7 @@ import {
   DropletIcon,
   ImageIcon,
   MapPinIcon,
-  MessageSquareIcon,
+  MessagesIcon,
   ZapIcon,
 } from '../../components/icons';
 import { EmptyState } from '../../components/States';
@@ -128,8 +128,8 @@ export function CompanyAboutTab({
         />
       </Card>
       <Button
-        label="Contact company"
-        icon={MessageSquareIcon}
+        label="Message company"
+        icon={MessagesIcon}
         onPress={contact}
       />
       <ReportLink

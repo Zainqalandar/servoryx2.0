@@ -43,8 +43,8 @@ describe(
       await db?.close();
     });
 
-    test('all 20 Chapter 3 + 5 infrastructure collections and additive indexes exist; readiness uses actual replica', async () => {
-      assert.equal(Object.keys(definitions).length, 25);
+    test('all 20 Chapter 3 + 6 infrastructure collections and additive indexes exist; readiness uses actual replica', async () => {
+      assert.equal(Object.keys(definitions).length, 26);
       await createDatabaseIndexes(db.models);
       const names = (await db.connection.db!.listCollections().toArray()).map(
         row => row.name,

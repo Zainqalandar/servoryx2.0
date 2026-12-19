@@ -13,7 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
 import {
   CompassIcon,
-  MessageSquareIcon,
+  MessagesIcon,
   UserRoundIcon,
   LayoutDashboardIcon,
   LayoutGridIcon,
@@ -25,6 +25,10 @@ import {
   LayersIcon,
   type LucideIcon,
 } from '../../components/icons';
+import {
+  MessageBadge,
+  useMessageUpdates,
+} from '../../features/inquiries/MessageBadge';
 import { copy } from '../../content/copy';
 import { AppText } from '../../components/AppText';
 import { AppHeader } from '../../components/Surfaces';
@@ -50,7 +54,7 @@ const Customer = createBottomTabNavigator<CustomerTabs>();
 const Company = createBottomTabNavigator<CompanyTabs>();
 const icons: Record<string, LucideIcon> = {
   Explore: CompassIcon,
-  Inquiries: MessageSquareIcon,
+  Messages: MessagesIcon,
   Account: UserRoundIcon,
   Overview: LayoutDashboardIcon,
   Workspace: LayoutGridIcon,
@@ -71,11 +75,12 @@ function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   const company =
     state.routeNames.includes('Workspace') ||
     state.routeNames.includes('Assigned');
+  const unread = useMessageUpdates();
   const activeTab = state.routes[state.index];
   const active = getFocusedRouteNameFromRoute(activeTab);
   const stack = activeTab.state;
-  const detailsParams = stack?.routes[stack.index ?? stack.routes.length - 1]
-    ?.params;
+  const detailsParams =
+    stack?.routes[stack.index ?? stack.routes.length - 1]?.params;
   const cityServiceDetails =
     active === 'ServiceDetail' &&
     detailsParams &&
@@ -182,6 +187,9 @@ function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
                   color={selected ? colors.primary : colors.muted}
                   accessible={false}
                 />
+                {route.name === 'Messages' ? (
+                  <MessageBadge total={unread} />
+                ) : null}
               </View>
             ) : null}
             <AppText
@@ -271,7 +279,7 @@ export function CustomerNavigator({
         component={Profile ? ExploreNavigator : ShellScreen}
       />
       <Customer.Screen
-        name="Inquiries"
+        name="Messages"
         component={Profile ? CustomerInbox : ShellScreen}
       />
       <Customer.Screen name="Account" component={Profile ?? ShellScreen} />
@@ -333,7 +341,7 @@ function CompanyShell({ role, profile: Profile }: CompanyProps) {
         />
       ) : (
         <Company.Screen
-          name="Inquiries"
+          name="Messages"
           component={
             Profile
               ? role === 'MANAGER'

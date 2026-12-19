@@ -4,6 +4,10 @@ import { success } from '../../shared/contracts';
 import type { Actor } from '../access/policy';
 import {
   inboxQuery,
+  conversationQuery,
+  discussionQuery,
+  readInput,
+  topicQuery,
   inquiryInput,
   inquiryParams,
   messageInput,
@@ -42,6 +46,43 @@ export function inquiryRoutes(
       res.status(created ? 201 : 200).json(success(req, data));
     };
   }
+
+  router.get(
+    '/conversations',
+    read((actor, req) =>
+      service.conversations(actor, conversationQuery.parse(req.query)),
+    ),
+  );
+  router.get(
+    '/conversations/branches',
+    read((actor, req) => service.branches(actor, inboxQuery.parse(req.query))),
+  );
+  for (const kind of ['timeline', 'discussions']) {
+    router.get(
+      '/inquiries/:inquiryId/' + kind,
+      read((actor, req) =>
+        service.timeline(
+          actor,
+          inquiryParams.parse(req.params).inquiryId,
+          (kind === 'discussions' ? discussionQuery : topicQuery).parse(
+            req.query,
+          ),
+          kind === 'discussions',
+        ),
+      ),
+    );
+  }
+  router.post(
+    '/inquiries/:inquiryId/read',
+    write(async (actor, req) => ({
+      created: false,
+      data: await service.markRead(
+        actor,
+        inquiryParams.parse(req.params).inquiryId,
+        readInput.parse(req.body).messageId,
+      ),
+    })),
+  );
 
   router.get(
     '/inquiries',

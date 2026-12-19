@@ -69,7 +69,7 @@ export type BranchProfile = BranchContext &
     preview: PublicOffering[];
   };
 
-function publicMedia(value: MediaRef | undefined) {
+export function publicMedia(value: MediaRef | undefined) {
   if (!value) return null;
   return (
     publicImage.safeParse({

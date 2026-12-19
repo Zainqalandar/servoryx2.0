@@ -73,6 +73,7 @@ These are implementation additions, not pre-existing report collections.
 | `deviceRegistrations` | Account/session, FCM token, audience, platform, installation identifier, last seen/revoked                                                              | Unique appropriate installation/audience association; prevent stale account association on logout/token rotation |
 | `mediaAssets`         | Provider asset reference, uploaderId, company or provisional upload context, purpose, visibility, MIME/size, lifecycle and authorized attachment target | Unique provider reference; owner/lifecycle lookup; server verifies original and derivative access policy         |
 | `auditLogs`           | Actor/action/target/scope, prior/new states, timestamp/requestId for verification, grants, account and content moderation                               | actor/target + createdAt; append-only application access; no secrets or chat bodies                              |
+| `inquiryReads`            | accountId, inquiryId, messageId and through. The saved message supplies the inquiry and timestamp. Read positions only advance. | Unique `(accountId,inquiryId)` |
 
 Refresh tokens and invite tokens are stored hashed. A TTL index removes expired records eventually; authorization always checks expiry explicitly. Decide retention periods in P03/P04 and record them before enabling cleanup. Do not expire inquiry/message/review history automatically.
 

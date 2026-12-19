@@ -54,6 +54,9 @@ export function selectedOffering(
   service: PublicService,
 ): InquirySelection {
   return {
+    image: service.image,
+    logo: branch.company.logo,
+    city: branch.city,
     companyId: branch.company.id,
     businessId: branch.business.id,
     branchId: branch.id,
@@ -107,7 +110,7 @@ export function InquiryBranches({
       identify={item => item.id}
       heading={
         <ChatHeader
-          title="Contact company"
+          title="Message company"
           onBack={navigation.goBack}
           compact
         />
@@ -298,7 +301,7 @@ export function InquiryServices({
           />
         ) : (
           <ChatHeader
-            title="Contact company"
+            title="Message company"
             onBack={navigation.goBack}
             compact
           />
@@ -398,7 +401,10 @@ export function InquiryServices({
               service={item}
               grid={grid}
               open={() =>
-                navigation.push('NewInquiry', selectedOffering(branch, item))
+                navigation.push('NewInquiry', {
+                  ...selectedOffering(branch, item),
+                  forceNew: route.params.forceNew,
+                })
               }
             />
           )

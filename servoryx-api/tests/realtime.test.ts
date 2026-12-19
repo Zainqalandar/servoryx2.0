@@ -227,6 +227,13 @@ describe('P16 live REST-backed inquiries', () => {
     const one = await connect(customer.accessToken);
     const two = await connect(owner.accessToken);
     const spectator = await connect(outsider.accessToken);
+    const inbox = await connect(customer.accessToken);
+    const hints: unknown[] = [];
+    const foreignHints: unknown[] = [];
+    inbox.on('inbox:changed', (...args: unknown[]) => hints.push(args));
+    spectator.on('inbox:changed', (...args: unknown[]) =>
+      foreignHints.push(args),
+    );
     assert.deepEqual(await join(one, conversation), { ok: true });
     assert.deepEqual(await join(two, conversation), { ok: true });
     const observed: string[] = [];
@@ -255,6 +262,9 @@ describe('P16 live REST-backed inquiries', () => {
     await wait(160);
     assert.deepEqual(observed, [saved.id]);
     assert.deepEqual(seenByStranger, []);
+    assert.deepEqual(hints, [[]]);
+    assert.deepEqual(foreignHints, []);
+    inbox.disconnect();
     one.disconnect();
     two.disconnect();
     spectator.disconnect();

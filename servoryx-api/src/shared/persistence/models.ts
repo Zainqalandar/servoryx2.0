@@ -21,6 +21,7 @@ import {
 import { membership, grant, invitation } from '../../modules/access/schemas';
 import {
   inquiry,
+  inquiryRead,
   message,
   pendingEvent,
   notification,
@@ -58,6 +59,7 @@ export const definitions = {
   accessGrants: grant,
   managerInvitations: invitation,
   inquiries: inquiry,
+  inquiryReads: inquiryRead,
   messages: message,
   pendingEvents: pendingEvent,
   notifications: notification,

@@ -21,6 +21,8 @@ take one payload and one acknowledgement callback.
 | --- | --- | --- |
 | Client → server | `inquiry:join` | `{ inquiryId }`. The account must pass the same read policy as inquiry detail. Replaces the previous room on the connection. |
 | Client → server | `inquiry:leave` | `{ inquiryId }`. Releases the matching room on this connection. Disconnect also releases it. |
+| Server → client | `inbox:changed` | No payload. A saved message triggers a refresh for authorized inbox sockets, including a new discussion with no open room. |
+| Server → client | `inbox:access-changed` | No payload. A change to the account’s grants or membership invalidates the cached scope and chat queries. |
 | Server → client | `message:committed` | Saved `InquiryMessage` DTO, including server timestamp and restricted asset references. Each recipient passes current session and inquiry policy checks. |
 | Server → client | `inquiry:access-changed` | `{ inquiryId }` for a room the socket already held. The server removes the room and the app drops private chat data and refreshes scope. |
 | Server → client | `session:ended` | `{ code }` with `ACCESS_EXPIRED`, `SESSION_INVALID` or `ACCOUNT_BLOCKED`. The server closes the connection and the app uses the existing session refresh path. |
@@ -40,6 +42,14 @@ only for the new saved record. Shutdown disconnects live sessions before
 draining HTTP and closing MongoDB.
 
 ## Recovery
+
+The foreground Messages badge uses a connection without a joined room. For a
+committed message the server identifies the customer, owner and active company
+members, then checks each candidate connection against the current session and
+inquiry read policy. The hint carries no identifier, preview or unread count.
+The app reloads scoped REST data on the hint and on reconnect. The badge also
+rechecks its total every minute while enabled. Other discussions in the same
+branch can therefore update while one inquiry room is open.
 
 Read the current history via
 `GET /api/v1/inquiries/{inquiryId}/messages` and retain `data.syncCursor`

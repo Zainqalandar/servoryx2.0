@@ -17,9 +17,10 @@ const recoverSession = new Set([
 ]);
 
 export function openInquiryConnection(
-  inquiryId: string,
+  inquiryId: string | null,
   events: {
     joined: () => void;
+    changed?: () => void;
     message: (message: Message) => void;
     denied: () => void;
   },
@@ -95,7 +96,18 @@ export function openInquiryConnection(
     events.denied();
   }
 
+  socket.on('inbox:changed', () => {
+    if (inquiryId === null && socket.connected) events.changed?.();
+  });
+  socket.on('inbox:access-changed', () => {
+    if (inquiryId === null && socket.connected) events.denied();
+  });
   socket.on('connect', () => {
+    if (inquiryId === null) {
+      delay = 500;
+      events.joined();
+      return;
+    }
     socket
       .timeout(5000)
       .emit(

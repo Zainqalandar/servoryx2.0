@@ -57,3 +57,31 @@ export type InquiryInput = z.output<typeof inquiryInput>;
 export type MessageInput = z.output<typeof messageInput>;
 export type MessagePageQuery = z.output<typeof messagePageQuery>;
 export type InboxQuery = z.output<typeof inboxQuery>;
+
+export const conversationQuery = paging
+  .extend({
+    businessId: recordId.optional(),
+    branchId: recordId.optional(),
+    branchServiceId: recordId.optional(),
+    q: text(120).optional(),
+    filter: z.enum(['all', 'unread', 'unanswered']).default('all'),
+  })
+  .transform(({ cursor, ...input }) => ({
+    ...input,
+    cursor: cursor ? decodeCursor(cursor) : undefined,
+  }));
+export const readInput = z.strictObject({ messageId: recordId });
+export const discussionQuery = paging.transform(({ cursor, limit }) => ({
+  limit,
+  cursor: cursor ? decodeCursor(cursor) : undefined,
+}));
+export const topicQuery = paging
+  .extend({
+    kind: z.enum(['QUOTATION', 'IMAGE']).optional(),
+  })
+  .transform(({ cursor, ...input }) => ({
+    ...input,
+    cursor: cursor ? decodeCursor(cursor) : undefined,
+  }));
+export type ConversationQuery = z.output<typeof conversationQuery>;
+export type TopicQuery = z.output<typeof topicQuery>;

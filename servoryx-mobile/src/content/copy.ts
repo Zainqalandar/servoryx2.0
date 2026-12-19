@@ -37,7 +37,7 @@ export const copy = {
       body: 'Explore plumbing and electrical services in your area.',
       icon: 'explore',
     },
-    Inquiries: {
+    Messages: {
       title: 'Your conversations',
       body: 'Keep service discussions and estimates together.',
       icon: 'inquiries',

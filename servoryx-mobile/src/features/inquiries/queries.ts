@@ -6,6 +6,7 @@ type Page<T> = {
   items: T[];
   page: { nextCursor: string | null };
   syncCursor?: string | null;
+  unreadChats?: number;
 };
 
 export const inquiryKeys = (

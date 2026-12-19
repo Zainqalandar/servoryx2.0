@@ -68,9 +68,9 @@ Each component's gallery shows long text, disabled/loading/error, large font and
 
 | Audience / role        | Primary destinations                    | Secondary flows                                                     |
 | ---------------------- | --------------------------------------- | ------------------------------------------------------------------- |
-| Customer               | Explore, Inquiries, Account             | Notifications from header; search/map, profiles, review, reports    |
-| Company Owner          | Overview, Workspace, Inquiries, Account | Business/branch/catalogue, Managers, Analytics, Notifications       |
-| Company Manager        | Overview, Assigned, Inquiries, Account  | Granted catalogue/branch tools, feedback and analytics              |
+| Customer               | Explore, Messages, Account              | Notifications from header; search/map, profiles, review, reports    |
+| Company Owner          | Overview, Workspace, Messages, Account  | Business/branch/catalogue, Managers, Analytics, Notifications       |
+| Company Manager        | Overview, Assigned, Messages, Account   | Granted catalogue/branch tools, feedback and analytics              |
 | Admin in Company build | Overview, Verification, Reports, More   | Accounts, companies/branches, categories/listings and audit details |
 
 Three or four clearly labelled bottom tabs. Do not force every tool into the tab bar. Owner/Manager workspace shows company → business → branch breadcrumb and a scope switcher. Grant access determines available tools; backend still validates every request.
@@ -89,10 +89,10 @@ Auth gate restores a secure session before private routes. Deep links hold their
 | Company profile           | Cover/logo, verification, employee count, about/contact, businesses, branches, review summary                        | P11              |
 | Business profile          | Business identity, branches, service catalogue, products, portfolio tabs/sections                                    | P11, P19         |
 | Branch details            | Branch identity, timezone-aware hours, service coverage, map/address, enabled services/prices, reviews               | P11              |
-| Service detail            | Image, service description, selected branch, explicit currency/indicative price and inquiry action                   | P11, P15         |
-| Inquiry chooser           | Choose branch then enabled service when entering from Contact Company                                                | P15              |
+| Service detail            | Image, service description, selected branch, indicative price with currency and **Message company**                   | P11, P15         |
+| Inquiry chooser           | Choose branch then enabled service when entering from Message company                                                | P15              |
 | New inquiry               | Persistent branch/service summary, required problem text, optional image, send/progress/retry                        | P15              |
-| Inbox                     | Search/filter within permitted records, branch/service context, last message and timestamp; no invented unread count | P15              |
+| Inbox                     | Branch chats with search, unread badges, latest activity and permitted filters                                        | P15              |
 | Conversation              | Context header, grouped messages, images, estimated quotation cards, composer and send state                         | P15, P16         |
 | Quotation composer        | Company-only: description, decimal amount, currency; labelled estimate without booking/payment actions               | P15              |
 | Notifications             | History, unread/read state, contextual destination and permission-change handling                                    | P17              |
@@ -127,9 +127,11 @@ Password recovery or email OTP screens require a real delivery/security workflow
 
 **Explore:** compact location header → large search field → two business-type tiles → “Branches serving your area” → photo-led branch cards. Each card shows branch name, company/verification, location, rating/count and a small service cue. Use honest no-review states and avoid fabricated nearby distance without coordinates.
 
-**Branch:** image/identity → verified company and location → open/closed only when timezone/hours are valid → coverage and hours → service cards with effective price → portfolio/feedback. Pinned “Choose a service” opens a chooser; a service-specific action opens the inquiry composer with context.
+**Branch:** image/identity → verified company and location → open/closed only when timezone/hours are valid → coverage and hours → service cards with effective price → portfolio/feedback. Pinned “Choose a service” opens a chooser; the message action on a service resumes its discussion or attaches the service card to a new draft.
 
-**Chat:** branch/service header remains recoverable; text/image/quotation have distinct visual treatments. Pending has progress, failed has retry, accepted shows server timestamp. Estimated quotations show currency and description. No fabricated delivery/read receipts or typing indicators.
+**Messages** groups each Customer’s conversations by branch, even when two branches share an Owner or Manager. Customer rows identify the company and branch. Company rows identify the customer by name and initials and include the branch. Owner and Manager filters use the current access scope. The tab badge counts unread messages and the Unread filter counts chats. See the [design references](../design/messages-branch-chat/image-prompts.md) and [REST and mobile behavior](19-inquiries-and-messages.md).
+
+**Chat** keeps the branch in the header and the target discussion by the composer. An opening message includes the original service card. Text, images and quotations have distinct visual treatments. Pending has progress, failed has retry, accepted shows server timestamp. Estimated quotations show currency and description. No fabricated delivery/read receipts or typing indicators.
 
 **Owner workspace:** clear current business/branch scope above operations. Use compact lists for branches and catalogue, generous forms for editing. Manager access editor has separate target rows and action checkboxes with a final readable summary; avoid a single “full access” toggle that conceals scope.
 

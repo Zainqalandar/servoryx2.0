@@ -15,8 +15,8 @@ import {
 } from '@react-navigation/native-stack';
 import { useQueryClient } from '@tanstack/react-query';
 import { AppText } from '../../components/AppText';
-import { IconButton } from '../../components/Button';
-import { RotateCcwIcon, WrenchIcon } from '../../components/icons';
+import { Button } from '../../components/Button';
+import { ChevronDownIcon } from '../../components/icons';
 import { Screen } from '../../components/Screen';
 import {
   EmptyState,
@@ -24,27 +24,22 @@ import {
   LoadingState,
   OfflineBanner,
 } from '../../components/States';
-import { Card } from '../../components/Surfaces';
+import { Avatar, ChatRow, ChatPill } from './ChatViews';
 import { SearchField } from '../../components/TextField';
 import { useSession } from '../../services/session';
 import { useAppTheme } from '../../theme/ThemeProvider';
 import { useReducedMotion } from '../../theme/useReducedMotion';
-import { PageFooter, PublicList } from '../discovery/parts';
+import { PublicList } from '../discovery/parts';
 import { useManagerAccess } from '../manager/ManagerAccessProvider';
 import { OwnerChoice, PageControls } from '../owner/shared';
 import { Conversation, type ConversationAccess } from './Conversation';
-import { inquiryApi, type Inquiry } from './inquiryApi';
+import { inquiryApi, type Inquiry, type ChatFilter } from './inquiryApi';
 import type { InquiryStack } from './navigation';
-import {
-  InquiryAccessChanged,
-  InquiryHeading,
-  InquiryRow,
-} from './InquiryVisuals';
-import { inquiryStartedAt } from './parts';
+import { InquiryAccessChanged, InquiryHeading } from './InquiryVisuals';
+
 import {
   denied,
   inquiryKeys,
-  mergeSaved,
   useInquiryAccount,
   useInquiryPages,
 } from './queries';
@@ -58,159 +53,290 @@ const InboxContext = createContext<{
 function Inbox({ navigation }: NativeStackScreenProps<InquiryStack, 'Inbox'>) {
   const { access, controls } = useContext(InboxContext)!;
   const { space } = useAppTheme();
-  const online = useSession(state => state.online);
-  const [filter, setFilter] = useState('');
-  const page = useInquiryPages([...access.key, 'list'], (cursor, signal) =>
-    inquiryApi.list(access.businessId, cursor, signal),
+  const account = useInquiryAccount();
+  const online = useSession(s => s.online);
+  const customer = access.role === 'CUSTOMER';
+  const manager = access.role === 'MANAGER';
+  const [text, setText] = useState('');
+  const [q, setQuery] = useState('');
+  const [filter, setFilter] = useState<ChatFilter>('all');
+  const [ownerBusiness, setBusiness] = useState<string>();
+  const [branchId, setBranch] = useState<string>();
+  const [choose, setChoose] = useState<'business' | 'branch'>();
+  const businessId = access.businessId ?? ownerBusiness;
+  useEffect(() => {
+    const timer = setTimeout(() => setQuery(text.trim()), 250);
+    return () => clearTimeout(timer);
+  }, [text]);
+  const branches = useInquiryPages(
+    [...access.key, 'branches'],
+    (cursor, signal) => inquiryApi.branches(access.businessId, cursor, signal),
+    !customer,
   );
-  const lost = denied(page.error);
-  const onDenied = access.onDenied;
+  const options = branches.data?.pages.flatMap(p => p.items) ?? [];
+  const businesses = Array.from(
+    new Map(
+      options.map(b => [
+        b.businessId,
+        b.businessType === 'PLUMBING' ? 'Plumbing' : 'Electrical',
+      ]),
+    ).entries(),
+  );
+  const available = options.filter(
+    b => !businessId || b.businessId === businessId,
+  );
+  const page = useInquiryPages(
+    [...access.key, 'list', businessId, branchId, q, filter],
+    (cursor, signal) =>
+      inquiryApi.chats(
+        { businessId, branchId, q: q || undefined, filter },
+        cursor,
+        signal,
+      ),
+  );
+  const lost = denied(page.error) || denied(branches.error);
+  const { onDenied } = access;
   const { refetch } = page;
+  const { refetch: refreshBranches } = branches;
+  const refresh = useCallback(() => {
+    if (online) {
+      refetch();
+      if (!customer) refreshBranches();
+    }
+  }, [online, refetch, customer, refreshBranches]);
   useFocusEffect(
     useCallback(() => {
-      if (online) refetch();
-    }, [online, refetch]),
+      refresh();
+    }, [refresh]),
   );
   useEffect(() => {
     if (lost) onDenied?.();
   }, [lost, onDenied]);
-  const term = filter.trim().toLocaleLowerCase();
-  const records = lost
+  const seen = new Set<string>();
+  const key = (i: Inquiry) => i.customerId + '-' + i.branchId;
+  const items = lost
     ? []
-    : mergeSaved(page.data?.pages.flatMap(value => value.items) ?? []);
-  const items = records.filter(
-    row =>
-      (access.allows?.(row, false) ?? true) &&
-      [
-        row.offering.companyName,
-        row.offering.businessName,
-        row.offering.branchName,
-        row.offering.serviceName,
-      ].some(label => label.toLocaleLowerCase().includes(term)),
-  );
-  if (lost) {
+    : (page.data?.pages.flatMap(p => p.items) ?? []).filter(
+        ({ inquiry: i }) => {
+          if (seen.has(key(i)) || !(access.allows?.(i, false) ?? true))
+            return false;
+          seen.add(key(i));
+          return true;
+        },
+      );
+  const unread = page.data?.pages[0]?.unreadChats;
+  const top = options[0] ?? items[0]?.identity;
+  const choices =
+    choose === 'business'
+      ? businesses
+      : available.map(b => [b.id, b.name] as const);
+  const select = (id?: string) => {
+    if (choose === 'business') {
+      setBusiness(id);
+      setBranch(undefined);
+    } else setBranch(id);
+    setChoose(undefined);
+  };
+  if (lost)
     return (
       <Screen bottomInset={false}>
-        <InquiryHeading title="Inquiries" />
+        <InquiryHeading title="Messages" />
         <InquiryAccessChanged
           online={online}
           refreshing={page.isRefetching}
-          refresh={() => {
-            refetch();
-          }}
+          refresh={refresh}
         />
       </Screen>
     );
-  }
   return (
     <PublicList
+      grouped
       items={items}
-      identify={row => row.id}
+      identify={e => key(e.inquiry)}
+      refreshing={page.isRefetching}
+      onRefresh={refresh}
       header={
-        <View style={{ gap: space[16] }}>
-          <InquiryHeading
-            title="Inquiries"
-            description={
-              access.role === 'CUSTOMER'
-                ? 'Your conversations with service companies.'
-                : undefined
-            }
-          />
+        <View style={{ gap: space[8] }}>
+          <InquiryHeading title="Messages" />
           {!online ? <OfflineBanner /> : null}
-          {controls}
-          <View style={[styles.searchRow, { gap: space[8] }]}>
-            <View style={styles.search}>
-              <SearchField
-                label="Search loaded inquiries"
-                hideLabel
-                value={filter}
-                onChangeText={setFilter}
-                placeholder="Company, branch or service"
-                maxLength={120}
-              />
+          {!customer && top ? (
+            <View style={[styles.line, { gap: space[8] }]}>
+              <Avatar small name={top.companyName} logo={top.logo} />
+              <AppText variant="subtitle" style={styles.fill}>
+                {top.companyName}
+              </AppText>
+              <AppText color="primary" variant="label">
+                {manager ? 'Manager' : 'Owner'}
+              </AppText>
             </View>
-            <IconButton
-              label="Refresh inquiries"
-              icon={RotateCcwIcon}
-              disabled={!online || page.isFetching}
-              onPress={() => {
-                refetch();
-              }}
-            />
-          </View>
-          {items.length ? (
-            <AppText variant="subtitle" accessibilityRole="header">
-              Recent inquiries
-            </AppText>
           ) : null}
-          {!page.isFetchNextPageError && page.error ? (
+          {controls}
+          {!customer && options.length ? (
+            <View style={{ gap: space[4] }}>
+              {manager && available.length <= 4 && !branches.hasNextPage ? (
+                <View style={[styles.wrap, { gap: space[8] }]}>
+                  {available.length > 1 ? (
+                    <ChatPill
+                      label="All assigned"
+                      active={!branchId}
+                      select={() => setBranch(undefined)}
+                    />
+                  ) : null}
+                  {available.length === 1 ? (
+                    <AppText color="muted">{available[0].name}</AppText>
+                  ) : (
+                    available.map(b => (
+                      <ChatPill
+                        key={b.id}
+                        label={b.name}
+                        active={branchId === b.id}
+                        select={() => setBranch(b.id)}
+                      />
+                    ))
+                  )}
+                </View>
+              ) : (
+                <View style={[styles.line, { gap: space[8] }]}>
+                  {!manager ? (
+                    <Button
+                      compact
+                      style={styles.fill}
+                      icon={ChevronDownIcon}
+                      label={
+                        businesses.find(([id]) => id === businessId)?.[1] ??
+                        'All businesses'
+                      }
+                      variant="secondary"
+                      onPress={() =>
+                        setChoose(
+                          choose === 'business' ? undefined : 'business',
+                        )
+                      }
+                    />
+                  ) : null}
+                  <Button
+                    compact
+                    style={styles.fill}
+                    icon={ChevronDownIcon}
+                    label={
+                      available.find(b => b.id === branchId)?.name ??
+                      (manager ? 'All assigned' : 'All branches')
+                    }
+                    variant="secondary"
+                    onPress={() =>
+                      setChoose(choose === 'branch' ? undefined : 'branch')
+                    }
+                  />
+                </View>
+              )}
+              {choose ? (
+                <>
+                  <View style={[styles.wrap, { gap: space[8] }]}>
+                    <ChatPill
+                      label={
+                        choose === 'business'
+                          ? 'All businesses'
+                          : manager
+                          ? 'All assigned'
+                          : 'All branches'
+                      }
+                      active={!(choose === 'business' ? businessId : branchId)}
+                      select={() => select()}
+                    />
+                    {choices.map(([id, label]) => (
+                      <ChatPill
+                        key={id}
+                        label={label}
+                        active={
+                          id === (choose === 'business' ? businessId : branchId)
+                        }
+                        select={() => select(id)}
+                      />
+                    ))}
+                  </View>
+                  <PageControls query={branches} />
+                </>
+              ) : null}
+            </View>
+          ) : null}
+          {branches.error ? (
             <ErrorState
-              title="Could not load inquiries"
-              message="Try again to load your saved conversations."
-              onRetry={() => {
-                refetch();
-              }}
+              title="Could not load branches"
+              message="Refresh your branch filters."
+              onRetry={refresh}
+            />
+          ) : null}
+          <SearchField
+            label="Search conversations"
+            hideLabel
+            value={text}
+            onChangeText={setText}
+            placeholder={
+              customer
+                ? 'Search company, branch or service'
+                : 'Search customers'
+            }
+            maxLength={120}
+          />
+          <View style={[styles.wrap, { gap: space[8] }]}>
+            <ChatPill
+              label="All"
+              active={filter === 'all'}
+              select={() => setFilter('all')}
+            />
+            <ChatPill
+              label={unread ? 'Unread  ' + unread : 'Unread'}
+              active={filter === 'unread'}
+              select={() => setFilter('unread')}
+            />
+            {!customer ? (
+              <ChatPill
+                label="Unanswered"
+                active={filter === 'unanswered'}
+                select={() => setFilter('unanswered')}
+              />
+            ) : null}
+          </View>
+          {page.error && !page.isFetchNextPageError ? (
+            <ErrorState
+              title="Could not load messages"
+              message="Try again to load your conversations."
+              onRetry={refresh}
             />
           ) : null}
         </View>
       }
-      render={({ item }) => {
-        const { branchName, companyName, serviceName } = item.offering;
-        const started = 'Started ' + inquiryStartedAt(item.createdAt);
-        return (
-          <InquiryRow
-            title={serviceName}
-            label={`Open conversation for ${serviceName}`}
-            hint={`${companyName}, ${branchName}. ${started}`}
-            icon={WrenchIcon}
-            onPress={() =>
-              navigation.navigate('Conversation', { inquiryId: item.id })
-            }
-          >
-            {access.role === 'CUSTOMER' ? (
-              <AppText variant="meta" color="muted">
-                {companyName}
-              </AppText>
-            ) : null}
-            <AppText variant="meta" color="muted">
-              {branchName}
-            </AppText>
-            <AppText variant="meta" color="muted">
-              {started}
-            </AppText>
-          </InquiryRow>
-        );
-      }}
+      render={({ item }) => (
+        <ChatRow
+          entry={item}
+          account={account}
+          customer={customer}
+          open={() =>
+            navigation.navigate('Conversation', { inquiryId: item.inquiry.id })
+          }
+        />
+      )}
       empty={
         online && page.isPending ? (
-          <LoadingState label="Loading inquiries…" />
+          <LoadingState label="Loading messages…" />
         ) : page.isSuccess ? (
           <EmptyState
             title={
-              term
-                ? 'No matching inquiries on the loaded pages'
-                : 'No inquiries yet'
+              q || filter !== 'all'
+                ? 'No matching conversations'
+                : 'No messages yet'
             }
             message={
-              term
-                ? 'Clear your search or load more inquiries.'
-                : access.role === 'CUSTOMER'
-                ? 'Contact a company from Explore to start a conversation.'
-                : 'New customer inquiries in this scope will appear here.'
+              q || filter !== 'all'
+                ? 'Try a different search or filter.'
+                : customer
+                ? 'Choose a service in Explore to message a company.'
+                : 'Customer messages will appear here.'
             }
           />
         ) : undefined
       }
-      footer={
-        <PageFooter
-          more={page.hasNextPage}
-          pending={page.isFetchingNextPage}
-          failed={page.isFetchNextPageError}
-          load={() => {
-            page.fetchNextPage();
-          }}
-        />
-      }
+      footer={<PageControls query={page} />}
     />
   );
 }
@@ -275,7 +401,7 @@ export function OwnerInbox() {
 export function ManagerInbox() {
   const access = useManagerAccess();
   const client = useQueryClient();
-  const { colors, space } = useAppTheme();
+  const { space } = useAppTheme();
   const online = useSession(state => state.online);
   const [selected, setBusiness] = useState<string>();
   const [restricted, setRestricted] = useState(false);
@@ -351,50 +477,49 @@ export function ManagerInbox() {
     };
   }, [client, scope, ready]);
 
-  const controls =
-    access.members.length || choices.length ? (
-      <Card
-        style={{
-          backgroundColor: colors.primarySoft,
-          borderColor: colors.primarySoft,
-          padding: space[16],
-        }}
-      >
-        {access.members.length ? (
-          <>
-            <OwnerChoice
-              label="Company"
-              disclosure
-              value={memberId ?? ''}
-              options={access.members.map(entry => ({
-                value: entry.id,
-                label: entry.companyName,
-              }))}
-              onChange={id => {
-                access.switchCompany(id);
-                setBusiness(undefined);
-                setRestricted(false);
-              }}
-            />
-            <PageControls query={access.memberships} />
-          </>
-        ) : null}
-        {choices.length ? (
+  const controls = (
+    <View style={{ gap: space[8] }}>
+      {access.members.length > 1 || access.memberships.hasNextPage ? (
+        <>
           <OwnerChoice
-            label="Business"
+            label="Company"
             disclosure
-            options={choices}
-            value={businessId ?? ''}
-            onChange={value => setBusiness(value)}
+            value={memberId ?? ''}
+            options={access.members.map(entry => ({
+              value: entry.id,
+              label: entry.companyName,
+            }))}
+            onChange={id => {
+              access.switchCompany(id);
+              setBusiness(undefined);
+              setRestricted(false);
+            }}
           />
-        ) : null}
-      </Card>
-    ) : null;
-
+          <PageControls query={access.memberships} />
+        </>
+      ) : null}
+      {choices.length > 1 ? (
+        <OwnerChoice
+          label="Business"
+          disclosure
+          options={choices}
+          value={businessId ?? ''}
+          onChange={value => {
+            setBusiness(value);
+            access.chooseBusiness(value);
+          }}
+        />
+      ) : choices.length ? (
+        <AppText variant="label" color="primary">
+          {business?.label}
+        </AppText>
+      ) : null}
+    </View>
+  );
   if (!ready)
     return (
       <Screen bottomInset={false}>
-        <InquiryHeading title="Inquiries" />
+        <InquiryHeading title="Messages" />
         {!online ? <OfflineBanner /> : null}
         {!restricted && !changed ? controls : null}
         {restricted || changed ? (
@@ -407,10 +532,10 @@ export function ManagerInbox() {
           />
         ) : access.memberships.isPending ||
           (!!memberId && access.grantsQuery.isPending) ? (
-          <LoadingState label="Loading inquiry access…" />
+          <LoadingState label="Loading message access…" />
         ) : access.memberships.error || access.grantsQuery.error ? (
           <ErrorState
-            title="Could not check inquiry access"
+            title="Could not check message access"
             message="Refresh to check your current assignments."
             onRetry={() => {
               refresh();
@@ -418,8 +543,8 @@ export function ManagerInbox() {
           />
         ) : (
           <EmptyState
-            title="No inquiry access"
-            message="Your Owner can assign inquiry access for a business or branch."
+            title="No message access"
+            message="Your Owner can grant message access for a business or branch."
           />
         )}
       </Screen>
@@ -449,6 +574,7 @@ export function ManagerInbox() {
 }
 
 const styles = StyleSheet.create({
-  searchRow: { flexDirection: 'row', alignItems: 'center' },
-  search: { flex: 1, minWidth: 0 },
+  line: { flexDirection: 'row', alignItems: 'center' },
+  wrap: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
+  fill: { flex: 1, minWidth: 0 },
 });

@@ -3,10 +3,10 @@ import { renderAsync, screen, userEvent } from '@testing-library/react-native';
 import App from '../App';
 
 test.each([
-  ['Customer', ['Explore', 'Inquiries', 'Account'], 'Workspace'],
-  ['Owner', ['Overview', 'Workspace', 'Inquiries', 'Account'], 'Assigned'],
-  ['Manager', ['Overview', 'Assigned', 'Inquiries', 'Account'], 'Workspace'],
-  ['Admin', ['Overview', 'Verification', 'Reports', 'More'], 'Inquiries'],
+  ['Customer', ['Explore', 'Messages', 'Account'], 'Workspace'],
+  ['Owner', ['Overview', 'Workspace', 'Messages', 'Account'], 'Assigned'],
+  ['Manager', ['Overview', 'Assigned', 'Messages', 'Account'], 'Workspace'],
+  ['Admin', ['Overview', 'Verification', 'Reports', 'More'], 'Messages'],
 ])(
   '%s preview exposes its own tabs without authenticating',
   async (role, tabs, excluded) => {

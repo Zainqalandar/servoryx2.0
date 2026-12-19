@@ -1,6 +1,7 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState, useRef } from 'react';
 import {
   FlatList,
+  AppState,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -8,12 +9,12 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '../../components/AppText';
-import { Button, IconButton } from '../../components/Button';
-import { InfoIcon, RotateCcwIcon } from '../../components/icons';
+import { Button } from '../../components/Button';
+import { LayersIcon } from '../../components/icons';
 import { Screen } from '../../components/Screen';
 import {
   EmptyState,
@@ -25,17 +26,12 @@ import {
 import { useSession } from '../../services/session';
 import { useAppTheme } from '../../theme/ThemeProvider';
 import type { MediaRef } from '../media/mediaApi';
-import { WriteReviewLink } from '../reviews/ReviewLinks';
+import { ChatSheet, type Panel, useChatLinks } from './ChatSheet';
+import { BranchHeader, OfferingCard } from './ChatViews';
+import { updateChats } from './MessageBadge';
 import { ConversationComposer } from './ConversationComposer';
 import { inquiryApi, type Inquiry, type Message } from './inquiryApi';
-import {
-  ChatHeader,
-  ChatModal,
-  ChatPhoto,
-  ContextCard,
-  MessageBubble,
-  messageDay,
-} from './parts';
+import { ChatHeader, ChatPhoto, MessageBubble, messageDay } from './parts';
 import {
   denied,
   mergeSaved,
@@ -56,6 +52,7 @@ type ConversationProps = {
   id: string;
   back: () => void;
   access: ConversationAccess;
+  draft?: React.ReactNode;
 };
 
 export function Conversation(props: ConversationProps) {
@@ -67,17 +64,14 @@ export function Conversation(props: ConversationProps) {
   );
 }
 
-function ConversationScope({ id, back, access }: ConversationProps) {
+function ConversationScope({ id, back, access, draft }: ConversationProps) {
   const client = useQueryClient();
   const [lost, setLost] = useState(false);
   const onDenied = access.onDenied;
   const retire = useCallback(() => setLost(true), []);
   useEffect(() => {
     if (!lost) return;
-    for (const kind of ['detail', 'messages', 'live']) {
-      const queryKey = [...access.key, kind, id];
-      client.removeQueries({ queryKey, exact: true });
-    }
+    client.removeQueries({ queryKey: access.key });
     onDenied?.();
   }, [lost, onDenied, access.key, client, id]);
   return lost ? (
@@ -85,7 +79,7 @@ function ConversationScope({ id, back, access }: ConversationProps) {
       <ChatHeader title="Conversation" onBack={back} />
       <UnavailableState
         title="Conversation unavailable"
-        message="Return to Inquiries to see the conversations you can access."
+        message="Return to Messages to see the conversations you can access."
       />
     </Screen>
   ) : (
@@ -93,6 +87,7 @@ function ConversationScope({ id, back, access }: ConversationProps) {
       id={id}
       back={back}
       access={access}
+      draft={draft}
       onAccessLost={retire}
     />
   );
@@ -102,6 +97,7 @@ function ConversationContent({
   id,
   back,
   access,
+  draft,
   onAccessLost,
 }: ConversationProps & { onAccessLost: () => void }) {
   const { colors, space, sizes } = useAppTheme();
@@ -111,16 +107,22 @@ function ConversationContent({
   const account = useInquiryAccount();
   const online = useSession(state => state.online);
   const [photo, setPhoto] = useState<MediaRef>();
-  const [context, setContext] = useState(false);
+  const [panel, show] = useState<Panel>();
+  const [selected, select] = useState<Inquiry>();
+  const [dirty, setDirty] = useState(false);
+  const customer = access.role === 'CUSTOMER';
+  const links = useChatLinks(() => show(undefined));
+  const focused = useIsFocused();
+  const activeId = selected?.id ?? id;
   const detail = useQuery({
-    queryKey: [...access.key, 'detail', id],
-    queryFn: ({ signal }) => inquiryApi.detail(id, signal),
+    queryKey: [...access.key, 'detail', activeId],
+    queryFn: ({ signal }) => inquiryApi.detail(activeId, signal),
   });
   const row = detail.data;
   const eligible = !!row && (access.allows?.(row, false) ?? true);
   const history = useInquiryPages(
-    [...access.key, 'messages', id],
-    (cursor, signal) => inquiryApi.history(id, cursor, signal),
+    [...access.key, 'timeline', activeId],
+    (cursor, signal) => inquiryApi.timeline(activeId, cursor, signal),
     eligible && !denied(detail.error),
   );
   const readDenied =
@@ -128,7 +130,7 @@ function ConversationContent({
   const { refetch: refreshDetail } = detail;
   const { refetch: refreshHistory } = history;
   const live = useLiveConversation(
-    id,
+    activeId,
     access.key,
     eligible && online && !readDenied,
     history.data?.pages[0]?.syncCursor,
@@ -145,10 +147,94 @@ function ConversationContent({
     if (lost) onAccessLost();
   }, [lost, onAccessLost]);
 
-  const items = mergeSaved([
-    ...(history.data?.pages.flatMap(page => page.items) ?? []),
-    ...live.messages,
+  const entries = history.data?.pages.flatMap(page => page.items) ?? [];
+  const indexed = new Map(entries.map(e => [e.message.id, e]));
+  const items = mergeSaved([...entries.map(e => e.message), ...live.messages]);
+  const list = useRef<FlatList<{ message: Message; day?: string }>>(null);
+  // Viewability callbacks can keep the same indices after a live prepend.
+  // Resolve those indices against the latest timeline, including on foreground.
+  const [visible, setVisible] = useState<number[]>([]);
+  const viewable = useCallback(
+    ({
+      viewableItems,
+    }: {
+      viewableItems: Array<{ index?: number | null }>;
+    }) => {
+      const next = viewableItems
+        .flatMap(v => (typeof v.index !== 'number' ? [] : [v.index]))
+        .sort((a, b) => a - b);
+      setVisible(prev =>
+        prev.length === next.length && prev.every((v, i) => next[i] === v)
+          ? prev
+          : next,
+      );
+    },
+    [],
+  );
+  const receipts = useRef(new Map<string, string>());
+  const [foreground, setForeground] = useState(
+    AppState.currentState !== 'background' &&
+      AppState.currentState !== 'inactive',
+  );
+  useEffect(() => {
+    const change = AppState.addEventListener('change', s =>
+      setForeground(s === 'active'),
+    );
+    return () => change.remove();
+  }, []);
+  const readKey = JSON.stringify(
+    visible.flatMap(index => {
+      const msg = items[index];
+      return msg && (msg.senderSide === 'COMPANY') === customer
+        ? [[msg.inquiryId, msg.id]]
+        : [];
+    }),
+  );
+  useEffect(() => {
+    if (!online || !foreground || !focused || lost || panel || photo) return;
+    const newest = new Map<string, string>();
+    for (const [topic, msg] of JSON.parse(readKey) as [string, string][])
+      if (!newest.has(topic)) newest.set(topic, msg);
+    const pending = Array.from(newest).filter(
+      ([topic, msg]) => receipts.current.get(topic) !== msg,
+    );
+    if (!pending.length) return;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      let changed = false;
+      for (const [topic, msg] of pending) {
+        if (controller.signal.aborted) break;
+        try {
+          await inquiryApi.read(topic, msg, controller.signal);
+          receipts.current.set(topic, msg);
+          changed = true;
+        } catch (e) {
+          if (denied(e) && !controller.signal.aborted) onAccessLost();
+        }
+      }
+      if (changed) updateChats(client, account);
+    }, 350);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [
+    readKey,
+    online,
+    foreground,
+    focused,
+    lost,
+    panel,
+    photo,
+    client,
+    account,
+    onAccessLost,
   ]);
+  const refresh = () => {
+    refreshDetail();
+    refreshHistory();
+    live.resync();
+  };
   const canSend = !!row && (access.allows?.(row, true) ?? true);
   const timeline = items.map((message, index) => {
     const day = messageDay(message.createdAt);
@@ -161,8 +247,9 @@ function ConversationContent({
 
   function accept(message: Message) {
     live.accept([message]);
-    client.invalidateQueries({ queryKey: [...access.key, 'list'] });
+    updateChats(client, account);
     refreshHistory();
+    list.current?.scrollToOffset({ offset: 0, animated: false });
   }
   if (lost) return null;
   if (!row)
@@ -198,75 +285,93 @@ function ConversationContent({
         },
       ]}
     >
-      <View
-        style={[
-          styles.width,
-          {
-            maxWidth: sizes.content,
-            paddingHorizontal: space[16],
-            paddingVertical: space[4],
-            borderBottomColor: colors.border,
-          },
-          styles.headerDivider,
-        ]}
-      >
-        <ChatHeader
-          title={row.offering.serviceName}
-          subtitle={`${row.offering.companyName} · ${row.offering.branchName}`}
-          onBack={back}
-          compact
-          action={
-            <IconButton
-              label="Refresh messages"
-              icon={RotateCcwIcon}
-              disabled={!online || history.isRefetching}
-              onPress={() => {
-                refreshDetail();
-                refreshHistory();
-                live.resync();
-              }}
-            />
+      <BranchHeader
+        identity={
+          entries[0]?.identity ?? {
+            ...row.offering,
+            customerName: null,
+            city: '',
+            businessType: null,
+            verified: false,
+            logo: null,
           }
-        />
-        <View style={styles.actions}>
-          <Button
-            label="Service details"
-            icon={InfoIcon}
-            variant="ghost"
-            compact
-            onPress={() => setContext(true)}
-          />
-          {access.role === 'CUSTOMER' ? (
-            <WriteReviewLink inquiryId={id} compact />
-          ) : null}
-        </View>
-      </View>
+        }
+        customer={customer}
+        back={back}
+        details={() => show('Chat details')}
+      />
       <FlatList
+        ref={list}
+        onViewableItemsChanged={viewable}
+        refreshing={history.isRefetching}
+        onRefresh={refresh}
         testID="inquiry-messages"
         inverted={items.length > 0}
         data={timeline}
         keyExtractor={({ message }) => message.id}
-        renderItem={({ item }) => (
-          <View style={{ gap: space[12] }}>
-            {item.day ? (
-              <AppText
-                variant="label"
-                color="muted"
-                accessibilityRole="header"
-                style={styles.date}
+        renderItem={({ item, index }) => {
+          const e = indexed.get(item.message.id);
+          const topic = e?.inquiry ?? row;
+          const mine = customer === (item.message.senderSide === 'CUSTOMER');
+          const boundary =
+            items[index + 1] && items[index + 1]?.inquiryId !== topic.id;
+          const byline = e?.staff
+            ? e.staff.name +
+              ' · ' +
+              (e.staff.role === 'OWNER' ? 'Owner' : 'Manager')
+            : undefined;
+          return (
+            <View style={{ gap: space[8] }}>
+              {item.day ? (
+                <AppText
+                  variant="label"
+                  color="muted"
+                  accessibilityRole="header"
+                  style={styles.date}
+                >
+                  {item.day}
+                </AppText>
+              ) : null}
+              {boundary && !e?.first ? (
+                <AppText variant="label" color="primary" style={styles.date}>
+                  {topic.offering.serviceName}
+                </AppText>
+              ) : null}
+              <MessageBubble
+                message={item.message}
+                mine={mine}
+                byline={byline}
+                service={topic.offering.serviceName}
+                showPhoto={setPhoto}
+                inquiryId={topic.id}
+                contextLabel={
+                  topic.offering.serviceName +
+                  ' · ' +
+                  topic.offering.companyName
+                }
               >
-                {item.day}
-              </AppText>
-            ) : null}
-            <MessageBubble
-              message={item.message}
-              mine={item.message.senderId === account}
-              showPhoto={setPhoto}
-              inquiryId={id}
-              contextLabel={`${row.offering.serviceName} · ${row.offering.companyName}`}
-            />
-          </View>
-        )}
+                {e?.first ? (
+                  <>
+                    <OfferingCard
+                      offering={topic.offering}
+                      image={e.image}
+                      open={
+                        customer && e.available
+                          ? () => links.service(topic)
+                          : undefined
+                      }
+                    />
+                    {!e.available ? (
+                      <AppText color="muted" variant="meta">
+                        Service no longer available
+                      </AppText>
+                    ) : null}
+                  </>
+                ) : null}
+              </MessageBubble>
+            </View>
+          );
+        }}
         style={[styles.root, styles.width, { maxWidth: sizes.content }]}
         contentContainerStyle={[
           items.length ? styles.timeline : undefined,
@@ -326,41 +431,53 @@ function ConversationContent({
           autoscrollToTopThreshold: 60,
         }}
       />
-      <View
-        style={[
-          styles.dock,
-          {
-            backgroundColor: colors.surface,
-            borderTopColor: colors.border,
-            paddingBottom: Math.max(insets.bottom, space[8]),
-          },
-        ]}
-      >
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
+      {draft ?? (
+        <View
           style={[
-            styles.width,
-            { maxWidth: sizes.content, maxHeight: height * 0.4 },
+            styles.dock,
+            {
+              backgroundColor: colors.surface,
+              borderTopColor: colors.border,
+              paddingBottom: Math.max(insets.bottom, space[8]),
+            },
           ]}
-          contentContainerStyle={{
-            paddingHorizontal: space[16],
-            paddingVertical: space[8],
-          }}
         >
-          {canSend ? (
-            <ConversationComposer
-              inquiry={row}
-              company={access.role !== 'CUSTOMER'}
-              onAccepted={accept}
-              onDenied={access.onDenied}
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            style={[
+              styles.width,
+              { maxWidth: sizes.content, maxHeight: height * 0.4 },
+            ]}
+            contentContainerStyle={{
+              paddingHorizontal: space[16],
+              paddingVertical: space[8],
+            }}
+          >
+            <Button
+              label={'Discussing · ' + row.offering.serviceName}
+              accessibilityLabel="Switch discussion"
+              variant="secondary"
+              compact
+              icon={LayersIcon}
+              onPress={() => show('Switch discussion')}
             />
-          ) : (
-            <AppText color="muted">
-              Your current access allows you to read this conversation.
-            </AppText>
-          )}
-        </ScrollView>
-      </View>
+            {canSend ? (
+              <ConversationComposer
+                key={row.id}
+                onDirty={setDirty}
+                inquiry={row}
+                company={access.role !== 'CUSTOMER'}
+                onAccepted={accept}
+                onDenied={onAccessLost}
+              />
+            ) : (
+              <AppText color="muted">
+                Your current access allows you to read this conversation.
+              </AppText>
+            )}
+          </ScrollView>
+        </View>
+      )}
       {photo ? (
         <ChatPhoto
           key={photo.assetId}
@@ -368,10 +485,30 @@ function ConversationContent({
           close={() => setPhoto(undefined)}
         />
       ) : null}
-      {context ? (
-        <ChatModal title="Service details" close={() => setContext(false)}>
-          <ContextCard offering={row.offering} showBusiness />
-        </ChatModal>
+      {panel ? (
+        <ChatSheet
+          topic={row}
+          scope={access.key}
+          panel={panel}
+          customer={customer}
+          show={show}
+          close={() => show(undefined)}
+          refresh={refresh}
+          showPhoto={setPhoto}
+          onLost={onAccessLost}
+          locked={dirty || !!draft}
+          change={t => {
+            if (
+              !dirty &&
+              !draft &&
+              t.customerId === row.customerId &&
+              t.branchId === row.branchId
+            ) {
+              select(t);
+              show(undefined);
+            }
+          }}
+        />
       ) : null}
     </KeyboardAvoidingView>
   );
@@ -381,8 +518,7 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   width: { width: '100%', alignSelf: 'center' },
   dock: { borderTopWidth: 1 },
-  headerDivider: { borderBottomWidth: StyleSheet.hairlineWidth },
-  actions: { flexDirection: 'row', flexWrap: 'wrap' },
+
   date: { textAlign: 'center' },
-  timeline: { flexGrow: 1, justifyContent: 'flex-end' },
+  timeline: { flexGrow: 1, justifyContent: 'flex-start' },
 });

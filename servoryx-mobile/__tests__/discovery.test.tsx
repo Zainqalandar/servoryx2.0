@@ -12,7 +12,7 @@ import { BranchMap } from '../src/features/discovery/BranchMap';
 import { publicConfig } from '../src/config/publicConfig';
 import { ApiError, send } from '../src/services/http';
 import { queryClient } from '../src/services/queryClient';
-import { useSession } from '../src/services/session';
+import { useSession,authorized } from '../src/services/session';
 import { preferences } from '../src/services/storage';
 import type { AppStack } from '../src/app/navigation/types';
 import { PublicReviewsScreen } from '../src/features/reviews/FeedbackScreen';
@@ -31,6 +31,7 @@ jest.mock('../src/services/http', () => ({
 }));
 jest.mock('../src/services/session', () => ({
   ...jest.requireActual('../src/services/session'),
+  authorized:jest.fn(),
   restoreSession: jest.fn().mockResolvedValue(undefined),
 }));
 
@@ -285,6 +286,7 @@ beforeEach(async () => {
   queryClient.clear();
   useSession.setState({ session: { state: 'active', role: 'CUSTOMER', accountId: customerId }, online: true });
   await preferences.saveExploreLocation(customerId, JSON.stringify({ city: karachi }));
+  jest.mocked(authorized).mockImplementation(async(schema,req)=>{if(req.url==='/conversations')return schema.parse({...page([]),unreadMessages:0,unreadChats:0});throw new Error('Unexpected request')});
   sendMock.mockReset();
   sendMock.mockImplementation(async (schema, config) =>
     schema.parse(response(config)),
@@ -472,7 +474,7 @@ test('opens a problem shortcut, refines real service results and preserves offer
   expect(await screen.findByText('No matching services')).toBeOnTheScreen();
   await press('Clear service search');
   await press('View service: Leak inspection, Garden Branch');
-  expect(await screen.findByText('Start inquiry')).toBeOnTheScreen();
+  expect(await screen.findByText('Message company')).toBeOnTheScreen();
   await press('Go back');
   await press('Clear leaks filter');
   expect(await screen.findByText('Find services by name, company, branch or city.')).toBeOnTheScreen();
@@ -542,14 +544,14 @@ test.each([
   expect(screen.getByRole('button', { name: `Open company profile: ${provider.name}, ${area}` })).toBeEnabled();
   expect(screen.getByText('4.5 (2)')).toBeOnTheScreen();
   await press(`View service: ${title}, ${area}`);
-  expect(await screen.findByText('Start inquiry')).toBeOnTheScreen();
+  expect(await screen.findByText('Message company')).toBeOnTheScreen();
   const detailName = screen.getByText(provider.name);
   expect(detailName).toHaveProp('numberOfLines', 1);
   expect(detailName).toHaveProp('ellipsizeMode', 'tail');
   await press(`Open company profile: ${provider.name}, ${area}`);
   expect(await screen.findByText('Selected from Explore')).toBeOnTheScreen();
   await press('Go back');
-  expect(await screen.findByText('Start inquiry')).toBeOnTheScreen();
+  expect(await screen.findByText('Message company')).toBeOnTheScreen();
   expect(sendMock).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
     url: `/public/branches/${listing.branchId}/services/${listing.serviceId}`,
   }));
@@ -619,8 +621,8 @@ test('browses before choosing a location, remembers a ranking preference and ope
   }));
   await press('View service: Leak inspection, Garden Branch');
   expect(await screen.findByText('Serves Clifton')).toBeOnTheScreen();
-  await press('Start inquiry');
-  expect(await screen.findByText('New inquiry')).toBeOnTheScreen();
+  await press('Message company');
+  expect(await screen.findByText('Message Garden Branch')).toBeOnTheScreen();
   expect(screen.getByText('PKR 0.00')).toBeOnTheScreen();
   expect(screen.getByLabelText('Your message')).toBeOnTheScreen();
   await press('Go back');
@@ -684,9 +686,9 @@ test('opens the company directly, preserves the entry branch, and keeps service 
   await press('View service Leak inspection');
   expect(await screen.findByText('PKR 0.00')).toBeOnTheScreen();
   expect(screen.getByText('Garden Branch · Harbor Services')).toBeOnTheScreen();
-  await press('Contact company');
-  expect(await screen.findByText('New inquiry')).toBeOnTheScreen();
-  expect(screen.getByLabelText('Describe the problem')).toBeOnTheScreen();
+  await press('Message company');
+  expect(await screen.findByText('Message Garden Branch')).toBeOnTheScreen();
+  expect(screen.getByLabelText('Your message')).toBeOnTheScreen();
   await press('Go back');
   await press('Go back');
   await press('View branch details');
@@ -701,13 +703,13 @@ test('opens the company directly, preserves the entry branch, and keeps service 
   ).toBeOnTheScreen();
   await press('Go back');
   expect(await screen.findByText('19 employees')).toBeOnTheScreen();
-  await press('Contact company');
+  await press('Message company');
   expect(await screen.findByText('Choose a branch')).toBeOnTheScreen();
   await press('Select branch Garden Branch');
   expect(await screen.findByText('Choose a service')).toBeOnTheScreen();
   await press('Select service Leak inspection');
-  expect(await screen.findByText('New inquiry')).toBeOnTheScreen();
-  expect(screen.getByText('Listed price')).toBeOnTheScreen();
+  expect(await screen.findByText('Message Garden Branch')).toBeOnTheScreen();
+  expect(screen.getByText('Asking about')).toBeOnTheScreen();
   expect(screen.getByText('PKR 0.00')).toBeOnTheScreen();
 });
 

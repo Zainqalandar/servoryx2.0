@@ -444,6 +444,19 @@ export async function validateReferences(
       }
       break;
     }
+    case 'inquiryReads': {
+      await actor(value('accountId'));
+      const message = await load('messages', value('messageId'));
+      derive('inquiryId', message.inquiryId);
+      const through = value('through');
+      if (
+        !(through instanceof Date) ||
+        !(message.createdAt instanceof Date) ||
+        through.getTime() !== message.createdAt.getTime()
+      )
+        integrity('through', 'reference_scope_mismatch');
+      break;
+    }
     case 'messages': {
       const inquiry = await load('inquiries', value('inquiryId'));
       const sender = await actor(value('senderId'));

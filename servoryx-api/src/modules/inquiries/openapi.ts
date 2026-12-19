@@ -46,7 +46,71 @@ const envelope = (name: string) =>
     meta: ref('ResponseMeta'),
   });
 
+const photo = {
+  ...object({
+    assetId,
+    resourceType: kind('image'),
+    visibility: kind('PUBLIC'),
+  }),
+  nullable: true,
+};
+const businessType = { type: 'string', enum: ['PLUMBING', 'ELECTRICAL'] };
+const count = { type: 'integer', minimum: 0 };
+const entryPage = page('ConversationEntry');
 export const inquirySchemas = {
+  ConversationEntry: object({
+    inquiry: ref('Inquiry'),
+    message: ref('InquiryMessage'),
+    unread: count,
+    first: { type: 'boolean' },
+    identity: object({
+      companyName: text(160),
+      branchName: text(160),
+      city: { type: 'string' },
+      verified: { type: 'boolean' },
+      businessType: {
+        ...businessType,
+        nullable: true,
+        enum: [...businessType.enum, null],
+      },
+      logo: photo,
+      customerName: { ...text(120), nullable: true },
+    }),
+    staff: {
+      ...object({
+        name: text(120),
+        role: { type: 'string', enum: ['MANAGER', 'OWNER'] },
+      }),
+      nullable: true,
+    },
+    available: { type: 'boolean' },
+    image: photo,
+  }),
+  ConversationBranch: object({
+    id,
+    name: text(160),
+    city: text(160),
+    companyName: text(160),
+    businessId: id,
+    businessType,
+    logo: photo,
+  }),
+  ConversationBranches: page('ConversationBranch'),
+  ConversationBranchesResponse: envelope('ConversationBranches'),
+  ConversationTimeline: object({
+    ...entryPage.properties,
+    syncCursor: { type: 'string', nullable: true, maxLength: 256 },
+  }),
+  ConversationTimelineResponse: envelope('ConversationTimeline'),
+  ConversationInbox: object({
+    ...entryPage.properties,
+    unreadMessages: count,
+    unreadChats: count,
+  }),
+  ConversationInboxResponse: envelope('ConversationInbox'),
+  InquiryRead: object({ messageId: id }),
+  InquiryReadResult: object({ recorded: { type: 'boolean', enum: [true] } }),
+  InquiryReadResponse: envelope('InquiryReadResult'),
   InquiryCreate: object(
     {
       requestKey,
@@ -177,6 +241,7 @@ function operation(
   description: string,
   input?: string,
 ) {
+  const creates = input && input !== 'InquiryRead';
   const response = (meaning: string) => ({
     description: meaning,
     headers: { 'X-Request-ID': { schema: { type: 'string', format: 'uuid' } } },
@@ -200,9 +265,9 @@ function operation(
     responses: {
       ...errors,
       200: response(
-        input ? 'Same saved result for a matching retry.' : 'Success.',
+        creates ? 'Same saved result for a matching retry.' : 'Success.',
       ),
-      ...(input
+      ...(creates
         ? {
             201: response('Committed and accepted.'),
             409: {
@@ -216,7 +281,76 @@ function operation(
   };
 }
 
+const scopeParams = ['businessId', 'branchId'].map(name => ({
+  name,
+  in: 'query',
+  schema: id,
+}));
 export const inquiryPaths = {
+  '/api/v1/conversations': {
+    get: operation(
+      'listConversations',
+      'List branch chats',
+      'ConversationInboxResponse',
+      [
+        ...pageParams,
+        ...scopeParams,
+        { name: 'branchServiceId', in: 'query', schema: id },
+        { name: 'q', in: 'query', schema: text(120) },
+        {
+          name: 'filter',
+          in: 'query',
+          schema: { type: 'string', enum: ['all', 'unread', 'unanswered'] },
+        },
+      ],
+      'Groups authorized inquiries by customer and branch. Latest committed message first. Managers require businessId. Search names and services. Unread counts are personal across matching chats before filtering. Unanswered is company only. A branchServiceId narrows to that offering.',
+    ),
+  },
+  '/api/v1/conversations/branches': {
+    get: operation(
+      'listConversationBranches',
+      'List branches with accessible messages',
+      'ConversationBranchesResponse',
+      [...pageParams, ...scopeParams],
+      'Company only. Managers require businessId and INQUIRY_READ.',
+    ),
+  },
+  [detail + '/timeline']: {
+    get: operation(
+      'conversationTimeline',
+      'Read a branch conversation',
+      'ConversationTimelineResponse',
+      [
+        pathId,
+        ...pageParams,
+        {
+          name: 'kind',
+          in: 'query',
+          schema: { type: 'string', enum: ['IMAGE', 'QUOTATION'] },
+        },
+      ],
+      'Anchor determines customer and branch. Messages newest first. Only company members see staff names.',
+    ),
+  },
+  [detail + '/discussions']: {
+    get: operation(
+      'conversationDiscussions',
+      'List service discussions in the same branch chat',
+      'ConversationTimelineResponse',
+      [pathId, ...pageParams],
+      'Latest message and unread count per inquiry, newest first.',
+    ),
+  },
+  [detail + '/read']: {
+    post: operation(
+      'markInquiryRead',
+      'Advance personal read position',
+      'InquiryReadResponse',
+      [pathId],
+      'Requires current read access and a saved message in the exact inquiry. An older or repeated position is a no-op.',
+      'InquiryRead',
+    ),
+  },
   [root]: {
     get: operation(
       'listInquiries',

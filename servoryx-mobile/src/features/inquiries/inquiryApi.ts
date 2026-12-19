@@ -52,7 +52,45 @@ const created = z.object({ inquiry, firstMessage: savedMessage });
 export type Inquiry = z.infer<typeof inquiry>;
 export type Message = z.infer<typeof savedMessage>;
 export type OfferingContext = z.infer<typeof offering>;
+const publicPhoto = chatImage
+  .extend({ visibility: z.literal('PUBLIC') })
+  .nullable();
+const identity = z.object({
+  companyName: z.string(),
+  branchName: z.string(),
+  city: z.string(),
+  businessType: z.enum(['PLUMBING', 'ELECTRICAL']).nullable(),
+  verified: z.boolean(),
+  customerName: z.string().nullable(),
+  logo: publicPhoto,
+});
+const entry = z.object({
+  inquiry,
+  message: savedMessage,
+  identity,
+  first: z.boolean(),
+  available: z.boolean(),
+  image: publicPhoto,
+  staff: z
+    .object({ name: z.string(), role: z.enum(['MANAGER', 'OWNER']) })
+    .nullable(),
+  unread: z.number().int().nonnegative(),
+});
+export type ChatEntry = z.infer<typeof entry>;
+export type Identity = z.infer<typeof identity>;
+export type ChatFilter = 'all' | 'unread' | 'unanswered';
+export type ChatSearch = {
+  businessId?: string;
+  branchId?: string;
+  branchServiceId?: string;
+  filter?: ChatFilter;
+  q?: string;
+  limit?: number;
+};
 export type InquirySelection = {
+  image?: Identity['logo'];
+  logo?: Identity['logo'];
+  city?: string;
   companyId: string;
   businessId: string;
   branchId: string;
@@ -98,7 +136,65 @@ const messagePage = page(savedMessage).extend({
     .nullable()
     .optional(),
 });
+const conversations = page(entry).extend({
+  unreadChats: z.number().int().nonnegative(),
+  unreadMessages: z.number().int().nonnegative(),
+});
+const timeline = page(entry).extend({
+  syncCursor: messagePage.shape.syncCursor,
+});
+const branches = page(
+  z.object({
+    id: recordId,
+    name: z.string(),
+    businessId: recordId,
+    businessType: z.enum(['PLUMBING', 'ELECTRICAL']),
+    companyName: z.string(),
+    logo: publicPhoto,
+    city: z.string(),
+  }),
+);
 export const inquiryApi = {
+  chats: (search: ChatSearch, cursor: string | null, signal: AbortSignal) =>
+    authorized(conversations, {
+      url: '/conversations',
+      params: { ...search, cursor },
+      signal,
+    }),
+  branches: (
+    businessId: string | undefined,
+    cursor: string | null,
+    signal: AbortSignal,
+  ) =>
+    authorized(branches, {
+      url: '/conversations/branches',
+      params: { businessId, cursor },
+      signal,
+    }),
+  timeline: (
+    id: string,
+    cursor: string | null,
+    signal: AbortSignal,
+    kind?: 'IMAGE' | 'QUOTATION',
+  ) =>
+    authorized(timeline, {
+      url: route(id) + '/timeline',
+      params: { cursor, kind },
+      signal,
+    }),
+  discussions: (id: string, cursor: string | null, signal: AbortSignal) =>
+    authorized(timeline, {
+      url: route(id) + '/discussions',
+      params: { cursor },
+      signal,
+    }),
+  read: (id: string, messageId: string, signal: AbortSignal) =>
+    authorized(z.object({ recorded: z.literal(true) }), {
+      url: route(id) + '/read',
+      method: 'POST',
+      data: { messageId },
+      signal,
+    }),
   list: (
     businessId: string | undefined,
     cursor: string | null,

@@ -8,9 +8,11 @@ import type { ReviewTarget } from './reviewApi';
 export function WriteReviewLink({
   inquiryId,
   compact = false,
+  onOpen,
 }: {
   inquiryId: string;
   compact?: boolean;
+  onOpen?: () => void;
 }) {
   const navigation = useNavigation<NavigationProp<AppStack>>();
   return (
@@ -19,7 +21,10 @@ export function WriteReviewLink({
       icon={StarIcon}
       compact={compact}
       variant="ghost"
-      onPress={() => navigation.navigate('InquiryReview', { inquiryId })}
+      onPress={() => {
+        onOpen?.();
+        navigation.navigate('InquiryReview', { inquiryId });
+      }}
     />
   );
 }

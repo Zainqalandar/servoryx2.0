@@ -822,8 +822,8 @@ function AccessEditor({
               }
             >
               <AppText color="muted">
-                Editing a branch or its services requires branch read. Replying
-                to inquiries requires inquiry read.
+                Editing a branch or its services requires branch read. Select
+                Read messages before granting Reply to messages.
               </AppText>
               {targetActions(editing.scope).map(action => (
                 <FilterChip

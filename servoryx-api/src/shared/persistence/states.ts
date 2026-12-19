@@ -157,6 +157,7 @@ export const immutableFields: Record<string, readonly string[]> = {
     'expiresAt',
     'proposedGrants',
   ],
+  inquiryReads: ['accountId', 'inquiryId'],
   inquiries: [
     'customerId',
     'companyId',

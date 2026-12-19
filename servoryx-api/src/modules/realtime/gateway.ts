@@ -36,6 +36,8 @@ interface ClientEvents {
   'inquiry:leave': (input: unknown, ack: Ack) => void;
 }
 interface ServerEvents {
+  'inbox:changed': () => void;
+  'inbox:access-changed': () => void;
   'message:committed': (message: SavedMessageDto) => void;
   'inquiry:access-changed': (event: { inquiryId: string }) => void;
   'session:ended': (event: { code: SessionCode }) => void;
@@ -51,7 +53,7 @@ type Connection = {
   current?: { id: string; companyId: string };
 };
 type Auth = Pick<ReturnType<typeof createAuthService>, 'authenticateSession'>;
-type Inquiries = Pick<ReturnType<typeof createInquiryService>, 'detail'>;
+type Inquiries = Pick<ReturnType<typeof createInquiryService>, 'detail'|'inboxAudience'>;
 
 function sameHostOrigin(
   origin: string,
@@ -314,6 +316,7 @@ export function createRealtimeGateway(
       for (const socket of io.sockets.sockets.values()) {
         const state = connections.get(socket);
         if (state?.accountId !== accountId) continue;
+        socket.emit('inbox:access-changed');
         if (state.current?.companyId === companyId) changed(socket, state);
         else if (state.joining) state.epoch++;
       }
@@ -332,6 +335,33 @@ export function createRealtimeGateway(
           end(socket, 'SESSION_INVALID');
     },
     publish(message: SavedMessageDto) {
+      // A content-free hint for inbox clients, even for the first message
+      // of a discussion that did not exist when the socket connected.
+      if (io.sockets.sockets.size)
+        void inquiries
+          .inboxAudience(message.inquiryId)
+          .then((ids) => {
+            for (const socket of io.sockets.sockets.values()) {
+              const state = connections.get(socket);
+              if (!state || state.current || !ids.has(state.accountId))
+                continue;
+              const epoch = state.epoch;
+              void authorize(socket, state, message.inquiryId, epoch)
+                .then((access) => {
+                  if (
+                    access &&
+                    typeof access !== 'string' &&
+                    !closed &&
+                    socket.connected &&
+                    epoch === state.epoch &&
+                    state.expiresAt > Date.now()
+                  )
+                    socket.emit('inbox:changed');
+                })
+                .catch(() => limitedLog('inbox_delivery_failed'));
+            }
+          })
+          .catch(() => limitedLog('inbox_audience_failed'));
       for (const socketId of io.sockets.adapter.rooms.get(
         room(message.inquiryId),
       ) ?? []) {

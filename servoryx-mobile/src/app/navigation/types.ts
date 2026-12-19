@@ -13,14 +13,14 @@ import type { ReviewTarget } from '../../features/reviews/reviewApi';
 
 export type CustomerTabs = {
   Explore: NavigatorScreenParams<ExploreStack> | undefined;
-  Inquiries: NavigatorScreenParams<InquiryStack> | undefined;
+  Messages: NavigatorScreenParams<InquiryStack> | undefined;
   Account: undefined;
 };
 export type CompanyTabs = {
   Overview: undefined;
   Workspace: NavigatorScreenParams<OwnerStack> | undefined;
   Assigned: undefined;
-  Inquiries: NavigatorScreenParams<InquiryStack> | undefined;
+  Messages: NavigatorScreenParams<InquiryStack> | undefined;
   Account: undefined;
   Verification: undefined;
   Reports: undefined;

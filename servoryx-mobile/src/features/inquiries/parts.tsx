@@ -247,7 +247,13 @@ export function MessageBubble({
   showPhoto,
   inquiryId,
   contextLabel,
+  byline,
+  children,
+  service,
 }: {
+  service?: string;
+  children?: React.ReactNode;
+  byline?: string;
   message: Message;
   mine: boolean;
   showPhoto: (ref: MediaRef) => void;
@@ -255,7 +261,11 @@ export function MessageBubble({
   contextLabel?: string;
 }) {
   const { space, colors, radius } = useAppTheme();
-  const sender = message.senderSide === 'COMPANY' ? 'Company' : 'Customer';
+  const label = byline ? (
+    <AppText variant="label" color="primary">
+      {byline}
+    </AppText>
+  ) : null;
   const alignment = mine ? styles.mine : styles.theirs;
   const report = !mine ? (
     <MessageReportLink
@@ -281,41 +291,32 @@ export function MessageBubble({
           alignment,
           styles.quote,
           {
+            padding: space[12],
+            gap: space[4],
             borderRadius: radius.card,
-            backgroundColor: colors.surface,
+            backgroundColor: mine ? colors.primarySoft : colors.surface,
             borderColor: colors.border,
+            borderLeftWidth: space[4],
+            borderLeftColor: colors.primary,
           },
         ]}
       >
-        <View
-          style={[
-            styles.quoteHeader,
-            { backgroundColor: colors.feature, padding: space[12] },
-          ]}
-        >
-          <View style={[styles.header, { gap: space[8] }]}>
-            <FileTextIcon
-              accessible={false}
-              color={colors.featureProgress}
-              size={space[16]}
-            />
-            <AppText variant="label" color="featureMuted">
-              Estimated quotation
-            </AppText>
-          </View>
-          <AppText variant="title" color="onFeature">
-            {formattedPrice(price)}
+        {label}
+        <View style={[styles.header, { gap: space[8] }]}>
+          <FileTextIcon size={space[20]} color={colors.primary} />
+          <AppText variant="subtitle">Estimate</AppText>
+        </View>
+        <AppText variant="section" color="primary">
+          {formattedPrice(price)}
+        </AppText>
+        {service ? <AppText style={styles.strong}>{service}</AppText> : null}
+        <AppText>{estimateText}</AppText>
+        {validityNote ? (
+          <AppText variant="meta" color="muted">
+            {validityNote}
           </AppText>
-        </View>
-        <View style={{ padding: space[12], gap: space[4] }}>
-          <AppText>{estimateText}</AppText>
-          {validityNote ? (
-            <AppText variant="meta" color="muted">
-              {validityNote}
-            </AppText>
-          ) : null}
-          {stamp}
-        </View>
+        ) : null}
+        {stamp}
       </View>
     );
   }
@@ -328,13 +329,11 @@ export function MessageBubble({
           gap: space[4],
         },
         alignment,
+        children ? styles.withService : undefined,
       ]}
     >
-      {!mine ? (
-        <AppText variant="label" color="primary">
-          {sender}
-        </AppText>
-      ) : null}
+      {label}
+      {children}
       {message.body ? <AppText>{message.body}</AppText> : null}
       {message.attachments.map((ref, i) => (
         <Button
@@ -551,15 +550,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   hidden: { display: 'none' },
-  mine: { alignSelf: 'flex-end', width: '88%' },
-  theirs: { alignSelf: 'flex-start', width: '92%' },
+  withService: { width: '92%' },
+  mine: { alignSelf: 'flex-end', maxWidth: '92%' },
+  theirs: { alignSelf: 'flex-start', maxWidth: '92%' },
+  strong: { fontWeight: '600' },
   stamp: {
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'flex-end',
   },
   quote: { borderWidth: 1, overflow: 'hidden' },
-  quoteHeader: { overflow: 'hidden' },
+
   statusRow: { flexDirection: 'row', alignItems: 'center' },
   statusIcon: { alignItems: 'center', justifyContent: 'center' },
   privateLabel: {

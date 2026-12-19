@@ -1,8 +1,9 @@
 import React from 'react';
-import { Alert } from 'react-native';
+import { useAppTheme } from '../../theme/ThemeProvider';
+import { Alert, Pressable } from 'react-native';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import type { AppStack } from '../../app/navigation/types';
-import { Button, IconButton } from '../../components/Button';
+import { Button } from '../../components/Button';
 import { FlagIcon } from '../../components/icons';
 import { useSession } from '../../services/session';
 import type { ReportTarget } from './api';
@@ -53,10 +54,12 @@ export function MessageReportLink({
   contextLabel?: string;
 }) {
   const navigation = useNavigation<NavigationProp<AppStack>>();
+  const { colors, space } = useAppTheme();
   return (
-    <IconButton
-      label="Report options"
-      icon={FlagIcon}
+    <Pressable
+      accessibilityRole="button"
+      hitSlop={space[16]}
+      accessibilityLabel="Report options"
       onPress={() => {
         Alert.alert(
           'Report conversation content',
@@ -87,6 +90,8 @@ export function MessageReportLink({
           ],
         );
       }}
-    />
+    >
+      <FlagIcon color={colors.muted} size={space[16]} accessible={false} />
+    </Pressable>
   );
 }

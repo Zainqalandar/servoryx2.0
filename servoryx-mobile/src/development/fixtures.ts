@@ -68,17 +68,17 @@ export const rolePreviews: ReadonlyArray<{
 }> = [
   {
     label: 'Customer',
-    description: 'Explore · Inquiries · Account',
+    description: 'Explore · Messages · Account',
     target: { audience: 'CUSTOMER', role: 'CUSTOMER' },
   },
   {
     label: 'Owner',
-    description: 'Overview · Workspace · Inquiries · Account',
+    description: 'Overview · Workspace · Messages · Account',
     target: { audience: 'COMPANY', role: 'OWNER' },
   },
   {
     label: 'Manager',
-    description: 'Overview · Assigned · Inquiries · Account',
+    description: 'Overview · Assigned · Messages · Account',
     target: { audience: 'COMPANY', role: 'MANAGER' },
   },
   {

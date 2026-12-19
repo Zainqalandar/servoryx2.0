@@ -17,7 +17,7 @@ import {
   ClockIcon,
   DropletIcon,
   ImageIcon,
-  MessageSquareIcon,
+  MessagesIcon,
   PackageIcon,
   StarIcon,
   ZapIcon,
@@ -543,7 +543,7 @@ export function ServiceDetailScreen({
       style={{ gap: space[16] }}
       footer={fromCityExplore && canContact && startInquiry ? (
         <BottomActionBar>
-          <Button label="Start inquiry" disabled={!online} onPress={startInquiry} />
+          <Button label="Message company" icon={MessagesIcon} disabled={!online} onPress={startInquiry} />
         </BottomActionBar>
       ) : undefined}
     >
@@ -641,8 +641,8 @@ export function ServiceDetailScreen({
           ) : null}
           {!fromCityExplore && canContact && startInquiry ? (
             <Button
-              label="Contact company"
-              icon={MessageSquareIcon}
+              label="Message company"
+              icon={MessagesIcon}
               onPress={startInquiry}
             />
           ) : null}

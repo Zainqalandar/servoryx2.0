@@ -60,3 +60,4 @@ export { default as Building2Icon } from 'lucide-react-native/icons/building-2';
 export { default as ImageOffIcon } from 'lucide-react-native/icons/image-off';
 export { default as InfoIcon } from 'lucide-react-native/icons/info';
 export { default as PlusIcon } from 'lucide-react-native/icons/plus';
+export { default as MessagesIcon } from 'lucide-react-native/icons/messages-circle';

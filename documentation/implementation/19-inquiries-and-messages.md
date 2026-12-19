@@ -12,6 +12,42 @@ folder in the [Postman collection](../../servoryx-api/postman/servoryx-foundatio
 | `GET /api/v1/inquiries/{inquiryId}/messages` | Same permissions as inquiry detail. Returns the paginated history. |
 | `POST /api/v1/inquiries/{inquiryId}/messages` | Customer sends text/images to their own conversation. Company replies require its active verified company and current Owner or Manager permissions. Managers need both `INQUIRY_READ` and `INQUIRY_REPLY`. Only authorized company users can send quotations. |
 
+## Branch chats
+
+The Messages inbox groups authorized inquiries by customer and branch.
+Different branches of the same company stay separate even when they share a
+Manager. No conversation migration or manager assignment is required. Each
+discussion retains its own inquiry ID, branch-service, original price, media
+authorization, retry keys and review eligibility.
+
+| Route | Permission and result |
+| --- | --- |
+| `GET /api/v1/conversations` | Same access as the inquiry inbox. Returns the latest entry per chat and `unreadChats` and `unreadMessages` totals. Optional `businessId`, `branchId`, `branchServiceId`, `q`, `filter`, `limit` and `cursor`. Managers must supply `businessId`. |
+| `GET /api/v1/conversations/branches` | Owner and Manager only. Paged branch choices with authorized history. Accepts `businessId` (required for Managers), `branchId`, `limit` and `cursor`. |
+| `GET /api/v1/inquiries/{inquiryId}/timeline` | Checks read access to the selected inquiry and derives the customer, company, business and branch. Returns a mixed, paged message history. Optional `kind=IMAGE` or `kind=QUOTATION` filters the history. |
+| `GET /api/v1/inquiries/{inquiryId}/discussions` | Same scope, one latest entry per inquiry. Accepts `limit` and `cursor`. |
+| `POST /api/v1/inquiries/{inquiryId}/read` | Body `{ "messageId": "…" }`. Checks access and exact inquiry membership, then advances this viewer’s read position. Repeating an earlier position is safe. Returns `{ recorded: true }`. |
+
+The server sorts chats by the latest committed message. Search is literal,
+case-insensitive and limited to 120 characters. It includes company, business,
+branch, city and service names, including older discussions in the chat.
+Company users can also search customer names. An exact `branchServiceId`
+narrows discussions before grouping so service details can resume a discussion.
+The `first` flag identifies the opening message. Saved offering names and
+prices remain available after deactivation. Current public images require the
+relevant listing to be available. Only company viewers receive staff bylines
+and customer names. Private account photos stay private.
+
+The default filter is `all`. The `unread` filter uses incoming messages beyond
+the viewer’s position in each discussion. Without a read position, incoming
+history starts unread. The server derives the timestamp from the stored message
+and compares `(createdAt, _id)` in a transaction. One Manager reading does
+not clear a colleague’s badge. The company-only `unanswered` filter means the
+latest message in the branch chat came from the Customer. Any authorized team
+reply clears that state. Totals reflect scope and search before filtering
+and pagination. Opening a push notification and reading chat history have
+independent state.
+
 Missing and inaccessible conversations return `404 NOT_FOUND` on direct
 detail and message routes. Admin sessions have no general conversation access.
 Account, membership and grant state are checked again on protected requests.
@@ -68,22 +104,28 @@ using the optional image example. Keep tokens and signed media URLs local.
 
 ## Mobile consumer
 
-Open **Contact company** from a company or service profile. From the company
-profile, select a business, then an available branch and service. The composer
-keeps the selected offering visible and requires a problem description. An
-optional image uploads against the branch-service before the inquiry is sent.
+1. From **Explore → Service details**, tap **Message company**. The company
+   profile also offers **Message company** with a business, branch and service
+   chooser. Opening a chat creates no record. A matching branch-service resumes
+   its most recent discussion. A new service opens a draft alongside any
+   existing branch history.
+2. Type the required first text and optionally attach a photo. The composer
+   shows the selected service and branch. Once sent, the service card travels
+   with the opening message on both sides. Use **Switch discussion** to
+   choose the reply target or **New discussion** to start another topic,
+   even for the same service. Finish a pending draft before switching.
+3. Open **Messages** to search or filter chats. Owners can see all company
+   branches, including branches without Managers. Managers choose among
+   their memberships and businesses and see only authorized branches.
+   Reply requires its own grant. The tab displays unread messages. The
+   **Unread** chip counts chats. Incoming items advance the read position
+   when visible in a focused foreground conversation.
+4. Open chat details for **Shared photos** and **Estimates**. A private image
+   requires a fresh restricted media ticket. Company users with reply access
+   can use **Message options → New quotation**. An estimate is a message.
+   Scroll up for older messages. See the
+   [live inbox and reconnect contract](20-realtime-inquiries.md).
 
-Open **Inquiries** in the Customer or Company app. Manager inboxes use the
-selected company and business plus the live inquiry grants. History pages
-can be loaded from the top of a conversation. The current conversation receives
-live replies, and **Refresh messages** can also check saved history. An image
-opens through a fresh restricted media ticket. See the
-[P16 event and reconnect contract](20-realtime-inquiries.md).
-The mobile inbox shows the server's creation time. Search filters the loaded
-pages by company, business, branch or service.
-
-If a send cannot be confirmed, retry with the same key and payload. The app
-keeps that draft in memory while the screen is open and uses the server's saved
-message ID to merge retries and history pages. A reopened conversation loads
-the server's saved history. Draft text and private data are scoped to the active
-session.
+Keep the same key and payload when retrying an unconfirmed send. Drafts stay
+in memory while the screen is open. The app merges retries and live updates
+by saved message ID and reloads server history when the conversation reopens.

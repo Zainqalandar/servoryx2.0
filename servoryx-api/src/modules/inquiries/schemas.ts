@@ -219,3 +219,25 @@ export const notification = defineRecord(
     [{ recipientId: 1, createdAt: -1, _id: -1 }],
   ],
 );
+
+// A reader advances independently for each service discussion in a branch chat.
+export const inquiryRead = defineRecord(
+  z.strictObject({
+    accountId: objectId,
+    inquiryId: objectId,
+    messageId: objectId,
+    through: date,
+  }),
+  {
+    accountId: idField('accounts'),
+    inquiryId: idField('inquiries'),
+    messageId: idField('messages'),
+    through: { type: Date, required: true },
+  },
+  [
+    [
+      { accountId: 1, inquiryId: 1 },
+      { unique: true, name: 'inquiry_reader_unique' },
+    ],
+  ],
+);

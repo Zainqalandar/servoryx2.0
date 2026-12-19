@@ -26,7 +26,8 @@ export type ExploreStack = {
     businessId: string;
     branchId: string;
     browse?: boolean;
+    forceNew?: boolean;
   };
-  NewInquiry: InquirySelection & { fromCityExplore?: boolean; city?: string };
+  NewInquiry: InquirySelection & { fromCityExplore?: boolean; forceNew?: boolean };
   InquiryConversation: { inquiryId: string };
 };

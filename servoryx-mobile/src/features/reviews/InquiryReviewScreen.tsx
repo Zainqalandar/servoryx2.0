@@ -151,7 +151,7 @@ export function InquiryReviewScreen({
       {unavailable ? (
         <UnavailableState
           title="Review unavailable"
-          message="Return to Inquiries to open an inquiry you can access."
+          message="Return to Messages to open an inquiry you can access."
         />
       ) : error ? (
         <ErrorState

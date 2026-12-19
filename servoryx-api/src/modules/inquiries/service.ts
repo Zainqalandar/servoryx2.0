@@ -7,6 +7,7 @@ import { inTransaction, type Models } from '../../shared/persistence/models';
 import type { MediaRef } from '../../shared/persistence/values';
 import { accessDenied, createAccessPolicy, type Actor } from '../access/policy';
 import type { createMediaService } from '../media/service';
+import { conversationService } from './conversations';
 import { availableOffering, conversationAccess } from './access';
 import type {
   InboxQuery,
@@ -82,7 +83,10 @@ export function createInquiryService(
     return inquiry;
   }
 
-  async function list(actor: Actor, page: InboxQuery) {
+  async function inboxScope(
+    actor: Actor,
+    page: Pick<InboxQuery, 'branchId' | 'businessId'>,
+  ) {
     let scope;
     const businessId = page.businessId && new Types.ObjectId(page.businessId);
     const branchId = page.branchId && new Types.ObjectId(page.branchId);
@@ -114,17 +118,21 @@ export function createInquiryService(
     } else {
       throw accessDenied();
     }
+    return {
+      ...scope,
+      $and: [
+        {
+          ...(businessId ? { businessId } : {}),
+          ...(branchId ? { branchId } : {}),
+        },
+      ],
+    };
+  }
+
+  async function list(actor: Actor, page: InboxQuery) {
+    const scope = await inboxScope(actor, page);
     const rows = await models.inquiries
-      .find({
-        ...scope,
-        $and: [
-          {
-            ...(businessId ? { businessId } : {}),
-            ...(branchId ? { branchId } : {}),
-          },
-          boundary(page.cursor, '$lt'),
-        ],
-      })
+      .find({ ...scope, ...boundary(page.cursor, '$lt') })
       .sort(newest)
       .limit(page.limit + 1);
     return pageResult(rows, page, inquiryDto);
@@ -395,6 +403,26 @@ export function createInquiryService(
   }
 
   return {
+    async inboxAudience(id: string) {
+      const topic = await models.inquiries
+        .findById(id)
+        .select('companyId customerId')
+        .lean();
+      if (!topic) return new Set<string>();
+      const [company, members] = await Promise.all([
+        models.companies.findById(topic.companyId).select('ownerId').lean(),
+        models.companyMemberships
+          .find({ companyId: topic.companyId, status: 'ACTIVE' })
+          .select('accountId')
+          .lean(),
+      ]);
+      return new Set([
+        String(topic.customerId),
+        String(company?.ownerId),
+        ...members.map(m => String(m.accountId)),
+      ]);
+    },
+    ...conversationService(connection, models, inboxScope, findAuthorized),
     list,
     detail: async (actor: Actor, id: string) =>
       inquiryDto(await findAuthorized(actor, id, 'read')),
