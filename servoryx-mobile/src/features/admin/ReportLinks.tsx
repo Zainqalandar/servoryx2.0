@@ -9,6 +9,13 @@ import { useSession } from '../../services/session';
 import type { ReportTarget } from './api';
 import { kindLabel } from './shared';
 
+export function useReportAction() {
+  const navigation = useNavigation<NavigationProp<AppStack>>();
+  const session = useSession(state => state.session);
+  if (session.state !== 'active' || session.role === 'ADMIN') return null;
+  return (target: ReportTarget) => navigation.navigate('SubmitReport', target);
+}
+
 export function ReportLink({
   target,
   label,
@@ -16,15 +23,14 @@ export function ReportLink({
   target: ReportTarget;
   label?: string;
 }) {
-  const navigation = useNavigation<NavigationProp<AppStack>>();
-  const session = useSession(state => state.session);
-  if (session.state !== 'active' || session.role === 'ADMIN') return null;
+  const report = useReportAction();
+  if (!report) return null;
   return (
     <Button
       label={label ?? 'Report ' + kindLabel[target.targetType].toLowerCase()}
       variant="ghost"
       icon={FlagIcon}
-      onPress={() => navigation.navigate('SubmitReport', target)}
+      onPress={() => report(target)}
     />
   );
 }

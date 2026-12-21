@@ -35,6 +35,8 @@ export { default as SlidersHorizontalIcon } from 'lucide-react-native/icons/slid
 export { default as BellIcon } from 'lucide-react-native/icons/bell';
 export { default as CameraIcon } from 'lucide-react-native/icons/camera';
 export { default as ChevronRightIcon } from 'lucide-react-native/icons/chevron-right';
+export { default as ChevronLeftIcon } from 'lucide-react-native/icons/chevron-left';
+export { default as ArrowUpRightIcon } from 'lucide-react-native/icons/arrow-up-right';
 export { default as LogOutIcon } from 'lucide-react-native/icons/log-out';
 export { default as UserPenIcon } from 'lucide-react-native/icons/user-pen';
 export { default as DropletIcon } from 'lucide-react-native/icons/droplet';

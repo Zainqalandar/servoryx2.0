@@ -181,6 +181,7 @@ export function PublicPhoto({
   thumbnailSize,
   aspectRatio,
   edgeToEdge = false,
+  fill = false,
   subtle = false,
   placeholder: Placeholder = ImageIcon,
 }: {
@@ -192,6 +193,7 @@ export function PublicPhoto({
   thumbnailSize?: number;
   aspectRatio?: number;
   edgeToEdge?: boolean;
+  fill?: boolean;
   subtle?: boolean;
   placeholder?: LucideIcon;
 }) {
@@ -216,7 +218,7 @@ export function PublicPhoto({
       style={[
         styles.photo,
         {
-          aspectRatio: unavailable
+          aspectRatio: unavailable || fill
             ? undefined
             : thumbnail
             ? 1
@@ -224,7 +226,9 @@ export function PublicPhoto({
           width: thumbnail
             ? thumbnailSize ?? sizes.avatar + space[24]
             : undefined,
-          backgroundColor: thumbnail
+          backgroundColor: thumbnail && subtle
+            ? colors.surface
+            : thumbnail
             ? colors.primarySoft
             : subtle
             ? colors.canvas
@@ -233,6 +237,7 @@ export function PublicPhoto({
           padding: thumbnail ? space[8] : space[16],
         },
         edgeToEdge && styles.edgeToEdge,
+        fill && StyleSheet.absoluteFill,
       ]}
     >
       {url && !failed ? (

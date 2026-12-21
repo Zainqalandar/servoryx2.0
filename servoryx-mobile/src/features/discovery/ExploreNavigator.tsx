@@ -7,6 +7,7 @@ import { ExploreConversation } from '../inquiries/ExploreConversation';
 import { CityBranchesScreen, ExploreScreen } from './SearchScreens';
 import { ExploreLocationScreen } from './ExploreLocationScreen';
 import { BranchSearchScreen } from './BranchSearchScreen';
+import { BranchServiceViewer } from './BranchServiceViewer';
 import {
   BranchProfileScreen,
   BusinessProfileScreen,
@@ -33,6 +34,7 @@ export function ExploreNavigator() {
       <Stack.Screen name="CompanyProfile" component={CompanyProfileScreen} />
       <Stack.Screen name="BusinessProfile" component={BusinessProfileScreen} />
       <Stack.Screen name="BranchProfile" component={BranchProfileScreen} />
+      <Stack.Screen name="BranchServiceViewer" component={BranchServiceViewer} />
       <Stack.Screen name="ServiceDetail" component={ServiceDetailScreen} />
       <Stack.Screen name="InquiryBranches" component={InquiryBranches} />
       <Stack.Screen name="InquiryServices" component={InquiryServices} />

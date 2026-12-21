@@ -21,7 +21,7 @@ Admin record DTOs expose relevant fields for accounts, companies, businesses, br
 - Blocking an account invalidates existing access and refresh credentials through the account authorization version. Existing sockets are disconnected after commit. Blocking an Owner also deactivates the company. Unblocking preserves the saved verification result and the company’s deactivated state. Reactivation requires an active Owner and an explicit audited company decision.
 - Company, business, branch and service deactivation prevents new public operations through the affected records. Existing references and historical records remain stored.
 - Review hiding or removal immediately excludes that review from source-based public and analytics totals. Visible reviews can be hidden or removed, and hidden reviews can be restored. Removal is terminal.
-- Product/post moderation uses a status alongside the company’s publication setting. Restoring moderation visibility preserves the original publication setting.
+- Product moderation uses a status alongside the company’s publication setting. Restoring moderation visibility preserves the original publication setting.
 - Service category names are normalized and unique within each type. Rename and activation changes are audited. Deactivation keeps saved references and excludes the category from new assignments.
 
 ## Contracts

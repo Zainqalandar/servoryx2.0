@@ -124,9 +124,7 @@ function BusinessOverview({
         </View>
       </View>
       <View style={{ padding: space[16], gap: space[12] }}>
-        <View
-          style={[styles.row, { alignItems: 'flex-start', gap: space[12] }]}
-        >
+        <View style={[styles.topRow, { gap: space[12] }]}>
           <PublicPhoto
             media={logo}
             title={`${business.company.name} logo`}
@@ -240,7 +238,7 @@ function BusinessBranchCard({
         },
       ]}
     >
-      <View style={[styles.row, { gap: space[12], alignItems: 'flex-start' }]}>
+      <View style={[styles.topRow, { gap: space[12] }]}>
         <View
           style={[
             styles.icon,
@@ -433,10 +431,7 @@ export function BusinessProfileScreen({
               ) : null}
               <View style={{ gap: space[4] }}>
                 <View
-                  style={[
-                    styles.wrap,
-                    { justifyContent: 'space-between', gap: space[8] },
-                  ]}
+                  style={[styles.wrap, styles.split, { gap: space[8] }]}
                 >
                   <SectionHeader title="Available branches" />
                   {branchCount !== undefined ? (
@@ -526,6 +521,8 @@ const styles = StyleSheet.create({
   overview: { borderWidth: 1, overflow: 'hidden' },
   category: { position: 'absolute' },
   row: { flexDirection: 'row', alignItems: 'center' },
+  topRow: { flexDirection: 'row', alignItems: 'flex-start' },
+  split: { justifyContent: 'space-between' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
   grow: { flex: 1, minWidth: 0 },
   icon: { alignItems: 'center', justifyContent: 'center' },

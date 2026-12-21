@@ -90,6 +90,7 @@ function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
     active === 'Conversation' ||
     active === 'InquiryConversation' ||
     active === 'BranchSearch' ||
+    active === 'BranchServiceViewer' ||
     active === 'ExploreLocation' ||
     active === 'CityBranches' ||
     cityServiceDetails ||

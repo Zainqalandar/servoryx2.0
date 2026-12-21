@@ -14,6 +14,13 @@ export type ExploreStack = {
   };
   BusinessProfile: { businessId: string };
   BranchProfile: { branchId: string };
+  BranchServiceViewer: {
+    companyId: string;
+    businessId: string;
+    branchId: string;
+    branchServiceId: string;
+    search: string;
+  };
   ServiceDetail: {
     branchId: string;
     serviceId: string;

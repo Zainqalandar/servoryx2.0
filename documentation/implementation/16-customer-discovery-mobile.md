@@ -15,20 +15,36 @@ existing feature pages in the same canvas.
 - **Recommended for you** prioritizes the chosen area, city and surrounding cities and includes offers across Pakistan. The card shows the actual branch, its review summary, service photo when available, category, description and exact price. Whole prices omit trailing zeros on these cards. Tap the company for its profile or **View service** for the selected branch offer. Pull to refresh starts a new service shuffle.
 - **Long names** use the space left by the badge, rating and actions. Company names use one line. The branch rail allows two lines for the area and aligns the company names along the bottom. The service footer allows one line for the area. Service titles and descriptions each have two lines. Text that exceeds these limits ends in an ellipsis. Action labels retain the complete names for screen readers.
 - On **Service details**, the provider card above **About this service** keeps the company and branch labels to one line with an ellipsis. The whole card opens the company profile with that branch selected; its accessibility label retains the full names. Back returns to the same service.
-- Below the service report action, **More from [branch]** previews other enabled services from the same branch in a horizontal photo, name and effective-price rail. The current service is excluded. A card opens that service's details, and **View all** opens the existing selected-branch **Choose a service** screen used by the company profile's **View services** action. The rail is hidden when there are no other available services.
+- Below the Explore service report action, **More from [branch]** previews other enabled services from the same branch in a horizontal photo, name and effective-price rail. The current service is excluded. A card opens that service's details, and **View all** opens the same catalogue as the company profile's **View services** action. The rail is hidden when there are no other available services.
 - **Search services or companies** opens service results for a name, company, branch or city. **Branches & map** switches to the [Pakistan directory](15-public-discovery.md#pakistan-branch-directory) with the same search text. Search leaves the preferred location intact. Clearing the map search resets it to Pakistan. Back from a profile preserves the query and selection.
 - An Explore highlight, search result or selected map card opens the company
   directly with the matching branch selected. The public company branch page
   supplies counts across both businesses. Only **Branches** and **About**
-  are tabs on the company profile. Branches support company-wide
-  List and Map views with the same category filters and selection. If nearby
-  pins group at low zoom, the group opens a list of the affected branches.
-- **View services** opens the selected branch catalogue with its images and
-  effective prices. From there, open a service detail to start an inquiry or
-  open branch details for coverage, hours and contact information.
-  The [approved chooser PNG](../design/explore-service-refresh/choose-a-service.png)
-  uses a compact branch summary and a stand-alone **Map** action. Search
-  filters service names across the server catalogue, not just loaded results.
+  are tabs on the company profile. Under **Company branches**, the **All**,
+  **Electrical** and **Plumbing** filters apply to both the map and list. The
+  short map sits directly above the selected branch card. A pin or row selects the
+  highlighted card with its service count and **View services** action.
+- **View services** opens the branch catalogue. The verified company logo and
+  name sit above the branch, trade, city, rating, **View branch details** and
+  **Map** controls. The pinned search filters service names on the server.
+  **Available services** shows the result count, with “shown” for a partial
+  page. Each card shows the service photo, name, description and branch price.
+- **View branch details** opens a dismissible bottom sheet. It shows the
+  address, map link, service area, branch-local hours and expandable week.
+  Open status accounts for shifts carried over from the previous day. A
+  missing phone number hides **Call branch**. Reviews and reporting use the
+  branch ID. Closing the sheet retains the existing search and scroll position.
+- Selecting a service opens `BranchServiceViewer` on the tapped offering.
+  Swipe horizontally, tap an arrow or use a page indicator to move through
+  the current branch results in list order. The next page loads near the end.
+  The photo, price, description and provider travel together. The tab bar
+  and recommendation rail stay out of this view. **Message company** uses
+  the active, revalidated branch service. The provider opens the company
+  with this branch selected. The options menu offers branch details and
+  service reporting. Explore retains its existing service details screen.
+- The catalogue and viewer omit a trailing `.00` while retaining fractional
+  prices. Inquiry drafts keep the original decimal string. The separate
+  **Message company** chooser still opens a discussion directly after selection.
 - The company **About** tab groups the description, business branch counts and
   public contacts. Reviews are available from the business profile's Reviews
   shortcut. Portfolio has been removed from the application.
@@ -46,8 +62,8 @@ existing feature pages in the same canvas.
   opens `InquiryServices` with `browse: true` and that branch's company/business
   IDs, matching the company profile's existing **View services** action. Back
   returns to the business list, then to the company About tab.
-- Results and profiles show currency codes with the original decimal strings,
-  including zero prices. Profiles show public rating summaries and counts,
+- Results and profiles show currency codes and effective prices, including
+  zero prices. Profiles show public rating summaries and counts,
   verified company status, employee count, contact details, coverage and
   branch-local hours, including overnight intervals. Media uses P06 public
   delivery where a listing has an image.
@@ -62,7 +78,7 @@ existing feature pages in the same canvas.
 
 ## Maps and permissions
 
-### Company Profile → Branches → Map
+### Company Profile → Branches
 
 The Company Profile map uses [MapLibre React Native](https://maplibre.org/maplibre-react-native/docs/setup/react-native/)
 and [OpenFreeMap vector tiles based on OpenStreetMap](https://openfreemap.org/quick_start/).
@@ -74,15 +90,20 @@ location. Map credits are visible and a failed or offline map still offers the
 branch list. OpenFreeMap is a public best-effort service; the app only loads
 tiles for interactive viewing and does not download offline regions.
 
-The overview fits all loaded branches in the active category and labels each
-pin with its branch name. Nearby branches share a numbered pin until the
-zoom level separates them. Groups of two show both names; larger groups show
-a featured branch and a nearby count. Tap a pin or its label to select the
-branch or open the group. Use **All locations** to restore the overview. Zoom-in buttons
-focus the selected branch by default; after a manual pan or pinch they zoom
-around the current map center. On **Choose a service**, the selected branch
-card opens the Company Profile map centered on that branch's stored
-coordinates. Back returns to the same service chooser.
+The map spans the list width at a 2.75:1 aspect ratio, with a height between
+96 and 168 logical pixels plus provider credits. It fits the loaded branches
+in the active category. Pins display branch names. Tap a pin, its name, a
+branch row or the selected card's branch details to center the map on the
+saved coordinates at neighborhood zoom (14). A numbered pin opens the nearby
+branch names so you can choose the exact location. After panning, tap the
+branch again to recenter. **All locations** floats inside the lower-right
+corner of the map, so restoring the overview keeps the selected card in place.
+At large font sizes the control uses the expand icon with a screen reader label.
+Long pin labels are shortened. The selected card gives the branch name two
+lines and retains the full name for accessibility. **View services** has its
+own full-width row below the branch details. Both **Map** on the catalogue and
+**View on map** in the sheet open the same neighborhood view. Back returns to
+the previous screen.
 
 The business profile reuses this map in a compact overview above its branch
 list. Pan and zoom gestures are disabled in the small preview; pins still open

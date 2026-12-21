@@ -1,7 +1,7 @@
 import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { Animated, FlatList, PermissionsAndroid } from 'react-native';
+import { Animated, Dimensions, FlatList, PermissionsAndroid } from 'react-native';
 import Geolocation from '@react-native-community/geolocation';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import type { AxiosRequestConfig } from 'axios';
@@ -9,6 +9,7 @@ import { renderUI } from './support/render';
 import { ExploreNavigator } from '../src/features/discovery/ExploreNavigator';
 import { ExploreToolbar } from '../src/features/discovery/ExploreHeader';
 import { BranchMap } from '../src/features/discovery/BranchMap';
+import { branchHours } from '../src/features/discovery/branchHours';
 import { publicConfig } from '../src/config/publicConfig';
 import { ApiError, send } from '../src/services/http';
 import { queryClient } from '../src/services/queryClient';
@@ -124,6 +125,11 @@ const page = <T,>(items: T[], cursor: string | null = null) => ({
 });
 const originalMaps = publicConfig.mapsAvailable;
 const reviewUrl = `/public/companies/${company.id}/reviews`;
+const photo = {
+  assetId: 'published-photo',
+  resourceType: 'image',
+  visibility: 'PUBLIC',
+};
 const feedback = {
   id: id('b'),
   text: 'The technician explained the repair options.',
@@ -226,6 +232,12 @@ function response(config: AxiosRequestConfig) {
       return { ...business, company, description: 'Leak repairs.', rating };
     case `/public/businesses/${business.id}/branches`:
       return page([branch]);
+    case '/media/published-photo/access':
+      return {
+        url: 'https://api.cloudinary.com/v1_1/test/image/download?expires_at=2099',
+        expiresAt: '2099-12-15T11:00:00.000Z',
+        mimeType: 'image/webp',
+      };
     case reviewUrl:
       const reviews = [
         feedback,
@@ -285,6 +297,17 @@ const openExplore = () =>
   );
 
 const Root = createNativeStackNavigator<AppStack>();
+
+test('branch hours use local time and carry overnight hours across Sunday midnight', () => {
+  expect(branchHours(branch, new Date('2026-12-19T16:59:00Z'))?.open).toBe(false);
+  expect(branchHours(branch, new Date('2026-12-19T17:00:00Z'))?.open).toBe(true);
+  expect(branchHours(branch, new Date('2026-12-19T20:59:00Z'))).toEqual({
+    open: true,
+    label: 'Until 2:00 AM',
+  });
+  expect(branchHours(branch, new Date('2026-12-19T21:00:00Z'))?.open).toBe(false);
+  expect(branchHours({ ...branch, timezone: 'Unknown' }, new Date())).toBeNull();
+});
 
 test('company profile keeps branch and About tabs without company review previews', async () => {
   await openExplore();
@@ -400,9 +423,23 @@ test('service details shows other branch offers and View all opens the branch se
   expect(await screen.findByText('Tap repair')).toBeOnTheScreen();
   await press('Go back');
   await press('View all services at Garden Branch');
-  expect(await screen.findByText('Choose a service')).toBeOnTheScreen();
-  expect(screen.getByText('Selected branch')).toBeOnTheScreen();
-  expect(await screen.findByRole('button', { name: 'View service Tap repair' })).toBeOnTheScreen();
+  expect(await screen.findByText('Available services')).toBeOnTheScreen();
+  expect(screen.getByText('View branch details')).toBeOnTheScreen();
+  await press('View service Tap repair');
+  expect(await screen.findByText('Service 2 of 2')).toBeOnTheScreen();
+  expect(screen.queryByText('More from Garden Branch')).toBeNull();
+  expect(screen.getByRole('button', { name: 'Next service' })).toBeDisabled();
+  await press('Previous service');
+  expect(await screen.findByText('Service 1 of 2')).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Previous service' })).toBeDisabled();
+  await act(async () => fireEvent(screen.getByTestId('branch-service-pager'), 'momentumScrollEnd', {
+    nativeEvent: { contentOffset: { x: Dimensions.get('window').width, y: 0 } },
+  }));
+  expect(await screen.findByText('Service 2 of 2')).toBeOnTheScreen();
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Message company' })).toBeEnabled());
+  await press('Message company');
+  expect(await screen.findByText('Message Garden Branch')).toBeOnTheScreen();
+  expect(screen.getByText('PKR 1,800.00')).toBeOnTheScreen();
 });
 
 test.each([
@@ -578,19 +615,25 @@ test('opens the company directly, preserves the entry branch, and keeps service 
   expect(screen.getByText('3 branches across 2 cities')).toBeOnTheScreen();
   expect(screen.getByText('19 employees')).toBeOnTheScreen();
   await press('View services');
-  expect(await screen.findByText('Selected branch')).toBeOnTheScreen();
+  expect(await screen.findByText('Available services')).toBeOnTheScreen();
   await press('View service Leak inspection');
-  expect(await screen.findByText('PKR 0.00')).toBeOnTheScreen();
-  expect(screen.getByText('Garden Branch · Harbor Services')).toBeOnTheScreen();
+  expect(await screen.findByText('PKR 0')).toBeOnTheScreen();
+  expect(screen.getByText('Service 1 of 1')).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'View company Harbor Services, Garden Branch' })).toBeOnTheScreen();
   await press('Message company');
   expect(await screen.findByText('Message Garden Branch')).toBeOnTheScreen();
   expect(screen.getByLabelText('Your message')).toBeOnTheScreen();
   await press('Go back');
   await press('Go back');
   await press('View branch details');
-  expect(await screen.findByText('22:00–02:00 (next day)')).toBeOnTheScreen();
+  expect(await screen.findByText('Branch details')).toBeOnTheScreen();
+  expect(screen.queryByText('Available services')).toBeNull();
+  expect(screen.queryByText('Call branch')).toBeNull();
+  await press('Full week');
+  expect((await screen.findAllByText('10:00 PM – 2:00 AM (next day)')).length).toBeGreaterThan(0);
   expect(screen.getByText('Garden, Clifton')).toBeOnTheScreen();
-  await press('Go back');
+  await press('Close');
+  expect(await screen.findByText('Available services')).toBeOnTheScreen();
   await press('Go back');
   await tab('About');
   await press('Pipe maintenance · Plumbing');
@@ -615,15 +658,12 @@ test('company OSM map needs no Google key and shares branch selection with the l
   await choose('Electrical, 1 branch');
   expect(await screen.findByText('Islamabad Branch')).toBeOnTheScreen();
   await choose('All, 3 branches');
-  await choose('Map');
+  expect(screen.queryByRole('radio', { name: 'Map' })).toBeNull();
+  expect(screen.queryByRole('radio', { name: 'List' })).toBeNull();
+  expect(await screen.findByRole('button', { name: 'Select Clifton Branch' })).toBeOnTheScreen();
   const map = await screen.findByTestId('company-osm-map');
   expect(screen.getByTestId('company-osm-camera').props.initialViewState.bounds)
     .toEqual([67.01, 24.82, 73.01, 33.69]);
-  expect(
-    screen.getByTestId('company-branch-labels').props.data.features.map(
-      (feature: { properties: { label: string } }) => feature.properties.label,
-    ),
-  ).toEqual([branch.name, nextBranch.name, electricBranch.name]);
   expect(
     screen
       .getAllByTestId('company-osm-marker')
@@ -643,37 +683,15 @@ test('company OSM map needs no Google key and shares branch selection with the l
       nativeEvent: { bounds: [65, 23, 75, 35], zoom: 6 },
     }),
   );
-  const { mockCompanyCamera } = jest.requireMock('@maplibre/maplibre-react-native');
-  mockCompanyCamera.easeTo.mockClear();
-  await press('Zoom in');
-  await press('Zoom in');
-  expect(mockCompanyCamera.easeTo.mock.calls.map(([move]: [
-    { center: number[]; zoom: number },
-  ]) => [move.center, move.zoom])).toEqual([
-    [[branch.location.longitude, branch.location.latitude], 7],
-    [[branch.location.longitude, branch.location.latitude], 8],
-  ]);
-  await press('Show all branch locations');
-  expect(mockCompanyCamera.fitBounds).toHaveBeenLastCalledWith(
-    [67.01, 24.82, 73.01, 33.69],
-    expect.objectContaining({ padding: expect.any(Object) }),
-  );
-  const grouped = screen.getAllByTestId('company-osm-marker');
-  expect(grouped).toHaveLength(2);
-  const labels = screen.getByTestId('company-branch-labels');
-  const groupLabel = labels.props.data.features[0];
-  expect(groupLabel.properties.label).toBe(
-    `${branch.name}\n${nextBranch.name}`,
-  );
-  await act(async () =>
-    fireEvent(labels, 'press', { nativeEvent: { features: [groupLabel] } }),
-  );
+  expect(screen.getAllByTestId('company-osm-marker')).toHaveLength(2);
+  await press('Show 2 nearby branches');
   expect(screen.getByText('Nearby locations')).toBeOnTheScreen();
-  await press('Clifton Branch');
-  await choose('List');
+  await act(async () => fireEvent.press(screen.getByLabelText('Clifton Branch')));
+  expect(screen.getByTestId('company-osm-map')).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Select Garden Branch' })).toBeOnTheScreen();
   expect(await screen.findByText('Clifton Branch')).toBeOnTheScreen();
   await press('View services');
-  expect(await screen.findByText('PKR 1,500.00')).toBeOnTheScreen();
+  expect(await screen.findByText('PKR 1,500')).toBeOnTheScreen();
   await press('Go back');
   expect(await screen.findByText('Clifton Branch')).toBeOnTheScreen();
   await press('Go back');
@@ -689,15 +707,15 @@ test('the service chooser opens the map centered on the selected branch and pres
   await press('View company Harbor Services, Garden Branch');
   await choose('Electrical, 1 branch');
   await press('View services');
-  expect(await screen.findByText('Choose a service')).toBeOnTheScreen();
+  expect(await screen.findByText('Available services')).toBeOnTheScreen();
   await press('Show Islamabad Branch on map');
   expect(await screen.findByTestId('company-osm-map')).toBeOnTheScreen();
   expect(screen.getByTestId('company-osm-camera').props.initialViewState).toEqual({
     center: [electricBranch.location.longitude, electricBranch.location.latitude],
-    zoom: 15,
+    zoom: 14,
   });
   await press('Go back');
-  expect(await screen.findByText('Choose a service')).toBeOnTheScreen();
+  expect(await screen.findByText('Available services')).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: 'Show Islamabad Branch on map' }))
     .toBeOnTheScreen();
 });
@@ -715,21 +733,48 @@ test('Explore opens the highlighted branch and service search recovers from no m
   expect(screen.queryByRole('button', { name: 'View service Leak inspection' })).toBeNull();
   await press('Clear search');
   await press('View service Leak inspection');
-  expect(await screen.findByText('PKR 0.00')).toBeOnTheScreen();
+  expect(await screen.findByText('PKR 0')).toBeOnTheScreen();
+});
+
+test('branch viewer rejects a changed offering and keeps the search when returning from the branch sheet', async () => {
+  sendMock.mockImplementation(async (schema, config) => {
+    if (config.url === `/public/branches/${branch.id}/services/${service.serviceId}`)
+      return schema.parse(cliftonService);
+    return schema.parse(response(config));
+  });
+  await openExplore();
+  await press('View company Harbor Services, Garden Branch');
+  await press('View services');
+  const search = await screen.findByLabelText('Search services');
+  await act(async () => {
+    fireEvent.changeText(search, 'Leak');
+    fireEvent(search, 'submitEditing');
+  });
+  await press('View service Leak inspection');
+  expect(await screen.findByText('Service unavailable')).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Message company' })).toBeDisabled();
+  await press('Go back');
+  await press('View branch details');
+  await press('View on map');
+  expect(await screen.findByTestId('company-osm-map')).toBeOnTheScreen();
+  await press('Go back');
+  expect(await screen.findByDisplayValue('Leak')).toBeOnTheScreen();
+  expect(screen.queryByText('Branch details')).toBeNull();
 });
 
 test('company map offers retry and the list if tiles cannot load', async () => {
   await openExplore();
   await press('View company Harbor Services, Garden Branch');
-  await choose('Map');
   const map = await screen.findByTestId('company-osm-map');
   await act(async () => fireEvent(map, 'didFailLoadingMap'));
-  expect(screen.getByText('Map is unavailable')).toBeOnTheScreen();
+  expect(screen.getByText('Map unavailable. Choose a branch below.')).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'View services' })).toBeOnTheScreen();
   await press('Retry map');
   const retriedMap = await screen.findByTestId('company-osm-map');
   await act(async () => fireEvent(retriedMap, 'didFailLoadingMap'));
-  await press('Show branch list');
-  expect(await screen.findByText('Garden Branch')).toBeOnTheScreen();
+  await press('Select Clifton Branch');
+  await press('View services');
+  expect(await screen.findByText('PKR 1,500')).toBeOnTheScreen();
 });
 
 test('keeps the real result list accessible and can retry a tile failure', async () => {

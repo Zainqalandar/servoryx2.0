@@ -9,7 +9,6 @@ import {
   BriefcaseBusinessIcon,
   Building2Icon,
   DropletIcon,
-  ImageIcon,
   ListIcon,
   MapPinIcon,
   PackageIcon,
@@ -349,7 +348,6 @@ export function AdminRecordDetail({
           {data.ownerId ||
           data.companyId ||
           data.businessId ||
-          data.parentId ||
           children[data.kind]?.length ? (
             <Card>
               <SectionHeader title="Related records" />

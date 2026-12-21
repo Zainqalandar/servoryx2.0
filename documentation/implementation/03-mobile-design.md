@@ -86,7 +86,7 @@ Auth gate restores a secure session before private routes. Deep links hold their
 | Explore home              | Selected city, welcome line, prominent search, Plumbing/Electrical choices, matching branch highlights               | P11              |
 | Search/results            | Search text, country/city/area/type filters, filter sheet, result count, sort only for supported query modes         | P11              |
 | Map                       | Saved branch markers, selected branch preview, list toggle, provider-unavailable state                               | P11              |
-| Company profile           | Cover/logo, verification, employee count, about/contact, businesses, branches, review summary                        | P11              |
+| Company profile           | Cover/logo, verification, employee count, About, businesses, inline map below branch filters, branch list and rating | P11              |
 | Business profile          | Business identity, branches, service catalogue, products and reviews                                    | P11, P19         |
 | Branch details            | Branch identity, timezone-aware hours, service coverage, map/address, enabled services/prices, reviews               | P11              |
 | Service detail            | Image, service description, selected branch, indicative price with currency and **Message company**                   | P11, P15         |
@@ -126,7 +126,9 @@ Password recovery or email OTP screens require a real delivery/security workflow
 
 **Explore:** compact location header → large search field → two business-type tiles → “Branches serving your area” → photo-led branch cards. Each card shows branch name, company/verification, location, rating/count and a small service cue. Use honest no-review states and avoid fabricated nearby distance without coordinates.
 
-**Branch:** image/identity → verified company and location → open/closed only when timezone/hours are valid → coverage and hours → service cards with effective price → feedback. Pinned “Choose a service” opens a chooser; the message action on a service resumes its discussion or attaches the service card to a new draft.
+**Branch catalogue** opens from company and business profiles. Show the verified company, branch summary, rating, map and details actions above a pinned search and individual photo cards. The details sheet contains the address, branch-local hours, service areas, phone when available, reviews and reporting. Show open status only with valid timezone and hours. Keep the service list on the underlying screen.
+
+**Branch service viewer** opens at the selected card with a full-width photo, trade label, name, effective price, description and provider. Horizontal swipes, previous and next controls and page indicators change the whole service. Message company resumes the selected discussion or attaches that offering to a draft. Keep Explore’s separate service recommendation rail on its original detail screen. The standalone branch profile remains available from chat.
 
 **Messages** groups each Customer’s conversations by branch, even when two branches share an Owner or Manager. Customer rows identify the company and branch. Company rows identify the customer by name and initials and include the branch. Owner and Manager filters use the current access scope. The tab badge counts unread messages and the Unread filter counts chats. See the [design references](../design/messages-branch-chat/image-prompts.md) and [REST and mobile behavior](19-inquiries-and-messages.md).
 

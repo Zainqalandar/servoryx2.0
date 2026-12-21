@@ -8,8 +8,7 @@ import {
   ArrowRightIcon,
   BadgeCheckIcon,
   DropletIcon,
-  ListIcon,
-  MapIcon,
+  LocateFixedIcon,
   ZapIcon,
 } from '../../components/icons';
 import { EmptyState, OfflineBanner } from '../../components/States';
@@ -40,30 +39,101 @@ import { useCompanyBranches } from './queries';
 const tabs = ['Branches', 'About'] as const;
 type Tab = (typeof tabs)[number];
 
-function BusinessLabel({ type }: { type: BusinessType }) {
-  const { colors, radius, sizes, space } = useAppTheme();
+function BranchIcon({ type }: { type: BusinessType }) {
+  const { colors, radius, sizes } = useAppTheme();
   const plumbing = type === 'PLUMBING';
   const Icon = plumbing ? DropletIcon : ZapIcon;
-  const tone = plumbing ? 'plumbing' : 'electrical';
+  const icon = (
+    <Icon
+      size={sizes.smallIcon}
+      color={plumbing ? colors.plumbing : colors.electrical}
+      accessible={false}
+    />
+  );
   return (
     <View
       style={[
-        styles.wrap,
+        styles.control,
         {
+          width: sizes.brandMark,
+          height: sizes.brandMark,
           backgroundColor: plumbing
             ? colors.plumbingSoft
             : colors.electricalSoft,
           borderRadius: radius.control,
-          paddingHorizontal: space[8],
-          gap: space[4],
         },
       ]}
     >
-      <Icon size={sizes.smallIcon} color={colors[tone]} accessible={false} />
-      <AppText variant="label" color={tone}>
-        {typeLabels[type]}
-      </AppText>
+      {icon}
     </View>
+  );
+}
+
+function branchSummary(branch: CompanyBranch) {
+  return `${typeLabels[branch.business.type]} · ${branch.serviceCount} ${
+    branch.serviceCount === 1 ? 'service' : 'services'
+  }`;
+}
+
+function SelectedBranchCard({
+  branch,
+  fromExplore,
+  onLocate,
+  onServices,
+}: {
+  branch: CompanyBranch;
+  fromExplore: boolean;
+  onLocate: () => void;
+  onServices: () => void;
+}) {
+  const { colors, sizes, space, motion } = useAppTheme();
+  const status = fromExplore ? 'Selected from Explore' : 'Selected branch';
+  return (
+    <Card style={{ padding: space[12], borderColor: colors.primary }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Zoom to ${branch.name} on map`}
+        accessibilityHint={`${status}, ${branch.city}, ${branchSummary(
+          branch,
+        )}`}
+        onPress={onLocate}
+        style={({ pressed }) => [
+          styles.identity,
+          {
+            gap: space[12],
+            minHeight: sizes.touch,
+            opacity: pressed ? motion.pressedOpacity : 1,
+          },
+        ]}
+      >
+        <BranchIcon type={branch.business.type} />
+        <View style={[styles.branchInfo, { gap: space[4] }]}>
+          <View style={[styles.branchStatus, { gap: space[8] }]}>
+            <AppText variant="label" color="primary">
+              {status}
+            </AppText>
+            <LocateFixedIcon
+              size={sizes.smallIcon}
+              color={colors.primary}
+              accessible={false}
+            />
+          </View>
+          <AppText variant="subtitle" numberOfLines={2} ellipsizeMode="tail">
+            {branch.name}
+          </AppText>
+          <AppText variant="meta" color="muted">
+            {branchSummary(branch)}
+          </AppText>
+        </View>
+      </Pressable>
+      <Button
+        style={styles.serviceAction}
+        label="View services"
+        accessibilityHint={`Opens services at ${branch.name}, ${branch.city}`}
+        icon={ArrowRightIcon}
+        onPress={onServices}
+      />
+    </Card>
   );
 }
 
@@ -77,11 +147,13 @@ export function CompanyProfileScreen({
   const online = useSession(state => state.online);
   const list = useRef<FlatList<CompanyBranch>>(null);
   const [tab, setTab] = useState<Tab>('Branches');
-  const [view, setView] = useState<'list' | 'map'>(
-    openMapAtBranch ? 'map' : 'list',
-  );
+  const branchesOffset = useRef(0);
   const [category, setCategory] = useState<BusinessType>();
-  const [selection, setSelection] = useState(selectedBranchId);
+  const [selection, setSelection] = useState(
+    selectedBranchId
+      ? { id: selectedBranchId, zoom: !!openMapAtBranch }
+      : undefined,
+  );
   const [refreshing, setRefreshing] = useState(false);
   const profile = useQuery({
     queryKey: ['discovery', 'company', companyId],
@@ -109,7 +181,8 @@ export function CompanyProfileScreen({
       unique.set(entry.id, entry);
     return [...unique.values()];
   }, [branches.data, category, entry, page]);
-  const selected = items.find(branch => branch.id === selection) ?? items[0];
+  const selected =
+    items.find(branch => branch.id === selection?.id) ?? items[0];
   const summary = page?.summary;
   const filteredTotal =
     category === 'ELECTRICAL'
@@ -119,8 +192,19 @@ export function CompanyProfileScreen({
       : summary?.total;
 
   function selectBranch(id: string, fromList = false) {
-    setSelection(id);
-    if (fromList) list.current?.scrollToOffset({ offset: 0, animated: false });
+    // A repeated tap should also recenter the map after a manual pan.
+    setSelection({ id, zoom: true });
+    if (fromList)
+      list.current?.scrollToOffset({
+        offset: branchesOffset.current,
+        animated: false,
+      });
+  }
+
+  function showOverview() {
+    setSelection(current =>
+      current?.zoom ? { ...current, zoom: false } : current,
+    );
   }
 
   async function refresh() {
@@ -145,7 +229,7 @@ export function CompanyProfileScreen({
         <BackHeader title="Company profile" onBack={navigation.goBack} inline />
       }
       items={
-        company && tab === 'Branches' && view === 'list'
+        company && tab === 'Branches'
           ? items.filter(item => item.id !== selected?.id)
           : []
       }
@@ -156,15 +240,16 @@ export function CompanyProfileScreen({
         <DiscoveryRow
           title={item.name}
           label={`Select ${item.name}`}
-          dense
+          hint={`${branchSummary(item)}, ${item.city}, ${item.countryCode}`}
+          leading={<BranchIcon type={item.business.type} />}
           onPress={() => selectBranch(item.id, true)}
         >
-          <View style={[styles.wrap, { gap: space[8] }]}>
-            <BusinessLabel type={item.business.type} />
-            <AppText color="muted" variant="meta">
-              {item.city}, {item.countryCode}
-            </AppText>
-          </View>
+          <AppText color="muted" variant="meta">
+            {branchSummary(item)}
+            {!item.name.toLowerCase().includes(item.city.toLowerCase())
+              ? ` · ${item.city}`
+              : ''}
+          </AppText>
         </DiscoveryRow>
       )}
       header={
@@ -180,7 +265,7 @@ export function CompanyProfileScreen({
           />
           {company ? (
             <>
-              {company.cover && (tab !== 'Branches' || view === 'list') ? (
+              {company.cover ? (
                 <PublicPhoto
                   media={company.cover}
                   title={`${company.name} cover`}
@@ -267,71 +352,25 @@ export function CompanyProfileScreen({
               </View>
               {tab === 'Branches' ? (
                 <>
-                  <View style={[styles.split, { gap: space[8] }]}>
-                    <View style={styles.grow}>
-                      <AppText variant="subtitle" accessibilityRole="header">
-                        Company branches
+                  <View style={{ gap: space[4] }}>
+                    <AppText variant="section" accessibilityRole="header">
+                      Company branches
+                    </AppText>
+                    {summary ? (
+                      <AppText variant="meta" color="muted">
+                        {summary.total}{' '}
+                        {summary.total === 1 ? 'branch' : 'branches'} across{' '}
+                        {summary.cities}{' '}
+                        {summary.cities === 1 ? 'city' : 'cities'}
                       </AppText>
-                      {summary ? (
-                        <AppText variant="meta" color="muted">
-                          {summary.total}{' '}
-                          {summary.total === 1 ? 'branch' : 'branches'} across{' '}
-                          {summary.cities}{' '}
-                          {summary.cities === 1 ? 'city' : 'cities'}
-                        </AppText>
-                      ) : null}
-                    </View>
-                    <View
-                      accessibilityRole="radiogroup"
-                      style={[
-                        styles.wrap,
-                        {
-                          gap: space[4],
-                          padding: space[4],
-                          backgroundColor: colors.disabledSurface,
-                          borderRadius: radius.control,
-                        },
-                      ]}
-                    >
-                      {(['list', 'map'] as const).map(value => {
-                        const Icon = value === 'list' ? ListIcon : MapIcon;
-                        const active = view === value;
-                        const label = value === 'list' ? 'List' : 'Map';
-                        return (
-                          <Pressable
-                            key={value}
-                            onPress={() => setView(value)}
-                            accessibilityRole="radio"
-                            accessibilityLabel={label}
-                            accessibilityState={{ checked: active }}
-                            style={[
-                              styles.segmentOption,
-                              {
-                                minHeight: sizes.touch,
-                                paddingHorizontal: space[8],
-                                gap: space[4],
-                                borderRadius: radius.control,
-                                backgroundColor: active
-                                  ? colors.surface
-                                  : colors.transparent,
-                              },
-                            ]}
-                          >
-                            <Icon
-                              size={sizes.smallIcon}
-                              color={active ? colors.primary : colors.muted}
-                              accessible={false}
-                            />
-                            <AppText
-                              variant="label"
-                              color={active ? 'primary' : 'muted'}
-                            >
-                              {label}
-                            </AppText>
-                          </Pressable>
-                        );
-                      })}
-                    </View>
+                    ) : null}
+                    {selected &&
+                    filteredTotal !== undefined &&
+                    items.length < filteredTotal ? (
+                      <AppText variant="meta" color="muted">
+                        Map shows {items.length} of {filteredTotal} locations.
+                      </AppText>
+                    ) : null}
                   </View>
                   {summary ? (
                     <View
@@ -347,7 +386,11 @@ export function CompanyProfileScreen({
                       ).map(([label, value, total]) => (
                         <Pressable
                           key={label}
-                          onPress={() => setCategory(value)}
+                          onPress={() => {
+                            if (value === category) return;
+                            showOverview();
+                            setCategory(value);
+                          }}
                           accessibilityRole="radio"
                           accessibilityLabel={`${label}, ${total} ${
                             total === 1 ? 'branch' : 'branches'
@@ -399,7 +442,7 @@ export function CompanyProfileScreen({
                   ) : null}
                   {page &&
                   selectedBranchId &&
-                  selection === selectedBranchId &&
+                  selection?.id === selectedBranchId &&
                   !entry ? (
                     <AppText
                       variant="meta"
@@ -410,79 +453,50 @@ export function CompanyProfileScreen({
                       company location below.
                     </AppText>
                   ) : null}
-                  {view === 'map' && selected ? (
-                    <>
+                  {selected ? (
+                    <View
+                      onLayout={({ nativeEvent }) => {
+                        branchesOffset.current = nativeEvent.layout.y;
+                      }}
+                    >
                       <CompanyBranchMap
                         key={category ?? 'all'}
                         items={items}
                         selectedId={selected.id}
-                        focusBranchId={
-                          openMapAtBranch ? selectedBranchId : undefined
+                        focus={
+                          selection?.zoom && selection.id === selected.id
+                            ? selection
+                            : undefined
                         }
+                        onShowAll={showOverview}
                         select={selectBranch}
-                        showList={() => setView('list')}
                         online={online}
                       />
-                      <View style={[styles.wrap, { gap: space[12] }]}>
-                        <AppText variant="label" color="primary">
-                          ● Selected branch
-                        </AppText>
-                        <AppText variant="meta" color="muted">
-                          ● Other locations
-                        </AppText>
-                      </View>
-                      {filteredTotal !== undefined &&
-                      items.length < filteredTotal ? (
-                        <AppText variant="meta" color="muted">
-                          {items.length} of {filteredTotal} locations shown
-                        </AppText>
-                      ) : null}
-                    </>
+                    </View>
                   ) : null}
                   {selected ? (
-                    <Card
-                      style={{
-                        backgroundColor: colors.primarySoft,
-                        borderColor: colors.primary,
+                    <SelectedBranchCard
+                      branch={selected}
+                      fromExplore={
+                        !!fromExplore && selected.id === selectedBranchId
+                      }
+                      onLocate={() => selectBranch(selected.id, true)}
+                      onServices={() => {
+                        if (
+                          openMapAtBranch &&
+                          selected.id === selectedBranchId
+                        ) {
+                          navigation.goBack();
+                          return;
+                        }
+                        navigation.push('InquiryServices', {
+                          companyId,
+                          businessId: selected.business.id,
+                          branchId: selected.id,
+                          browse: true,
+                        });
                       }}
-                    >
-                      <AppText variant="label" color="primary">
-                        {fromExplore && selected.id === selectedBranchId
-                          ? 'Selected from Explore'
-                          : 'Selected branch'}
-                      </AppText>
-                      <View style={[styles.split, { gap: space[8] }]}>
-                        <View style={styles.grow}>
-                          <AppText variant="subtitle">{selected.name}</AppText>
-                          <AppText variant="meta" color="muted">
-                            {typeLabels[selected.business.type]} ·{' '}
-                            {selected.serviceCount}{' '}
-                            {selected.serviceCount === 1
-                              ? 'service'
-                              : 'services'}
-                          </AppText>
-                        </View>
-                        <Button
-                          label="View services"
-                          icon={ArrowRightIcon}
-                          onPress={() => {
-                            if (
-                              openMapAtBranch &&
-                              selected.id === selectedBranchId
-                            ) {
-                              navigation.goBack();
-                              return;
-                            }
-                            navigation.push('InquiryServices', {
-                              companyId,
-                              businessId: selected.business.id,
-                              branchId: selected.id,
-                              browse: true,
-                            });
-                          }}
-                        />
-                      </View>
-                    </Card>
+                    />
                   ) : null}
                 </>
               ) : null}
@@ -521,9 +535,9 @@ export function CompanyProfileScreen({
 const styles = StyleSheet.create({
   identity: { flexDirection: 'row', alignItems: 'center' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
-  split: {
+  branchInfo: { flex: 1, minWidth: 0 },
+  branchStatus: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
@@ -532,9 +546,5 @@ const styles = StyleSheet.create({
   activeTab: { borderBottomWidth: 2 },
   category: { borderWidth: 1 },
   control: { alignItems: 'center', justifyContent: 'center' },
-  segmentOption: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  serviceAction: { flexDirection: 'row-reverse' },
 });
