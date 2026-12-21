@@ -4,15 +4,16 @@ import { authorized } from '../../services/session';
 import { publicConfig } from '../../config/publicConfig';
 
 export type MediaScope =
-  | { purpose: 'COMPANY_LOGO' | 'COMPANY_COVER' | 'VERIFICATION_DOCUMENT' | 'ACCOUNT_PHOTO' }
+  | {
+      purpose:
+        | 'COMPANY_LOGO'
+        | 'COMPANY_COVER'
+        | 'VERIFICATION_DOCUMENT'
+        | 'ACCOUNT_PHOTO';
+    }
   | {
       purpose: 'SERVICE_IMAGE' | 'PRODUCT_IMAGE';
       businessId: string;
-    }
-  | {
-      purpose: 'PORTFOLIO_MEDIA';
-      portfolioScope: 'COMPANY' | 'BUSINESS' | 'BRANCH';
-      portfolioTargetId: string;
     }
   | ({ purpose: 'CHAT_IMAGE' } & (
       | { inquiryId: string; branchServiceId?: never }
@@ -47,7 +48,6 @@ const uploaded = z.object({
     'VERIFICATION_DOCUMENT',
     'SERVICE_IMAGE',
     'PRODUCT_IMAGE',
-    'PORTFOLIO_MEDIA',
     'CHAT_IMAGE',
     'ACCOUNT_PHOTO',
   ]),
@@ -106,14 +106,21 @@ export function fetchMediaTicket(
   anonymous = false,
 ) {
   const demoPath = `/api/v1/media/${ref.assetId}/demo-image`;
-  const schema = __DEV__ && ref.visibility === 'PUBLIC' &&
-    ref.resourceType === 'image' && /^demo_(meridian|marketplace)_[a-z0-9_]+$/.test(ref.assetId)
-    ? mediaTicketSchema.or(z.object({
-        url: z.literal(demoPath).transform(path => publicConfig.apiOrigin + path),
-        expiresAt: z.iso.datetime({ precision: 3 }),
-        mimeType: z.literal('image/webp'),
-      }))
-    : mediaTicketSchema;
+  const schema =
+    __DEV__ &&
+    ref.visibility === 'PUBLIC' &&
+    ref.resourceType === 'image' &&
+    /^demo_(meridian|marketplace)_[a-z0-9_]+$/.test(ref.assetId)
+      ? mediaTicketSchema.or(
+          z.object({
+            url: z
+              .literal(demoPath)
+              .transform(path => publicConfig.apiOrigin + path),
+            expiresAt: z.iso.datetime({ precision: 3 }),
+            mimeType: z.literal('image/webp'),
+          }),
+        )
+      : mediaTicketSchema;
   const config = {
     method: 'POST',
     url: '/media/' + encodeURIComponent(ref.assetId) + '/access',

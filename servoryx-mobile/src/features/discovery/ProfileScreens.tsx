@@ -1,6 +1,5 @@
 import { ReportLink } from '../admin/ReportLinks';
 import React, { useState } from 'react';
-import { ShowcaseLink } from '../showcase/ShowcaseLink';
 
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import type { AppStack } from '../../app/navigation/types';
@@ -15,12 +14,8 @@ import {
   ChevronRightIcon,
   ChevronDownIcon,
   ClockIcon,
-  DropletIcon,
-  ImageIcon,
   MessagesIcon,
-  PackageIcon,
   StarIcon,
-  ZapIcon,
 } from '../../components/icons';
 import { BottomActionBar, Screen } from '../../components/Screen';
 import { EmptyState, OfflineBanner } from '../../components/States';
@@ -28,15 +23,10 @@ import { Card, SectionHeader, StatusBadge } from '../../components/Surfaces';
 import { useAppTheme } from '../../theme/ThemeProvider';
 import { useSession } from '../../services/session';
 import { selectedOffering } from '../inquiries/InquiryChooser';
-import {
-  discoveryApi,
-  type BusinessType,
-  type PublicBranch,
-} from './discoveryApi';
+import { discoveryApi, type PublicBranch } from './discoveryApi';
 import type { ExploreStack } from './navigation';
 import {
   BackHeader,
-  BranchCard,
   BranchRating,
   formattedPrice,
   isUnavailable,
@@ -46,7 +36,6 @@ import {
   PublicPhoto,
   RequestState,
   ServiceCard,
-  typeLabels,
 } from './parts';
 import { usePublicBranch, usePublicPage } from './queries';
 import { MoreFromBranch } from './MoreFromBranch';
@@ -60,32 +49,6 @@ const weekdays = [
   'Friday',
   'Saturday',
 ];
-
-function BusinessIcon({ type }: { type: BusinessType }) {
-  const { colors, space, radius, sizes } = useAppTheme();
-  const plumbing = type === 'PLUMBING';
-  const Icon = plumbing ? DropletIcon : ZapIcon;
-  return (
-    <View
-      style={[
-        styles.iconTile,
-        {
-          backgroundColor: plumbing
-            ? colors.plumbingSoft
-            : colors.electricalSoft,
-          padding: space[8],
-          borderRadius: radius.control,
-        },
-      ]}
-    >
-      <Icon
-        size={sizes.icon}
-        color={plumbing ? colors.plumbing : colors.electrical}
-        accessible={false}
-      />
-    </View>
-  );
-}
 
 function Reviews({ target }: { target: ReviewTarget }) {
   const navigation = useNavigation<NavigationProp<AppStack>>();
@@ -164,164 +127,7 @@ function Hours({ branch }: { branch: PublicBranch }) {
 
 export { CompanyProfileScreen } from './CompanyProfileScreen';
 
-export function BusinessProfileScreen({
-  navigation,
-  route,
-}: NativeStackScreenProps<ExploreStack, 'BusinessProfile'>) {
-  const { businessId } = route.params;
-  const { space } = useAppTheme();
-  const online = useSession(state => state.online);
-  const profile = useQuery({
-    queryKey: ['discovery', 'business', businessId],
-    queryFn: ({ signal }) => discoveryApi.business(businessId, signal),
-  });
-  const page = usePublicPage(
-    ['business-branches', businessId],
-    (cursor, signal) =>
-      discoveryApi.businessBranches(businessId, cursor, signal),
-    !!profile.data && !isUnavailable(profile.error),
-  );
-  const unavailable = isUnavailable(profile.error) || isUnavailable(page.error);
-  const business = unavailable ? undefined : profile.data;
-
-  return (
-    <PublicList
-      items={business ? page.items : []}
-      identify={item => item.id}
-      render={({ item }) => (
-        <BranchCard
-          branch={item}
-          open={() => navigation.push('BranchProfile', { branchId: item.id })}
-        />
-      )}
-      header={
-        <View style={{ gap: space[16] }}>
-          <BackHeader
-            title={business ? undefined : 'Business profile'}
-            onBack={navigation.goBack}
-          />
-          {!online ? <OfflineBanner /> : null}
-          <RequestState
-            pending={profile.isPending && online}
-            error={isUnavailable(page.error) ? page.error : profile.error}
-            retry={() => {
-              profile.refetch();
-            }}
-            label="business profile"
-          />
-          {business ? (
-            <>
-              <Card feature>
-                <BusinessIcon type={business.type} />
-                <AppText variant="meta" color="featureMuted">
-                  {typeLabels[business.type]}
-                </AppText>
-                <AppText
-                  variant="title"
-                  color="onFeature"
-                  accessibilityRole="header"
-                >
-                  {business.name}
-                </AppText>
-                <AppText variant="meta" color="onFeature">
-                  {business.rating.average === null
-                    ? 'Unrated'
-                    : `★ ${business.rating.average.toFixed(1)} (${
-                        business.rating.count
-                      })`}
-                </AppText>
-                <AppText color="featureMuted">{business.description}</AppText>
-                <Button
-                  label={business.company.name}
-                  accessibilityLabel={`View company ${business.company.name}`}
-                  variant="secondary"
-                  onPress={() =>
-                    navigation.push('CompanyProfile', {
-                      companyId: business.company.id,
-                    })
-                  }
-                />
-              </Card>
-              <ProfileLinks>
-                <ShowcaseLink
-                  label="View products"
-                  icon={PackageIcon}
-                  target={{
-                    kind: 'products',
-                    scope: 'BUSINESS',
-                    targetId: business.id,
-                  }}
-                />
-                <ShowcaseLink
-                  label="View portfolio"
-                  icon={ImageIcon}
-                  target={{
-                    kind: 'portfolio',
-                    scope: 'BUSINESS',
-                    targetId: business.id,
-                  }}
-                />
-                <Reviews target={{ scope: 'BUSINESS', id: business.id }} />
-              </ProfileLinks>
-              <SectionHeader title="Available branches" />
-            </>
-          ) : null}
-        </View>
-      }
-      empty={
-        business ? (
-          <View style={{ gap: space[12] }}>
-            <RequestState
-              pending={page.isPending && online}
-              error={page.error}
-              label="available branches"
-              retry={() => {
-                page.refetch();
-              }}
-            />
-            {page.isSuccess ? (
-              <EmptyState
-                title="No available branches"
-                message="Return to search to browse other businesses."
-              />
-            ) : null}
-          </View>
-        ) : undefined
-      }
-      footer={
-        business ? (
-          <View style={{ gap: space[20] }}>
-            {page.items.length && !page.isFetchNextPageError ? (
-              <RequestState
-                pending={false}
-                error={page.error}
-                label="available branches"
-                retry={() => {
-                  page.refetch();
-                }}
-              />
-            ) : null}
-            <PageFooter
-              more={page.hasNextPage}
-              pending={page.isFetchingNextPage}
-              failed={page.isFetchNextPageError}
-              load={() => {
-                page.fetchNextPage();
-              }}
-            />
-            <ReportLink
-              target={{
-                targetType: 'BUSINESS',
-                targetId: business.id,
-                title: business.name,
-              }}
-            />
-          </View>
-        ) : undefined
-      }
-    />
-  );
-}
+export { BusinessProfileScreen } from './BusinessProfileScreen';
 
 export function BranchProfileScreen({
   navigation,
@@ -482,15 +288,6 @@ export function BranchProfileScreen({
               }}
             />
             <ProfileLinks>
-              <ShowcaseLink
-                label="View branch portfolio"
-                icon={ImageIcon}
-                target={{
-                  kind: 'portfolio',
-                  scope: 'BRANCH',
-                  targetId: branch.id,
-                }}
-              />
               <Reviews target={{ scope: 'BRANCH', id: branch.id }} />
             </ProfileLinks>
             <ReportLink
@@ -524,37 +321,60 @@ export function ServiceDetailScreen({
   const service = isUnavailable(error) ? undefined : selectedService.data;
   const branch = isUnavailable(error) ? undefined : selectedBranch.data;
   const { colors, motion, sizes, space } = useAppTheme();
-  const servedArea = coverage && branch?.serviceAreas.find(area =>
-    area.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase() === coverage.key,
-  );
-  const canContact = service && branch &&
+  const servedArea =
+    coverage &&
+    branch?.serviceAreas.find(
+      area =>
+        area.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase() ===
+        coverage.key,
+    );
+  const canContact =
+    service &&
+    branch &&
     service.companyId === branch.company.id &&
     service.businessId === branch.business.id &&
     service.branchId === branch.id;
-  const startInquiry = service && branch ? () =>
-    navigation.push('NewInquiry', {
-      ...selectedOffering(branch, service),
-      fromCityExplore,
-      city: branch.city,
-    }) : undefined;
+  const startInquiry =
+    service && branch
+      ? () =>
+          navigation.push('NewInquiry', {
+            ...selectedOffering(branch, service),
+            fromCityExplore,
+            city: branch.city,
+          })
+      : undefined;
   return (
     <Screen
       bottomInset={Boolean(fromCityExplore && !canContact)}
       style={{ gap: space[16] }}
-      footer={fromCityExplore && canContact && startInquiry ? (
-        <BottomActionBar>
-          <Button label="Message company" icon={MessagesIcon} disabled={!online} onPress={startInquiry} />
-        </BottomActionBar>
-      ) : undefined}
+      footer={
+        fromCityExplore && canContact && startInquiry ? (
+          <BottomActionBar>
+            <Button
+              label="Message company"
+              icon={MessagesIcon}
+              disabled={!online}
+              onPress={startInquiry}
+            />
+          </BottomActionBar>
+        ) : undefined
+      }
     >
       <BackHeader
-        title={fromCityExplore ? 'Service details' : service?.name ?? 'Service details'}
+        title={
+          fromCityExplore
+            ? 'Service details'
+            : service?.name ?? 'Service details'
+        }
         onBack={navigation.goBack}
         inline={fromCityExplore}
         titleVariant={fromCityExplore ? 'title' : 'subtitle'}
       />
       {isUnavailable(error) ? (
-        <Button label={fromCityExplore ? 'Back to results' : 'Back to branch'} onPress={navigation.goBack} />
+        <Button
+          label={fromCityExplore ? 'Back to results' : 'Back to branch'}
+          onPress={navigation.goBack}
+        />
       ) : null}
       {!online ? <OfflineBanner /> : null}
       <RequestState
@@ -572,34 +392,48 @@ export function ServiceDetailScreen({
       />
       {service && branch ? (
         <>
-          {service.image || !fromCityExplore ? <PublicPhoto
-            key={service.image?.assetId}
-            media={service.image}
-            title={service.name + ' photo'}
-            aspectRatio={fromCityExplore ? 1.6 : undefined}
-            subtle={fromCityExplore}
-          /> : null}
+          {service.image || !fromCityExplore ? (
+            <PublicPhoto
+              key={service.image?.assetId}
+              media={service.image}
+              title={service.name + ' photo'}
+              aspectRatio={fromCityExplore ? 1.6 : undefined}
+              subtle={fromCityExplore}
+            />
+          ) : null}
           {fromCityExplore ? (
             <>
               <View style={{ gap: space[4] }}>
-                <AppText variant="title" accessibilityRole="header">{service.name}</AppText>
-                <AppText variant="section" color="primary">{formattedPrice(service.effectivePrice)}</AppText>
+                <AppText variant="title" accessibilityRole="header">
+                  {service.name}
+                </AppText>
+                <AppText variant="section" color="primary">
+                  {formattedPrice(service.effectivePrice)}
+                </AppText>
               </View>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={`Open company profile: ${branch.company.name}, ${branch.name}`}
                 accessibilityHint="Opens the verified company profile"
-                onPress={() => navigation.push('CompanyProfile', {
-                  companyId: branch.company.id,
-                  selectedBranchId: branch.id,
-                  fromExplore: true,
-                })}
+                onPress={() =>
+                  navigation.push('CompanyProfile', {
+                    companyId: branch.company.id,
+                    selectedBranchId: branch.id,
+                    fromExplore: true,
+                  })
+                }
                 style={({ pressed }) => ({
                   opacity: pressed ? motion.pressedOpacity : 1,
                 })}
               >
                 <Card style={[styles.serviceCompany, { gap: space[12] }]}>
-                  <PublicPhoto media={branch.company.logo} title={branch.company.name} thumbnail thumbnailSize={sizes.brandMark} fit="contain" />
+                  <PublicPhoto
+                    media={branch.company.logo}
+                    title={branch.company.name}
+                    thumbnail
+                    thumbnailSize={sizes.brandMark}
+                    fit="contain"
+                  />
                   <View style={styles.serviceCompanyText}>
                     <View style={[styles.serviceCompany, { gap: space[4] }]}>
                       <AppText
@@ -610,30 +444,45 @@ export function ServiceDetailScreen({
                       >
                         {branch.company.name}
                       </AppText>
-                      <BadgeCheckIcon color={colors.primary} size={sizes.smallIcon} accessible={false} />
+                      <BadgeCheckIcon
+                        color={colors.primary}
+                        size={sizes.smallIcon}
+                        accessible={false}
+                      />
                     </View>
-                    <AppText variant="meta" color="muted" numberOfLines={1} ellipsizeMode="tail">
+                    <AppText
+                      variant="meta"
+                      color="muted"
+                      numberOfLines={1}
+                      ellipsizeMode="tail"
+                    >
                       {branch.name} · {branch.city}
                     </AppText>
                   </View>
-                  <ChevronRightIcon color={colors.muted} size={sizes.smallIcon} accessible={false} />
+                  <ChevronRightIcon
+                    color={colors.muted}
+                    size={sizes.smallIcon}
+                    accessible={false}
+                  />
                 </Card>
               </Pressable>
             </>
-          ) : <Card style={{ backgroundColor: colors.primarySoft }}>
-            <AppText variant="label" color="primary">
-              Branch price
-            </AppText>
-            <AppText variant="display" color="primary">
-              {formattedPrice(service.effectivePrice)}
-            </AppText>
-            <AppText color="muted">
-              {branch.name} · {branch.company.name}
-            </AppText>
-            <AppText variant="meta" color="muted">
-              {branch.address}
-            </AppText>
-          </Card>}
+          ) : (
+            <Card style={{ backgroundColor: colors.primarySoft }}>
+              <AppText variant="label" color="primary">
+                Branch price
+              </AppText>
+              <AppText variant="display" color="primary">
+                {formattedPrice(service.effectivePrice)}
+              </AppText>
+              <AppText color="muted">
+                {branch.name} · {branch.company.name}
+              </AppText>
+              <AppText variant="meta" color="muted">
+                {branch.address}
+              </AppText>
+            </Card>
+          )}
           <SectionHeader title="About this service" />
           <AppText>{service.description}</AppText>
           {servedArea ? (
@@ -658,18 +507,22 @@ export function ServiceDetailScreen({
             <MoreFromBranch
               branch={branch}
               current={service}
-              openService={nextServiceId => navigation.push('ServiceDetail', {
-                branchId: branch.id,
-                serviceId: nextServiceId,
-                coverage,
-                fromCityExplore,
-              })}
-              viewAll={() => navigation.push('InquiryServices', {
-                companyId: branch.company.id,
-                businessId: branch.business.id,
-                branchId: branch.id,
-                browse: true,
-              })}
+              openService={nextServiceId =>
+                navigation.push('ServiceDetail', {
+                  branchId: branch.id,
+                  serviceId: nextServiceId,
+                  coverage,
+                  fromCityExplore,
+                })
+              }
+              viewAll={() =>
+                navigation.push('InquiryServices', {
+                  companyId: branch.company.id,
+                  businessId: branch.business.id,
+                  branchId: branch.id,
+                  browse: true,
+                })
+              }
             />
           ) : null}
         </>

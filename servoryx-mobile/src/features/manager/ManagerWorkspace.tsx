@@ -9,8 +9,17 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { CompanyTabs } from '../../app/navigation/types';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
-import { CompanyGroup, CompanyHero, CompanyRow } from '../../components/CompanySurfaces';
-import { ArrowRightIcon, CheckIcon, MapPinIcon, LayoutGridIcon } from '../../components/icons';
+import {
+  CompanyGroup,
+  CompanyHero,
+  CompanyRow,
+} from '../../components/CompanySurfaces';
+import {
+  ArrowRightIcon,
+  CheckIcon,
+  MapPinIcon,
+  LayoutGridIcon,
+} from '../../components/icons';
 import { SelectField } from '../../components/SelectField';
 import { useAppTheme } from '../../theme/ThemeProvider';
 import { Screen } from '../../components/Screen';
@@ -463,17 +472,6 @@ function AssignedHome({ navigation }: Props<'AssignedHome'>) {
               }}
             />
           ) : null}
-          {hasGrant(grants, 'POST_MANAGE', business.id) ? (
-            <ShowcaseLink
-              manage
-              label="Manage business portfolio"
-              target={{
-                kind: 'portfolio',
-                scope: 'BUSINESS',
-                targetId: business.id,
-              }}
-            />
-          ) : null}
           <SectionHeader title="Assigned branches" />
         </Stack>
       }
@@ -597,17 +595,6 @@ function AssignedBranch({ navigation, route }: Props<'AssignedBranch'>) {
               navigation.push('AssignedAvailability', { branchId })
             }
           />
-          {hasGrant(grants, 'POST_MANAGE', business.id, branchId) ? (
-            <ShowcaseLink
-              manage
-              label="Manage branch portfolio"
-              target={{
-                kind: 'portfolio',
-                scope: 'BRANCH',
-                targetId: branchId,
-              }}
-            />
-          ) : null}
           <Card>
             <SectionHeader title="Working hours" description={data.timezone} />
             {data.workingHours.map(day => (

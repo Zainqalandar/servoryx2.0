@@ -37,9 +37,9 @@ and the [Upload API](https://cloudinary.com/documentation/image_upload_api_refer
 
 On the local `servoryx_demo` API on MongoDB port `27018`, set
 `DEMO_MEDIA_DIRECTORY=../.cache/demo-meridian-media` in the ignored API `.env`
-when that directory holds the generated logo, service and portfolio WebP files.
+when that directory holds the generated logo and service WebP files.
 Restart the API and reload the debug mobile app. The original Meridian logos,
-services and portfolio use that directory. The marketplace batches' 42
+services use that directory. The marketplace batches' 42
 branded logos and 190 service-specific photos are bundled in the API's
 `demo-media/marketplace/artwork-v2` directory and do not need this setting.
 Re-run the marketplace seed once to replace the original stock artwork on an
@@ -94,7 +94,7 @@ Upload handling accepts up to four simultaneous uploads per API process and
 
 - Company logo/cover and verification uploads accept an active Owner before
   company creation. The parent attachment binds provisional media to that
-  Owner's company. Service/product/portfolio uploads take `businessId`.
+  Owner's company. Service/product uploads take `businessId`.
   Manager rights for the selected business and action are checked. Chat takes
   exactly one `inquiryId` or `branchServiceId`. The latter is for a Customer's
   first inquiry, and binds only to that customer's inquiry for that offering.
@@ -108,7 +108,7 @@ Upload handling accepts up to four simultaneous uploads per API process and
   reference counts, uniqueness, state and detach policy. The media REST API
   never accepts arbitrary attachment destinations.
 - Company, business and target publication are checked before issuing public
-  links. Staging a logo, cover, catalogue or portfolio image alone never
+  links. Staging a logo, cover or catalogue image alone never
   publishes it. See the [database plan](02-database-plan.md).
 
 ## Mobile native setup

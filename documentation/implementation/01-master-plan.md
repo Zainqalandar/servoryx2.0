@@ -2,6 +2,8 @@
 
 ## Outcome and scope
 
+Scope update, 21 December 2026: Portfolio was removed at the user’s request. The academic chapters are unchanged; FR-10 is excluded from this release.
+
 Customer apni location par verified Plumbing/Electrical company ki relevant branch aur enabled service select karega, inquiry/chat mein estimate discuss karega aur inquiry par feedback de sakega. Owner company aur operations manage karega. Manager exact granted scope mein kaam karega. Admin verification aur moderation mobile module se karega.
 
 Delivery: **Android + iOS**, shared TypeScript React Native code, Express REST API, Socket.IO, transaction-capable MongoDB, public/restricted media, push aur maps. Planning assumptions [review](00-project-review.md) mein recorded hain.
@@ -11,7 +13,7 @@ Delivery: **Android + iOS**, shared TypeScript React Native code, Express REST A
 | Customer/Owner signup, invited Manager enrollment, controlled Admin access, secure sessions  | No public Admin or Manager self-registration                          |
 | Company verification, two business types, multiple branches, hours, coverage, employee count | No employee accounts, payroll, staff assignment or live tracking      |
 | Central business service catalogue, branch enablement and prices                             | No formal booking, scheduling, job acceptance or completion lifecycle |
-| Search/list/map, profiles, informational products, portfolio                                 | No cart, checkout, product orders or online payments                  |
+| Search/list/map, profiles, informational products                                 | No cart, checkout, product orders or online payments                  |
 | Branch-service inquiry, text/images, estimated quotations, notifications                     | No video calls or AI recommendations                                  |
 | Inquiry reviews, correct aggregate ratings, scoped analytics                                 | No revenue or completed-job metrics invented from inquiries           |
 | Mobile Admin verification, reports, categories, account/content moderation                   | No separate Admin web dashboard                                       |
@@ -40,7 +42,7 @@ flowchart TB
   Worker --> Push[Firebase Admin / FCM and APNs]
 ```
 
-- **One modular backend.** Account/access, company/verification, businesses/branches/catalogue, discovery, inquiries/messages, media, notifications, reviews, portfolio/products, analytics and moderation modules.
+- **One modular backend.** Account/access, company/verification, businesses/branches/catalogue, discovery, inquiries/messages, media, notifications, reviews, products, analytics and moderation modules.
 - **One mobile repository, two installable audiences.** Customer build contains customer registration/discovery/inquiries. Company build contains Owner registration, Manager invite acceptance and role-protected Owner/Manager/Admin navigation. Four release artifacts: Customer Android, Company Android, Customer iOS, Company iOS.
 - **Shared code, isolated sessions.** App audience does not grant a role. The server authenticates and authorizes. Native package/bundle IDs, deep links, Firebase apps, push registrations and branding distinguish installed audiences.
 - **Mobile data flow.** Screen → typed query/mutation hook → API service → validated DTO. TanStack Query holds server state; Zustand holds local session metadata/selected scope; Keychain/Keystore holds credentials. Do not persist private data by default.
@@ -59,7 +61,7 @@ servoryx-api/src/
     auth/ accounts/ access/ companies/ verification/
     businesses/ branches/ catalogues/ discovery/
     inquiries/ messages/ media/ notifications/
-    reviews/ products/ portfolio/ analytics/ moderation/
+    reviews/ products/ analytics/ moderation/
   shared/                  # errors, middleware, DTO helpers, pagination
   integrations/            # Cloudinary, Firebase adapters
   realtime/                # authenticated socket gateway
@@ -76,7 +78,7 @@ servoryx-mobile/src/
   features/
     auth/ discovery/ profiles/ inquiries/ notifications/
     company/ branches/ catalogues/ managers/
-    reviews/ products/ portfolio/ analytics/ admin/
+    reviews/ products/ analytics/ admin/
   services/                # API, secure storage, socket, push
   config/                  # public API origin and audience config
   assets/                  # local brand assets and licensed media
@@ -109,7 +111,7 @@ Phases that change mobile UI start with editable [Pen.dev frames](../design/serv
 | P16    | Authorized Socket.IO updates and reconnect/resync                                        | P15                | Two-client delivery after persistence; revoked room access removed                    |
 | P17    | Pending-event worker, in-app history, device registration and push                       | P16                | Duplicate worker/restart behavior; push denied/failure preserves history              |
 | P18    | Inquiry reviews, public feedback and aggregate ratings                                   | P15, P17           | One review per inquiry; weighted source-average and moderation exclusion tests        |
-| P19    | Informational products and scoped portfolio APIs/mobile                                  | P06, P09, P12      | Required media, business/branch/company permissions and public visibility             |
+| P19    | Informational products APIs/mobile                                  | P06, P09, P12      | Required media, business permissions and public visibility             |
 | P20    | Scoped activity collection and analytics APIs/mobile                                     | P18, P19           | Scope-safe counts/aggregates; correct no-data/currency states                         |
 | P21    | Complete Admin mobile queues, reports, categories and moderation                         | P07, P18, P19, P20 | Report-bound private access; decisions/audit and rating recalculation verified        |
 | P22    | End-to-end robustness, accessibility, performance and security acceptance                | P21                | Chapter 2 matrix plus Android/iOS evidence; unresolved failures recorded              |
@@ -125,7 +127,7 @@ P03 can technically follow P01 independently of P02, but the user-facing prompt 
 | Foundation              | P01–P06 | Real sign-in, design system, protected media, transaction-ready DB       | 2–3 weeks         |
 | Marketplace setup       | P07–P13 | Verified companies, branches, services, discovery and Manager delegation | 3–4 weeks         |
 | Communication           | P14–P17 | Real inquiry, reliable chat, live updates and notification history       | 2–3 weeks         |
-| Complete product        | P18–P21 | Feedback, portfolio/products, analytics and Admin workflows              | 2–3 weeks         |
+| Complete product        | P18–P21 | Feedback, products, analytics and Admin workflows              | 2–3 weeks         |
 | Validation and delivery | P22–P24 | Measured acceptance, Android/iOS release artifacts and handover          | 2–3 weeks         |
 
 Approximately **11–16 weeks of focused development**, subject to feedback, devices, credentials and native compatibility. This is an estimate, not a promise or a scheduled automation. The report's original 16-week outline remains historical context.
@@ -143,7 +145,7 @@ Approximately **11–16 weeks of focused development**, subject to feedback, dev
 | FR-07 branches                                | P08, P12, P13                 |
 | FR-08 catalogue/branch availability and price | P08, P12, P13                 |
 | FR-09 product/material information            | P19                           |
-| FR-10 portfolio/posts                         | P19                           |
+| FR-10 portfolio/posts (removed 21 December 2026) | Outside the current release |
 | FR-11 search/map                              | P10, P11                      |
 | FR-12 public exploration                      | P10, P11, P18, P19            |
 | FR-13 inquiry creation                        | P14, P15                      |

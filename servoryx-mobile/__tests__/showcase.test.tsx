@@ -42,11 +42,6 @@ const target = {
   scope: 'BUSINESS',
   targetId: id('a'),
 } as const;
-const postScope = {
-  kind: 'portfolio',
-  scope: 'BRANCH',
-  targetId: id('b'),
-} as const;
 const scopePath = (
   isPublic: boolean,
   scope = target.scope,
@@ -224,24 +219,21 @@ test('public gallery follows a product into details and exposes a retry when med
   expect(await screen.findByText('Photo unavailable')).toBeTruthy();
 });
 
-test('revoked branch portfolio access stops paging and removes scoped content', async () => {
+test('revoked business product access stops paging and removes scoped content', async () => {
   useSession.setState({
     session: { state: 'active', role: 'MANAGER', accountId: id('d') },
   });
-  const caption = 'Installed a new fitting';
+  const name = product.name;
   jest.mocked(authorized).mockImplementation(async (schema, request) => {
     expect(request.url).toBe(
-      '/company/showcase/portfolio/BRANCH/' + postScope.targetId,
+      '/company/showcase/products/BUSINESS/' + target.targetId,
     );
     if (request.params.cursor) throw new ApiError('FORBIDDEN', 403);
     return schema.parse({
-      scopeName: 'Branch fixture',
+      scopeName: 'Business fixture',
       items: [
         {
-          id: product.id,
-          createdAt: product.createdAt,
-          caption,
-          media: [image],
+          ...product,
           active: true,
           status: 'ACTIVE',
         },
@@ -253,14 +245,14 @@ test('revoked branch portfolio access stops paging and removes scoped content', 
     <Stack.Screen
       name="ManageShowcase"
       component={ManageShowcaseScreen}
-      initialParams={postScope}
+      initialParams={target}
     />,
   );
-  expect(await screen.findByText(caption)).toBeTruthy();
+  expect(await screen.findByText(name)).toBeTruthy();
   await press('Load more');
   expect(await screen.findByText('Workspace unavailable')).toBeTruthy();
-  expect(screen.queryByText(caption)).toBeNull();
+  expect(screen.queryByText(name)).toBeNull();
   expect(
-    screen.queryByRole('button', { name: 'Add portfolio post' }),
+    screen.queryByRole('button', { name: 'Add product' }),
   ).toBeNull();
 });

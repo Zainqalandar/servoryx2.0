@@ -41,7 +41,7 @@ Aap seedha `Prompt 01 implement karo` bhi keh sakte hain. Sirf yeh planning pack
 | [Live inquiry events and reconnect](20-realtime-inquiries.md) | P16 live events, room authorization aur missed-message recovery. |
 | [Notifications and device alerts](21-notifications-and-push.md) | P17 durable history, device bindings aur Android/iOS Firebase setup. |
 | [Inquiry reviews and ratings](22-reviews-and-ratings.md) | P18 review submission, scoped feedback aur source rating calculation. |
-| [Products and scoped portfolio](23-products-and-portfolio.md) | P19 informational catalogue, scope-specific posts, media aur visibility. |
+| [Informational products](23-products.md) | P19 informational product catalogue, media aur visibility. |
 | [Scoped analytics](24-scoped-analytics.md) | P20 access, UTC date ranges, metric definitions aur dashboard. |
 | [Admin and moderation](25-admin-and-moderation.md) | P21 verification, platform records, reports aur restricted evidence. |
 | [App audiences and deployment](26-packaging-and-deployment.md) | P23 native builds, signing, hosted API/worker aur recovery runbook. |

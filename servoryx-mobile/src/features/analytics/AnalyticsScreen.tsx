@@ -42,7 +42,6 @@ const viewLabels = {
   branch: 'Branch profile',
   service: 'Service detail',
   product: 'Product detail',
-  portfolio: 'Portfolio detail',
 } as const;
 
 export function AnalyticsScreen({

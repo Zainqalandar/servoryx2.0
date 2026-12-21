@@ -37,7 +37,6 @@ const data = z.object({
     branch: count,
     service: count,
     product: count,
-    portfolio: count,
   }),
   trend: z.array(daily).min(1).max(90),
 });

@@ -56,7 +56,6 @@ References are not foreign-key enforcement in MongoDB. Application services must
 | `pushDeliveries`          | notificationId/deviceId, status/outcome, attempts, availableAt, lease, processedAt, safe failure code                                                               | Unique `(notificationId,deviceId)`; status and due/expired lease indexes                                          |
 | `reviews`                 | inquiryId, derived customer/company/business/branch/service IDs, stars integer 1–5, text, moderationStatus                                                            | Unique inquiryId; `(companyId,businessId,branchId,moderationStatus,createdAt)`                                     |
 | `productListings`         | companyId/businessId, name/description, required public image, optional price, status; informational only                                                             | companyId + businessId + status + `_id`                                                                            |
-| `portfolioPosts`          | companyId, scope COMPANY/BUSINESS/BRANCH, targetId, caption, public media, status; targetId=companyId for COMPANY                                                     | companyId + scope + targetId + status + createdAt                                                                  |
 | `activityEvents`          | derived companyId, optional business/branch IDs, subject/type, occurredAt, source event identity where applicable; no private message bodies                          | scope + type + occurredAt; dedupe source identity for server-generated inquiry/review events                       |
 | `reports`                 | reporterId, targetType/targetId, reason, status, reviewer/decision/timestamps, permitted evidence references                                                          | status + createdAt; targetType + targetId; reporterId + createdAt                                                  |
 | `serviceCategories`       | name/normalizedName, businessType, active; only supported types                                                                                                       | Unique `(businessType,normalizedName)`                                                                             |
@@ -83,7 +82,7 @@ Refresh tokens and invite tokens are stored hashed. A TTL index removes expired 
 
 Branch has `priceCurrencyCode`. Base price is inherited only when its currency matches that branch. An override must use the branch currency. A branch in another currency must supply a valid override before enabling that service. Do not silently convert or relabel a price. Product prices remain in their explicitly labelled catalogue currency. A quotation has its own explicit amount/currency, estimate text and optional validity note; no payment or booking state.
 
-**MediaRef** stores a server-validated provider asset ID/resource type/visibility, not an arbitrary client URL. `mediaAssets` records prove upload ownership and intended purpose. Public logo/cover/catalogue/portfolio assets and restricted verification/chat assets use different policies. Restricted delivery must protect originals and derivatives, with authorization and short-lived access or authenticated proxying. See [Cloudinary access control](https://cloudinary.com/documentation/control_access_to_media).
+**MediaRef** stores a server-validated provider asset ID/resource type/visibility, not an arbitrary client URL. `mediaAssets` records prove upload ownership and intended purpose. Public logo/cover/catalogue assets and restricted verification/chat assets use different policies. Restricted delivery must protect originals and derivatives, with authorization and short-lived access or authenticated proxying. See [Cloudinary access control](https://cloudinary.com/documentation/control_access_to_media).
 
 **Location** retains latitude/longitude from Chapter 3 with numeric range validation. Normalize country/city/area separately from display strings. Maps use these saved coordinates. If distance/radius search is later selected, store and index GeoJSON `[longitude,latitude]` explicitly; do not label country/city matching as a radius search.
 
@@ -105,7 +104,7 @@ before pagination. See the [public discovery contract](15-public-discovery.md).
 | Membership              | ACTIVE → REVOKED; re-invitation may re-activate the existing unique membership only through a new accepted invitation                                                |
 | Pending event           | PENDING → PROCESSING → PROCESSED; transient failure returns to PENDING with backoff; failed attempts eventually retained as FAILED for controlled retry              |
 | Review                  | VISIBLE / HIDDEN / REMOVED; only VISIBLE contributes to public ratings                                                                                               |
-| Product/post            | ACTIVE / HIDDEN / REMOVED; owner actions and Admin decisions distinguished in audit                                                                                  |
+| Product            | ACTIVE / HIDDEN / REMOVED; owner actions and Admin decisions distinguished in audit                                                                                  |
 | Report                  | OPEN → UNDER_REVIEW → RESOLVED / DISMISSED; decisions record actor, note and resulting target status                                                                 |
 | Media asset             | UPLOADED → ATTACHED; abandoned uploads later eligible for bounded cleanup; revoked/deleted delivery never masquerades as available                                   |
 
@@ -125,7 +124,6 @@ P07 captures the submitted textual profile with each immutable evidence revision
 | Edit shared services                        | —                                  | Own company             | `CATALOGUE_MANAGE` at business                       | Moderation/category tools only                |
 | Enable/price branch service                 | —                                  | Own company             | `BRANCH_SERVICE_MANAGE` at branch or parent business | Moderation only                               |
 | Manage products                             | —                                  | Own company             | `PRODUCT_MANAGE` at business                         | Moderation only                               |
-| Manage posts                                | —                                  | Own company, all scopes | `POST_MANAGE` at permitted BUSINESS/BRANCH scope     | Moderation only                               |
 | Invite/edit/revoke Managers                 | —                                  | Own company             | —                                                    | Account moderation does not impersonate Owner |
 | Start inquiry                               | Own identity; valid offering       | —                       | —                                                    | —                                             |
 | Read conversation                           | Own inquiry                        | Own company             | `INQUIRY_READ` at branch or parent business          | Related report's bounded evidence             |
@@ -139,13 +137,12 @@ P07 captures the submitted textual profile with each immutable evidence revision
 
 ### Action registry and inheritance
 
-Allowed Manager actions: `BRANCH_READ`, `BRANCH_UPDATE`, `BRANCH_SERVICE_MANAGE`, `CATALOGUE_MANAGE`, `PRODUCT_MANAGE`, `POST_MANAGE`, `INQUIRY_READ`, `INQUIRY_REPLY`, `REVIEW_READ`, `ANALYTICS_READ`.
+Allowed Manager actions: `BRANCH_READ`, `BRANCH_UPDATE`, `BRANCH_SERVICE_MANAGE`, `CATALOGUE_MANAGE`, `PRODUCT_MANAGE`, `INQUIRY_READ`, `INQUIRY_REPLY`, `REVIEW_READ`, `ANALYTICS_READ`.
 
 - `CATALOGUE_MANAGE` and `PRODUCT_MANAGE` can only exist on BUSINESS grants.
 - Branch-target operations may use a matching BRANCH grant or a parent BUSINESS grant with that exact action. A BUSINESS grant intentionally covers that business's current and future branches; show this in the Owner access editor.
 - A BRANCH grant never travels upward to private business/company aggregates or shared catalogue writes. Multiple branch grants do not combine into a full-business grant.
-- BUSINESS `POST_MANAGE` permits business posts and its child branch posts. BRANCH `POST_MANAGE` permits only that branch. COMPANY posts remain Owner-only.
-- The [P19 publication contract](23-products-and-portfolio.md) records exact media scopes, separate publication/moderation fields and retention after removal.
+- The [P19 publication contract](23-products.md) records exact media scopes, separate publication/moderation fields and retention after removal.
 - Write actions require corresponding minimum read access (`BRANCH_READ`, or `INQUIRY_READ` for reply). Validate dependent permissions when saving grants and show them in the editor; do not infer unrelated actions at request time.
 - Minimal parent names/IDs needed to display an assigned branch are a scoped DTO, not full private parent access.
 - Account must be active, company active, membership active and grant active at operation time. Operational writes also enforce the verification requirements of the operation. Existing-history access is distinct from new-offering eligibility.

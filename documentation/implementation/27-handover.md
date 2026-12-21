@@ -81,7 +81,7 @@ Open the editable [Pen.dev canvas](../design/servoryx-mobile-ui.pen). The 13 pag
 | Inquiry inbox and chat | 11 | Branch/service selection, composer, inboxes, chat, quotations and pending/failed retry |
 | Notifications and push | 6 | Saved history, permission and device states, error/retry |
 | Inquiry reviews and ratings | 6 | Review form, validation, receipt, public ratings, feedback and unrated |
-| Products and scoped portfolio | 6 | Editors, company content tools, Customer galleries and unavailable states |
+| Informational products | 6 (historical canvas) | Product editors, Customer catalogue and unavailable states; retired gallery frames are historical. |
 | Scoped analytics dashboards | 6 | Dashboard, scope, period, empty, retry and accessible daily values |
 | Admin queues and reporting | 12 | Admin workload, verification, documents, reports, decisions, categories and history |
 

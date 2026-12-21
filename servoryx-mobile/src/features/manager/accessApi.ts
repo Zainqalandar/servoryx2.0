@@ -16,7 +16,6 @@ export const actionLabel = {
   BRANCH_SERVICE_MANAGE: 'Manage branch availability and pricing',
   CATALOGUE_MANAGE: 'Manage the shared catalogue',
   PRODUCT_MANAGE: 'Manage products',
-  POST_MANAGE: 'Manage portfolio posts',
   INQUIRY_READ: 'Read messages',
   INQUIRY_REPLY: 'Reply to messages',
   REVIEW_READ: 'Read reviews',

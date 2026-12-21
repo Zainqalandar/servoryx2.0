@@ -44,7 +44,7 @@ describe(
     });
 
     test('all 20 Chapter 3 + 6 infrastructure collections and additive indexes exist; readiness uses actual replica', async () => {
-      assert.equal(Object.keys(definitions).length, 26);
+      assert.equal(Object.keys(definitions).length, 25);
       await createDatabaseIndexes(db.models);
       const names = (await db.connection.db!.listCollections().toArray()).map(
         row => row.name,
@@ -766,10 +766,10 @@ describe(
       );
     });
 
-    test('informational products, scoped portfolio and report evidence validate real target relationships', async () => {
+    test('informational products and report evidence validate real target relationships', async () => {
       const g = await graph(db.models);
       const other = await graph(db.models);
-      async function publicAsset(purpose: 'PRODUCT_IMAGE' | 'PORTFOLIO_MEDIA') {
+      async function publicAsset(purpose: 'PRODUCT_IMAGE') {
         const asset = await db.models.mediaAssets.create({
           assetId: randomUUID(),
           resourceType: 'image',
@@ -793,22 +793,6 @@ describe(
         image: await publicAsset('PRODUCT_IMAGE'),
       });
       assert.ok(product.companyId.equals(g.company._id));
-      await assert.rejects(
-        db.models.portfolioPosts.create({
-          companyId: g.company._id,
-          scope: 'BRANCH',
-          targetId: other.branch._id,
-          caption: 'Mismatch',
-          media: [await publicAsset('PORTFOLIO_MEDIA')],
-        }),
-      );
-      const post = await db.models.portfolioPosts.create({
-        scope: 'BRANCH',
-        targetId: g.branch._id,
-        caption: 'Fixture work',
-        media: [await publicAsset('PORTFOLIO_MEDIA')],
-      });
-      assert.ok(post.companyId.equals(g.company._id));
       const inquiry = await db.models.inquiries.create(g.inquiryInput());
       const message = await db.models.messages.create({
         inquiryId: inquiry._id,

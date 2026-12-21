@@ -16,7 +16,7 @@ Private evidence is the exact reported message and its attached photos. An activ
 
 ## Platform records
 
-Admin record DTOs expose relevant fields for accounts, companies, businesses, branches, services, products, portfolio posts and service categories. Account records exclude credentials, session details and chat. Admin accounts require controlled provisioning and are protected from the account moderation action.
+Admin record DTOs expose relevant fields for accounts, companies, businesses, branches, services, products and service categories. Account records exclude credentials, session details and chat. Admin accounts require controlled provisioning and are protected from the account moderation action.
 
 - Blocking an account invalidates existing access and refresh credentials through the account authorization version. Existing sockets are disconnected after commit. Blocking an Owner also deactivates the company. Unblocking preserves the saved verification result and the company’s deactivated state. Reactivation requires an active Owner and an explicit audited company decision.
 - Company, business, branch and service deactivation prevents new public operations through the affected records. Existing references and historical records remain stored.

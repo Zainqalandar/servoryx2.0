@@ -3,28 +3,27 @@ import {
   type ClientSession,
   type Connection,
   type PipelineStage,
-} from 'mongoose';
-import { inTransaction, type Models } from '../../shared/persistence/models';
-import { accessDenied, createAccessPolicy, type Actor } from '../access/policy';
-import { publicPageResult, type PublicPage } from '../discovery/contracts';
-import { availableServiceCount } from '../discovery/pipelines';
-import { viewTypes } from '../engagement/schemas';
-import { visibleReviewFilter } from '../reviews/pipelines';
+} from "mongoose";
+import { inTransaction, type Models } from "../../shared/persistence/models";
+import { accessDenied, createAccessPolicy, type Actor } from "../access/policy";
+import { publicPageResult, type PublicPage } from "../discovery/contracts";
+import { availableServiceCount } from "../discovery/pipelines";
+import { viewTypes } from "../engagement/schemas";
+import { visibleReviewFilter } from "../reviews/pipelines";
 import {
   utcDay,
   type AnalyticsPeriod,
   type ScopeOption,
   type AnalyticsScope,
-} from './contracts';
+} from "./contracts";
 
 const viewNames = {
-  COMPANY_VIEW: 'company',
-  BUSINESS_VIEW: 'business',
-  BRANCH_VIEW: 'branch',
-  SERVICE_VIEW: 'service',
-  BRANCH_SERVICE_VIEW: 'service',
-  PRODUCT_VIEW: 'product',
-  PORTFOLIO_VIEW: 'portfolio',
+  COMPANY_VIEW: "company",
+  BUSINESS_VIEW: "business",
+  BRANCH_VIEW: "branch",
+  SERVICE_VIEW: "service",
+  BRANCH_SERVICE_VIEW: "service",
+  PRODUCT_VIEW: "product",
 } as const satisfies Record<(typeof viewTypes)[number], string>;
 type ViewType = keyof typeof viewNames;
 type DailyCount = { _id: string; count: number };
@@ -46,24 +45,24 @@ type ScopeRow = {
 const branchParent: PipelineStage[] = [
   {
     $lookup: {
-      from: 'businesses',
-      localField: 'businessId',
-      foreignField: '_id',
-      as: 'parent',
-      let: { companyId: '$companyId' },
+      from: "businesses",
+      localField: "businessId",
+      foreignField: "_id",
+      as: "parent",
+      let: { companyId: "$companyId" },
       pipeline: [
-        { $match: { $expr: { $eq: ['$companyId', '$$companyId'] } } },
+        { $match: { $expr: { $eq: ["$companyId", "$$companyId"] } } },
         { $project: { name: 1 } },
       ],
     },
   },
-  { $unwind: '$parent' },
-  { $set: { businessName: '$parent.name' } },
+  { $unwind: "$parent" },
+  { $set: { businessName: "$parent.name" } },
 ];
 
-function dayOf(field: 'createdAt' | 'occurredAt') {
+function dayOf(field: "createdAt" | "occurredAt") {
   return {
-    $dateToString: { date: '$' + field, format: '%Y-%m-%d', timezone: 'UTC' },
+    $dateToString: { date: "$" + field, format: "%Y-%m-%d", timezone: "UTC" },
   };
 }
 
@@ -75,10 +74,10 @@ export function createAnalyticsService(connection: Connection, models: Models) {
   const policy = createAccessPolicy(models);
 
   function scopes(actor: Actor, level: AnalyticsScope, page: PublicPage) {
-    return inTransaction(connection, async session => {
+    return inTransaction(connection, async (session) => {
       const targets: Record<string, unknown>[] = [];
       const names = new Map<string, string>();
-      if (actor.role === 'OWNER') {
+      if (actor.role === "OWNER") {
         const company = await policy.ownedCompany(actor, {
           session,
           includeInactive: true,
@@ -86,26 +85,26 @@ export function createAnalyticsService(connection: Connection, models: Models) {
         if (company?.active) {
           names.set(String(company._id), company.name);
           targets.push(
-            level === 'COMPANY'
+            level === "COMPANY"
               ? { _id: company._id }
-              : { companyId: company._id },
+              : { companyId: company._id }
           );
         }
-      } else if (actor.role === 'MANAGER') {
-        if (level === 'COMPANY') {
-          if (!(await policy.currentRole(actor, 'MANAGER', session)))
+      } else if (actor.role === "MANAGER") {
+        if (level === "COMPANY") {
+          if (!(await policy.currentRole(actor, "MANAGER", session)))
             throw accessDenied();
         } else {
           const grants = await policy.currentGrants(
             actor,
-            'ANALYTICS_READ',
-            session,
+            "ANALYTICS_READ",
+            session
           );
           for (const grant of grants) {
             names.set(String(grant.companyId), grant.companyName);
             if (grant.scope === level)
               targets.push({ companyId: grant.companyId, _id: grant.targetId });
-            else if (level === 'BRANCH' && grant.scope === 'BUSINESS')
+            else if (level === "BRANCH" && grant.scope === "BUSINESS")
               targets.push({
                 companyId: grant.companyId,
                 businessId: grant.targetId,
@@ -135,9 +134,9 @@ export function createAnalyticsService(connection: Connection, models: Models) {
         ],
       };
       const model =
-        level === 'COMPANY'
+        level === "COMPANY"
           ? models.companies
-          : level === 'BUSINESS'
+          : level === "BUSINESS"
           ? models.businesses
           : models.branches;
       const rows = targets.length
@@ -145,7 +144,7 @@ export function createAnalyticsService(connection: Connection, models: Models) {
             .aggregate<ScopeRow>([
               { $match: filter },
               { $sort: { createdAt: -1, _id: -1 } },
-              ...(level === 'BRANCH' ? branchParent : []),
+              ...(level === "BRANCH" ? branchParent : []),
               { $limit: page.limit + 1 },
               {
                 $project: {
@@ -168,7 +167,7 @@ export function createAnalyticsService(connection: Connection, models: Models) {
           name: row.name,
           companyName: names.get(String(row.companyId ?? row._id))!,
           businessName: row.businessName ?? null,
-        }),
+        })
       );
     });
   }
@@ -177,25 +176,25 @@ export function createAnalyticsService(connection: Connection, models: Models) {
     level: AnalyticsScope,
     id: Types.ObjectId,
     where: ScopeFilter,
-    session: ClientSession,
+    session: ClientSession
   ): Promise<ScopeOption> {
     const company = await models.companies
       .findById(where.companyId)
-      .select('name')
+      .select("name")
       .session(session);
     if (!company) throw accessDenied();
     const row =
-      level === 'COMPANY'
+      level === "COMPANY"
         ? company
-        : level === 'BUSINESS'
-        ? await models.businesses.findById(id).select('name').session(session)
-        : await models.branches.findById(id).select('name').session(session);
+        : level === "BUSINESS"
+        ? await models.businesses.findById(id).select("name").session(session)
+        : await models.branches.findById(id).select("name").session(session);
     if (!row) throw accessDenied();
     const parent =
-      level === 'BRANCH'
+      level === "BRANCH"
         ? await models.businesses
             .findById(where.businessId)
-            .select('name')
+            .select("name")
             .session(session)
         : null;
     return {
@@ -211,19 +210,19 @@ export function createAnalyticsService(connection: Connection, models: Models) {
     actor: Actor,
     level: AnalyticsScope,
     id: string,
-    period: AnalyticsPeriod,
+    period: AnalyticsPeriod
   ) {
-    return inTransaction(connection, async session => {
+    return inTransaction(connection, async (session) => {
       const target = { scope: level, targetId: new Types.ObjectId(id) };
       if (
-        !(await policy.allows(actor, target, ['ANALYTICS_READ'], { session }))
+        !(await policy.allows(actor, target, ["ANALYTICS_READ"], { session }))
       )
         throw accessDenied();
       const resolved = await policy.resolve(target, session);
       if (!resolved) throw accessDenied();
       const where: ScopeFilter = { companyId: resolved.companyId };
-      if (resolved.scope === 'BUSINESS') where.businessId = resolved.targetId;
-      if (resolved.scope === 'BRANCH') {
+      if (resolved.scope === "BUSINESS") where.businessId = resolved.targetId;
+      if (resolved.scope === "BRANCH") {
         where.businessId = resolved.businessId;
         where.branchId = resolved.targetId;
       }
@@ -233,15 +232,15 @@ export function createAnalyticsService(connection: Connection, models: Models) {
       const dateRange = windowFor(period);
       const inquiryPipeline: PipelineStage[] = [
         { $match: { ...where, createdAt: dateRange } },
-        { $group: { _id: dayOf('createdAt'), count: { $sum: 1 } } },
+        { $group: { _id: dayOf("createdAt"), count: { $sum: 1 } } },
       ];
       const reviewPipeline: PipelineStage[] = [
         { $match: { ...where, ...visibleReviewFilter, createdAt: dateRange } },
         {
           $group: {
-            _id: dayOf('createdAt'),
+            _id: dayOf("createdAt"),
             count: { $sum: 1 },
-            stars: { $sum: '$stars' },
+            stars: { $sum: "$stars" },
           },
         },
       ];
@@ -251,7 +250,7 @@ export function createAnalyticsService(connection: Connection, models: Models) {
         },
         {
           $group: {
-            _id: { date: dayOf('occurredAt'), type: '$type' },
+            _id: { date: dayOf("occurredAt"), type: "$type" },
             count: { $sum: 1 },
           },
         },
@@ -279,7 +278,7 @@ export function createAnalyticsService(connection: Connection, models: Models) {
         reviews: 0,
         views: 0,
       }));
-      const byDate = new Map(daily.map(row => [row.date, row]));
+      const byDate = new Map(daily.map((row) => [row.date, row]));
       const views = {
         total: 0,
         company: 0,
@@ -287,7 +286,6 @@ export function createAnalyticsService(connection: Connection, models: Models) {
         branch: 0,
         service: 0,
         product: 0,
-        portfolio: 0,
       };
       let inquiryCount = 0;
       let reviewCount = 0;
@@ -308,7 +306,7 @@ export function createAnalyticsService(connection: Connection, models: Models) {
       }
       return {
         scope,
-        period: { from: period.from, to: period.to, timezone: 'UTC' as const },
+        period: { from: period.from, to: period.to, timezone: "UTC" as const },
         inquiries: inquiryCount,
         enabledServices: available?.total ?? 0,
         rating: {

@@ -286,16 +286,6 @@
       "type": "string"
     },
     {
-      "key": "showcaseKind",
-      "value": "products",
-      "type": "string"
-    },
-    {
-      "key": "showcaseScope",
-      "value": "BUSINESS",
-      "type": "string"
-    },
-    {
       "key": "showcaseTargetId",
       "value": "",
       "type": "string"
@@ -1147,12 +1137,22 @@
           "name": "Download local demo company logo",
           "request": {
             "method": "GET",
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "description": "Use the local servoryx_demo API. This Meridian example requires DEMO_MEDIA_DIRECTORY; try demo_marketplace_v2_logo_cedar for a bundled logo after running the marketplace seed.",
             "url": {
               "raw": "{{baseUrl}}/api/v1/media/demo_meridian_company_logo/demo-image",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "media", "demo_meridian_company_logo", "demo-image"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "media",
+                "demo_meridian_company_logo",
+                "demo-image"
+              ]
             }
           },
           "event": [
@@ -4100,14 +4100,31 @@
           "name": "List company branches with the Explore selection",
           "request": {
             "method": "GET",
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "url": {
               "raw": "{{baseUrl}}/api/v1/public/companies/{{publicCompanyId}}/branches?selectedBranchId={{publicBranchId}}&limit=20",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "public", "companies", "{{publicCompanyId}}", "branches"],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "public",
+                "companies",
+                "{{publicCompanyId}}",
+                "branches"
+              ],
               "query": [
-                { "key": "selectedBranchId", "value": "{{publicBranchId}}" },
-                { "key": "limit", "value": "20" }
+                {
+                  "key": "selectedBranchId",
+                  "value": "{{publicBranchId}}"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
               ]
             }
           },
@@ -5385,7 +5402,7 @@
                 "review"
               ]
             },
-            "description": "Read submitted state for the signed-in Customer’s inquiry."
+            "description": "Read submitted state for the signed-in Customer\u2019s inquiry."
           },
           "event": [
             {
@@ -5667,7 +5684,7 @@
       ]
     },
     {
-      "name": "P19 Products and scoped portfolio",
+      "name": "P19 Informational products",
       "description": "Set target, matching kind/scope, local Company access token, and fresh UUID keys. Use one synthetic image per upload and keep provider URLs local.",
       "item": [
         {
@@ -5732,72 +5749,6 @@
           ]
         },
         {
-          "name": "Stage portfolio photo",
-          "request": {
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{inquiryCompanyToken}}"
-              }
-            ],
-            "method": "POST",
-            "body": {
-              "mode": "formdata",
-              "formdata": [
-                {
-                  "key": "requestKey",
-                  "type": "text",
-                  "value": "{{showcaseUploadKey}}"
-                },
-                {
-                  "key": "purpose",
-                  "type": "text",
-                  "value": "PORTFOLIO_MEDIA"
-                },
-                {
-                  "key": "portfolioScope",
-                  "type": "text",
-                  "value": "{{showcaseScope}}"
-                },
-                {
-                  "key": "portfolioTargetId",
-                  "type": "text",
-                  "value": "{{showcaseTargetId}}"
-                },
-                {
-                  "key": "file",
-                  "type": "file",
-                  "src": []
-                }
-              ]
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/media",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "media"
-              ]
-            },
-            "description": "Use a fresh UUID and the exact branch, business or company scope."
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Expected status\", () => pm.expect([200,201]).to.include(pm.response.code));",
-                  "if ([200,201].includes(pm.response.code)) pm.variables.set(\"showcasePhotoId\", pm.response.json().data.ref.assetId);"
-                ]
-              }
-            }
-          ]
-        },
-        {
           "name": "Create informational product",
           "request": {
             "header": [
@@ -5816,7 +5767,7 @@
               "raw": "{\n  \"name\": \"Brass shut-off valve\",\n  \"description\": \"Quarter-turn copper supply fitting.\",\n  \"imageAssetId\": \"{{showcasePhotoId}}\",\n  \"price\": {\n    \"amount\": \"0.00\",\n    \"currencyCode\": \"PKR\"\n  },\n  \"requestKey\": \"{{showcaseSaveKey}}\"\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/v1/company/showcase/{{showcaseKind}}/{{showcaseScope}}/{{showcaseTargetId}}",
+              "raw": "{{baseUrl}}/api/v1/company/showcase/products/BUSINESS/{{showcaseTargetId}}",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -5825,60 +5776,12 @@
                 "v1",
                 "company",
                 "showcase",
-                "{{showcaseKind}}",
-                "{{showcaseScope}}",
+                "products",
+                "BUSINESS",
                 "{{showcaseTargetId}}"
               ]
             },
             "description": "Set kind=products and scope=BUSINESS. Repeat the same key and body after a lost response."
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Expected status\", () => pm.expect([200,201]).to.include(pm.response.code));",
-                  "if ([200,201].includes(pm.response.code)) pm.variables.set(\"showcaseId\", pm.response.json().data.id);"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Create scoped portfolio post",
-          "request": {
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{inquiryCompanyToken}}"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "method": "POST",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"caption\": \"Completed utility-room pipework.\",\n  \"mediaAssetIds\": [\n    \"{{showcasePhotoId}}\"\n  ],\n  \"requestKey\": \"{{showcaseSaveKey}}\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/company/showcase/{{showcaseKind}}/{{showcaseScope}}/{{showcaseTargetId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "company",
-                "showcase",
-                "{{showcaseKind}}",
-                "{{showcaseScope}}",
-                "{{showcaseTargetId}}"
-              ]
-            },
-            "description": "Set kind=portfolio and use the exact scope of the staged photo."
           },
           "event": [
             {
@@ -5904,7 +5807,7 @@
             ],
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/api/v1/company/showcase/{{showcaseKind}}/{{showcaseScope}}/{{showcaseTargetId}}",
+              "raw": "{{baseUrl}}/api/v1/company/showcase/products/BUSINESS/{{showcaseTargetId}}",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -5913,8 +5816,8 @@
                 "v1",
                 "company",
                 "showcase",
-                "{{showcaseKind}}",
-                "{{showcaseScope}}",
+                "products",
+                "BUSINESS",
                 "{{showcaseTargetId}}"
               ]
             },
@@ -5951,7 +5854,7 @@
               "raw": "{\n  \"name\": \"Brass shut-off valve\",\n  \"description\": \"Quarter-turn copper supply fitting.\",\n  \"imageAssetId\": \"{{showcasePhotoId}}\",\n  \"price\": null\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/v1/company/showcase/{{showcaseKind}}/{{showcaseScope}}/{{showcaseTargetId}}/{{showcaseId}}",
+              "raw": "{{baseUrl}}/api/v1/company/showcase/products/BUSINESS/{{showcaseTargetId}}/{{showcaseId}}",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -5960,8 +5863,8 @@
                 "v1",
                 "company",
                 "showcase",
-                "{{showcaseKind}}",
-                "{{showcaseScope}}",
+                "products",
+                "BUSINESS",
                 "{{showcaseTargetId}}",
                 "{{showcaseId}}"
               ]
@@ -5986,7 +5889,7 @@
             "header": [],
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/api/v1/public/showcase/{{showcaseKind}}/{{showcaseScope}}/{{showcaseTargetId}}",
+              "raw": "{{baseUrl}}/api/v1/public/showcase/products/BUSINESS/{{showcaseTargetId}}",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -5995,8 +5898,8 @@
                 "v1",
                 "public",
                 "showcase",
-                "{{showcaseKind}}",
-                "{{showcaseScope}}",
+                "products",
+                "BUSINESS",
                 "{{showcaseTargetId}}"
               ]
             },
@@ -6020,7 +5923,7 @@
             "header": [],
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/api/v1/public/showcase/{{showcaseKind}}/{{showcaseScope}}/{{showcaseTargetId}}/{{showcaseId}}",
+              "raw": "{{baseUrl}}/api/v1/public/showcase/products/BUSINESS/{{showcaseTargetId}}/{{showcaseId}}",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -6029,8 +5932,8 @@
                 "v1",
                 "public",
                 "showcase",
-                "{{showcaseKind}}",
-                "{{showcaseScope}}",
+                "products",
+                "BUSINESS",
                 "{{showcaseTargetId}}",
                 "{{showcaseId}}"
               ]
@@ -6068,7 +5971,7 @@
               "raw": "{\n  \"active\": false\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/v1/company/showcase/{{showcaseKind}}/{{showcaseScope}}/{{showcaseTargetId}}/{{showcaseId}}/visibility",
+              "raw": "{{baseUrl}}/api/v1/company/showcase/products/BUSINESS/{{showcaseTargetId}}/{{showcaseId}}/visibility",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -6077,8 +5980,8 @@
                 "v1",
                 "company",
                 "showcase",
-                "{{showcaseKind}}",
-                "{{showcaseScope}}",
+                "products",
+                "BUSINESS",
                 "{{showcaseTargetId}}",
                 "{{showcaseId}}",
                 "visibility"
@@ -6109,7 +6012,7 @@
             ],
             "method": "DELETE",
             "url": {
-              "raw": "{{baseUrl}}/api/v1/company/showcase/{{showcaseKind}}/{{showcaseScope}}/{{showcaseTargetId}}/{{showcaseId}}",
+              "raw": "{{baseUrl}}/api/v1/company/showcase/products/BUSINESS/{{showcaseTargetId}}/{{showcaseId}}",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -6118,8 +6021,8 @@
                 "v1",
                 "company",
                 "showcase",
-                "{{showcaseKind}}",
-                "{{showcaseScope}}",
+                "products",
+                "BUSINESS",
                 "{{showcaseTargetId}}",
                 "{{showcaseId}}"
               ]

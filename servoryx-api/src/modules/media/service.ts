@@ -1,36 +1,36 @@
-import { randomUUID, createHash } from 'node:crypto';
-import mongoose from 'mongoose';
-import type { Logger } from 'pino';
-import type { Models } from '../../shared/persistence/models';
-import { AppError } from '../../shared/errors';
+import { randomUUID, createHash } from "node:crypto";
+import mongoose from "mongoose";
+import type { Logger } from "pino";
+import type { Models } from "../../shared/persistence/models";
+import { AppError } from "../../shared/errors";
 import {
   providerUnavailable,
   type MediaProvider,
   type StoredObject,
-} from '../../integrations/cloudinary';
-import { cursorPage } from '../../shared/pagination';
+} from "../../integrations/cloudinary";
+import { cursorPage } from "../../shared/pagination";
 import {
   accessSeconds,
   type UploadInput,
   type parseStagedQuery,
-} from './contracts';
+} from "./contracts";
 import {
   forbidden,
   mediaAccess,
   missing,
   type Actor,
   type Asset,
-} from './access';
-import { validateContent } from './content';
-import { restrictedMediaPurposes } from '../infrastructure/schemas';
-import type { createDemoMediaReader } from './demo-media';
+} from "./access";
+import { validateContent } from "./content";
+import { restrictedMediaPurposes } from "../infrastructure/schemas";
+import type { createDemoMediaReader } from "./demo-media";
 
 function storedObject(asset: Asset): StoredObject {
   if (!asset.providerPublicId) throw missing();
   return {
     publicId: asset.providerPublicId,
     resourceType: asset.resourceType,
-    format: asset.resourceType === 'raw' ? 'pdf' : 'webp',
+    format: asset.resourceType === "raw" ? "pdf" : "webp",
   };
 }
 
@@ -52,7 +52,7 @@ export function createMediaService(
   models: Models,
   provider: MediaProvider | null,
   logger: Logger,
-  demoMedia?: ReturnType<typeof createDemoMediaReader>,
+  demoMedia?: ReturnType<typeof createDemoMediaReader>
 ) {
   const access = mediaAccess(models);
   function configured() {
@@ -63,13 +63,13 @@ export function createMediaService(
   async function upload(
     actor: Actor,
     input: UploadInput,
-    file: Express.Multer.File,
+    file: Express.Multer.File
   ) {
     const storage = configured();
     const scope = await access.upload(actor, input);
     const content = await validateContent(file, input.purpose);
     // Hash raw bytes for replay consistency across image normalizer upgrades.
-    const fingerprint = createHash('sha256')
+    const fingerprint = createHash("sha256")
       .update(
         JSON.stringify([
           input.purpose,
@@ -77,20 +77,17 @@ export function createMediaService(
           input.inquiryId,
           input.branchServiceId,
           file.mimetype,
-          ...(input.portfolioScope
-            ? [input.portfolioScope, input.portfolioTargetId]
-            : []),
-        ]),
+        ])
       )
       .update(file.buffer)
-      .digest('hex');
+      .digest("hex");
     const key = { uploaderId: actor._id, uploadKey: input.requestKey };
     function replay(asset: Asset) {
-      if (asset.fingerprint !== fingerprint || asset.status === 'REVOKED')
+      if (asset.fingerprint !== fingerprint || asset.status === "REVOKED")
         throw new AppError(
           409,
-          'CONFLICT',
-          'This upload key was used. Choose the file again.',
+          "CONFLICT",
+          "This upload key was used. Choose the file again."
         );
       return { created: false, data: dto(asset) };
     }
@@ -99,15 +96,15 @@ export function createMediaService(
 
     const object: StoredObject = {
       publicId:
-        'servoryx_' +
-        randomUUID().replaceAll('-', '') +
-        (content.resourceType === 'raw' ? '.pdf' : ''),
+        "servoryx_" +
+        randomUUID().replaceAll("-", "") +
+        (content.resourceType === "raw" ? ".pdf" : ""),
       resourceType: content.resourceType,
       format: content.format,
     };
     let committed = false;
     try {
-      let result: Awaited<ReturnType<MediaProvider['upload']>>;
+      let result: Awaited<ReturnType<MediaProvider["upload"]>>;
       try {
         result = await storage.upload(object, content.buffer);
       } catch {
@@ -116,7 +113,7 @@ export function createMediaService(
       // Recheck status and authorization after the external upload finishes.
       const current = await models.accounts.findOne({
         _id: actor._id,
-        status: 'ACTIVE',
+        status: "ACTIVE",
       });
       if (!current) throw forbidden();
       const currentScope = await access.upload(current, input);
@@ -131,8 +128,8 @@ export function createMediaService(
         resourceType: object.resourceType,
         purpose: input.purpose,
         visibility: restrictedMediaPurposes.has(input.purpose)
-          ? 'RESTRICTED'
-          : 'PUBLIC',
+          ? "RESTRICTED"
+          : "PUBLIC",
         mimeType: content.mimeType,
         bytes: content.buffer.length,
       });
@@ -142,7 +139,7 @@ export function createMediaService(
       if (
         error instanceof mongoose.mongo.MongoServerError &&
         error.code === 11000 &&
-        typeof error.keyPattern === 'object' &&
+        typeof error.keyPattern === "object" &&
         error.keyPattern?.uploadKey === 1
       ) {
         const winner = await models.mediaAssets.findOne(key);
@@ -161,8 +158,8 @@ export function createMediaService(
           if (!saved) await storage.destroy(object);
         } catch {
           logger.warn(
-            { event: 'media_reconcile', providerObject: object.publicId },
-            'Check unconfirmed authenticated upload',
+            { event: "media_reconcile", providerObject: object.publicId },
+            "Check unconfirmed authenticated upload"
           );
         }
       }
@@ -171,31 +168,23 @@ export function createMediaService(
 
   async function staged(
     actor: Actor,
-    input: ReturnType<typeof parseStagedQuery>,
+    input: ReturnType<typeof parseStagedQuery>
   ) {
     const scope = await access.upload(actor, input.scope);
     const cursor = input.cursor;
     const rows = await models.mediaAssets
       .find({
         uploaderId: actor._id,
-        status: 'UPLOADED',
+        status: "UPLOADED",
         purpose: input.scope.purpose,
-        providerPublicId: { $type: 'string' },
-        ...(input.scope.purpose === 'PORTFOLIO_MEDIA'
-          ? {
-              portfolioScope: input.scope.portfolioScope ?? { $exists: false },
-              portfolioTargetId: input.scope.portfolioTargetId ?? {
-                $exists: false,
-              },
-            }
-          : {}),
-        ...('businessId' in scope && scope.businessId
+        providerPublicId: { $type: "string" },
+        ...("businessId" in scope && scope.businessId
           ? { businessId: scope.businessId }
           : {}),
-        ...('inquiryId' in scope && scope.inquiryId
+        ...("inquiryId" in scope && scope.inquiryId
           ? { inquiryId: scope.inquiryId }
           : {}),
-        ...('branchServiceId' in scope && scope.branchServiceId
+        ...("branchServiceId" in scope && scope.branchServiceId
           ? { branchServiceId: scope.branchServiceId }
           : {}),
         ...(cursor
@@ -212,14 +201,14 @@ export function createMediaService(
       })
       .sort({ createdAt: -1, _id: -1 })
       .limit(input.limit + 1);
-    const page = cursorPage(rows, input.limit, row => ({
+    const page = cursorPage(rows, input.limit, (row) => ({
       v: 1,
       createdAt: row.createdAt.toISOString(),
       id: String(row._id),
     }));
     return {
       page: page.page,
-      items: page.items.map(row => ({
+      items: page.items.map((row) => ({
         ...dto(row),
         createdAt: row.createdAt.toISOString(),
       })),
@@ -228,7 +217,7 @@ export function createMediaService(
 
   function ticketExpiry() {
     return new Date(
-      Math.floor(Date.now() / 1000) * 1000 + accessSeconds * 1000,
+      Math.floor(Date.now() / 1000) * 1000 + accessSeconds * 1000
     );
   }
 
@@ -247,19 +236,21 @@ export function createMediaService(
 
   async function readDemoAsset(asset: Asset) {
     if (
-      !demoMedia || asset.providerPublicId || asset.resourceType !== 'image' ||
-      asset.mimeType !== 'image/webp' ||
-      (asset.purpose !== 'COMPANY_LOGO' && asset.purpose !== 'SERVICE_IMAGE' &&
-        !(asset.purpose === 'PORTFOLIO_MEDIA' && asset.assetId.startsWith('demo_meridian_portfolio_'))) ||
+      !demoMedia ||
+      asset.providerPublicId ||
+      asset.resourceType !== "image" ||
+      asset.mimeType !== "image/webp" ||
+      (asset.purpose !== "COMPANY_LOGO" && asset.purpose !== "SERVICE_IMAGE") ||
       !(await access.isPublished(asset))
-    ) return null;
+    )
+      return null;
     return demoMedia(asset.assetId, asset.bytes);
   }
 
   async function demoImage(assetId: string) {
     if (!demoMedia) throw missing();
     const asset = await models.mediaAssets.findOne({ assetId });
-    const content = asset && await readDemoAsset(asset);
+    const content = asset && (await readDemoAsset(asset));
     if (!content) throw missing();
     return content;
   }
@@ -271,7 +262,7 @@ export function createMediaService(
       return {
         url: `/api/v1/media/${assetId}/demo-image`,
         expiresAt: ticketExpiry().toISOString(),
-        mimeType: 'image/webp' as const,
+        mimeType: "image/webp" as const,
       };
     }
     await access.deliver(actor, asset);
@@ -285,16 +276,16 @@ export function createMediaService(
     });
     if (!asset?.providerPublicId) throw missing();
     await access.liveUploader(actor, asset);
-    if (asset.status === 'ATTACHED' || asset.targetId)
+    if (asset.status === "ATTACHED" || asset.targetId)
       throw new AppError(
         409,
-        'CONFLICT',
-        'Attached media must be removed through its parent record.',
+        "CONFLICT",
+        "Attached media must be removed through its parent record."
       );
     if (asset.providerDeletedAt) return;
     const storage = configured();
-    if (asset.status !== 'REVOKED') {
-      asset.status = 'REVOKED';
+    if (asset.status !== "REVOKED") {
+      asset.status = "REVOKED";
       await asset.save();
     }
     try {
@@ -306,5 +297,13 @@ export function createMediaService(
     await asset.save();
   }
 
-  return { upload, staged, link, demoImage, issueTicket, discard, attach: access.attach };
+  return {
+    upload,
+    staged,
+    link,
+    demoImage,
+    issueTicket,
+    discard,
+    attach: access.attach,
+  };
 }

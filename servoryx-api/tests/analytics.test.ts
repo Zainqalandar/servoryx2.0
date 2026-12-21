@@ -274,8 +274,8 @@ describe('P20 scoped analytics and activity', () => {
     assert.deepEqual(revoked.items, []);
   });
 
-  test('counts only public detail GETs and attributes shared services and portfolio correctly', async () => {
-    async function photo(purpose: 'PRODUCT_IMAGE' | 'PORTFOLIO_MEDIA') {
+  test('counts only public detail GETs and attributes shared services and products correctly', async () => {
+    async function photo(purpose: 'PRODUCT_IMAGE') {
       const asset = await db.models.mediaAssets.create({
         assetId: randomUUID(),
         resourceType: 'image',
@@ -299,12 +299,6 @@ describe('P20 scoped analytics and activity', () => {
       description: 'Published product',
       image: await photo('PRODUCT_IMAGE'),
     });
-    const post = await db.models.portfolioPosts.create({
-      scope: 'BRANCH',
-      targetId: branch._id,
-      caption: 'Published work',
-      media: [await photo('PORTFOLIO_MEDIA')],
-    });
     const paths = [
       'companies/' + g.company.id,
       'businesses/' + g.business.id,
@@ -313,7 +307,6 @@ describe('P20 scoped analytics and activity', () => {
       'branches/' + branch.id + '/services/' + g.service.id,
       'branches/' + branch.id + '/services/' + g.service.id,
       'showcase/products/BUSINESS/' + g.business.id + '/' + product.id,
-      'showcase/portfolio/BRANCH/' + branch.id + '/' + post.id,
     ];
     for (const path of paths)
       await request(app)
@@ -345,35 +338,33 @@ describe('P20 scoped analytics and activity', () => {
       await dashboard('COMPANY', g.company.id, 'owner', today()).expect(200)
     ).body.data;
     assert.deepEqual(all.views, {
-      total: 8,
+      total: 7,
       company: 1,
       business: 1,
       branch: 1,
       service: 3,
       product: 1,
-      portfolio: 1,
     });
-    assert.equal(all.trend[0].views, 8);
+    assert.equal(all.trend[0].views, 7);
     const byBusiness = (
       await dashboard('BUSINESS', g.business.id, 'owner', today()).expect(200)
     ).body.data;
-    assert.equal(byBusiness.views.total, 7);
+    assert.equal(byBusiness.views.total, 6);
     const onlyBranch = (
       await dashboard('BRANCH', branch.id, 'owner', today()).expect(200)
     ).body.data;
     assert.deepEqual(onlyBranch.views, {
-      total: 3,
+      total: 2,
       company: 0,
       business: 0,
       branch: 0,
       service: 2,
       product: 0,
-      portfolio: 1,
     });
     const events = await db.models.activityEvents
       .find({ companyId: g.company._id })
       .lean();
-    assert.equal(events.length, 8);
+    assert.equal(events.length, 7);
     for (const event of events)
       assert.ok(
         Object.keys(event).every(key =>

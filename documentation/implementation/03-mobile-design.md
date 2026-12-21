@@ -57,7 +57,7 @@ Build and preview these before feature screens:
 - `Button` with primary/secondary/ghost/destructive/loading/disabled states; `IconButton`.
 - Labelled `TextField`, `PasswordField`, `TextArea`, `SelectField`, `PriceField`, `SearchField`; helper/error text.
 - `StatusBadge`, `VerificationBadge`, `RatingSummary`, `Avatar`, `ScopeBreadcrumb`, `ScopePicker`, `FilterChip`.
-- `CompanyCard`, `BranchCard`, `ServiceCard`, `ProductCard`, `PortfolioCard`, `MetricCard`.
+- `CompanyCard`, `BranchCard`, `ServiceCard`, `ProductCard`, `MetricCard`.
 - `PermissionRow`, grouped `GrantEditor`, `DocumentUpload`, `ImageUpload`, `AttachmentPreview`.
 - `InquiryRow`, `MessageBubble`, `QuotationCard`, `MessageComposer`, `NotificationRow`.
 - `Skeleton`, `EmptyState`, `ErrorState`, `OfflineBanner`, `PermissionChangedState`, `ConfirmSheet`, `Toast`.
@@ -87,7 +87,7 @@ Auth gate restores a secure session before private routes. Deep links hold their
 | Search/results            | Search text, country/city/area/type filters, filter sheet, result count, sort only for supported query modes         | P11              |
 | Map                       | Saved branch markers, selected branch preview, list toggle, provider-unavailable state                               | P11              |
 | Company profile           | Cover/logo, verification, employee count, about/contact, businesses, branches, review summary                        | P11              |
-| Business profile          | Business identity, branches, service catalogue, products, portfolio tabs/sections                                    | P11, P19         |
+| Business profile          | Business identity, branches, service catalogue, products and reviews                                    | P11, P19         |
 | Branch details            | Branch identity, timezone-aware hours, service coverage, map/address, enabled services/prices, reviews               | P11              |
 | Service detail            | Image, service description, selected branch, indicative price with currency and **Message company**                   | P11, P15         |
 | Inquiry chooser           | Choose branch then enabled service when entering from Message company                                                | P15              |
@@ -99,7 +99,6 @@ Auth gate restores a secure session before private routes. Deep links hold their
 | Review                    | Own inquiry context, 1–5 stars, required written feedback, submitted state                                           | P18              |
 | Feedback list             | Rating/count, review cards, unrated/empty state, report action                                                       | P18              |
 | Products                  | Business informational list/detail; clear pricing/details without purchase CTA                                       | P19              |
-| Portfolio                 | Scoped work gallery and post detail with caption and report action                                                   | P19              |
 | Report/complaint          | Target context, reason, submit state and case confirmation                                                           | P21              |
 | Owner overview            | Verification progress, real inquiry/activity summaries, setup next action                                            | P12; metrics P20 |
 | Company setup/edit        | Name/contact/address/description/count, logo/cover, draft validation                                                 | P12              |
@@ -113,7 +112,7 @@ Auth gate restores a secure session before private routes. Deep links hold their
 | Manager detail            | Assigned targets/actions, edit/revoke with confirmation and effective access summary                                 | P13              |
 | Manager overview          | Exact current assignments and permitted actions, no companywide private totals                                       | P13              |
 | Manager workspace         | Assigned branch details, permitted service availability/pricing, explicit shared-catalogue access                    | P13              |
-| Product/post editors      | Required public media, business/branch/company scope according to permissions                                        | P19              |
+| Product editors      | Required public media, business scope according to permissions                                        | P19              |
 | Analytics                 | Period/scope picker, rating and activity cards, labelled activity charts and accessible daily values                                      | P20              |
 | Admin overview            | Actual pending verification/report counts and operational queue links                                                | P21              |
 | Verification queue/detail | Submitted company data, restricted document preview, approve/reject/correction with note                             | P21              |
@@ -127,7 +126,7 @@ Password recovery or email OTP screens require a real delivery/security workflow
 
 **Explore:** compact location header → large search field → two business-type tiles → “Branches serving your area” → photo-led branch cards. Each card shows branch name, company/verification, location, rating/count and a small service cue. Use honest no-review states and avoid fabricated nearby distance without coordinates.
 
-**Branch:** image/identity → verified company and location → open/closed only when timezone/hours are valid → coverage and hours → service cards with effective price → portfolio/feedback. Pinned “Choose a service” opens a chooser; the message action on a service resumes its discussion or attaches the service card to a new draft.
+**Branch:** image/identity → verified company and location → open/closed only when timezone/hours are valid → coverage and hours → service cards with effective price → feedback. Pinned “Choose a service” opens a chooser; the message action on a service resumes its discussion or attaches the service card to a new draft.
 
 **Messages** groups each Customer’s conversations by branch, even when two branches share an Owner or Manager. Customer rows identify the company and branch. Company rows identify the customer by name and initials and include the branch. Owner and Manager filters use the current access scope. The tab badge counts unread messages and the Unread filter counts chats. See the [design references](../design/messages-branch-chat/image-prompts.md) and [REST and mobile behavior](19-inquiries-and-messages.md).
 

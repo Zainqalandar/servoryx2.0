@@ -28,7 +28,6 @@ import type { MediaRef, MediaScope } from '../media/mediaApi';
 import { currency } from '../owner/contracts';
 import { ShowcaseScopeHeading } from './ShowcaseScreens';
 import {
-  postInput,
   productInput,
   showcaseApi,
   showcaseKey,
@@ -124,22 +123,13 @@ function EditorForm({
   const online = useSession(state => state.online);
   const { space } = useAppTheme();
   const client = useQueryClient();
-  const product = target.kind === 'products';
-  const [productName, setProductName] = useState(
-    item && 'name' in item ? item.name : '',
-  );
-  const [written, setWritten] = useState(
-    item ? ('description' in item ? item.description : item.caption) : '',
-  );
-  const [amount, setAmount] = useState(
-    item && 'price' in item ? item.price?.amount ?? '' : '',
-  );
+  const [productName, setProductName] = useState(item?.name ?? '');
+  const [written, setWritten] = useState(item?.description ?? '');
+  const [amount, setAmount] = useState(item?.price?.amount ?? '');
   const [code, setCode] = useState<Currency>(
-    item && 'price' in item ? item.price?.currencyCode ?? 'PKR' : 'PKR',
+    item?.price?.currencyCode ?? 'PKR',
   );
-  const [photos, setPhotos] = useState<MediaRef[]>(
-    item ? ('image' in item ? [item.image] : item.media) : [],
-  );
+  const [photos, setPhotos] = useState<MediaRef[]>(item ? [item.image] : []);
   const [transfer, setTransfer] = useState(false);
   const [slot, setSlot] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -149,28 +139,17 @@ function EditorForm({
   const active = useRef<AbortController | null>(null);
   useEffect(() => () => active.current?.abort(), []);
 
-  const scope: MediaScope =
-    target.kind === 'products'
-      ? { purpose: 'PRODUCT_IMAGE', businessId: target.targetId }
-      : {
-          purpose: 'PORTFOLIO_MEDIA',
-          portfolioScope: target.scope,
-          portfolioTargetId: target.targetId,
-        };
+  const scope: MediaScope = {
+    purpose: 'PRODUCT_IMAGE',
+    businessId: target.targetId,
+  };
   const needed = photos.length === 0;
-  const parsed = product
-    ? productInput.safeParse({
-        name: productName,
-        description: written,
-        imageAssetId: photos[0]?.assetId,
-        price: amount.trim()
-          ? { amount: amount.trim(), currencyCode: code }
-          : null,
-      })
-    : postInput.safeParse({
-        caption: written,
-        mediaAssetIds: photos.map(photo => photo.assetId),
-      });
+  const parsed = productInput.safeParse({
+    name: productName,
+    description: written,
+    imageAssetId: photos[0]?.assetId,
+    price: amount.trim() ? { amount: amount.trim(), currencyCode: code } : null,
+  });
 
   async function action(work: (signal: AbortSignal) => Promise<unknown>) {
     if (active.current || !online || transfer) return;
@@ -242,90 +221,65 @@ function EditorForm({
 
   return (
     <KeyboardForm avoidAndroidKeyboard>
-      <ChatHeader
-        title={
-          item
-            ? product
-              ? 'Edit product'
-              : 'Edit portfolio post'
-            : product
-            ? 'Add product'
-            : 'Add portfolio post'
-        }
-        onBack={back}
-      />
+      <ChatHeader title={item ? 'Edit product' : 'Add product'} onBack={back} />
       {!online ? <OfflineBanner /> : null}
       <ShowcaseScopeHeading target={target} name={name} />
       <Card>
         {item?.status === 'HIDDEN' ? (
           <StatusBadge label="Hidden by moderation" tone="warning" />
         ) : null}
-        {product ? (
-          <TextField
-            label="Product name"
-            value={productName}
-            onChangeText={setProductName}
-            maxLength={160}
-            editable={!busy}
-            error={
-              tried && !productName.trim()
-                ? 'Enter the product name.'
-                : undefined
-            }
-          />
-        ) : null}
         <TextField
-          label={product ? 'Description' : 'Caption'}
+          label="Product name"
+          value={productName}
+          onChangeText={setProductName}
+          maxLength={160}
+          editable={!busy}
+          error={
+            tried && !productName.trim() ? 'Enter the product name.' : undefined
+          }
+        />
+        <TextField
+          label="Description"
           value={written}
           onChangeText={setWritten}
           multiline
           maxLength={4000}
           editable={!busy}
-          error={
-            tried && !written.trim()
-              ? product
-                ? 'Enter a description.'
-                : 'Enter a caption.'
-              : undefined
-          }
+          error={tried && !written.trim() ? 'Enter a description.' : undefined}
         />
-        {product ? (
-          <>
-            <TextField
-              label="Optional price"
-              value={amount}
-              onChangeText={setAmount}
-              keyboardType="decimal-pad"
-              editable={!busy}
-              maxLength={15}
-              placeholder="0.00"
-              error={
-                tried &&
-                !!amount.trim() &&
-                !/^(0|[1-9]\d{0,11})\.\d{2}$/.test(amount.trim())
-                  ? 'Enter an amount with two decimal places.'
-                  : undefined
-              }
-            />
-            <SelectField
-              label="Currency"
-              value={code}
-              options={currencyOptions}
-              onChange={setCode}
-              disabled={busy}
-            />
-          </>
-        ) : null}
+        <>
+          <TextField
+            label="Optional price"
+            value={amount}
+            onChangeText={setAmount}
+            keyboardType="decimal-pad"
+            editable={!busy}
+            maxLength={15}
+            placeholder="0.00"
+            error={
+              tried &&
+              !!amount.trim() &&
+              !/^(0|[1-9]\d{0,11})\.\d{2}$/.test(amount.trim())
+                ? 'Enter an amount with two decimal places.'
+                : undefined
+            }
+          />
+          <SelectField
+            label="Currency"
+            value={code}
+            options={currencyOptions}
+            onChange={setCode}
+            disabled={busy}
+          />
+        </>
       </Card>
       <View style={{ gap: space[12] }}>
-        <AppText variant="subtitle">
-          {product ? 'Product image' : `Photos · ${photos.length} of 10`}
-        </AppText>
-        {photos.map((photo, index) => (
+        <AppText variant="subtitle">Product image</AppText>
+        {photos.map(photo => (
           <Card key={photo.assetId}>
             <MediaPreview media={photo} online={online} />
             <Button
-              label={product ? 'Remove image' : `Remove photo ${index + 1}`}
+              label="Remove image"
               variant="secondary"
               disabled={busy || transfer}
               onPress={() =>
@@ -336,10 +290,10 @@ function EditorForm({
             />
           </Card>
         ))}
-        {photos.length < (product ? 1 : 10) ? (
+        {photos.length < 1 ? (
           <MediaUploader
             key={slot}
-            title={product ? 'Upload product image' : 'Upload portfolio photo'}
+            title="Upload product image"
             scope={scope}
             online={online && !busy}
             onBusyChange={setTransfer}
@@ -353,9 +307,7 @@ function EditorForm({
         ) : null}
         {tried && needed ? (
           <AppText color="danger" accessibilityRole="alert">
-            {product
-              ? 'Upload a product image before saving.'
-              : 'Upload at least one photo before saving.'}
+            Upload a product image before saving.
           </AppText>
         ) : null}
       </View>
@@ -365,7 +317,7 @@ function EditorForm({
         </AppText>
       ) : null}
       <Button
-        label={product ? 'Save product' : 'Save post'}
+        label="Save product"
         loading={busy}
         disabled={!online || transfer}
         onPress={save}
@@ -381,7 +333,7 @@ function EditorForm({
             />
           ) : null}
           <Button
-            label={product ? 'Remove product' : 'Remove post'}
+            label="Remove product"
             variant="secondary"
             disabled={!online || busy || transfer}
             onPress={() => changeVisibility(true)}

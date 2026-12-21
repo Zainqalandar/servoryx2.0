@@ -60,7 +60,6 @@ export const kindLabel: Record<RecordKind | ReportKind, string> = {
   BUSINESS: 'Business',
   BRANCH: 'Branch',
   SERVICE: 'Service',
-  PORTFOLIO: 'Portfolio post',
   PRODUCT: 'Product',
   CATEGORY: 'Service category',
   REVIEW: 'Review',
@@ -475,7 +474,7 @@ export function changesFor(
     return current === 'HIDDEN'
       ? ['VISIBLE', 'REMOVED']
       : ['HIDDEN', 'REMOVED'];
-  if (kind === 'PRODUCT' || kind === 'PORTFOLIO')
+  if (kind === 'PRODUCT')
     return current === 'HIDDEN' ? ['ACTIVE', 'REMOVED'] : ['HIDDEN', 'REMOVED'];
   return current === 'DISABLED' ? ['ACTIVE'] : ['DISABLED'];
 }

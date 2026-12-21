@@ -18,7 +18,7 @@ import { fixture } from './helpers';
 type Graph = Awaited<ReturnType<typeof graph>>;
 const prefix = '/api/v1';
 const endpoint = (
-  kind: 'products' | 'portfolio',
+  kind: 'products',
   scope: string,
   id: string,
   publicView = false,
@@ -33,15 +33,13 @@ const endpoint = (
   id;
 const products = (g: Graph, publicView = false) =>
   endpoint('products', 'BUSINESS', g.business.id, publicView);
-const portfolio = (scope: string, id: string, publicView = false) =>
-  endpoint('portfolio', scope, id, publicView);
 const sample = {
   name: 'Fixture valve',
   description: 'Informational fitting.',
   price: { amount: '0.00', currencyCode: 'PKR' },
 };
 
-describe('P19 products and scoped portfolio', () => {
+describe('P19 informational products', () => {
   const router = Router();
   const { config, app, logger } = fixture(router, {
     RATE_LIMIT_MAX: 1000,
@@ -97,7 +95,7 @@ describe('P19 products and scoped portfolio', () => {
       membershipId: member._id,
       scope: 'BRANCH',
       targetId: g.branch._id,
-      actions: ['BRANCH_READ', 'POST_MANAGE'],
+      actions: ['BRANCH_READ'],
     });
     grants = { branchId: branchGrant.id, membershipId: member.id };
     const authService = createAuthService(db.connection, db.models, config);
@@ -151,16 +149,6 @@ describe('P19 products and scoped portfolio', () => {
     actor: 'owner' | 'otherOwner' | 'manager',
     id: string,
   ) => upload(actor, { purpose: 'PRODUCT_IMAGE', businessId: id });
-  const postUpload = (
-    actor: 'owner' | 'otherOwner' | 'manager',
-    scope: string,
-    id: string,
-  ) =>
-    upload(actor, {
-      purpose: 'PORTFOLIO_MEDIA',
-      portfolioScope: scope,
-      portfolioTargetId: id,
-    });
   const create = (
     url: string,
     body: object,
@@ -256,78 +244,21 @@ describe('P19 products and scoped portfolio', () => {
     await ticket(replacement).expect(200);
   });
 
-  test('checks portfolio upload and attachment against exact scope, plus current Manager grants', async () => {
-    const company = portfolio('COMPANY', g.company.id);
-    const business = portfolio('BUSINESS', g.business.id);
-    const primary = portfolio('BRANCH', g.branch.id);
-    const sibling = portfolio('BRANCH', branch.id);
-    await postUpload('manager', 'COMPANY', g.company.id).expect(403);
-    await postUpload('manager', 'BUSINESS', g.business.id).expect(403);
-    await postUpload('manager', 'BRANCH', branch.id).expect(403);
+  test('requires an explicit business product grant and rechecks revocation', async () => {
     await productUpload('manager', g.business.id).expect(403);
     await get(products(g), 'manager').expect(403);
-
-    const ownerMedia = (
-      await postUpload('owner', 'COMPANY', g.company.id).expect(201)
-    ).body.data.ref.assetId;
-    const managerMedia = (
-      await postUpload('manager', 'BRANCH', g.branch.id).expect(201)
-    ).body.data.ref.assetId;
-    const payload = (mediaAssetIds: string[]) => ({
-      caption: 'Fixture work sample',
-      mediaAssetIds,
-      requestKey: randomUUID(),
-    });
-    await create(primary, payload([ownerMedia])).expect(400);
-    await create(primary, payload([managerMedia])).expect(400);
-    await create(
-      primary,
-      payload([managerMedia, managerMedia]),
-      'manager',
-    ).expect(400);
-    await create(primary, payload([]), 'manager').expect(400);
-
-    const companyItem = await create(company, payload([ownerMedia])).expect(
-      201,
-    );
-    const branchItem = await create(
-      primary,
-      payload([managerMedia]),
-      'manager',
-    ).expect(201);
-    await ticket(ownerMedia).expect(200);
-    await ticket(managerMedia).expect(200);
-    await get(
-      portfolio('COMPANY', g.company.id, true) + '/' + companyItem.body.data.id,
-    ).expect(200);
-    await get(
-      portfolio('BRANCH', branch.id, true) + '/' + branchItem.body.data.id,
-    ).expect(404);
-    await get(sibling, 'manager').expect(403);
-    await get(business, 'manager').expect(403);
-
-    const grant = await db.models.accessGrants
-      .findById(grants.branchId)
-      .orFail();
-    grant.active = false;
-    await grant.save();
-    await get(primary, 'manager').expect(403);
-    const inherited = await db.models.accessGrants.create({
+    const grant = await db.models.accessGrants.create({
       membershipId: grants.membershipId,
       scope: 'BUSINESS',
       targetId: g.business._id,
-      actions: ['BRANCH_READ', 'POST_MANAGE', 'PRODUCT_MANAGE'],
+      actions: ['BRANCH_READ', 'PRODUCT_MANAGE'],
     });
-    const childMedia = (
-      await postUpload('manager', 'BRANCH', branch.id).expect(201)
-    ).body.data.ref.assetId;
-    await create(business, payload([childMedia]), 'manager').expect(400);
-    await create(sibling, payload([childMedia]), 'manager').expect(201);
+    await productUpload('manager', g.business.id).expect(201);
     await get(products(g), 'manager').expect(200);
-    await get(company, 'manager').expect(403);
-    inherited.active = false;
-    await inherited.save();
-    await get(sibling, 'manager').expect(403);
+    grant.active = false;
+    await grant.save();
+    await productUpload('manager', g.business.id).expect(403);
+    await get(products(g), 'manager').expect(403);
   });
 
   test('bounds pages and hides unavailable, unpublished and moderated records and media while retaining report targets', async () => {
@@ -345,7 +276,7 @@ describe('P19 products and scoped portfolio', () => {
       .data;
     assert.equal(page.items.length, 1);
     assert.ok(page.page.nextCursor);
-    await get(portfolio('COMPANY', g.company.id, true))
+    await get(products(other, true))
       .query({ cursor: page.page.nextCursor })
       .expect(400);
     await get(publicPath)
@@ -389,7 +320,6 @@ describe('P19 products and scoped portfolio', () => {
     g.business.active = false;
     await g.business.save();
     await get(publicPath).expect(404);
-    await get(portfolio('BRANCH', g.branch.id, true)).expect(404);
     g.business.active = true;
     await g.business.save();
   });

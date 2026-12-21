@@ -1,13 +1,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View, type FlatList } from 'react-native';
-import {
-  useIsFocused,
-  useNavigation,
-  type NavigationProp,
-} from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useQuery } from '@tanstack/react-query';
-import type { AppStack } from '../../app/navigation/types';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
 import {
@@ -19,17 +13,11 @@ import {
   ZapIcon,
 } from '../../components/icons';
 import { EmptyState, OfflineBanner } from '../../components/States';
-import { Card, SectionHeader } from '../../components/Surfaces';
+import { Card } from '../../components/Surfaces';
 import { useSession } from '../../services/session';
 import { useAppTheme } from '../../theme/ThemeProvider';
-import { reviewApi } from '../reviews/reviewApi';
-import { showcaseApi, showcaseKey } from '../showcase/api';
 import { CompanyBranchMap } from './CompanyBranchMap';
-import {
-  CompanyAboutTab,
-  CompanyPortfolioTab,
-  CompanyReviewsTab,
-} from './CompanyProfileTabs';
+import { CompanyAboutTab } from './CompanyProfileTabs';
 import {
   discoveryApi,
   type BusinessType,
@@ -49,9 +37,8 @@ import {
 } from './parts';
 import { useCompanyBranches } from './queries';
 
-const tabs = ['Branches', 'About', 'Reviews', 'Portfolio'] as const;
+const tabs = ['Branches', 'About'] as const;
 type Tab = (typeof tabs)[number];
-const previewLimit = 3;
 
 function BusinessLabel({ type }: { type: BusinessType }) {
   const { colors, radius, sizes, space } = useAppTheme();
@@ -86,10 +73,8 @@ export function CompanyProfileScreen({
 }: NativeStackScreenProps<ExploreStack, 'CompanyProfile'>) {
   const { companyId, selectedBranchId, fromExplore, openMapAtBranch } =
     route.params;
-  const rootNavigation = useNavigation<NavigationProp<AppStack>>();
   const { colors, sizes, space, radius } = useAppTheme();
   const online = useSession(state => state.online);
-  const focused = useIsFocused();
   const list = useRef<FlatList<CompanyBranch>>(null);
   const [tab, setTab] = useState<Tab>('Branches');
   const [view, setView] = useState<'list' | 'map'>(
@@ -107,30 +92,8 @@ export function CompanyProfileScreen({
     companyId,
     category,
     selectedBranchId,
-    !!company && (tab === 'Branches' || tab === 'About'),
+    !!company,
   );
-  const reviewTarget = { scope: 'COMPANY', id: companyId } as const;
-  const portfolioTarget = {
-    kind: 'portfolio',
-    scope: 'COMPANY',
-    targetId: companyId,
-  } as const;
-  const reviews = useQuery({
-    queryKey: ['discovery', 'reviews', 'COMPANY', companyId, 'preview'],
-    queryFn: ({ signal }) =>
-      reviewApi.published(reviewTarget, null, signal, previewLimit),
-    enabled: !!company && focused && online && tab === 'Reviews',
-  });
-  const portfolio = useQuery({
-    queryKey: [...showcaseKey(portfolioTarget, null), 'preview'],
-    queryFn: ({ signal }) =>
-      showcaseApi.publicList(portfolioTarget, null, signal, previewLimit),
-    enabled: !!company && focused && online && tab === 'Portfolio',
-  });
-  const reviewPreview = isUnavailable(reviews.error) ? undefined : reviews.data;
-  const portfolioPreview = isUnavailable(portfolio.error)
-    ? undefined
-    : portfolio.data;
   const page = isUnavailable(branches.error)
     ? undefined
     : branches.data?.pages.at(-1);
@@ -166,13 +129,7 @@ export function CompanyProfileScreen({
     try {
       const requests = [profile.refetch()];
       if (company) {
-        const currentTab =
-          tab === 'Reviews'
-            ? reviews
-            : tab === 'Portfolio'
-            ? portfolio
-            : branches;
-        await Promise.all([...requests, currentTab.refetch()]);
+        await Promise.all([...requests, branches.refetch()]);
       } else {
         await Promise.all(requests);
       }
@@ -255,13 +212,7 @@ export function CompanyProfileScreen({
                 </View>
               </View>
               <View style={[styles.wrap, { gap: space[8] }]}>
-                <BranchRating
-                  rating={
-                    tab === 'Reviews' && reviewPreview
-                      ? reviewPreview.rating
-                      : company.rating
-                  }
-                />
+                <BranchRating rating={company.rating} />
                 <AppText variant="meta" color="muted">
                   {company.businesses
                     .map(item => typeLabels[item.type])
@@ -546,57 +497,6 @@ export function CompanyProfileScreen({
                     navigation.push('InquiryBranches', { companyId })
                   }
                 />
-              ) : null}
-              {tab === 'Reviews' ? (
-                <>
-                  <SectionHeader title="Company reviews" />
-                  <RequestState
-                    label="company reviews"
-                    pending={online && reviews.isPending}
-                    error={reviews.error}
-                    retry={() => {
-                      reviews.refetch();
-                    }}
-                  />
-                  {reviewPreview ? (
-                    <CompanyReviewsTab
-                      page={reviewPreview}
-                      openReviews={() =>
-                        rootNavigation.navigate('PublicReviews', reviewTarget)
-                      }
-                    />
-                  ) : null}
-                </>
-              ) : null}
-              {tab === 'Portfolio' ? (
-                <>
-                  <RequestState
-                    label="company portfolio"
-                    pending={online && portfolio.isPending}
-                    error={portfolio.error}
-                    retry={() => {
-                      portfolio.refetch();
-                    }}
-                  />
-                  {portfolioPreview ? (
-                    <CompanyPortfolioTab
-                      items={portfolioPreview.items}
-                      hasMore={portfolioPreview.page.hasMore}
-                      openPortfolio={() =>
-                        rootNavigation.navigate(
-                          'PublicShowcase',
-                          portfolioTarget,
-                        )
-                      }
-                      openProject={id =>
-                        rootNavigation.navigate('ShowcaseDetail', {
-                          ...portfolioTarget,
-                          id,
-                        })
-                      }
-                    />
-                  ) : null}
-                </>
               ) : null}
             </>
           ) : null}

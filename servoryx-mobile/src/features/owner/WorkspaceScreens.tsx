@@ -15,7 +15,6 @@ import {
 import {
   Building2Icon,
   DropletIcon,
-  LayersIcon,
   ListIcon,
   MapPinIcon,
   MessageSquareIcon,
@@ -512,17 +511,6 @@ function BusinessTools({
                 onPress={() =>
                   root.navigate('ManageShowcase', {
                     kind: 'products',
-                    scope: 'BUSINESS',
-                    targetId: id,
-                  })
-                }
-              />
-              <CompanyRow
-                title="Manage business portfolio"
-                icon={LayersIcon}
-                onPress={() =>
-                  root.navigate('ManageShowcase', {
-                    kind: 'portfolio',
                     scope: 'BUSINESS',
                     targetId: id,
                   })

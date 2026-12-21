@@ -134,7 +134,7 @@ ownership and membership records, grants, credentials and sessions stay out
 of public DTOs. The rating summary counts visible individual reviews in the
 returned company, business or branch scope and rounds their average to one
 decimal. A scope without visible reviews returns
-`{"average":null,"count":0}`. See [reviews](22-reviews-and-ratings.md) and [public galleries](23-products-and-portfolio.md) for their visibility rules.
+`{"average":null,"count":0}`. See [reviews](22-reviews-and-ratings.md) and [public galleries](23-products.md) for their visibility rules.
 
 ## Indexes and verification
 

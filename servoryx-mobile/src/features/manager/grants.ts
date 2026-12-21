@@ -10,7 +10,6 @@ const needsBranch = new Set<Action>([
   'BRANCH_SERVICE_MANAGE',
   'CATALOGUE_MANAGE',
   'PRODUCT_MANAGE',
-  'POST_MANAGE',
 ]);
 export const actions = Object.keys(actionLabel) as Action[];
 export function targetActions(scope: GrantInput['scope']) {

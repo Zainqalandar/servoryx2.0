@@ -25,12 +25,13 @@ import { openMapCredits, openMapStyle } from './openMapStyle';
 const mapTimeout = 12000;
 const maximumZoom = 18;
 const branchZoom = 15;
+type MapBranch = Pick<CompanyBranch, 'id' | 'name' | 'location'>;
 
-function position({ location }: CompanyBranch): LngLat {
+function position({ location }: MapBranch): LngLat {
   return [location.longitude, location.latitude];
 }
 
-function fitBranches(items: CompanyBranch[]): InitialViewState {
+function fitBranches(items: MapBranch[], inset?: number): InitialViewState {
   const points = items.map(position);
   const longitudes = points.map(([longitude]) => longitude);
   const latitudes = points.map(([, latitude]) => latitude);
@@ -44,16 +45,19 @@ function fitBranches(items: CompanyBranch[]): InitialViewState {
   }
   return {
     bounds: [west, south, east, north],
-    padding: { top: 72, right: 56, bottom: 48, left: 56 },
+    padding:
+      inset === undefined
+        ? { top: 72, right: 56, bottom: 48, left: 56 }
+        : { top: inset, right: inset, bottom: inset, left: inset },
   };
 }
 
-function groupBranches(items: CompanyBranch[], view: ViewState | undefined) {
+function groupBranches(items: MapBranch[], view: ViewState | undefined) {
   if (!view?.bounds) return items.map(branch => [branch]);
   const [west, south, east, north] = view.bounds;
   const longitudeTolerance = Math.abs(east - west) / 12;
   const latitudeTolerance = Math.abs(north - south) / 12;
-  const groups: CompanyBranch[][] = [];
+  const groups: MapBranch[][] = [];
 
   for (const item of items) {
     const group = groups.find(([first]) => {
@@ -71,7 +75,7 @@ function groupBranches(items: CompanyBranch[], view: ViewState | undefined) {
   return groups;
 }
 
-function branchLabel(group: CompanyBranch[], selectedId: string) {
+function branchLabel(group: MapBranch[], selectedId: string) {
   if (group.length <= 2) return group.map(branch => branch.name).join('\n');
   const featured = group.find(branch => branch.id === selectedId) ?? group[0];
   return `${featured.name}\n+${group.length - 1} nearby`;
@@ -93,20 +97,47 @@ function frame(
 }
 
 type CompanyMapProps = {
-  items: CompanyBranch[];
+  items: MapBranch[];
   selectedId: string;
   focusBranchId?: string;
   select: (id: string) => void;
-  showList: () => void;
+  showList?: () => void;
   online: boolean;
+  compact?: boolean;
 };
 
 export function CompanyBranchMap({ online, ...props }: CompanyMapProps) {
-  const { mode } = useAppTheme();
+  const { colors, mode, sizes, space } = useAppTheme();
   const [failed, setFailed] = useState(false);
   const onFailure = React.useCallback(() => setFailed(true), []);
 
   if (!online || failed || props.items.length === 0) {
+    if (props.compact || !props.showList) {
+      return (
+        <Card style={{ padding: space[12], gap: space[8] }}>
+          <View
+            style={[styles.credits, { alignItems: 'center', gap: space[8] }]}
+          >
+            <MapIcon
+              size={sizes.smallIcon}
+              color={colors.muted}
+              accessible={false}
+            />
+            <AppText variant="meta" color="muted" style={{ flex: 1 }}>
+              Map unavailable. Choose a branch below.
+            </AppText>
+          </View>
+          {online && failed ? (
+            <Button
+              label="Retry map"
+              variant="ghost"
+              compact
+              onPress={() => setFailed(false)}
+            />
+          ) : null}
+        </Card>
+      );
+    }
     return (
       <MapUnavailable
         showList={props.showList}
@@ -121,6 +152,7 @@ export function CompanyBranchMap({ online, ...props }: CompanyMapProps) {
       selectedId={props.selectedId}
       focusBranchId={props.focusBranchId}
       select={props.select}
+      compact={props.compact}
       onFailure={onFailure}
     />
   );
@@ -131,10 +163,11 @@ function CompanyTileMap({
   selectedId,
   focusBranchId,
   select,
+  compact = false,
   onFailure,
 }: Pick<
   CompanyMapProps,
-  'items' | 'selectedId' | 'focusBranchId' | 'select'
+  'items' | 'selectedId' | 'focusBranchId' | 'select' | 'compact'
 > & {
   onFailure: () => void;
 }) {
@@ -149,7 +182,10 @@ function CompanyTileMap({
   const [ready, setReady] = useState(false);
   const [view, setView] = useState<ViewState>();
   const [nearbyId, setNearbyId] = useState<string>();
-  const overview = useMemo(() => fitBranches(items), [items]);
+  const overview = useMemo(
+    () => fitBranches(items, compact ? space[24] : undefined),
+    [compact, items, space],
+  );
   const [initialView] = useState<InitialViewState>(() =>
     focusedBranch
       ? { center: position(focusedBranch), zoom: branchZoom }
@@ -194,7 +230,7 @@ function CompanyTileMap({
     select(id);
   }
 
-  function openMarker(group: CompanyBranch[]) {
+  function openMarker(group: MapBranch[]) {
     const id = group[0].id;
     if (group.length > 1) setNearbyId(id);
     else selectBranch(id);
@@ -234,7 +270,7 @@ function CompanyTileMap({
           { borderRadius: radius.card, backgroundColor: colors.primarySoft },
         ]}
       >
-        <View style={styles.viewport}>
+        <View style={[styles.viewport, compact && styles.compactViewport]}>
           <Map
             style={StyleSheet.absoluteFill}
             accessibilityLabel="Map of saved branch locations"
@@ -245,6 +281,10 @@ function CompanyTileMap({
             logo={false}
             touchRotate={false}
             touchPitch={false}
+            dragPan={!compact}
+            touchZoom={!compact}
+            doubleTapZoom={!compact}
+            doubleTapHoldZoom={!compact}
             onDidFinishRenderingMapFully={() => setReady(true)}
             onDidFailLoadingMap={onFailure}
             onRegionWillChange={({ nativeEvent }) => {
@@ -271,47 +311,51 @@ function CompanyTileMap({
               initialViewState={initialView}
               maxZoom={maximumZoom}
             />
-            <GeoJSONSource
-              id="company-branch-labels"
-              data={branchLabels}
-              onPress={({ nativeEvent }) => {
-                const id = nativeEvent.features[0]?.properties?.markerId;
-                const group = groups.find(([branch]) => branch.id === id);
-                if (group) openMarker(group);
-              }}
-            >
-              <Layer
-                id="company-branch-text"
-                type="symbol"
-                layout={{
-                  'text-field': ['get', 'label'],
-                  'text-font': ['Noto Sans Regular'],
-                  'text-size': 12,
-                  'text-anchor': 'bottom',
-                  'text-offset': [0, -2.1],
-                  'text-max-width': 15,
-                  'text-line-height': 1.15,
-                  'text-allow-overlap': true,
-                  'symbol-sort-key': ['get', 'priority'],
+            {!compact ? (
+              <GeoJSONSource
+                id="company-branch-labels"
+                data={branchLabels}
+                onPress={({ nativeEvent }) => {
+                  const id = nativeEvent.features[0]?.properties?.markerId;
+                  const group = groups.find(([branch]) => branch.id === id);
+                  if (group) openMarker(group);
                 }}
-                paint={{
-                  'text-color': [
-                    'case',
-                    ['==', ['get', 'priority'], 0],
-                    colors.primary,
-                    colors.ink,
-                  ],
-                  'text-halo-color': colors.surface,
-                  'text-halo-width': 2,
-                }}
-              />
-            </GeoJSONSource>
+              >
+                <Layer
+                  id="company-branch-text"
+                  type="symbol"
+                  layout={{
+                    'text-field': ['get', 'label'],
+                    'text-font': ['Noto Sans Regular'],
+                    'text-size': 12,
+                    'text-anchor': 'bottom',
+                    'text-offset': [0, -2.1],
+                    'text-max-width': 15,
+                    'text-line-height': 1.15,
+                    'text-allow-overlap': true,
+                    'symbol-sort-key': ['get', 'priority'],
+                  }}
+                  paint={{
+                    'text-color': [
+                      'case',
+                      ['==', ['get', 'priority'], 0],
+                      colors.primary,
+                      colors.ink,
+                    ],
+                    'text-halo-color': colors.surface,
+                    'text-halo-width': 2,
+                  }}
+                />
+              </GeoJSONSource>
+            ) : null}
             {groups.map(group => {
               const branch = group[0];
               const grouped = group.length > 1;
               const active = group.some(pin => pin.id === selectedId);
               const label = grouped
                 ? `Show ${group.length} nearby branches`
+                : compact
+                ? `View services at ${branch.name}`
                 : `Select ${branch.name}`;
               return (
                 <Marker
@@ -356,8 +400,12 @@ function CompanyTileMap({
                     ) : (
                       <MapPinIcon
                         size={space[24]}
-                        color={active ? colors.onPrimary : colors.ink}
-                        fill={active ? colors.primary : colors.surface}
+                        color={
+                          active || compact ? colors.onPrimary : colors.ink
+                        }
+                        fill={
+                          active || compact ? colors.primary : colors.surface
+                        }
                         accessible={false}
                       />
                     )}
@@ -366,7 +414,7 @@ function CompanyTileMap({
               );
             })}
           </Map>
-          {ready && view ? (
+          {!compact && ready && view ? (
             <View
               style={[
                 styles.zoom,
@@ -421,7 +469,7 @@ function CompanyTileMap({
           ))}
         </View>
       </View>
-      {ready && items.length > 1 ? (
+      {!compact && ready && items.length > 1 ? (
         <View style={styles.overview}>
           <Button
             label="All locations"
@@ -456,6 +504,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  compactViewport: { aspectRatio: 3.5 },
   target: { alignItems: 'center', justifyContent: 'center' },
   pin: { borderWidth: 2, alignItems: 'center' },
   zoom: { position: 'absolute' },

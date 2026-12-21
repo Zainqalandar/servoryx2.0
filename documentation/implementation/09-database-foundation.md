@@ -163,7 +163,6 @@ is not a replacement for each future route's strict raw-input validation.
 | notifications | Existing recipient/event, matching type/derived target; unique recipient/event; history index; push state separate from history |
 | reviews | Inquiry-derived Customer/scope; stars integer 1–5, required feedback; one per inquiry; scoped moderation/date index |
 | productListings | Business-derived company; registered public image; optional money; informational status and scoped index; no order/payment fields |
-| portfolioPosts | COMPANY/BUSINESS/BRANCH target integrity; registered public media; scoped status/date index |
 | activityEvents | Derived target scope; typed events/dates; source event dedup for authoritative events; no private bodies; append-only model access |
 | reports | Existing typed target/reporter; Admin decision metadata; bounded related message evidence; status/target/reporter indexes |
 | serviceCategories | Supported business type; derived normalized name; unique type/name |

@@ -217,7 +217,7 @@ and optional geolocation modules. Use saved markers, explicit currency/rating/co
 hours/coverage and selected branch/service context. Ask location permission only
 when invoked; manual selection and branch list remain usable when denied/map fails.
 Provide loading/empty/error/retry/unavailable states, paginated results and correct
-back navigation. Products/portfolio/reviews use truthful empty states until their
+back navigation. Products/reviews use truthful empty states until their
 phases. Do not introduce non-working inquiry controls: show a clear development
 availability state until P15 wires the action, and record it as pending integration.
 Check accessible interactions, native map setup and device behavior where available.
@@ -357,19 +357,18 @@ hidden source reviews and no-data states. Prepare report integration for P21 wit
 a fake working action. Update contracts/progress; next prompt P19.
 ```
 
-## Prompt 19 — Informational products and scoped portfolio
+## Prompt 19 — Informational products
 
 ```text
-Follow AGENTS.md. Read PROGRESS.md and product/post permission and media rules.
+Follow AGENTS.md. Read PROGRESS.md and product permission and media rules.
 Implement P19 only across API and mobile.
 
 Implement business-level product/material CRUD and public list/detail with required
-public image, description and optional explicit price. Implement portfolio posts
-at COMPANY/BUSINESS/BRANCH scopes with validated target/media and permitted actions.
-Owner controls company posts; Managers need exact scoped permissions, and branch
-grants never manage business-level products/shared catalogue.
+public image, description and optional explicit price. Owners manage their own
+business products; Managers need an explicit business PRODUCT_MANAGE grant.
+Branch grants never manage business-level products or the shared catalogue.
 Design the editors, scoped lists and Customer galleries in Pen.dev. Build
-Owner/Manager editors, scoped lists and Customer product/portfolio galleries
+Owner/Manager editors, scoped lists and Customer product galleries
 using real uploads and APIs. Handle missing media/upload failures, deactivation and
 moderation visibility; retain relevant report evidence policy. No cart/order/payment.
 Test cross-tenant/scope/required media and public projection behavior. Update existing
@@ -381,7 +380,7 @@ profile screens to remove prior pending-integration states. Update progress; nex
 ```text
 Follow AGENTS.md. Read PROGRESS.md, FR-17 and analytics definitions. Implement P20 only.
 
-Define and collect real profile/branch/service/product/portfolio activity events
+Define and collect real profile/branch/service/product activity events
 without private content or fabricated counts. Deduplicate authoritative inquiry/
 review source events; distinguish view events from unique visitors. Implement date-
 and-scope-filtered company/business/branch analytics with inquiry totals, enabled

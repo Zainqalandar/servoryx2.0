@@ -1,6 +1,6 @@
 # Servoryx — implementation progress
 
-Last updated **19 December 2026**. P24 handover is complete. P22 implementation and local acceptance evidence are recorded in the [requirement matrix](29-acceptance-evidence.md); release acceptance remains open for the outstanding P22 native and participant checks and P23 release verification.
+Last updated **21 December 2026**. P24 handover is complete. P22 implementation and local acceptance evidence are recorded in the [requirement matrix](29-acceptance-evidence.md); release acceptance remains open for the outstanding P22 native and participant checks and P23 release verification.
 
 ## Planning completed
 
@@ -36,7 +36,7 @@ Statuses: `PENDING`, `IN_PROGRESS`, `IMPLEMENTED_AWAITING_VERIFICATION`, `COMPLE
 | P16      | Secure real-time/reconnect                      | IMPLEMENTED_AWAITING_VERIFICATION | 104 API and 52 mobile tests pass. Live delivery and foreground recovery verified on Android 14. Native iOS verification requires macOS/Xcode. |
 | P17      | Durable notifications/push                      | IMPLEMENTED_AWAITING_VERIFICATION | Live FCM and signed iOS/APNs checks require configured Firebase apps and signing access. |
 | P18      | Reviews/ratings                                 | IMPLEMENTED_AWAITING_VERIFICATION | Review APIs and weighted ratings verified. Android Customer and Owner smoke checks pass. Native iOS requires macOS/Xcode. |
-| P19      | Products/portfolio                              | IMPLEMENTED_AWAITING_VERIFICATION | Scoped publishing, media and Customer galleries implemented. Live Cloudinary and native iOS verification remain open. |
+| P19      | Informational products                              | IMPLEMENTED_AWAITING_VERIFICATION | Scoped publishing, media and Customer galleries implemented. Live Cloudinary and native iOS verification remain open. |
 | P20      | Scoped analytics                                | IMPLEMENTED_AWAITING_VERIFICATION | Real activity, grant-scoped dashboards, API and mobile interaction checks pass. Android Owner dashboard and scope switching verified. Native iOS requires macOS/Xcode. |
 | P21      | Complete Admin/reporting                        | IMPLEMENTED_AWAITING_VERIFICATION | Admin/reporter workflows implemented. 26 API and 68 mobile tests pass. Android Admin correction and report resolution verified. Live provider and native iOS verification remain open. |
 | P22      | System quality/acceptance                       | IMPLEMENTED_AWAITING_VERIFICATION | Isolated cross-role integration, measured local API targets, Android Customer–Owner journey and live restricted storage checked. Native iOS and first-time participant acceptance remain open. |
@@ -1025,7 +1025,7 @@ updates and reconnect behavior.
   IDs and media metadata for P21. No new dependencies.
 - Linked Owner and Manager editors from scoped workspaces and Customer
   galleries from the corresponding public profiles. Updated OpenAPI, Postman
-  and the [publication contract](23-products-and-portfolio.md).
+  and the [publication contract](23-products.md).
 
 ### Verification
 
@@ -1908,3 +1908,19 @@ the user's request.
 - Generated and visually reviewed [15 logos and 54 service photos](../../servoryx-api/demo-media/marketplace/artwork-v2/TRADE-AREAS.md) with built-in ImageGen. Confirmed 69 distinct WebPs and compared every public image ticket and download against the local assets.
 - Verified the new approved companies, Owner and tenant references, price sources and visibility of all 48 branches on the live port 3000 API. Compared record fingerprints across 27 collections and repeated the import with zero record changes. The feedback seed now explicitly selects the original 45 demo Owner profiles. The new companies begin unrated.
 - API `npm run build`, `npm run test:types`, `npm run openapi:validate` (101 paths), and the marketplace seed and media test files (nine isolated tests) passed. Native Android and iOS were outside the data update. The next outstanding numbered prompt remains **P22**.
+
+
+## 21 December 2026 — Business profile design and branch services navigation
+
+- **IMPLEMENTED_AWAITING_VERIFICATION.** Applied the approved image directly in `BusinessProfileScreen.tsx`: company cover with a trade-icon fallback, business identity, published rating, description, Products/Portfolio/Reviews shortcuts and reusable branch cards. The existing screen export now points to this dedicated component. The user's current instruction explicitly skipped Pen.dev; no `.pen` file changed.
+- Added a compact mode to the existing `CompanyBranchMap`: a short full-content-width map above **Available branches**, saved business branch coordinates, provider attribution, grouped markers, offline fallback and retry. Pan/zoom controls are disabled in the small preview. Paginated branches remain usable without map tiles; a note identifies when the map contains only the loaded page(s).
+- Branch cards, their **View services** label and individual map pins now open the existing `InquiryServices` route with `browse: true` and the actual branch/company/business IDs, matching the company profile action requested in annotation 1. Products, Portfolio and Reviews retain their business-scoped destinations. Native stack Back preserves the source business/company screens.
+- Reused existing public business, company, company-branch and business-branch queries for photos, ratings and available counts; no invented data, API/DB changes, OpenAPI changes, new dependencies or native configuration changes. Updated the customer discovery guide.
+- Verification: source and installed MapLibre prop declarations reviewed; formatting applied to the two new/updated design components; `git diff --check` passed. At the user's request, no tests, typecheck, lint, build or Android/iOS device checks were run. This update is implemented in source, not native-verified; iOS runtime/build verification still requires macOS/Xcode. Next outstanding numbered prompt remains **P22**, followed by P23 release verification.
+
+
+## 21 December 2026 — Company tabs and business profile media
+
+- Removed the Company Profile **Reviews** and **Portfolio** tabs, their company-only preview components, preview queries and refresh handling. **Branches** and **About** remain. Business Profile's **Reviews** and **Portfolio** buttons retain the existing shared screens with `BUSINESS` scope; no published records or shared feature routes were deleted.
+- Replaced the Business Profile's fixed trade-icon identity tile with the actual public company logo. The header uses the full company's cover and logo, with the business response's logo available during loading; an absent cover falls back to the real company logo. The banner has explicit full content width and image retry, and failed company-media lookup has a retry action. An icon remains only when no logo exists.
+- Updated the customer discovery guide and the existing company-tab test expectations to remove obsolete company preview assertions. Source review and `git diff --check` passed. No tests, typecheck or lint were run, following the user's continuing request. No Pen.dev files, dependencies, APIs, database content or native configuration changed. Android/iOS builds and runtime checks remain unrun; next outstanding numbered prompt remains **P22**.

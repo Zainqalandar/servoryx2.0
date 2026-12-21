@@ -20,11 +20,11 @@ Owners can access their active company's company, business and branch scopes. Ma
 | Inquiries | Accepted inquiries created in the period. Retries use the same saved inquiry. Deactivating an offering preserves its historical inquiries. |
 | Rating and feedback count | Individual reviews created in the period and currently visible with valid stars. The average is rounded to one decimal. Zero eligible reviews gives `{ "average": null, "count": 0 }`. |
 | Enabled services | Current available branch-service offerings at read time. Requires public parent eligibility, an enabled link, an active same-scope service and a valid effective price in the branch currency. A service offered at two branches contributes two offerings. |
-| Views | Successful public detail GETs for company, business, branch, branch service, product and portfolio. Repeat requests count. Search, lists, reviews, HEAD requests, private previews and rejected requests are outside this metric. |
+| Views | Successful public detail GETs for company, business, branch, branch service, product. Repeat requests count. Search, lists, reviews, HEAD requests, private previews and rejected requests are outside this metric. |
 
 Views count requests from the start of collection. Existing inquiries and reviews are included through their source records. Public reads continue if the view write fails. That failure is logged by event type. The view ledger holds a subject ID, derived scope and timestamp. It collects no viewer identifier, IP address, request body, private content or search term. The dashboard reports aggregate counts. It has no visitor metric.
 
-A business profile or business product belongs at business and company level. A branch profile, service detail or branch portfolio detail contributes at branch, business and company level. Company portfolio activity stays companywide. Portfolio details follow the scope of their saved post. The series reads from indexed scopes and periods before grouping.
+A business profile or business product belongs at business and company level. A branch profile, service detail or branch service detail contributes at branch, business and company level. The series reads from indexed scopes and periods before grouping.
 
 Inquiry and review writes record a source-backed activity row in the same transaction as the domain and pending event records. Unique indexes protect both source event and subject IDs. The dashboard derives their totals from the canonical collections so that historical records and current moderation state are represented once.
 

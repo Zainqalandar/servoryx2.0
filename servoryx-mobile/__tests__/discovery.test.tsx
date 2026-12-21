@@ -15,11 +15,6 @@ import { queryClient } from '../src/services/queryClient';
 import { useSession,authorized } from '../src/services/session';
 import { preferences } from '../src/services/storage';
 import type { AppStack } from '../src/app/navigation/types';
-import { PublicReviewsScreen } from '../src/features/reviews/FeedbackScreen';
-import {
-  PublicShowcaseScreen,
-  ShowcaseDetailScreen,
-} from '../src/features/showcase/ShowcaseScreens';
 import type {
   PublicBranch,
   PublicService,
@@ -129,18 +124,6 @@ const page = <T,>(items: T[], cursor: string | null = null) => ({
 });
 const originalMaps = publicConfig.mapsAvailable;
 const reviewUrl = `/public/companies/${company.id}/reviews`;
-const portfolioUrl = `/public/showcase/portfolio/COMPANY/${company.id}`;
-const photo = {
-  assetId: 'published-photo',
-  resourceType: 'image',
-  visibility: 'PUBLIC',
-};
-const project = {
-  id: id('a'),
-  caption: 'Panel inspection\nDemo project · Karachi Saddar. Inspection photo.',
-  media: [photo, { ...photo, assetId: 'second-published-photo' }],
-  createdAt: '2026-12-13T11:00:00.000Z',
-};
 const feedback = {
   id: id('b'),
   text: 'The technician explained the repair options.',
@@ -260,23 +243,6 @@ function response(config: AxiosRequestConfig) {
         scopeName: company.name,
         rating: { average: 4.6, count: 5 },
       };
-    case portfolioUrl:
-      return {
-        ...page([
-          project,
-          { ...project, id: id('c'), caption: 'Kitchen mixer replacement' },
-        ]),
-        scopeName: company.name,
-      };
-    case `${portfolioUrl}/${project.id}`:
-      return { scopeName: company.name, item: project };
-    case '/media/published-photo/access':
-    case '/media/second-published-photo/access':
-      return {
-        url: 'https://api.cloudinary.com/v1_1/test/image/download?expires_at=2099',
-        expiresAt: '2099-12-15T11:00:00.000Z',
-        mimeType: 'image/webp',
-      };
     default:
       throw new ApiError('NOT_FOUND', 404);
   }
@@ -320,18 +286,10 @@ const openExplore = () =>
 
 const Root = createNativeStackNavigator<AppStack>();
 
-test('company tabs use public branch counts, bounded previews and the full reviews and portfolio routes', async () => {
-  await renderUI(
-    <NavigationContainer>
-      <Root.Navigator screenOptions={{ headerShown: false }}>
-        <Root.Screen name="Session" component={ExploreNavigator} />
-        <Root.Screen name="PublicReviews" component={PublicReviewsScreen} />
-        <Root.Screen name="PublicShowcase" component={PublicShowcaseScreen} />
-        <Root.Screen name="ShowcaseDetail" component={ShowcaseDetailScreen} />
-      </Root.Navigator>
-    </NavigationContainer>,
-  );
+test('company profile keeps branch and About tabs without company review previews', async () => {
+  await openExplore();
   await press('View company Harbor Services, Garden Branch');
+  expect(await screen.findByRole('tab', { name: 'Branches (3)' })).toBeOnTheScreen();
   await tab('About');
   expect(
     await screen.findByText('Plumbing services across Karachi.'),
@@ -342,75 +300,13 @@ test('company tabs use public branch counts, bounded previews and the full revie
   expect(
     screen.getByRole('button', { name: 'Call +92211234567' }),
   ).toBeOnTheScreen();
-  expect(sendMock).not.toHaveBeenCalledWith(
-    expect.anything(),
-    expect.objectContaining({ url: reviewUrl }),
-  );
-  await tab('Reviews');
-  expect(await screen.findByText(feedback.text)).toBeOnTheScreen();
-  expect(
-    screen.getByText('5 reviews from customer inquiries'),
-  ).toBeOnTheScreen();
-  expect(sendMock).toHaveBeenCalledWith(
-    expect.anything(),
-    expect.objectContaining({
-      url: reviewUrl,
-      params: { cursor: null, limit: 3 },
-    }),
-  );
-  await press('View all 5 reviews');
-  expect(await screen.findByText('5 reviews')).toBeOnTheScreen();
-  await press('Go back');
-  await tab('Portfolio');
-  expect(await screen.findByText(/Karachi Saddar ·/)).toBeOnTheScreen();
-  expect(
-    screen.getByRole('button', { name: 'View project Panel inspection' }),
-  ).toHaveProp('accessibilityHint', '2 photos');
-  expect(screen.getByText('Kitchen mixer replacement')).toBeOnTheScreen();
-  expect(sendMock).toHaveBeenCalledWith(
-    expect.anything(),
-    expect.objectContaining({
-      url: portfolioUrl,
-      params: { cursor: null, limit: 3 },
-    }),
-  );
-  await press('View project Panel inspection');
-  expect(await screen.findByText(project.caption)).toBeOnTheScreen();
-  await press('Go back');
-  await press('View full portfolio');
-  expect(sendMock).toHaveBeenCalledWith(
-    expect.anything(),
-    expect.objectContaining({ url: portfolioUrl, params: { cursor: null } }),
-  );
-});
-
-test('company previews recover from a failed request and use honest empty states', async () => {
-  let reviewsFailed = true;
-  sendMock.mockImplementation(async (schema, config) => {
-    if (config.url === reviewUrl) {
-      if (reviewsFailed) throw new ApiError('NETWORK');
-      return schema.parse({ ...page([]), scopeName: company.name, rating });
-    }
-    if (config.url === portfolioUrl)
-      return schema.parse({ ...page([]), scopeName: company.name });
-    return schema.parse(response(config));
-  });
-  await openExplore();
-  await press('View company Harbor Services, Garden Branch');
-  await tab('Reviews');
-  expect(
-    await screen.findByText('Could not load company reviews'),
-  ).toBeOnTheScreen();
-  reviewsFailed = false;
-  await press('Try again');
-  expect(await screen.findByText('No reviews yet')).toBeOnTheScreen();
-  await tab('Portfolio');
-  expect(
-    await screen.findByText('No portfolio projects yet'),
-  ).toBeOnTheScreen();
-  expect(
-    screen.queryByRole('button', { name: 'View full portfolio' }),
-  ).toBeNull();
+  expect(screen.queryByRole('tab', { name: 'Reviews' })).toBeNull();
+  for (const url of [reviewUrl]) {
+    expect(sendMock).not.toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ url }),
+    );
+  }
 });
 
 const branchField = 'City, company or branch name';
@@ -699,7 +595,7 @@ test('opens the company directly, preserves the entry branch, and keeps service 
   await tab('About');
   await press('Pipe maintenance · Plumbing');
   expect(
-    await screen.findByRole('button', { name: 'View portfolio' }),
+    await screen.findByRole('button', { name: 'View Pipe maintenance products' }),
   ).toBeOnTheScreen();
   await press('Go back');
   expect(await screen.findByText('19 employees')).toBeOnTheScreen();

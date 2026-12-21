@@ -4,7 +4,7 @@ The signed-in Customer shell opens **Explore**. The editable Pen.dev page
 **Customer discovery and profiles** contains the approved Explore, filters,
 list and map, company, business, branch and service designs. It also includes
 loading, empty, offline, map recovery, listing-unavailable and dark previews.
-Linked inquiry, review, product, portfolio and report screens live on their
+Linked inquiry, review, product and report screens live on their
 existing feature pages in the same canvas.
 
 ## Search and profiles
@@ -19,8 +19,8 @@ existing feature pages in the same canvas.
 - **Search services or companies** opens service results for a name, company, branch or city. **Branches & map** switches to the [Pakistan directory](15-public-discovery.md#pakistan-branch-directory) with the same search text. Search leaves the preferred location intact. Clearing the map search resets it to Pakistan. Back from a profile preserves the query and selection.
 - An Explore highlight, search result or selected map card opens the company
   directly with the matching branch selected. The public company branch page
-  supplies counts across both businesses. **Branches**, **About**, **Reviews**
-  and **Portfolio** are available on the profile. Branches support company-wide
+  supplies counts across both businesses. Only **Branches** and **About**
+  are tabs on the company profile. Branches support company-wide
   List and Map views with the same category filters and selection. If nearby
   pins group at low zoom, the group opens a list of the affected branches.
 - **View services** opens the selected branch catalogue with its images and
@@ -30,11 +30,22 @@ existing feature pages in the same canvas.
   uses a compact branch summary and a stand-alone **Map** action. Search
   filters service names across the server catalogue, not just loaded results.
 - The company **About** tab groups the description, business branch counts and
-  public contacts. **Reviews** shows the published rating and up to three recent
-  reviews, with the full review list available from the tab. **Portfolio** shows
-  up to three published projects with their photos, opens an individual project,
-  and links to the full company gallery. The two previews use the existing
-  public endpoints with `limit=3` and fetch when their tabs are opened.
+  public contacts. Reviews are available from the business profile's Reviews
+  shortcut. Portfolio has been removed from the application.
+- Opening a business from **About → Businesses** shows its company logo and cover,
+  business identity, published rating, description and
+  **Products / Reviews** shortcuts. The header uses the business
+  response's company logo while the full company query loads, then its current
+  media. An absent cover falls back to the company logo; an absent logo uses a
+  trade icon. Cover delivery and company-image requests provide retry controls.
+  A short, full-content-width map
+  sits above **Available branches**. The list shows actual branch addresses,
+  ratings and service counts from the existing company-branch response when
+  available. The business-branch endpoint remains the paginated list source.
+  Tapping a branch card, its **View services** label or an individual map pin
+  opens `InquiryServices` with `browse: true` and that branch's company/business
+  IDs, matching the company profile's existing **View services** action. Back
+  returns to the business list, then to the company About tab.
 - Results and profiles show currency codes with the original decimal strings,
   including zero prices. Profiles show public rating summaries and counts,
   verified company status, employee count, contact details, coverage and
@@ -46,8 +57,7 @@ existing feature pages in the same canvas.
 - A branch service opens the existing inquiry flow with the selected branch,
   service and currency. From the feed, **Start inquiry** opens a composer
   with the same listing context; it is not a booking or checkout. Profiles
-  link to published reviews, products or
-  portfolio entries at their supported scopes. Public review cards display
+  link to published reviews and business products. Public review cards display
   the rating, comment and date, with a report action.
 
 ## Maps and permissions
@@ -73,6 +83,14 @@ focus the selected branch by default; after a manual pan or pinch they zoom
 around the current map center. On **Choose a service**, the selected branch
 card opens the Company Profile map centered on that branch's stored
 coordinates. Back returns to the same service chooser.
+
+The business profile reuses this map in a compact overview above its branch
+list. Pan and zoom gestures are disabled in the small preview; pins still open
+branch services, and grouped pins offer the affected branches. Attribution stays
+visible. The map fits loaded business branches and indicates when more pages
+remain. Offline/tile failure leaves the list usable, with map retry on failure.
+This 21 December design was implemented from the approved image without Pen.dev
+changes at the user's request; native verification is still outstanding.
 
 ### Pakistan search map
 

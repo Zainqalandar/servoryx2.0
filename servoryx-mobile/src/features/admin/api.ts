@@ -17,7 +17,6 @@ export const recordKind = z.enum([
   'BRANCH',
   'SERVICE',
   'PRODUCT',
-  'PORTFOLIO',
   'CATEGORY',
 ]);
 export const reportKind = z.enum([
@@ -27,7 +26,6 @@ export const reportKind = z.enum([
   'BRANCH',
   'SERVICE',
   'PRODUCT',
-  'PORTFOLIO',
   'REVIEW',
   'MESSAGE',
 ]);
@@ -132,8 +130,6 @@ const record = z.object({
   companyId: recordId.nullable(),
   businessId: recordId.nullable(),
   ownerId: recordId.nullable(),
-  parentId: recordId.nullable(),
-  parentScope: z.string().nullable(),
   email: z.string().nullable(),
   role: z.string().nullable(),
   businessType: businessType.nullable(),

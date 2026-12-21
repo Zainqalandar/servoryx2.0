@@ -61,7 +61,6 @@ const plural: Record<RecordKind, string> = {
   BUSINESS: 'Businesses',
   BRANCH: 'Branches',
   SERVICE: 'Services',
-  PORTFOLIO: 'Portfolio posts',
   PRODUCT: 'Products',
   CATEGORY: 'Service categories',
 };
@@ -72,7 +71,6 @@ const recordIcon: Record<RecordKind, LucideIcon> = {
   BRANCH: MapPinIcon,
   SERVICE: WrenchIcon,
   PRODUCT: PackageIcon,
-  PORTFOLIO: ImageIcon,
   CATEGORY: ListIcon,
 };
 
@@ -309,9 +307,8 @@ function Details({ data }: { data: AdminRecord }) {
   );
 }
 const children: Partial<Record<RecordKind, RecordKind[]>> = {
-  COMPANY: ['BUSINESS', 'PORTFOLIO'],
-  BUSINESS: ['BRANCH', 'SERVICE', 'PRODUCT', 'PORTFOLIO'],
-  BRANCH: ['PORTFOLIO'],
+  COMPANY: ['BUSINESS'],
+  BUSINESS: ['BRANCH', 'SERVICE', 'PRODUCT'],
 };
 
 export function AdminRecordDetail({
@@ -388,21 +385,6 @@ export function AdminRecordDetail({
                     navigation.push('AdminRecordDetail', {
                       kind: 'BUSINESS',
                       id: data.businessId!,
-                    })
-                  }
-                />
-              ) : null}
-              {data.parentId &&
-              ['COMPANY', 'BUSINESS', 'BRANCH'].includes(
-                data.parentScope ?? '',
-              ) ? (
-                <Button
-                  label="Portfolio scope"
-                  variant="secondary"
-                  onPress={() =>
-                    navigation.push('AdminRecordDetail', {
-                      kind: data.parentScope as RecordKind,
-                      id: data.parentId!,
                     })
                   }
                 />

@@ -208,19 +208,6 @@ export function OwnerOverview({
                   })
                 }
               />
-              {verified ? (
-                <CompanyRow
-                  title="Company portfolio"
-                  icon={LayersIcon}
-                  onPress={() =>
-                    root.navigate('ManageShowcase', {
-                      kind: 'portfolio',
-                      scope: 'COMPANY',
-                      targetId: company.id,
-                    })
-                  }
-                />
-              ) : null}
             </CompanyGroup>
           ) : null}
           <CompanyGroup title="Setup checklist">

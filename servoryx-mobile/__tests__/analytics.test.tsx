@@ -33,7 +33,7 @@ const emptyViews = {
   branch: 0,
   service: 0,
   product: 0,
-  portfolio: 0,
+  
 };
 
 function renderAnalytics(selection: AppStack['Analytics'] = target) {

@@ -159,7 +159,6 @@ export async function startServer(
         models.reports,
         models.activityEvents,
         models.productListings,
-        models.portfolioPosts,
         models.managerInvitations,
         models.companyMemberships,
         models.accessGrants,

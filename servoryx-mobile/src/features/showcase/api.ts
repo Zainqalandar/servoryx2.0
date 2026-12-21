@@ -4,13 +4,11 @@ import { authorized } from '../../services/session';
 import { money as moneySchema, pageSchema, recordId } from '../owner/contracts';
 import { mediaReferenceSchema } from '../media/mediaApi';
 
-export type ShowcaseTarget =
-  | { kind: 'products'; scope: 'BUSINESS'; targetId: string }
-  | {
-      kind: 'portfolio';
-      scope: 'COMPANY' | 'BUSINESS' | 'BRANCH';
-      targetId: string;
-    };
+export type ShowcaseTarget = {
+  kind: 'products';
+  scope: 'BUSINESS';
+  targetId: string;
+};
 export type ShowcaseRecord = ShowcaseTarget & { id: string };
 export type ShowcaseDraft = ShowcaseTarget & { id?: string };
 
@@ -29,16 +27,12 @@ const product = common.extend({
   image: photo,
   price: moneySchema.nullable(),
 });
-const post = common.extend({
-  caption: z.string(),
-  media: z.array(photo).min(1).max(10),
-});
 const management = {
   active: z.boolean(),
   status: z.enum(['ACTIVE', 'HIDDEN']),
 };
-const published = z.union([product, post]);
-const managed = z.union([product.extend(management), post.extend(management)]);
+const published = product;
+const managed = product.extend(management);
 const scopeName = z.object({ scopeName: z.string() });
 const list = pageSchema(published).extend(scopeName.shape);
 const managedList = pageSchema(managed).extend(scopeName.shape);
@@ -51,13 +45,7 @@ export const productInput = z.object({
   imageAssetId: assetId,
   price: moneySchema.nullable(),
 });
-export const postInput = z.object({
-  caption: z.string().trim().min(1, 'Enter a caption.').max(4000),
-  mediaAssetIds: z.array(assetId).min(1).max(10),
-});
-export type ShowcaseInput =
-  | z.infer<typeof productInput>
-  | z.infer<typeof postInput>;
+export type ShowcaseInput = z.infer<typeof productInput>;
 export type ShowcaseItem = z.infer<typeof published>;
 export type ManagedItem = z.infer<typeof managed>;
 const path = (

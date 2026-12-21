@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Modal, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { ShowcaseLink } from '../showcase/ShowcaseLink';
 import { FeedbackLink } from '../reviews/ReviewLinks';
 import type {
   NativeStackNavigationProp,
@@ -602,11 +601,6 @@ function BranchDetails({
       <Button
         label="Manage branch availability"
         onPress={() => navigation.push('Availability', params)}
-      />
-      <ShowcaseLink
-        manage
-        label="Manage branch portfolio"
-        target={{ kind: 'portfolio', scope: 'BRANCH', targetId: branch.id }}
       />
       <FeedbackLink
         target={{ scope: 'BRANCH', id: branch.id }}

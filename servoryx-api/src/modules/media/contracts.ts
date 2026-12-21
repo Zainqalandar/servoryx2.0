@@ -1,41 +1,26 @@
-import { z } from 'zod';
-import { assetIdentifier } from '../../shared/persistence/values';
-import { paginationSchema, parsePagination } from '../../shared/pagination';
-import { mediaPurposes } from '../infrastructure/schemas';
+import { z } from "zod";
+import { assetIdentifier } from "../../shared/persistence/values";
+import { paginationSchema, parsePagination } from "../../shared/pagination";
+import { mediaPurposes } from "../infrastructure/schemas";
 
 const id = z.string().regex(/^[a-f0-9]{24}$/);
 const scopes = {
   purpose: z.enum(mediaPurposes),
   businessId: id.optional(),
-  portfolioScope: z.enum(['COMPANY', 'BUSINESS', 'BRANCH']).optional(),
-  portfolioTargetId: id.optional(),
   inquiryId: id.optional(),
   branchServiceId: id.optional(),
 };
 function validateScope(
   input: z.infer<z.ZodObject<typeof scopes>>,
-  ctx: z.RefinementCtx,
+  ctx: z.RefinementCtx
 ) {
-  const catalogue = ['SERVICE_IMAGE', 'PRODUCT_IMAGE'].includes(input.purpose);
-  const portfolio = input.purpose === 'PORTFOLIO_MEDIA';
-  const chat = input.purpose === 'CHAT_IMAGE';
-  if (catalogue ? !input.businessId : Boolean(input.businessId && !portfolio))
+  const catalogue = ["SERVICE_IMAGE", "PRODUCT_IMAGE"].includes(input.purpose);
+  const chat = input.purpose === "CHAT_IMAGE";
+  if (catalogue ? !input.businessId : Boolean(input.businessId))
     ctx.addIssue({
-      code: 'custom',
-      path: ['businessId'],
-      message: 'Invalid business scope.',
-    });
-  if (
-    portfolio
-      ? input.businessId
-        ? Boolean(input.portfolioScope || input.portfolioTargetId)
-        : !input.portfolioScope || !input.portfolioTargetId
-      : Boolean(input.portfolioScope || input.portfolioTargetId)
-  )
-    ctx.addIssue({
-      code: 'custom',
-      path: ['portfolioTargetId'],
-      message: 'Choose one exact portfolio scope.',
+      code: "custom",
+      path: ["businessId"],
+      message: "Invalid business scope.",
     });
   if (
     chat
@@ -43,9 +28,9 @@ function validateScope(
       : Boolean(input.inquiryId || input.branchServiceId)
   )
     ctx.addIssue({
-      code: 'custom',
-      path: ['inquiryId'],
-      message: 'Invalid conversation scope.',
+      code: "custom",
+      path: ["inquiryId"],
+      message: "Invalid conversation scope.",
     });
 }
 export const uploadInput = z
