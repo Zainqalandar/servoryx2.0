@@ -114,6 +114,11 @@ export function mediaAccess(models: Models) {
       !asset.companyId
     )
       return false;
+    if (asset.purpose === "PRODUCT_IMAGE") {
+      if (!asset.businessId || asset.targetType !== "PRODUCT") return false;
+      await showcaseDelivery(null, asset);
+      return true;
+    }
     const company = await models.companies.findOne({
       _id: asset.companyId,
       ...discoverableCompany,
@@ -158,6 +163,7 @@ export function mediaAccess(models: Models) {
     if (
       !row ||
       row.status === "REMOVED" ||
+      (asset.businessId && !sameId(row.businessId, asset.businessId)) ||
       !containsRef(row.image, asset.assetId)
     )
       throw missing();

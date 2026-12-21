@@ -1,5 +1,15 @@
 import type { InquirySelection } from '../inquiries/inquiryApi';
-import type { AreaOption, ExploreFeedFilters, ExploreLocation, ServiceFilters } from './discoveryApi';
+import type { AreaOption, ExploreFeedFilters, ExploreLocation, PublicService, ServiceFilters } from './discoveryApi';
+
+type ServiceTarget = Pick<PublicService,
+  'companyId' | 'businessId' | 'branchId' | 'serviceId' | 'branchServiceId'
+>;
+
+export function serviceTarget({
+  companyId, businessId, branchId, serviceId, branchServiceId,
+}: ServiceTarget): ServiceTarget {
+  return { companyId, businessId, branchId, serviceId, branchServiceId };
+}
 
 export type ExploreStack = {
   Discovery: undefined;
@@ -14,16 +24,8 @@ export type ExploreStack = {
   };
   BusinessProfile: { businessId: string };
   BranchProfile: { branchId: string };
-  BranchServiceViewer: {
-    companyId: string;
-    businessId: string;
-    branchId: string;
-    branchServiceId: string;
-    search: string;
-  };
-  ServiceDetail: {
-    branchId: string;
-    serviceId: string;
+  BranchServiceViewer: Pick<ServiceTarget, 'companyId' | 'businessId' | 'branchId'>;
+  ServiceDetail: ServiceTarget & {
     coverage?: AreaOption;
     fromCityExplore?: boolean;
   };
@@ -32,7 +34,6 @@ export type ExploreStack = {
     companyId: string;
     businessId: string;
     branchId: string;
-    browse?: boolean;
     forceNew?: boolean;
   };
   NewInquiry: InquirySelection & { fromCityExplore?: boolean; forceNew?: boolean };

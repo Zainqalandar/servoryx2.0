@@ -1,43 +1,35 @@
 import React from 'react';
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  useWindowDimensions,
-  View,
-} from 'react-native';
-import { useQuery } from '@tanstack/react-query';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { AppText } from '../../components/AppText';
 import { ErrorState, LoadingState } from '../../components/States';
 import { Divider } from '../../components/Surfaces';
 import { useSession } from '../../services/session';
 import { useAppTheme } from '../../theme/ThemeProvider';
-import {
-  discoveryApi,
-  type PublicBranch,
-  type PublicService,
-} from './discoveryApi';
+import type { PublicBranch, PublicService } from './discoveryApi';
+import { servicePrice } from './BranchServiceParts';
 import { formattedPrice, isUnavailable, PublicPhoto } from './parts';
 
 function OfferingTile({
   service,
-  width,
+  wide,
   onPress,
 }: {
   service: PublicService;
-  width: number;
+  wide: boolean;
   onPress: () => void;
 }) {
   const { colors, motion, radius, space } = useAppTheme();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`View service ${service.name}, ${formattedPrice(service.effectivePrice)}`}
+      accessibilityLabel={`View service ${service.name}, ${formattedPrice(
+        service.effectivePrice,
+      )}`}
       onPress={onPress}
       style={({ pressed }) => [
         styles.tile,
         {
-          width,
+          width: wide ? '100%' : '48%',
           padding: space[8],
           gap: space[8],
           borderColor: colors.border,
@@ -50,15 +42,21 @@ function OfferingTile({
       <PublicPhoto
         media={service.image}
         title={`${service.name} photo`}
-        aspectRatio={1.55}
+        aspectRatio={wide ? 2.15 : 1.45}
         subtle
       />
-      <View style={{ gap: space[4], paddingHorizontal: space[4], paddingBottom: space[4] }}>
+      <View
+        style={{
+          gap: space[4],
+          paddingHorizontal: space[4],
+          paddingBottom: space[4],
+        }}
+      >
         <AppText variant="subtitle" numberOfLines={2} ellipsizeMode="tail">
           {service.name}
         </AppText>
         <AppText variant="subtitle" color="primary" numberOfLines={1}>
-          {formattedPrice(service.effectivePrice)}
+          {servicePrice(service.effectivePrice)}
         </AppText>
       </View>
     </Pressable>
@@ -67,36 +65,27 @@ function OfferingTile({
 
 export function MoreFromBranch({
   branch,
-  current,
+  services,
+  pending,
+  error,
+  retry,
   openService,
   viewAll,
 }: {
   branch: PublicBranch;
-  current: PublicService;
-  openService: (serviceId: string) => void;
+  services: PublicService[];
+  pending: boolean;
+  error: unknown;
+  retry: () => void;
+  openService: (service: PublicService) => void;
   viewAll: () => void;
 }) {
   const { sizes, space } = useAppTheme();
-  const { width } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
   const online = useSession(state => state.online);
-  const page = useQuery({
-    queryKey: ['discovery', 'more-from-branch', branch.id],
-    queryFn: ({ signal }) => discoveryApi.branchServices(branch.id, null, signal),
-    enabled: online,
-    staleTime: 30_000,
-  });
-  const services = (page.data?.items ?? [])
-    .filter(item =>
-      item.branchServiceId !== current.branchServiceId &&
-      item.branchId === branch.id &&
-      item.businessId === branch.business.id &&
-      item.companyId === branch.company.id,
-    )
-    .slice(0, 4);
-  if (isUnavailable(page.error) || (page.isSuccess && !services.length))
+  if (isUnavailable(error) || (!pending && !error && !services.length))
     return null;
-
-  const tileWidth = Math.min(250, Math.max(200, width * 0.56));
+  const wide = services.length === 1 || width / fontScale < 340;
   return (
     <View style={{ gap: space[16] }}>
       <Divider />
@@ -113,42 +102,37 @@ export function MoreFromBranch({
         {services.length ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`View all services at ${branch.name}`}
+            accessibilityLabel="All services"
             onPress={viewAll}
             style={[
               styles.viewAll,
               { minHeight: sizes.touch, paddingHorizontal: space[8] },
             ]}
           >
-            <AppText variant="label" color="primary">View all</AppText>
+            <AppText variant="label" color="primary">
+              All services
+            </AppText>
           </Pressable>
         ) : null}
       </View>
       {services.length ? (
-        <ScrollView
-          horizontal
-          nestedScrollEnabled
-          directionalLockEnabled
-          showsHorizontalScrollIndicator={false}
-          accessibilityLabel={`More services from ${branch.name}`}
-          contentContainerStyle={{ gap: space[12], paddingRight: space[8] }}
-        >
+        <View style={[styles.grid, { rowGap: space[12] }]}>
           {services.map(item => (
             <OfferingTile
               key={item.branchServiceId}
               service={item}
-              width={tileWidth}
-              onPress={() => openService(item.serviceId)}
+              wide={wide}
+              onPress={() => openService(item)}
             />
           ))}
-        </ScrollView>
-      ) : page.isPending && online ? (
+        </View>
+      ) : pending && online ? (
         <LoadingState label="Loading more services" />
-      ) : page.error ? (
+      ) : error ? (
         <ErrorState
           title="Could not load more services"
           message="Check your connection and try again."
-          onRetry={() => page.refetch()}
+          onRetry={retry}
         />
       ) : (
         <AppText variant="meta" color="muted">
@@ -160,6 +144,11 @@ export function MoreFromBranch({
 }
 
 const styles = StyleSheet.create({
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+  },
   heading: { flexDirection: 'row', alignItems: 'center' },
   headingText: { flex: 1, minWidth: 0 },
   tile: { borderWidth: 1, overflow: 'hidden' },

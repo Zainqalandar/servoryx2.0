@@ -1140,7 +1140,7 @@
             "auth": {
               "type": "noauth"
             },
-            "description": "Use the local servoryx_demo API. This Meridian example requires DEMO_MEDIA_DIRECTORY; try demo_marketplace_v2_logo_cedar for a bundled logo after running the marketplace seed.",
+            "description": "Use the local servoryx_demo API. This logo requires DEMO_MEDIA_DIRECTORY. Bundled examples include demo_marketplace_v2_logo_cedar after the marketplace seed and demo_meridian_product_downlight after npm run seed:demo:meridian-products.",
             "url": {
               "raw": "{{baseUrl}}/api/v1/media/demo_meridian_company_logo/demo-image",
               "host": [

@@ -348,11 +348,10 @@ export function BusinessProfileScreen({
   function openBranch(branchId: string) {
     const branch = branches.find(item => item.id === branchId);
     if (!business || !branch) return;
-    navigation.push('InquiryServices', {
+    navigation.push('BranchServiceViewer', {
       companyId: branch.company.id,
       businessId: branch.business.id,
       branchId: branch.id,
-      browse: true,
     });
   }
 

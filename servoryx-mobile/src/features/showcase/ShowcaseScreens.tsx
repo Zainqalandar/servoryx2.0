@@ -333,7 +333,13 @@ export function ShowcaseDetailScreen({
         />
       ) : item && query.data ? (
         <>
-          <PublicPhoto media={item.image} title={item.name} showFailure />
+          <PublicPhoto
+            media={item.image}
+            title={item.name}
+            aspectRatio={1}
+            fit="contain"
+            showFailure
+          />
           <AppText variant="display" accessibilityRole="header">
             {item.name}
           </AppText>

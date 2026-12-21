@@ -17,6 +17,7 @@ import {
 import { ErrorState, LoadingState } from '../../components/States';
 import { useReducedMotion } from '../../theme/useReducedMotion';
 import { useAppTheme } from '../../theme/ThemeProvider';
+import { serviceTarget } from '../discovery/navigation';
 import { PageControls } from '../owner/shared';
 import { WriteReviewLink } from '../reviews/ReviewLinks';
 import { OfferingCard, chatDate } from './ChatViews';
@@ -42,8 +43,7 @@ export function useChatLinks(close: () => void) {
           screen: 'ServiceDetail',
           initial: false,
           params: {
-            branchId: t.branchId,
-            serviceId: t.serviceId,
+            ...serviceTarget(t),
             fromCityExplore: true,
           },
         },

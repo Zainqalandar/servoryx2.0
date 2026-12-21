@@ -6,6 +6,11 @@ import { imageLimit } from './contracts';
 
 const marketplaceRoot = resolve(__dirname, '../../../demo-media/marketplace');
 
+export function meridianProductImagePath(assetId: string) {
+  const key = /^demo_meridian_product_([a-z]+)$/.exec(assetId)?.[1];
+  return key ? resolve(__dirname, '../../../demo-media/meridian-products', `${key}.webp`) : undefined;
+}
+
 export function marketplaceImagePath(assetId: string) {
   const artwork = /^demo_marketplace_v2_(logo_[a-z]+|service_[a-z]+_(?:plumbing|electrical)_[1-4])$/.exec(assetId)?.[1];
   if (artwork)
@@ -27,9 +32,9 @@ export function createDemoMediaReader(config: Environment, databaseName: string)
   return async (assetId: string, bytes: number) => {
     if (bytes < 12 || bytes > imageLimit) return null;
     const key = /^demo_meridian_([a-z0-9]+(?:_[a-z0-9]+)*)$/.exec(assetId)?.[1];
-    const path = key && directory
+    const path = meridianProductImagePath(assetId) ?? (key && directory
       ? resolve(directory, `${key.replaceAll('_', '-')}.webp`)
-      : marketplaceImagePath(assetId);
+      : marketplaceImagePath(assetId));
     if (!path) return null;
     try {
       const file = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);

@@ -489,11 +489,10 @@ export function CompanyProfileScreen({
                           navigation.goBack();
                           return;
                         }
-                        navigation.push('InquiryServices', {
+                        navigation.push('BranchServiceViewer', {
                           companyId,
                           businessId: selected.business.id,
                           branchId: selected.id,
-                          browse: true,
                         });
                       }}
                     />

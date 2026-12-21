@@ -17,9 +17,11 @@ export const servicePrice = (price: Money) =>
 export function CompanyIdentity({
   branch,
   showBranch = false,
+  compact = false,
 }: {
   branch: PublicBranch;
   showBranch?: boolean;
+  compact?: boolean;
 }) {
   const { colors, space, sizes } = useAppTheme();
   const { company } = branch;
@@ -38,7 +40,8 @@ export function CompanyIdentity({
         <View style={[styles.row, { gap: space[4] }]}>
           <AppText
             variant={showBranch ? 'body' : 'subtitle'}
-            numberOfLines={2}
+            numberOfLines={compact ? 1 : 2}
+            ellipsizeMode="tail"
             accessibilityRole={showBranch ? undefined : 'header'}
             style={styles.bold}
           >
@@ -59,8 +62,13 @@ export function CompanyIdentity({
               size={space[16]}
               accessible={false}
             />
-            <AppText variant="meta" color="muted">
-              {branch.name}
+            <AppText
+              variant="meta"
+              color="muted"
+              numberOfLines={compact ? 1 : undefined}
+              ellipsizeMode="tail"
+            >
+              {compact ? branch.name + ' · ' + branch.city : branch.name}
             </AppText>
           </View>
         ) : null}

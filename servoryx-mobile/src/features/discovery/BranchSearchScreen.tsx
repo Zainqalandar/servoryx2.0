@@ -31,7 +31,7 @@ import type {
   DirectoryMarker,
 } from './discoveryApi';
 import { DirectoryMap } from './DirectoryMap';
-import type { ExploreStack } from './navigation';
+import { serviceTarget, type ExploreStack } from './navigation';
 import {
   BackHeader,
   PageFooter,
@@ -305,8 +305,7 @@ export function BranchSearchScreen({
               openService={() => {
                 Keyboard.dismiss();
                 navigation.push('ServiceDetail', {
-                  branchId: item.branchId,
-                  serviceId: item.serviceId,
+                  ...serviceTarget(item),
                   fromCityExplore: true,
                   coverage:
                     location &&

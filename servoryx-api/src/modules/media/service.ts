@@ -240,7 +240,9 @@ export function createMediaService(
       asset.providerPublicId ||
       asset.resourceType !== "image" ||
       asset.mimeType !== "image/webp" ||
-      (asset.purpose !== "COMPANY_LOGO" && asset.purpose !== "SERVICE_IMAGE") ||
+      (asset.purpose !== "COMPANY_LOGO" &&
+        asset.purpose !== "SERVICE_IMAGE" &&
+        asset.purpose !== "PRODUCT_IMAGE") ||
       !(await access.isPublished(asset))
     )
       return null;

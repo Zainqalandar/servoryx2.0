@@ -31,7 +31,6 @@ import {
   RequestState,
   isUnavailable,
 } from '../discovery/parts';
-import { BranchCatalogueScreen } from '../discovery/BranchCatalogueScreen';
 import { useBranchServices } from '../discovery/useBranchServices';
 import { usePublicPage } from '../discovery/queries';
 import type { InquirySelection } from './inquiryApi';
@@ -188,15 +187,7 @@ export function InquiryBranches({
 
 type ServicesProps = NativeStackScreenProps<ExploreStack, 'InquiryServices'>;
 
-export function InquiryServices(props: ServicesProps) {
-  return props.route.params.browse ? (
-    <BranchCatalogueScreen {...props} />
-  ) : (
-    <InquiryServicePicker {...props} />
-  );
-}
-
-function InquiryServicePicker({ route, navigation }: ServicesProps) {
+export function InquiryServices({ route, navigation }: ServicesProps) {
   const { space } = useAppTheme();
   const { width, fontScale } = useWindowDimensions();
   const grid = width >= 350 && fontScale <= 1.3;

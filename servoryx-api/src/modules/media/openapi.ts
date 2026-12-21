@@ -191,7 +191,7 @@ export const mediaPaths = {
       operationId: "getLocalDemoImage",
       summary: "Read a published image on the local demo",
       description:
-        "Available on the configured servoryx_demo development server. Each download rechecks publication and the current public logo or service attachment.",
+        "Available on the configured servoryx_demo development server. Each download rechecks publication and the current public logo, service or product attachment.",
       security: [],
       parameters,
       responses: {

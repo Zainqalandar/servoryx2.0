@@ -38,12 +38,15 @@ and the [Upload API](https://cloudinary.com/documentation/image_upload_api_refer
 On the local `servoryx_demo` API on MongoDB port `27018`, set
 `DEMO_MEDIA_DIRECTORY=../.cache/demo-meridian-media` in the ignored API `.env`
 when that directory holds the generated logo and service WebP files.
-Restart the API and reload the debug mobile app. The original Meridian logos,
-services use that directory. The marketplace batches' 42
+Restart the API and reload the debug mobile app. Meridian's original logo and
+service photos use that directory. The 12 product photos are bundled in
+`demo-media/meridian-products` and require no extra configuration. Both the
+ticket and the download check the product attachment, business, company and
+current publication status. The marketplace batches' 42
 branded logos and 190 service-specific photos are bundled in the API's
 `demo-media/marketplace/artwork-v2` directory and do not need this setting.
 Re-run the marketplace seed once to replace the original stock artwork on an
-existing local demo. It skips listings whose media was already edited. Both sources
+existing local demo. It skips listings whose media was already edited. All sources
 are limited to the local development API and the API rechecks the live
 attachment and visibility on every download. Cloudinary still handles hosted
 media and uploads.

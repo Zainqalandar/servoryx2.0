@@ -12,7 +12,6 @@ import {
   BranchProfileScreen,
   BusinessProfileScreen,
   CompanyProfileScreen,
-  ServiceDetailScreen,
 } from './ProfileScreens';
 import type { ExploreStack } from './navigation';
 
@@ -35,7 +34,7 @@ export function ExploreNavigator() {
       <Stack.Screen name="BusinessProfile" component={BusinessProfileScreen} />
       <Stack.Screen name="BranchProfile" component={BranchProfileScreen} />
       <Stack.Screen name="BranchServiceViewer" component={BranchServiceViewer} />
-      <Stack.Screen name="ServiceDetail" component={ServiceDetailScreen} />
+      <Stack.Screen name="ServiceDetail" component={BranchServiceViewer} />
       <Stack.Screen name="InquiryBranches" component={InquiryBranches} />
       <Stack.Screen name="InquiryServices" component={InquiryServices} />
       <Stack.Screen name="NewInquiry" component={NewInquiryScreen} />

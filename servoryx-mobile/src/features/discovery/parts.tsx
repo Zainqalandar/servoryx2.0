@@ -37,7 +37,11 @@ import {
 import { useAppTheme } from '../../theme/ThemeProvider';
 import { ApiError } from '../../services/http';
 import { useSession } from '../../services/session';
-import { fetchMediaTicket, type MediaRef } from '../media/mediaApi';
+import {
+  fetchMediaTicket,
+  type MediaRef,
+  type MediaTicket,
+} from '../media/mediaApi';
 import type {
   BusinessType,
   Money,
@@ -172,6 +176,15 @@ export function TypeChoices({
   );
 }
 
+// Validate each ticket once per query observer. A later page change can keep
+// the displayed public image without starting another download.
+function publicPhotoSource(ticket: MediaTicket) {
+  return ticket.mimeType === 'image/webp' &&
+    Date.parse(ticket.expiresAt) > Date.now()
+    ? { uri: ticket.url }
+    : undefined;
+}
+
 export function PublicPhoto({
   media,
   title,
@@ -203,15 +216,11 @@ export function PublicPhoto({
     queryKey: ['discovery', 'public-image', media?.assetId],
     enabled: !!media,
     queryFn: ({ signal }) => fetchMediaTicket(media!, signal, true),
+    select: publicPhotoSource,
     staleTime: 30000,
   });
   const online = useSession(state => state.online);
-  useEffect(() => setFailed(false), [media?.assetId, ticket.data?.url]);
-  const url =
-    ticket.data?.mimeType === 'image/webp' &&
-    Date.parse(ticket.data.expiresAt) > Date.now()
-      ? ticket.data.url
-      : undefined;
+  useEffect(() => setFailed(false), [media?.assetId, ticket.data?.uri]);
   const unavailable = showFailure && (failed || ticket.isError);
   return (
     <View
@@ -240,9 +249,9 @@ export function PublicPhoto({
         fill && StyleSheet.absoluteFill,
       ]}
     >
-      {url && !failed ? (
+      {ticket.data && !failed ? (
         <Image
-          source={{ uri: url }}
+          source={ticket.data}
           style={StyleSheet.absoluteFill}
           resizeMode={fit}
           accessibilityLabel={title}

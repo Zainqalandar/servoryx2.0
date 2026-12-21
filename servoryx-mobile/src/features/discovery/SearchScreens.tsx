@@ -32,7 +32,7 @@ import type {
   ExploreIssue,
 } from './discoveryApi';
 import { useExplorePreference } from './explorePreference';
-import type { ExploreStack } from './navigation';
+import { serviceTarget, type ExploreStack } from './navigation';
 import {
   BackHeader,
   PageFooter,
@@ -363,7 +363,7 @@ export function ExploreScreen({
         contentInsetAdjustmentBehavior="never"
         automaticallyAdjustContentInsets={false}
         overScrollMode="never"
-        contentContainerStyle={{ flexGrow: 1, backgroundColor: colors.surface }}
+        contentContainerStyle={[styles.feedContent, { backgroundColor: colors.surface }]}
         data={items}
         keyExtractor={item => item.branchServiceId}
         ListHeaderComponent={header}
@@ -376,8 +376,7 @@ export function ExploreScreen({
               openCompany={() => openBranch(item.company.id, item.branchId)}
               openService={() =>
                 navigation.push('ServiceDetail', {
-                  branchId: item.branchId,
-                  serviceId: item.serviceId,
+                  ...serviceTarget(item),
                   coverage:
                     location &&
                     cityNameKey(location.city.name) === cityNameKey(item.city)
@@ -608,6 +607,7 @@ export function CityBranchesScreen({
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
+  feedContent: { flexGrow: 1 },
   headerBackdrop: { position: 'absolute', top: 0, left: 0, right: 0, height: '50%' },
   line: { flexDirection: 'row', alignItems: 'center' },
   filter: { justifyContent: 'flex-end', flexShrink: 1 },

@@ -23,6 +23,7 @@
     "start:worker": "node dist/server.js worker",
     "seed:demo": "tsx scripts/seed-demo.ts",
     "seed:demo:marketplace": "tsx scripts/seed-demo-marketplace.ts",
+    "seed:demo:meridian-products": "tsx scripts/seed-demo-meridian-products.ts",
     "seed:demo:feedback": "tsx scripts/seed-demo-feedback.ts"
   },
   "author": "Mr Syed Zain Qalandar",

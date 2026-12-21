@@ -1,7 +1,7 @@
 import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { Animated, Dimensions, FlatList, PermissionsAndroid } from 'react-native';
+import { AccessibilityInfo, Animated, Dimensions, FlatList, PermissionsAndroid } from 'react-native';
 import Geolocation from '@react-native-community/geolocation';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import type { AxiosRequestConfig } from 'axios';
@@ -394,12 +394,51 @@ test('opens a problem shortcut, refines real service results and preserves offer
   await press('Clear service search');
   await press('View service: Leak inspection, Garden Branch');
   expect(await screen.findByText('Message company')).toBeOnTheScreen();
+  expect(screen.getByText('Service details')).toBeOnTheScreen();
+  expect(screen.getByText('Service 1 of 1')).toBeOnTheScreen();
+  expect(screen.queryByText('More from Garden Branch')).toBeNull();
   await press('Go back');
   await press('Clear leaks filter');
   expect(await screen.findByText('Find services by name, company, branch or city.')).toBeOnTheScreen();
 });
 
-test('service details shows other branch offers and View all opens the branch service chooser', async () => {
+test('Explore opens a result outside the first branch page and only suggests its own branch', async () => {
+  const sibling = {
+    ...service, serviceId: id('c'), branchServiceId: id('d'), name: 'Tap repair',
+  };
+  sendMock.mockImplementation(async (schema, config) => {
+    if (config.url === `/public/branches/${branch.id}/services`)
+      return schema.parse(page([sibling, { ...cliftonService, name: 'Other branch repair' }]));
+    if (config.url === `/public/branches/${branch.id}/services/${sibling.serviceId}`)
+      return schema.parse(sibling);
+    return schema.parse(response(config));
+  });
+  await openExplore();
+  await press('View service: Leak inspection, Garden Branch');
+  expect(await screen.findByText('Service 1 of 2')).toBeOnTheScreen();
+  expect(screen.getByText(service.description)).toBeOnTheScreen();
+  expect(screen.queryByText('Other branch repair')).toBeNull();
+  expect(screen.getByRole('button', { name: 'View service Tap repair, PKR 0.00' })).toBeOnTheScreen();
+  await press('Next service');
+  const { width, height } = Dimensions.get('window');
+  const pager = screen.getByTestId('branch-service-pager');
+  const nativeEvent = {
+    contentOffset: { x: width, y: 0 },
+    layoutMeasurement: { width, height },
+    contentSize: { width: 2 * width, height },
+  };
+  await act(async () => {
+    fireEvent(pager, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width, height } } });
+    fireEvent(pager, 'contentSizeChange', width * 2, height);
+    fireEvent.scroll(pager, { nativeEvent });
+    fireEvent(pager, 'momentumScrollEnd', { nativeEvent });
+  });
+  expect(await screen.findByText('Service 2 of 2')).toBeOnTheScreen();
+  expect(await screen.findByRole('button', { name: 'View service Leak inspection, PKR 0.00' })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'View service Tap repair, PKR 0.00' })).toBeNull();
+});
+
+test('related offers and All services select the right service for the next inquiry', async () => {
   const otherService: PublicService = {
     ...service,
     serviceId: id('c'),
@@ -422,16 +461,28 @@ test('service details shows other branch offers and View all opens the branch se
   await press('View service Tap repair, PKR 1,800.00');
   expect(await screen.findByText('Tap repair')).toBeOnTheScreen();
   await press('Go back');
-  await press('View all services at Garden Branch');
-  expect(await screen.findByText('Available services')).toBeOnTheScreen();
-  expect(screen.getByText('View branch details')).toBeOnTheScreen();
+  await press('All services');
+  expect(await screen.findByLabelText('Search services')).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'View service Leak inspection', selected: true })).toBeOnTheScreen();
   await press('View service Tap repair');
   expect(await screen.findByText('Service 2 of 2')).toBeOnTheScreen();
-  expect(screen.queryByText('More from Garden Branch')).toBeNull();
+  expect(screen.queryByLabelText('Search services')).toBeNull();
   expect(screen.getByRole('button', { name: 'Next service' })).toBeDisabled();
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Message company' })).toBeEnabled());
   await press('Previous service');
+  // Repeated taps during movement must not open the previous service's chat.
+  await press('Previous service');
+  await press('Message company');
+  expect(screen.queryByText('Message Garden Branch')).toBeNull();
+  expect(screen.getByText('Service 2 of 2')).toBeOnTheScreen();
+  await act(async () => fireEvent(screen.getByTestId('branch-service-pager'), 'momentumScrollEnd', {
+    nativeEvent: { contentOffset: { x: 0, y: 0 } },
+  }));
   expect(await screen.findByText('Service 1 of 2')).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: 'Previous service' })).toBeDisabled();
+  await act(async () => fireEvent(screen.getByTestId('branch-service-pager'), 'scrollBeginDrag', {
+    nativeEvent: { contentOffset: { x: 0, y: 0 } },
+  }));
   await act(async () => fireEvent(screen.getByTestId('branch-service-pager'), 'momentumScrollEnd', {
     nativeEvent: { contentOffset: { x: Dimensions.get('window').width, y: 0 } },
   }));
@@ -440,6 +491,36 @@ test('service details shows other branch offers and View all opens the branch se
   await press('Message company');
   expect(await screen.findByText('Message Garden Branch')).toBeOnTheScreen();
   expect(screen.getByText('PKR 1,800.00')).toBeOnTheScreen();
+});
+
+test('reduced motion switches immediately and keeps the loaded photo when its download link expires', async () => {
+  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+  const second: PublicService = {
+    ...service,
+    image: { ...photo, resourceType: 'image', visibility: 'PUBLIC' },
+    serviceId: id('c'),
+    branchServiceId: id('d'),
+    name: 'Tap repair',
+  };
+  sendMock.mockImplementation(async (schema, config) => {
+    if (config.url === `/public/branches/${branch.id}/services`)
+      return schema.parse(page([service, second]));
+    if (config.url === `/public/branches/${branch.id}/services/${second.serviceId}`)
+      return schema.parse(second);
+    return schema.parse(response(config));
+  });
+  await openExplore();
+  await press('View company Harbor Services, Garden Branch');
+  await press('View services');
+  expect(await screen.findByText('Service 1 of 2')).toBeOnTheScreen();
+  expect(screen.getByText('More from Garden Branch')).toBeOnTheScreen();
+  await press('Next service');
+  expect(await screen.findByText('Service 2 of 2')).toBeOnTheScreen();
+  expect(await screen.findByLabelText('Tap repair photo')).toBeOnTheScreen();
+  jest.spyOn(Date, 'now').mockReturnValue(Date.parse('2100-01-01T00:00:00Z'));
+  await press('Previous service');
+  await press('Next service');
+  expect(screen.getByLabelText('Tap repair photo')).toBeOnTheScreen();
 });
 
 test.each([
@@ -615,16 +696,16 @@ test('opens the company directly, preserves the entry branch, and keeps service 
   expect(screen.getByText('3 branches across 2 cities')).toBeOnTheScreen();
   expect(screen.getByText('19 employees')).toBeOnTheScreen();
   await press('View services');
-  expect(await screen.findByText('Available services')).toBeOnTheScreen();
-  await press('View service Leak inspection');
   expect(await screen.findByText('PKR 0')).toBeOnTheScreen();
+  expect(screen.queryByText('Available services')).toBeNull();
   expect(screen.getByText('Service 1 of 1')).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: 'View company Harbor Services, Garden Branch' })).toBeOnTheScreen();
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Message company' })).toBeEnabled());
   await press('Message company');
   expect(await screen.findByText('Message Garden Branch')).toBeOnTheScreen();
   expect(screen.getByLabelText('Your message')).toBeOnTheScreen();
   await press('Go back');
-  await press('Go back');
+  await press('Service options');
   await press('View branch details');
   expect(await screen.findByText('Branch details')).toBeOnTheScreen();
   expect(screen.queryByText('Available services')).toBeNull();
@@ -633,13 +714,17 @@ test('opens the company directly, preserves the entry branch, and keeps service 
   expect((await screen.findAllByText('10:00 PM – 2:00 AM (next day)')).length).toBeGreaterThan(0);
   expect(screen.getByText('Garden, Clifton')).toBeOnTheScreen();
   await press('Close');
-  expect(await screen.findByText('Available services')).toBeOnTheScreen();
+  expect(await screen.findByText('Service 1 of 1')).toBeOnTheScreen();
   await press('Go back');
   await tab('About');
   await press('Pipe maintenance · Plumbing');
   expect(
     await screen.findByRole('button', { name: 'View Pipe maintenance products' }),
   ).toBeOnTheScreen();
+  await press(/^View services at Garden Branch,/);
+  expect(await screen.findByText('Service 1 of 1')).toBeOnTheScreen();
+  await press('Go back');
+  expect(await screen.findByRole('button', { name: 'View Pipe maintenance products' })).toBeOnTheScreen();
   await press('Go back');
   expect(await screen.findByText('19 employees')).toBeOnTheScreen();
   await press('Message company');
@@ -702,28 +787,30 @@ test('company OSM map needs no Google key and shares branch selection with the l
   ).toBeOnTheScreen();
 });
 
-test('the service chooser opens the map centered on the selected branch and preserves back navigation', async () => {
+test('an empty branch keeps branch details and its map accessible without a service', async () => {
   await openExplore();
   await press('View company Harbor Services, Garden Branch');
   await choose('Electrical, 1 branch');
   await press('View services');
-  expect(await screen.findByText('Available services')).toBeOnTheScreen();
-  await press('Show Islamabad Branch on map');
+  expect(await screen.findByText('No available services')).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Message company' })).toBeNull();
+  await press('View branch details');
+  await press('View on map');
   expect(await screen.findByTestId('company-osm-map')).toBeOnTheScreen();
   expect(screen.getByTestId('company-osm-camera').props.initialViewState).toEqual({
     center: [electricBranch.location.longitude, electricBranch.location.latitude],
     zoom: 14,
   });
   await press('Go back');
-  expect(await screen.findByText('Available services')).toBeOnTheScreen();
-  expect(screen.getByRole('button', { name: 'Show Islamabad Branch on map' }))
-    .toBeOnTheScreen();
+  expect(await screen.findByText('No available services')).toBeOnTheScreen();
 });
 
 test('Explore opens the highlighted branch and service search recovers from no matches', async () => {
   await openExplore();
   await press('View company Harbor Services, Garden Branch');
   await press('View services');
+  await press('Service options');
+  await press('All services');
   const search = await screen.findByLabelText('Search services');
   await act(async () => {
     fireEvent.changeText(search, 'unavailable');
@@ -736,7 +823,45 @@ test('Explore opens the highlighted branch and service search recovers from no m
   expect(await screen.findByText('PKR 0')).toBeOnTheScreen();
 });
 
-test('branch viewer rejects a changed offering and keeps the search when returning from the branch sheet', async () => {
+test('All services opens a later search hit without paging through the branch or adding a screen', async () => {
+  const result = {
+    ...service, serviceId: id('b'), branchServiceId: id('c'), name: 'Pipe refit',
+    effectivePrice: { amount: '1475.50', currencyCode: 'PKR' },
+  };
+  const url = `/public/branches/${branch.id}/services`;
+  sendMock.mockImplementation(async (schema, config) => {
+    if (config.url === url) {
+      if (config.params.search === 'refit' || config.params.cursor) return schema.parse(page([result]));
+      return schema.parse(page([
+        service,
+        { ...service, serviceId: id('a'), branchServiceId: id('d'), name: 'Valve repair' },
+        { ...service, serviceId: id('e'), branchServiceId: id('f'), name: 'Drain cleaning' },
+      ], 'next_services'));
+    }
+    if (config.url === `${url}/${result.serviceId}`) return schema.parse(result);
+    return schema.parse(response(config));
+  });
+  await openExplore();
+  await press('View company Harbor Services, Garden Branch');
+  await press('View services');
+  await press('All services');
+  const search = await screen.findByLabelText('Search services');
+  await act(async () => {
+    fireEvent.changeText(search, ' Refit ');
+    fireEvent(search, 'submitEditing');
+  });
+  await press('View service Pipe refit');
+  expect(await screen.findByText('PKR 1,475.50')).toBeOnTheScreen();
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Message company' })).toBeEnabled());
+  expect(sendMock).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ url: `${url}/${result.serviceId}` }));
+  expect(sendMock).not.toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
+    url, params: expect.objectContaining({ cursor: 'next_services' }),
+  }));
+  await press('Go back');
+  expect(await screen.findByRole('button', { name: 'View services' })).toBeOnTheScreen();
+});
+
+test('branch viewer rejects a changed offering and retains the selection on return from the map', async () => {
   sendMock.mockImplementation(async (schema, config) => {
     if (config.url === `/public/branches/${branch.id}/services/${service.serviceId}`)
       return schema.parse(cliftonService);
@@ -745,6 +870,8 @@ test('branch viewer rejects a changed offering and keeps the search when returni
   await openExplore();
   await press('View company Harbor Services, Garden Branch');
   await press('View services');
+  await press('Service options');
+  await press('All services');
   const search = await screen.findByLabelText('Search services');
   await act(async () => {
     fireEvent.changeText(search, 'Leak');
@@ -753,12 +880,12 @@ test('branch viewer rejects a changed offering and keeps the search when returni
   await press('View service Leak inspection');
   expect(await screen.findByText('Service unavailable')).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: 'Message company' })).toBeDisabled();
-  await press('Go back');
+  await press('Service options');
   await press('View branch details');
   await press('View on map');
   expect(await screen.findByTestId('company-osm-map')).toBeOnTheScreen();
   await press('Go back');
-  expect(await screen.findByDisplayValue('Leak')).toBeOnTheScreen();
+  expect(await screen.findByText('Service unavailable')).toBeOnTheScreen();
   expect(screen.queryByText('Branch details')).toBeNull();
 });
 

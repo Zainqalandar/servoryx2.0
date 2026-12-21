@@ -78,14 +78,6 @@ function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   const unread = useMessageUpdates();
   const activeTab = state.routes[state.index];
   const active = getFocusedRouteNameFromRoute(activeTab);
-  const stack = activeTab.state;
-  const detailsParams =
-    stack?.routes[stack.index ?? stack.routes.length - 1]?.params;
-  const cityServiceDetails =
-    active === 'ServiceDetail' &&
-    detailsParams &&
-    'fromCityExplore' in detailsParams &&
-    detailsParams.fromCityExplore === true;
   if (
     active === 'Conversation' ||
     active === 'InquiryConversation' ||
@@ -93,7 +85,7 @@ function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
     active === 'BranchServiceViewer' ||
     active === 'ExploreLocation' ||
     active === 'CityBranches' ||
-    cityServiceDetails ||
+    active === 'ServiceDetail' ||
     active === 'NewInquiry'
   )
     return null;

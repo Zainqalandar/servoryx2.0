@@ -17,7 +17,6 @@ import {
   ZapIcon,
   type LucideIcon,
 } from '../../components/icons';
-import { Sheet } from '../../components/Sheet';
 import { Divider } from '../../components/Surfaces';
 import { useAppTheme } from '../../theme/ThemeProvider';
 import { useReportAction } from '../admin/ReportLinks';
@@ -136,13 +135,11 @@ function BranchHours({ branch }: { branch: PublicBranch }) {
   );
 }
 
-export function BranchDetailsSheet({
-  visible,
+export function BranchDetails({
   branch,
   onClose,
   map,
 }: {
-  visible: boolean;
   branch: PublicBranch;
   onClose: () => void;
   map: () => void;
@@ -155,143 +152,132 @@ export function BranchDetailsSheet({
   const TypeIcon = plumbing ? DropletIcon : ZapIcon;
   const phone = branch.contactPhone;
   return (
-    <Sheet
-      title="Branch details"
-      visible={visible}
-      onClose={() => {
-        setCallFailed(false);
-        onClose();
-      }}
-    >
-      <View>
+    <View>
+      <View style={[styles.row, { gap: space[12], paddingBottom: space[16] }]}>
         <View
-          style={[styles.row, { gap: space[12], paddingBottom: space[16] }]}
+          style={[
+            styles.tile,
+            {
+              backgroundColor: plumbing
+                ? colors.plumbingSoft
+                : colors.electricalSoft,
+              width: sizes.avatar,
+              height: sizes.avatar,
+              borderRadius: radius.card,
+            },
+          ]}
         >
-          <View
-            style={[
-              styles.tile,
-              {
-                backgroundColor: plumbing
-                  ? colors.plumbingSoft
-                  : colors.electricalSoft,
-                width: sizes.avatar,
-                height: sizes.avatar,
-                borderRadius: radius.card,
-              },
-            ]}
-          >
-            <TypeIcon
-              accessible={false}
-              size={space[32]}
-              color={plumbing ? colors.plumbing : colors.electrical}
-            />
-          </View>
-          <View style={[styles.fill, { gap: space[4] }]}>
-            <AppText variant="subtitle" style={styles.bold}>
-              {branch.name}
-            </AppText>
-            <View style={[styles.row, styles.wrap, { gap: space[8] }]}>
-              <AppText variant="meta" color="muted">
-                {typeLabels[branch.business.type]} ·
-              </AppText>
-              <BranchReviewSummary rating={branch.rating} />
-            </View>
-          </View>
+          <TypeIcon
+            accessible={false}
+            size={space[32]}
+            color={plumbing ? colors.plumbing : colors.electrical}
+          />
         </View>
-        <DetailRow icon={MapPinIcon}>
-          <View style={[styles.between, { gap: space[4] }]}>
-            <AppText style={styles.bold}>Address</AppText>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="View on map"
-              hitSlop={space[12]}
-              onPress={map}
-              style={({ pressed }) => [
-                styles.row,
-                { gap: space[4], opacity: pressed ? motion.pressedOpacity : 1 },
-              ]}
-            >
-              <AppText variant="meta" style={styles.bold} color="primary">
-                View on map
-              </AppText>
-              <ArrowUpRightIcon
-                size={space[16]}
-                color={colors.primary}
-                accessible={false}
-              />
-            </Pressable>
+        <View style={[styles.fill, { gap: space[4] }]}>
+          <AppText variant="subtitle" style={styles.bold}>
+            {branch.name}
+          </AppText>
+          <View style={[styles.row, styles.wrap, { gap: space[8] }]}>
+            <AppText variant="meta" color="muted">
+              {typeLabels[branch.business.type]} ·
+            </AppText>
+            <BranchReviewSummary rating={branch.rating} />
           </View>
-          <AppText variant="meta" color="muted">
-            {branch.address}
-          </AppText>
-        </DetailRow>
-        <BranchHours branch={branch} />
-        <DetailRow icon={MapIcon}>
-          <AppText style={styles.bold}>Service area</AppText>
-          <AppText variant="meta" color="muted">
-            {branch.serviceAreas.join(', ') || 'No service areas listed.'}
-          </AppText>
-        </DetailRow>
-        {phone ? (
-          <Button
-            label="Call branch"
-            icon={PhoneIcon}
-            style={{ marginTop: space[8] }}
-            onPress={() => {
-              setCallFailed(false);
-              Linking.openURL('tel:' + phone).catch(() => setCallFailed(true));
-            }}
-          />
-        ) : null}
-        {callFailed ? (
-          <AppText color="danger" accessibilityRole="alert" selectable>
-            Could not open the dialer. Call {phone}.
-          </AppText>
-        ) : null}
-        <View style={[styles.row, styles.wrap, { marginTop: space[8] }]}>
-          <Button
-            label="View reviews"
-            compact
-            variant="ghost"
-            icon={StarIcon}
-            style={styles.link}
-            onPress={() => {
-              onClose();
-              navigation.navigate('PublicReviews', {
-                scope: 'BRANCH',
-                id: branch.id,
-              });
-            }}
-          />
-          {report ? (
-            <>
-              <View
-                style={{
-                  height: space[20],
-                  width: StyleSheet.hairlineWidth,
-                  backgroundColor: colors.border,
-                }}
-              />
-              <Button
-                label="Report branch"
-                compact
-                variant="ghost"
-                icon={FlagIcon}
-                style={styles.link}
-                onPress={() => {
-                  onClose();
-                  report({
-                    targetType: 'BRANCH',
-                    targetId: branch.id,
-                    title: branch.name,
-                  });
-                }}
-              />
-            </>
-          ) : null}
         </View>
       </View>
-    </Sheet>
+      <DetailRow icon={MapPinIcon}>
+        <View style={[styles.between, { gap: space[4] }]}>
+          <AppText style={styles.bold}>Address</AppText>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="View on map"
+            hitSlop={space[12]}
+            onPress={map}
+            style={({ pressed }) => [
+              styles.row,
+              { gap: space[4], opacity: pressed ? motion.pressedOpacity : 1 },
+            ]}
+          >
+            <AppText variant="meta" style={styles.bold} color="primary">
+              View on map
+            </AppText>
+            <ArrowUpRightIcon
+              size={space[16]}
+              color={colors.primary}
+              accessible={false}
+            />
+          </Pressable>
+        </View>
+        <AppText variant="meta" color="muted">
+          {branch.address}
+        </AppText>
+      </DetailRow>
+      <BranchHours branch={branch} />
+      <DetailRow icon={MapIcon}>
+        <AppText style={styles.bold}>Service area</AppText>
+        <AppText variant="meta" color="muted">
+          {branch.serviceAreas.join(', ') || 'No service areas listed.'}
+        </AppText>
+      </DetailRow>
+      {phone ? (
+        <Button
+          label="Call branch"
+          icon={PhoneIcon}
+          style={{ marginTop: space[8] }}
+          onPress={() => {
+            setCallFailed(false);
+            Linking.openURL('tel:' + phone).catch(() => setCallFailed(true));
+          }}
+        />
+      ) : null}
+      {callFailed ? (
+        <AppText color="danger" accessibilityRole="alert" selectable>
+          Could not open the dialer. Call {phone}.
+        </AppText>
+      ) : null}
+      <View style={[styles.row, styles.wrap, { marginTop: space[8] }]}>
+        <Button
+          label="View reviews"
+          compact
+          variant="ghost"
+          icon={StarIcon}
+          style={styles.link}
+          onPress={() => {
+            onClose();
+            navigation.navigate('PublicReviews', {
+              scope: 'BRANCH',
+              id: branch.id,
+            });
+          }}
+        />
+        {report ? (
+          <>
+            <View
+              style={{
+                height: space[20],
+                width: StyleSheet.hairlineWidth,
+                backgroundColor: colors.border,
+              }}
+            />
+            <Button
+              label="Report branch"
+              compact
+              variant="ghost"
+              icon={FlagIcon}
+              style={styles.link}
+              onPress={() => {
+                onClose();
+                report({
+                  targetType: 'BRANCH',
+                  targetId: branch.id,
+                  title: branch.name,
+                });
+              }}
+            />
+          </>
+        ) : null}
+      </View>
+    </View>
   );
 }
 
