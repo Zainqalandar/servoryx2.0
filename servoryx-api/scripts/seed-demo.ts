@@ -76,6 +76,8 @@ const companies = [
   },
 ] as const;
 
+export const baseDemoCompanyOwnerEmails = companies.map(({ owner }) => `${owner}@${domain}`);
+
 const catalogues = [
   {
     key: 'plumbing',

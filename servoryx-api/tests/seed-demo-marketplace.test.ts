@@ -4,17 +4,20 @@ import { test } from 'node:test';
 import mongoose from 'mongoose';
 import { refreshMarketplaceArtwork } from '../scripts/refresh-demo-marketplace-artwork';
 import {
+  feedbackDemoOwnerEmails,
   seedCommunityMarketplace,
   seedFrontierMarketplace,
   seedMarketplace,
   seedMarketplaceExpansion,
+  seedNeighborhoodMarketplace,
   seedRegionalMarketplace,
+  seedTradeAreaMarketplace,
 } from '../scripts/seed-demo-marketplace';
 import { demoDatabaseName, seedDemo } from '../scripts/seed-demo';
 import { createModels } from '../src/shared/persistence/models';
 import { databaseFixture } from './database/fixture';
 
-test('marketplace seed rolls back a late identity collision and safely retries', { timeout: 120_000 }, async () => {
+test('marketplace seed rolls back a late identity collision and safely retries', { timeout: 180_000 }, async () => {
   const fixture = await databaseFixture();
   const connection = mongoose.createConnection();
   const password = randomUUID();
@@ -142,6 +145,40 @@ test('marketplace seed rolls back a late identity collision and safely retries',
       assetId: /^demo_marketplace_v2_/,
       status: 'ATTACHED',
     }), 231);
+
+    assert.equal(await seedNeighborhoodMarketplace(connection, models, async () => password), 'created');
+    assert.equal(await seedNeighborhoodMarketplace(connection, models, async () => {
+      throw new Error('Neighborhood replay must not request a password.');
+    }), 'already-present');
+    assert.equal(await models.companies.countDocuments({ verificationStatus: 'VERIFIED' }), 59);
+    assert.equal(await models.businesses.countDocuments(), 77);
+    assert.equal(await models.branches.countDocuments(), 193);
+    assert.equal(await models.services.countDocuments(), 246);
+    assert.equal(await models.branchServices.countDocuments({ enabled: true }), 571);
+    assert.equal(await models.mediaAssets.countDocuments({
+      assetId: /^demo_marketplace_v2_/,
+      status: 'ATTACHED',
+    }), 300);
+    assert.equal(await models.reviews.countDocuments(), 3);
+
+    assert.equal(await seedTradeAreaMarketplace(connection, models, async () => password), 'created');
+    assert.equal(await seedTradeAreaMarketplace(connection, models, async () => {
+      throw new Error('Trade area replay must not request a password.');
+    }), 'already-present');
+    assert.equal(await models.companies.countDocuments({ verificationStatus: 'VERIFIED' }), 74);
+    assert.equal(await models.businesses.countDocuments(), 95);
+    assert.equal(await models.branches.countDocuments(), 241);
+    assert.equal(await models.services.countDocuments(), 300);
+    assert.equal(await models.branchServices.countDocuments({ enabled: true }), 715);
+    assert.equal(await models.mediaAssets.countDocuments({
+      assetId: /^demo_marketplace_v2_/,
+      status: 'ATTACHED',
+    }), 369);
+    const feedbackOwners = await models.accounts
+      .find({ role: 'OWNER', normalizedEmail: { $in: feedbackDemoOwnerEmails } })
+      .distinct('_id');
+    assert.equal(await models.companies.countDocuments({ ownerId: { $in: feedbackOwners } }), 45);
+    assert.equal(await models.reviews.countDocuments(), 3);
   } finally {
     await connection.close();
     await fixture.close();

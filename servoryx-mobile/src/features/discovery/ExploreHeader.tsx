@@ -257,7 +257,14 @@ export function ExploreSearchBar({
               source={require('../../assets/explore-skyline.png')}
               resizeMode="contain"
               accessible={false}
-              style={[styles.skyline, { height: sizes.touch }]}
+              style={[
+                styles.skyline,
+                {
+                  height: sizes.touch + space[20],
+                  marginVertical: -space[8],
+                  marginRight: -space[12],
+                },
+              ]}
             />
           )}
         </View>
@@ -294,5 +301,5 @@ const styles = StyleSheet.create({
   strong: { fontWeight: '700' },
   title: { transformOrigin: 'left center' },
   compact: { flex: 1, justifyContent: 'center' },
-  skyline: { width: '48%', opacity: 0.56 },
+  skyline: { width: '56%', opacity: 0.56 },
 });

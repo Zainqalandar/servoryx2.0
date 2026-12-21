@@ -352,9 +352,18 @@ export function ExploreScreen({
   }
   return (
     <View style={[styles.screen, { backgroundColor: colors.surface }]}>
+      {/* Keep the area exposed by pull-to-refresh continuous with the toolbar. */}
+      <View
+        pointerEvents="none"
+        style={[styles.headerBackdrop, { backgroundColor: colors.exploreHeader }]}
+      />
       <ExploreToolbar {...headerActions} scrollY={scrollY} />
       <Animated.FlatList
         ref={list}
+        contentInsetAdjustmentBehavior="never"
+        automaticallyAdjustContentInsets={false}
+        overScrollMode="never"
+        contentContainerStyle={{ flexGrow: 1, backgroundColor: colors.surface }}
         data={items}
         keyExtractor={item => item.branchServiceId}
         ListHeaderComponent={header}
@@ -599,6 +608,7 @@ export function CityBranchesScreen({
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
+  headerBackdrop: { position: 'absolute', top: 0, left: 0, right: 0, height: '50%' },
   line: { flexDirection: 'row', alignItems: 'center' },
   filter: { justifyContent: 'flex-end', flexShrink: 1 },
   tile: { alignItems: 'center' },

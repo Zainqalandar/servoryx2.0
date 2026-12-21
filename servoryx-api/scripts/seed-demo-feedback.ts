@@ -12,6 +12,7 @@ import {
   type Models,
 } from "../src/shared/persistence/models";
 import { demoDatabaseName } from "./seed-demo";
+import { feedbackDemoOwnerEmails } from "./seed-demo-marketplace";
 
 const seedName = "servoryx-demo-feedback-v1";
 const uri = `mongodb://127.0.0.1:${developmentMongoPort}/${demoDatabaseName}?replicaSet=${developmentReplicaName}&directConnection=true`;
@@ -74,13 +75,19 @@ async function feedbackPlan(
   const saved = await runs.findOne({ _id: `${seedName}:plan` });
   if (saved) return saved;
 
+  const ownerIds = await models.accounts
+    .find({
+      role: "OWNER",
+      normalizedEmail: { $in: feedbackDemoOwnerEmails },
+    })
+    .distinct("_id");
   const companies = await models.companies
-    .find()
+    .find({ ownerId: { $in: ownerIds } })
     .select("_id verificationStatus active")
     .lean();
   if (companies.length !== 45)
     throw new Error(
-      "This feedback fixture expects exactly 45 local demo companies."
+      "This feedback fixture expects the original 45 local demo companies."
     );
   const existing = await models.reviews.aggregate<{
     _id: Types.ObjectId;

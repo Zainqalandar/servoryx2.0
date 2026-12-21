@@ -15,20 +15,19 @@ Start the [seeded local stack](27-handover.md#start-the-local-demo) and open bot
 ## Optional expanded marketplace
 
 After the base demo, run `npm run seed:demo:marketplace` from the API project
-to add 42 verified local companies in five additive batches. Together they
-add 57 businesses, 141 branches, 190 catalogue services and 423 enabled branch
-offerings (three per branch). If the first 32 marketplace companies
-are already present, the command adds only the latest ten-company batch.
+to add 72 verified local companies in seven additive batches. Together they
+add 93 businesses, 237 branches, 298 catalogue services and 711 enabled branch
+offerings (three per branch). If the first 57 marketplace companies
+are already present, the command adds the latest 15-company batch.
 The seed preserves the original demo profiles and history; reruns do not reset
 or duplicate anything. It also attaches one custom logo per company and one
 dedicated photo per catalogue service. For an existing marketplace demo, the
 next run upgrades the original seed artwork without overwriting Owner edits.
-New profiles have no Manager assigned. They begin unrated until the optional
-feedback fixture below is applied.
+New profiles have no Manager assigned and begin unrated.
 
 For a 45-company rating spread, run `npm run seed:demo:feedback` from the API
-project after the marketplace seed. It writes directly to `servoryx_demo` and
-requires all 45 companies. The fixture keeps existing feedback and adds valid
+project after the marketplace seed. It writes directly to `servoryx_demo` for
+the original 45 demo companies. The fixture keeps existing feedback and adds valid
 inquiries, first messages, events and reviews using 24 synthetic Customer
 accounts. Nine companies remain unrated (including the pending company), 15
 have 1–3 reviews, 14 have 4–15 and seven have 16–32. Ratings vary from 1 to 5.
@@ -79,6 +78,36 @@ unpublished passwords and are used only to anchor demo feedback.
 | Demo Arcstone Electrical | Electrical | 3 | `owner-arcstone@demo.servoryx.test` |
 | Demo Halobeam Electrical | Electrical | 3 | `owner-halobeam@demo.servoryx.test` |
 | Demo Saffronvolt Electrical | Electrical | 3 | `owner-saffronvolt@demo.servoryx.test` |
+| Demo Brassleaf Home Utilities | Plumbing + Electrical | 4 | `owner-brassleaf@demo.servoryx.test` |
+| Demo Tidegate Property Works | Plumbing + Electrical | 4 | `owner-tidegate@demo.servoryx.test` |
+| Demo Slatewell Home Care | Plumbing + Electrical | 4 | `owner-slatewell@demo.servoryx.test` |
+| Demo Amberflow Plumbing | Plumbing | 3 | `owner-amberflow@demo.servoryx.test` |
+| Demo Fieldstone Plumbing | Plumbing | 3 | `owner-fieldstone@demo.servoryx.test` |
+| Demo Aquacrest Plumbing | Plumbing | 3 | `owner-aquacrest@demo.servoryx.test` |
+| Demo Orchardrun Plumbing | Plumbing | 3 | `owner-orchardrun@demo.servoryx.test` |
+| Demo Brooklane Plumbing | Plumbing | 3 | `owner-brooklane@demo.servoryx.test` |
+| Demo Wellspring Plumbing | Plumbing | 3 | `owner-wellspring@demo.servoryx.test` |
+| Demo Lumenforge Electrical | Electrical | 3 | `owner-lumenforge@demo.servoryx.test` |
+| Demo Relaycraft Electrical | Electrical | 3 | `owner-relaycraft@demo.servoryx.test` |
+| Demo Sparkcanopy Electrical | Electrical | 3 | `owner-sparkcanopy@demo.servoryx.test` |
+| Demo Voltmeadow Electrical | Electrical | 3 | `owner-voltmeadow@demo.servoryx.test` |
+| Demo Clearcircuit Electrical | Electrical | 3 | `owner-clearcircuit@demo.servoryx.test` |
+| Demo Nightbeam Electrical | Electrical | 3 | `owner-nightbeam@demo.servoryx.test` |
+| Demo Alderwick Home Utilities | Plumbing + Electrical | 4 | `owner-alderwick@demo.servoryx.test` |
+| Demo Mosaic Peak Property Services | Plumbing + Electrical | 4 | `owner-mosaicpeak@demo.servoryx.test` |
+| Demo Juniper Yard Home Care | Plumbing + Electrical | 4 | `owner-juniperyard@demo.servoryx.test` |
+| Demo Springarch Plumbing | Plumbing | 3 | `owner-springarch@demo.servoryx.test` |
+| Demo Rainspur Plumbing | Plumbing | 3 | `owner-rainspur@demo.servoryx.test` |
+| Demo Fountainrail Plumbing | Plumbing | 3 | `owner-fountainrail@demo.servoryx.test` |
+| Demo Willowjet Plumbing | Plumbing | 3 | `owner-willowjet@demo.servoryx.test` |
+| Demo Oaksluice Plumbing | Plumbing | 3 | `owner-oaksluice@demo.servoryx.test` |
+| Demo Coralwell Plumbing | Plumbing | 3 | `owner-coralwell@demo.servoryx.test` |
+| Demo Glassvolt Electrical | Electrical | 3 | `owner-glassvolt@demo.servoryx.test` |
+| Demo Citrusspark Electrical | Electrical | 3 | `owner-citrusspark@demo.servoryx.test` |
+| Demo Northrelay Electrical | Electrical | 3 | `owner-northrelay@demo.servoryx.test` |
+| Demo Copperhalo Electrical | Electrical | 3 | `owner-copperhalo@demo.servoryx.test` |
+| Demo Daybreak Electrical | Electrical | 3 | `owner-daybreak@demo.servoryx.test` |
+| Demo Prismwire Electrical | Electrical | 3 | `owner-prismwire@demo.servoryx.test` |
 
 Set `SERVORYX_DEMO_PASSWORD` for the new logins if you already have an
 operator-selected local password. Otherwise, the command generates one common

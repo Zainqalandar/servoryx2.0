@@ -1889,3 +1889,22 @@ the user's request.
 ## 19 December 2026 — Long names in Messages
 
 - Updated the shared `ChatName` in `servoryx-mobile/src/features/inquiries/ChatViews.tsx` to truncate long names with a trailing ellipsis on one line in inbox rows and chat headers. No tests or device checks were run for this change at the user's request. The next outstanding numbered prompt remains **P22**.
+
+## 19 December 2026 — Explore header spacing
+
+- In `SearchScreens.tsx`, extended the header color behind the upper list area, disabled automatic content insets and suppressed Android overscroll stretch. Pull-to-refresh stays wired to the feed. In `ExploreHeader.tsx`, enlarged the skyline beside the location and aligned it closer to the right edge using the existing demo as reference. No tests or native device checks were run for this visual adjustment. The next outstanding numbered prompt remains **P22**.
+
+## 19 December 2026 — 15-company neighborhood demo batch
+
+- Wrote 15 verified demo companies directly to the local `servoryx_demo` replica set through `npm run seed:demo:marketplace`. Six companies offer Plumbing, six offer Electrical and three offer both. The batch adds 15 Owner profiles, 18 businesses, 48 branches across 43 supported cities, 54 catalogue services and 144 enabled offerings. Each branch has three services with one branch-specific PKR rate. The local database now has 60 companies, 195 branches and 303 reviews.
+- Generated and visually reviewed [15 logos and 54 service photos](../../servoryx-api/demo-media/marketplace/artwork-v2/NEIGHBORHOOD.md) with built-in ImageGen. Validated all 69 unique WebPs and checked their downloads byte-for-byte through the public media API.
+- Verified the new Owner, company, business, branch, service, price and approved verification references. Compared prior record fingerprints across 27 collections and checked all 48 new branches, 144 offerings and 69 media tickets over HTTP. A marketplace replay made zero record changes. The standalone database still has three `items` records. The [feedback fixture](28-demo-and-user-guides.md#optional-expanded-marketplace) still selects the original 45 companies. The 15 new profiles start unrated.
+- API `npm run build`, `npm run test:types`, `npm run openapi:validate` (101 paths), and `tsx --test tests/seed-demo-marketplace.test.ts tests/media.test.ts` (nine isolated tests) passed. Native Android and iOS were outside the data update. The next outstanding numbered prompt remains **P22**.
+- On follow-up, both demo listeners were stopped. Restarted the existing replica set and started the local demo API on port 3000 as the transient user service `servoryx-local-demo-api.service`. The DB still contained all 15 companies and the readiness and public branch endpoints confirmed all 48 new branches. A sample logo download matched the bundled asset. No second import was required.
+
+## 19 December 2026 — 15 more demo marketplace companies
+
+- Added 15 verified companies directly to `servoryx_demo` under a new transactional marker using `npm run seed:demo:marketplace`. Six offer Plumbing, six offer Electrical and three offer both. The batch includes 15 Owner accounts, 18 businesses, 48 branches in 37 supported cities, 54 catalogue services and 144 enabled offerings. Each branch has one PKR rate override. The database now has 75 companies, 243 branches, 311 services, 737 offerings and 303 reviews.
+- Generated and visually reviewed [15 logos and 54 service photos](../../servoryx-api/demo-media/marketplace/artwork-v2/TRADE-AREAS.md) with built-in ImageGen. Confirmed 69 distinct WebPs and compared every public image ticket and download against the local assets.
+- Verified the new approved companies, Owner and tenant references, price sources and visibility of all 48 branches on the live port 3000 API. Compared record fingerprints across 27 collections and repeated the import with zero record changes. The feedback seed now explicitly selects the original 45 demo Owner profiles. The new companies begin unrated.
+- API `npm run build`, `npm run test:types`, `npm run openapi:validate` (101 paths), and the marketplace seed and media test files (nine isolated tests) passed. Native Android and iOS were outside the data update. The next outstanding numbered prompt remains **P22**.

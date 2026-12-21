@@ -22,16 +22,30 @@ import { additionalMarketplaceCompanies } from './demo-marketplace-expansion';
 import { regionalMarketplaceCompanies } from './demo-marketplace-regional';
 import { frontierMarketplaceCompanies } from './demo-marketplace-frontier';
 import { communityMarketplaceCompanies } from './demo-marketplace-community';
+import { neighborhoodMarketplaceCompanies } from './demo-marketplace-neighborhood';
+import { tradeAreaMarketplaceCompanies } from './demo-marketplace-trade-areas';
 import { refreshMarketplaceArtwork } from './refresh-demo-marketplace-artwork';
-import { demoDatabaseName } from './seed-demo';
+import { baseDemoCompanyOwnerEmails, demoDatabaseName } from './seed-demo';
 
 const seedName = 'servoryx-marketplace-v1';
 const expansionSeedName = 'servoryx-marketplace-expansion-v1';
 const regionalSeedName = 'servoryx-marketplace-regional-v1';
 const frontierSeedName = 'servoryx-marketplace-frontier-v1';
 const communitySeedName = 'servoryx-marketplace-community-v1';
+const neighborhoodSeedName = 'servoryx-marketplace-neighborhood-v1';
+const tradeAreaSeedName = 'servoryx-marketplace-trade-areas-v1';
 const baseSeed = 'servoryx-handover-v1';
 const domain = 'demo.servoryx.test';
+export const feedbackDemoOwnerEmails = [
+  ...baseDemoCompanyOwnerEmails,
+  ...[
+    marketplaceCompanies,
+    additionalMarketplaceCompanies,
+    regionalMarketplaceCompanies,
+    frontierMarketplaceCompanies,
+    communityMarketplaceCompanies,
+  ].flatMap(batch => batch.map(({ key }) => `owner-${key}@${domain}`)),
+];
 const demoPhone = '+920000000000';
 const demoUri = `mongodb://127.0.0.1:${developmentMongoPort}/${demoDatabaseName}?replicaSet=${developmentReplicaName}&directConnection=true`;
 const passwordFile = resolve(__dirname, '../.cache/marketplace-owner-password');
@@ -106,6 +120,26 @@ export function seedCommunityMarketplace(
 ) {
   return seedMarketplaceBatch(
     connection, models, getPassword, communitySeedName, communityMarketplaceCompanies,
+  );
+}
+
+export function seedNeighborhoodMarketplace(
+  connection: Connection,
+  models: Models,
+  getPassword: () => Promise<string>,
+) {
+  return seedMarketplaceBatch(
+    connection, models, getPassword, neighborhoodSeedName, neighborhoodMarketplaceCompanies,
+  );
+}
+
+export function seedTradeAreaMarketplace(
+  connection: Connection,
+  models: Models,
+  getPassword: () => Promise<string>,
+) {
+  return seedMarketplaceBatch(
+    connection, models, getPassword, tradeAreaSeedName, tradeAreaMarketplaceCompanies,
   );
 }
 
@@ -389,6 +423,18 @@ async function main() {
       community === 'created'
         ? 'Ten community marketplace companies added with their own artwork.'
         : 'Community marketplace batch already present. No data changed.',
+    );
+    const neighborhood = await seedNeighborhoodMarketplace(database.connection, models, localPassword);
+    console.log(
+      neighborhood === 'created'
+        ? 'Fifteen neighborhood marketplace companies added with their own artwork.'
+        : 'Neighborhood marketplace batch already present. No data changed.',
+    );
+    const tradeAreas = await seedTradeAreaMarketplace(database.connection, models, localPassword);
+    console.log(
+      tradeAreas === 'created'
+        ? 'Fifteen trade area marketplace companies added with their own artwork.'
+        : 'Trade area marketplace batch already present. No data changed.',
     );
   } finally {
     await database.disconnect();
