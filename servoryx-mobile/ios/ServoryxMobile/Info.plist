@@ -40,6 +40,8 @@
 	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Center the branch map on your location when you ask.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Record a voice message when you tap the microphone in a conversation.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Choose a profile photo or select photos for company verification, listings, and conversations.</string>
 	<key>RCTNewArchEnabled</key>

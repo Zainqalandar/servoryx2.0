@@ -21,6 +21,7 @@ import { requestKey } from '../../services/requestKey';
 import { useSession } from '../../services/session';
 import { useAppTheme } from '../../theme/ThemeProvider';
 import { ChatHeader } from '../inquiries/parts';
+import { VoicePlayer } from '../inquiries/VoiceNotes';
 import { MediaPreview } from '../media/MediaPreview';
 import {
   adminApi,
@@ -432,21 +433,31 @@ export function AdminReportDetail({
                 </>
               ) : null}
               {evidence.body ? <AppText>{evidence.body}</AppText> : null}
-              {evidence.attachments.map((asset, index) => (
-                <MediaPreview
-                  key={asset.assetId}
-                  media={asset}
-                  online={online}
-                  openLabel={
-                    evidence.attachments.length > 1
-                      ? `Preview reported attachment ${index + 1}`
-                      : 'Preview reported attachment'
-                  }
-                  loadTicket={(ref, signal) =>
-                    adminApi.reportTicket(id, ref.assetId, signal)
-                  }
-                />
-              ))}
+              {evidence.attachments.map((asset, index) =>
+                evidence.kind === 'VOICE' ? (
+                  <VoicePlayer
+                    key={asset.assetId}
+                    media={asset}
+                    loadTicket={(ref, signal) =>
+                      adminApi.reportTicket(id, ref.assetId, signal)
+                    }
+                  />
+                ) : (
+                  <MediaPreview
+                    key={asset.assetId}
+                    media={asset}
+                    online={online}
+                    openLabel={
+                      evidence.attachments.length > 1
+                        ? `Preview reported attachment ${index + 1}`
+                        : 'Preview reported attachment'
+                    }
+                    loadTicket={(ref, signal) =>
+                      adminApi.reportTicket(id, ref.assetId, signal)
+                    }
+                  />
+                ),
+              )}
               <AppText variant="meta" color="muted">
                 Only this report’s message and attachments are shown.
               </AppText>

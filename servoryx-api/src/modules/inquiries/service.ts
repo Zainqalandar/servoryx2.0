@@ -179,19 +179,23 @@ export function createInquiryService(
   async function readAttachments(
     actor: Actor,
     inquiry: Inquiry,
-    ids: string[],
+    input: MessageInput,
     initial: boolean,
     session: ClientSession,
-  ): Promise<MediaRef[]> {
-    if (!ids.length) return [];
+  ) {
+    const audio = input.kind === 'VOICE';
+    const ids = 'attachmentAssetIds' in input ? input.attachmentAssetIds : [];
+    if (!ids.length) return { attachments: [] as MediaRef[] };
+    const purpose = audio ? 'CHAT_VOICE' : 'CHAT_IMAGE';
+    const resourceType = audio ? 'raw' : 'image';
     const assets = await models.mediaAssets
       .find({
         assetId: { $in: ids },
         provider: 'CLOUDINARY',
         uploaderId: actor._id,
         companyId: inquiry.companyId,
-        purpose: 'CHAT_IMAGE',
-        resourceType: 'image',
+        purpose,
+        resourceType,
         visibility: 'RESTRICTED',
         status: 'UPLOADED',
         providerPublicId: { $exists: true },
@@ -208,13 +212,18 @@ export function createInquiryService(
       throw new AppError(
         403,
         'FORBIDDEN',
-        'A chat image is unavailable for this submission.',
+        'A chat attachment is unavailable for this submission.',
       );
-    return ids.map(assetId => ({
-      assetId,
-      resourceType: 'image',
-      visibility: 'RESTRICTED',
-    }));
+    return {
+      attachments: ids.map(
+        (assetId): MediaRef => ({
+          assetId,
+          resourceType,
+          visibility: 'RESTRICTED',
+        }),
+      ),
+      voice: audio ? assets[0]?.voice : undefined,
+    };
   }
 
   async function persistMessage(
@@ -225,10 +234,10 @@ export function createInquiryService(
     session: ClientSession,
     firstMessageId?: Types.ObjectId,
   ) {
-    const attachments = await readAttachments(
+    const { attachments, voice } = await readAttachments(
       actor,
       inquiry,
-      input.kind === 'IMAGE' ? input.attachmentAssetIds : [],
+      input,
       !!firstMessageId,
       session,
     );
@@ -240,7 +249,8 @@ export function createInquiryService(
       requestFingerprint: digest,
       kind: input.kind,
       createdAt: inquiry.lastMessageAt,
-      body: input.kind === 'QUOTATION' ? undefined : input.body,
+      body: 'body' in input ? input.body : undefined,
+      voice,
       attachments,
       quotation: input.kind === 'QUOTATION' ? input.quotation : undefined,
     });
@@ -250,7 +260,7 @@ export function createInquiryService(
       await media.attach(
         actor._id,
         assetId,
-        'CHAT_IMAGE',
+        input.kind === 'VOICE' ? 'CHAT_VOICE' : 'CHAT_IMAGE',
         message._id,
         session,
       );

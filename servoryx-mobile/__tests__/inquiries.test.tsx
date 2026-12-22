@@ -1,4 +1,5 @@
 import React from 'react';
+import { NativeModules, PermissionsAndroid } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
@@ -274,7 +275,7 @@ test('keeps required text while a private photo upload fails and retries with th
     transport.mock.calls.filter(
       ([, request]) => request.url === '/media/fixture_asset/access',
     ),
-  ).toHaveLength(2);
+  ).toHaveLength(3);
 });
 
 test('searches conversations on the server and keeps an unconfirmed reply as a draft until the same send succeeds', async () => {
@@ -340,7 +341,7 @@ test('searches conversations on the server and keeps an unconfirmed reply as a d
   );
   await press('Send message');
   expect(
-    await screen.findByText('Waiting for server confirmation.'),
+    await screen.findByRole('button', { name: 'Send message', busy: true }),
   ).toBeOnTheScreen();
   expect(screen.getByLabelText('Your draft')).toHaveDisplayValue(reply.body!);
   expect(screen.queryByText(reply.body!)).toBeNull();
@@ -399,7 +400,6 @@ test('Owner inbox loads older pages and sends an explicit decimal quotation', as
   await press('Load older messages');
   expect(await screen.findByText(older.body!)).toBeOnTheScreen();
   expect(screen.getAllByText(opening.body!)).toHaveLength(1);
-  await press('Message options');
   await press('New quotation');
   expect(screen.getByText('Listed price')).toBeOnTheScreen();
   expect(screen.getAllByText('PKR 1,500.00').length).toBeGreaterThan(0);
@@ -593,7 +593,11 @@ test('switching service targets the selected inquiry and a typed draft locks the
   await screen.findByText(other.body);
   await press('Switch discussion');
   await press('Discuss Tap repair');
-  expect(await screen.findByText('Discussing · Tap repair')).toBeOnTheScreen();
+  expect(await screen.findByText('Service')).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Switch discussion' })).toHaveProp(
+    'accessibilityHint',
+    'Tap repair',
+  );
   await act(async () =>
     fireEvent.changeText(screen.getByLabelText('Message'), 'Follow up'),
   );
@@ -607,5 +611,240 @@ test('switching service targets the selected inquiry and a typed draft locks the
   await press('Send message');
   await waitFor(() =>
     expect(replies).toEqual(['/inquiries/' + alt.id + '/messages']),
+  );
+});
+
+async function openConversation() {
+  await renderUI(
+    <NavigationContainer>
+      <CustomerInbox />
+    </NavigationContainer>,
+  );
+  await press('Open chat with Harbour Plumbing, Clifton branch');
+  await screen.findByText(opening.body!);
+}
+
+test('sends one photo straight from the picker, shows it inline, and keeps unrelated text as a draft', async () => {
+  const picker = jest.mocked(launchImageLibrary);
+  picker.mockResolvedValueOnce({ didCancel: true }).mockResolvedValueOnce({
+    assets: [
+      {
+        uri: 'file:///fixture.png',
+        type: 'image/png',
+        fileName: 'fixture.png',
+        fileSize: 500,
+      },
+    ],
+  });
+  const ref = {
+    assetId: 'chat_photo',
+    resourceType: 'image',
+    visibility: 'RESTRICTED',
+  } as const;
+  let image: Message | undefined;
+  const writes: unknown[] = [];
+  const uploads: FormData[] = [];
+  authorizedMock(req => {
+    if (req.url === '/conversations') return inbox([inquiry]);
+    if (req.url === thread) return inquiry;
+    if (req.url === thread + '/timeline')
+      return page(image ? [entry(image), entry()] : [entry()]);
+    if (req.url === '/media') {
+      uploads.push(req.data);
+      return {
+        ref,
+        purpose: 'CHAT_IMAGE',
+        mimeType: 'image/webp',
+        bytes: 450,
+        status: 'UPLOADED',
+      };
+    }
+    if (req.url === thread + '/messages') {
+      writes.push(req.data);
+      image = {
+        ...opening,
+        id: id('9'),
+        kind: 'IMAGE',
+        body: null,
+        attachments: [ref],
+      };
+      return image;
+    }
+    if (req.url === '/media/chat_photo/access')
+      return {
+        url: 'https://api.cloudinary.com/v1_1/test/image/download?fixture=photo',
+        expiresAt: new Date(Date.now() + 60000).toISOString(),
+        mimeType: 'image/webp',
+      };
+    throw new Error('Unexpected request');
+  });
+  await openConversation();
+  await act(async () =>
+    fireEvent.changeText(screen.getByLabelText('Message'), 'Separate draft'),
+  );
+  await press('Add photo');
+  expect(uploads).toHaveLength(0);
+  await press('Add photo');
+  expect(await screen.findByLabelText('Chat photo')).toBeOnTheScreen();
+  expect(screen.queryByText('View photo')).toBeNull();
+  expect(screen.queryByText('Photo message')).toBeNull();
+  expect(uploads).toHaveLength(1);
+  expect(uploads[0].getAll('purpose')).toEqual(['CHAT_IMAGE']);
+  expect(uploads[0].getAll('inquiryId')).toEqual([inquiry.id]);
+  expect(writes).toEqual([
+    {
+      kind: 'IMAGE',
+      requestKey: expect.any(String),
+      attachmentAssetIds: [ref.assetId],
+    },
+  ]);
+  expect(screen.getByLabelText('Message')).toHaveDisplayValue('Separate draft');
+});
+
+test('asks for microphone access, discards a take, retries a voice note once and plays it with a fresh ticket', async () => {
+  const permission = jest
+    .spyOn(PermissionsAndroid, 'request')
+    .mockResolvedValueOnce('denied')
+    .mockResolvedValue('granted');
+  const audio = {
+    requestPermission: jest
+      .fn()
+      .mockResolvedValueOnce(false)
+      .mockResolvedValue(true),
+    start: jest.fn().mockResolvedValue(undefined),
+    meter: jest.fn().mockResolvedValue({ ms: 1200, level: 0.48 }),
+    cancel: jest.fn(),
+    finish: jest.fn().mockResolvedValue('file:///note.wav'),
+    discard: jest.fn(),
+    play: jest.fn().mockResolvedValue(undefined),
+    position: jest.fn().mockResolvedValue(420),
+    stop: jest.fn(),
+  };
+  NativeModules.ServoryxVoice = audio;
+  const ref = {
+    assetId: 'chat_audio',
+    resourceType: 'raw',
+    visibility: 'RESTRICTED',
+  } as const;
+  const writes: unknown[] = [];
+  const uploads: FormData[] = [];
+  let note: Message | undefined;
+  let ticketCount = 0;
+  authorizedMock(req => {
+    if (req.url === '/conversations') return inbox([inquiry]);
+    if (req.url === thread) return inquiry;
+    if (req.url === thread + '/timeline')
+      return page(note ? [entry(note), entry()] : [entry()]);
+    if (req.url === '/media') {
+      uploads.push(req.data);
+      return {
+        ref,
+        purpose: 'CHAT_VOICE',
+        mimeType: 'audio/wav',
+        bytes: 38444,
+        status: 'UPLOADED',
+      };
+    }
+    if (req.url === thread + '/messages') {
+      writes.push(req.data);
+      if (writes.length === 1) throw new ApiError('NETWORK');
+      note = {
+        ...opening,
+        id: id('9'),
+        kind: 'VOICE',
+        body: null,
+        attachments: [ref],
+        voice: { durationMs: 1200, waveform: Array(32).fill(40) },
+      };
+      return note;
+    }
+    if (req.url === '/media/chat_audio/access') {
+      ticketCount++;
+      return {
+        url: 'https://api.cloudinary.com/v1_1/test/raw/download?fixture=voice',
+        expiresAt: new Date(Date.now() + 60000).toISOString(),
+        mimeType: 'audio/wav',
+      };
+    }
+    throw new Error('Unexpected request');
+  });
+  try {
+    await openConversation();
+    await press('Record voice message');
+    expect(
+      await screen.findByText(/Allow microphone access/),
+    ).toBeOnTheScreen();
+    expect(audio.start).not.toHaveBeenCalled();
+    await press('Record voice message');
+    await press('Discard recording');
+    expect(audio.cancel).toHaveBeenCalledTimes(1);
+    expect(uploads).toHaveLength(0);
+    await press('Record voice message');
+    await screen.findByText('0:01');
+    await press('Send voice message');
+    await screen.findByText('Send not confirmed');
+    expect(audio.discard).not.toHaveBeenCalled();
+    await press('Retry send');
+    await screen.findByRole('button', { name: 'Play voice message' });
+    expect(uploads).toHaveLength(1);
+    expect(uploads[0].getAll('purpose')).toEqual(['CHAT_VOICE']);
+    expect(uploads[0].getAll('inquiryId')).toEqual([inquiry.id]);
+    expect(writes).toHaveLength(2);
+    expect(writes[0]).toEqual({
+      kind: 'VOICE',
+      requestKey: expect.any(String),
+      attachmentAssetIds: [ref.assetId],
+    });
+    expect(writes[1]).toEqual(writes[0]);
+    expect(audio.discard).toHaveBeenCalledWith('file:///note.wav');
+    expect(ticketCount).toBe(0);
+    await press('Play voice message');
+    expect(ticketCount).toBe(1);
+    expect(audio.play).toHaveBeenCalledTimes(1);
+    await press('Stop voice message');
+    expect(audio.stop).toHaveBeenCalledTimes(1);
+  } finally {
+    permission.mockRestore();
+    delete NativeModules.ServoryxVoice;
+  }
+});
+
+test('a media outage before send allows returning to the draft without writing an attachment message', async () => {
+  const writes: unknown[] = [];
+  jest.mocked(launchImageLibrary).mockResolvedValueOnce({
+    assets: [
+      {
+        uri: 'file:///fixture.png',
+        type: 'image/png',
+        fileName: 'fixture.png',
+        fileSize: 500,
+      },
+    ],
+  });
+  authorizedMock(req => {
+    if (req.url === '/conversations') return inbox([inquiry]);
+    if (req.url === thread) return inquiry;
+    if (req.url === thread + '/timeline') return page([entry()]);
+    if (req.url === '/media') throw new ApiError('MEDIA_UNAVAILABLE', 503);
+    if (req.url === thread + '/messages') {
+      writes.push(req.data);
+      return { ...opening, id: id('8'), body: req.data.body };
+    }
+    throw new Error('Unexpected request');
+  });
+  await openConversation();
+  await act(async () =>
+    fireEvent.changeText(screen.getByLabelText('Message'), 'Keep my draft'),
+  );
+  await press('Add photo');
+  await screen.findByText(/Media storage is unavailable/);
+  expect(writes).toHaveLength(0);
+  await press('Dismiss');
+  expect(screen.getByLabelText('Message')).toHaveDisplayValue('Keep my draft');
+  await press('Send message');
+  await waitFor(() =>
+    expect(writes).toEqual([
+      { kind: 'TEXT', body: 'Keep my draft', requestKey: expect.any(String) },
+    ]),
   );
 });

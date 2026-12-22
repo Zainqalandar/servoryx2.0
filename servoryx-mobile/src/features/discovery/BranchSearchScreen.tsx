@@ -302,6 +302,13 @@ export function BranchSearchScreen({
               service={item}
               selectedCity={location?.city.name}
               openCompany={() => openCompany(item.branchId, item.company.id)}
+              openChat={() => {
+                Keyboard.dismiss();
+                navigation.push('NewInquiry', {
+                  ...serviceTarget(item),
+                  fromCityExplore: true,
+                });
+              }}
               openService={() => {
                 Keyboard.dismiss();
                 navigation.push('ServiceDetail', {

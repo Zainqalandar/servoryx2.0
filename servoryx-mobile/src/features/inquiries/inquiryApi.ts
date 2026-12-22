@@ -31,23 +31,42 @@ const inquiry = z.object({
   offering,
   createdAt: utc,
 });
-export const savedMessage = z.object({
-  id: recordId,
-  inquiryId: recordId,
-  senderId: recordId,
-  senderSide: z.enum(['CUSTOMER', 'COMPANY']),
-  kind: z.enum(['TEXT', 'IMAGE', 'QUOTATION']),
-  body: z.string().max(5000).nullable(),
-  attachments: z.array(chatImage).max(5),
-  quotation: z
-    .object({
-      price: money,
-      estimateText: z.string().min(1).max(2000),
-      validityNote: z.string().max(500).nullable(),
-    })
-    .nullable(),
-  createdAt: utc,
-});
+export const savedMessage = z
+  .object({
+    id: recordId,
+    inquiryId: recordId,
+    senderId: recordId,
+    senderSide: z.enum(['CUSTOMER', 'COMPANY']),
+    kind: z.enum(['TEXT', 'IMAGE', 'VOICE', 'QUOTATION']),
+    body: z.string().max(5000).nullable(),
+    attachments: z
+      .array(chatImage.extend({ resourceType: z.enum(['image', 'raw']) }))
+      .max(5),
+    voice: z
+      .object({
+        durationMs: z.number().int().min(500).max(120000),
+        waveform: z.array(z.number().int().min(0).max(100)).length(32),
+      })
+      .optional(),
+    quotation: z
+      .object({
+        price: money,
+        estimateText: z.string().min(1).max(2000),
+        validityNote: z.string().max(500).nullable(),
+      })
+      .nullable(),
+    createdAt: utc,
+  })
+  .refine(message =>
+    message.kind === 'VOICE'
+      ? !!message.voice &&
+        !message.body &&
+        !message.quotation &&
+        message.attachments.length === 1 &&
+        message.attachments[0].resourceType === 'raw'
+      : !message.voice &&
+        message.attachments.every(item => item.resourceType === 'image'),
+  );
 const created = z.object({ inquiry, firstMessage: savedMessage });
 export type Inquiry = z.infer<typeof inquiry>;
 export type Message = z.infer<typeof savedMessage>;
@@ -106,6 +125,7 @@ export type OpenInquiry = {
 };
 export type SendMessage =
   | { kind: 'TEXT'; body: string }
+  | { kind: 'VOICE'; attachmentAssetIds: string[] }
   | { kind: 'IMAGE'; body?: string; attachmentAssetIds: string[] }
   | {
       kind: 'QUOTATION';

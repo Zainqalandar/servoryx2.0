@@ -6,7 +6,9 @@ import {
   text,
   hash,
   moneyValue,
-  restrictedImage,
+  restrictedMedia,
+  voiceMetadata,
+  voiceSchema,
   date,
   integer,
   idField,
@@ -99,9 +101,10 @@ export const message = defineRecord(
       senderId: objectId,
       requestKey: z.uuid(),
       requestFingerprint: hash,
-      kind: z.enum(['TEXT', 'IMAGE', 'QUOTATION']),
+      kind: z.enum(['TEXT', 'IMAGE', 'VOICE', 'QUOTATION']),
       body: text(5000).optional(),
-      attachments: z.array(restrictedImage).max(5),
+      attachments: z.array(restrictedMedia).max(5),
+      voice: voiceMetadata.optional(),
       quotation: z
         .strictObject({
           price: moneyValue,
@@ -110,11 +113,19 @@ export const message = defineRecord(
         })
         .optional(),
     })
+    .refine(value => !!value.voice === (value.kind === 'VOICE'))
     .refine(value =>
-      value.kind === 'TEXT'
+      value.kind === 'VOICE'
+        ? !value.body &&
+          !value.quotation &&
+          value.attachments.length === 1 &&
+          value.attachments[0]?.resourceType === 'raw'
+        : value.kind === 'TEXT'
         ? !!value.body && !value.attachments.length && !value.quotation
         : value.kind === 'IMAGE'
-        ? value.attachments.length > 0 && !value.quotation
+        ? value.attachments.length > 0 &&
+          value.attachments.every(ref => ref.resourceType === 'image') &&
+          !value.quotation
         : !!value.quotation && !value.attachments.length,
     ),
   {
@@ -122,8 +133,9 @@ export const message = defineRecord(
     senderId: idField('accounts'),
     requestKey: stringField(36),
     requestFingerprint: stringField(64),
-    kind: enumField(['TEXT', 'IMAGE', 'QUOTATION']),
+    kind: enumField(['TEXT', 'IMAGE', 'VOICE', 'QUOTATION']),
     body: { type: String, trim: true, maxlength: 5000 },
+    voice: { type: voiceSchema },
     attachments: { type: [mediaSchema], required: true, default: [] },
     quotation: {
       type: new Schema(

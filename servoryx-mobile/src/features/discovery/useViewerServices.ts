@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { discoveryApi, type PublicService } from './discoveryApi';
-import type { ExploreStack } from './navigation';
+import { matchesOffering, type ExploreStack } from './navigation';
 import { isUnavailable } from './parts';
 import { useBranchServices } from './useBranchServices';
 
@@ -17,21 +17,6 @@ function useServiceDetail(
     queryFn: ({ signal }) => discoveryApi.service(branchId, serviceId!, signal),
     enabled: !!serviceId && enabled,
   });
-}
-
-function matchesOffering(
-  service: PublicService,
-  params: ViewerParams,
-  serviceId: string,
-  offeringId: string,
-) {
-  return (
-    service.branchServiceId === offeringId &&
-    service.serviceId === serviceId &&
-    service.companyId === params.companyId &&
-    service.businessId === params.businessId &&
-    service.branchId === params.branchId
-  );
 }
 
 export function useViewerServices(params: ViewerParams, enabled: boolean) {

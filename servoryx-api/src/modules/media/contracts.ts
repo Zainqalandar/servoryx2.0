@@ -15,7 +15,13 @@ function validateScope(
   ctx: z.RefinementCtx
 ) {
   const catalogue = ["SERVICE_IMAGE", "PRODUCT_IMAGE"].includes(input.purpose);
-  const chat = input.purpose === "CHAT_IMAGE";
+  const chat = input.purpose === "CHAT_IMAGE" || input.purpose === "CHAT_VOICE";
+  if (input.purpose === "CHAT_VOICE" && !input.inquiryId)
+    ctx.addIssue({
+      code: "custom",
+      path: ["inquiryId"],
+      message: "Voice notes require an existing inquiry.",
+    });
   if (catalogue ? !input.businessId : Boolean(input.businessId))
     ctx.addIssue({
       code: "custom",

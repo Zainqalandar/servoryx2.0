@@ -106,7 +106,7 @@ const caseDetail = adminReport.extend({
   evidence: z
     .object({
       id: recordId,
-      kind: z.enum(['TEXT', 'IMAGE', 'QUOTATION']),
+      kind: z.enum(['TEXT', 'IMAGE', 'VOICE', 'QUOTATION']),
       body: z.string().nullable(),
       createdAt: utc,
       quotation: z

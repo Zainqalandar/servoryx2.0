@@ -14,7 +14,6 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
-import { LayersIcon } from '../../components/icons';
 import { Screen } from '../../components/Screen';
 import {
   EmptyState,
@@ -29,7 +28,7 @@ import type { MediaRef } from '../media/mediaApi';
 import { ChatSheet, type Panel, useChatLinks } from './ChatSheet';
 import { BranchHeader, OfferingCard } from './ChatViews';
 import { updateChats } from './MessageBadge';
-import { ConversationComposer } from './ConversationComposer';
+import { ConversationComposer, DiscussionChip } from './ConversationComposer';
 import { inquiryApi, type Inquiry, type Message } from './inquiryApi';
 import { ChatHeader, ChatPhoto, MessageBubble, messageDay } from './parts';
 import {
@@ -100,7 +99,7 @@ function ConversationContent({
   draft,
   onAccessLost,
 }: ConversationProps & { onAccessLost: () => void }) {
-  const { colors, space, sizes } = useAppTheme();
+  const { colors, space, sizes, radius } = useAppTheme();
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const client = useQueryClient();
@@ -272,13 +271,16 @@ function ConversationContent({
         ) : null}
       </Screen>
     );
+  const discussion = (
+    <DiscussionChip inquiry={row} open={() => show('Switch discussion')} />
+  );
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       style={[
         styles.root,
         {
-          backgroundColor: colors.canvas,
+          backgroundColor: colors.chatBackground,
           paddingTop: insets.top,
           paddingLeft: insets.left,
           paddingRight: insets.right,
@@ -323,14 +325,26 @@ function ConversationContent({
           return (
             <View style={{ gap: space[8] }}>
               {item.day ? (
-                <AppText
-                  variant="label"
-                  color="muted"
-                  accessibilityRole="header"
-                  style={styles.date}
+                <View
+                  style={[
+                    styles.day,
+                    {
+                      backgroundColor: colors.primarySoft,
+                      borderRadius: radius.pill,
+                      paddingHorizontal: space[12],
+                      paddingVertical: space[4],
+                      marginBottom: space[4],
+                    },
+                  ]}
                 >
-                  {item.day}
-                </AppText>
+                  <AppText
+                    variant="label"
+                    color="muted"
+                    accessibilityRole="header"
+                  >
+                    {item.day}
+                  </AppText>
+                </View>
               ) : null}
               {boundary && !e?.first ? (
                 <AppText variant="label" color="primary" style={styles.date}>
@@ -362,7 +376,10 @@ function ConversationContent({
                       }
                     />
                     {!e.available ? (
-                      <AppText color="muted" variant="meta">
+                      <AppText
+                        color={mine ? 'onPrimary' : 'muted'}
+                        variant="meta"
+                      >
                         Service no longer available
                       </AppText>
                     ) : null}
@@ -375,7 +392,11 @@ function ConversationContent({
         style={[styles.root, styles.width, { maxWidth: sizes.content }]}
         contentContainerStyle={[
           items.length ? styles.timeline : undefined,
-          { gap: space[12], padding: space[20] },
+          {
+            gap: space[16],
+            paddingHorizontal: space[12],
+            paddingVertical: space[16],
+          },
         ]}
         ListFooterComponent={
           history.hasNextPage || history.isFetchNextPageError ? (
@@ -438,7 +459,7 @@ function ConversationContent({
             {
               backgroundColor: colors.surface,
               borderTopColor: colors.border,
-              paddingBottom: Math.max(insets.bottom, space[8]),
+              paddingBottom: Math.max(insets.bottom, space[8]) + space[12],
             },
           ]}
         >
@@ -449,21 +470,15 @@ function ConversationContent({
               { maxWidth: sizes.content, maxHeight: height * 0.4 },
             ]}
             contentContainerStyle={{
-              paddingHorizontal: space[16],
-              paddingVertical: space[8],
+              paddingHorizontal: space[12],
+              paddingTop: space[4],
             }}
           >
-            <Button
-              label={'Discussing · ' + row.offering.serviceName}
-              accessibilityLabel="Switch discussion"
-              variant="secondary"
-              compact
-              icon={LayersIcon}
-              onPress={() => show('Switch discussion')}
-            />
             {canSend ? (
               <ConversationComposer
                 key={row.id}
+                discussion={discussion}
+                covered={!!photo || !!panel}
                 onDirty={setDirty}
                 inquiry={row}
                 company={access.role !== 'CUSTOMER'}
@@ -471,9 +486,12 @@ function ConversationContent({
                 onDenied={onAccessLost}
               />
             ) : (
-              <AppText color="muted">
-                Your current access allows you to read this conversation.
-              </AppText>
+              <>
+                {discussion}
+                <AppText color="muted">
+                  Your current access allows you to read this conversation.
+                </AppText>
+              </>
             )}
           </ScrollView>
         </View>
@@ -519,6 +537,7 @@ const styles = StyleSheet.create({
   width: { width: '100%', alignSelf: 'center' },
   dock: { borderTopWidth: 1 },
 
+  day: { alignSelf: 'center' },
   date: { textAlign: 'center' },
   timeline: { flexGrow: 1, justifyContent: 'flex-start' },
 });

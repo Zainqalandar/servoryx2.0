@@ -13,7 +13,10 @@ const envelope = (name: string) =>
     data: schema(name),
     meta: schema("ResponseMeta"),
   });
-const mimeType = { type: "string", enum: ["image/webp", "application/pdf"] };
+const mimeType = {
+  type: "string",
+  enum: ["image/webp", "application/pdf", "audio/wav"],
+};
 const targetId = { type: "string", pattern: "^[a-f0-9]{24}$" };
 const purpose = { type: "string", enum: mediaPurposes };
 const security = [{ bearerAuth: [] }];
@@ -47,7 +50,7 @@ export const mediaSchemas = {
         type: "string",
         format: "binary",
         description:
-          "One JPEG, PNG or WebP image up to 5 MiB, or one verification PDF up to 10 MiB.",
+          "One JPEG, PNG or WebP image up to 5 MiB, one verification PDF up to 10 MiB or one CHAT_VOICE WAV (mono 16 kHz PCM16, 0.5–120 seconds, up to 4 MiB). Voice requires inquiryId and forbids branchServiceId.",
       },
       purpose,
       requestKey: {

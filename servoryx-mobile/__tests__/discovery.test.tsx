@@ -402,6 +402,150 @@ test('opens a problem shortcut, refines real service results and preserves offer
   expect(await screen.findByText('Find services by name, company, branch or city.')).toBeOnTheScreen();
 });
 
+test('View service keeps Back available and blocks actions until the requested offer loads', async () => {
+  let finish!: () => void;
+  const pending = new Promise<void>(resolve => { finish = resolve; });
+  sendMock.mockImplementation(async (schema, config) => {
+    if (config.url === `/public/branches/${branch.id}/services/${service.serviceId}`)
+      await pending;
+    return schema.parse(response(config));
+  });
+  await openExplore();
+  await press('View service: Leak inspection, Garden Branch');
+  expect(await screen.findByRole('progressbar', {
+    name: 'Loading service details', busy: true,
+  })).toBeOnTheScreen();
+  expect(screen.getByText('Service details')).toBeOnTheScreen();
+  expect(screen.queryByText('Loading service details')).toBeNull();
+  expect(screen.getByRole('button', { name: 'Go back' })).toBeEnabled();
+  expect(screen.queryByRole('button', { name: 'Service options' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Message company' })).toBeNull();
+  await act(async () => finish());
+  expect(await screen.findByText(service.description)).toBeOnTheScreen();
+  expect(screen.queryByRole('progressbar', { name: 'Loading service details' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Service options' })).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'Message company' })).toBeEnabled();
+});
+
+test('Back during loading cancels the detail request without reopening the viewer', async () => {
+  let finish!: () => void;
+  const pending = new Promise<void>(resolve => { finish = resolve; });
+  let signal: AbortSignal | undefined;
+  sendMock.mockImplementation(async (schema, config) => {
+    if (config.url === `/public/branches/${branch.id}/services/${service.serviceId}`) {
+      signal = config.signal as AbortSignal;
+      await pending;
+    }
+    return schema.parse(response(config));
+  });
+  await openExplore();
+  await press('View service: Leak inspection, Garden Branch');
+  expect(await screen.findByLabelText('Loading service details')).toBeOnTheScreen();
+  await press('Go back');
+  expect(await screen.findByText('Recommended for you')).toBeOnTheScreen();
+  await waitFor(() => expect(signal?.aborted).toBe(true));
+  await act(async () => finish());
+  expect(screen.queryByText('Service details')).toBeNull();
+});
+
+test('a failed detail load offers retry and a removed service exits loading', async () => {
+  let attempts = 0;
+  sendMock.mockImplementation(async (schema, config) => {
+    if (config.url === `/public/branches/${branch.id}/services/${service.serviceId}`)
+      throw ++attempts === 1 ? new ApiError('NETWORK') : new ApiError('NOT_FOUND', 404);
+    return schema.parse(response(config));
+  });
+  await openExplore();
+  await press('View service: Leak inspection, Garden Branch');
+  expect(await screen.findByText('Could not load service details')).toBeOnTheScreen();
+  await press('Try again');
+  expect(await screen.findByText('This listing is unavailable')).toBeOnTheScreen();
+  expect(screen.queryByLabelText('Loading service details')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Message company' })).toBeNull();
+});
+
+test('the card photo opens the viewer and the provider row opens the selected branch profile', async () => {
+  await openExplore();
+  await press('Leak inspection, PKR 0, Plumbing');
+  expect(await screen.findByText('Service details')).toBeOnTheScreen();
+  expect(await screen.findByText('Message company')).toBeOnTheScreen();
+  await press('Go back');
+  await press('Open company profile: Harbor Services, Garden Branch');
+  expect(await screen.findByText('Selected from Explore')).toBeOnTheScreen();
+  await press('Go back');
+  expect(await screen.findByText('Recommended for you')).toBeOnTheScreen();
+});
+
+test('card Chat uses the tapped branch and its current price, without sending or opening the viewer', async () => {
+  const url = `/public/branches/${nextBranch.id}/services/${service.serviceId}`;
+  sendMock.mockImplementation(async (schema, config) =>
+    schema.parse(config.url === url ? {
+      ...cliftonService, effectivePrice: { amount: '1725.50', currencyCode: 'PKR' },
+    } : response(config)),
+  );
+  jest.mocked(authorized).mockClear();
+  await openExplore();
+  await press('Load more');
+  expect(await screen.findByText('PKR 1,500')).toBeOnTheScreen();
+  expect(sendMock.mock.calls.some(([, config]) => config.url === url)).toBe(false);
+  await press('Chat about Leak inspection, Clifton Branch');
+  expect(await screen.findByText('Message Clifton Branch')).toBeOnTheScreen();
+  expect(screen.getByText('PKR 1,725.50')).toBeOnTheScreen();
+  expect(screen.getByLabelText('Your message')).toHaveDisplayValue('');
+  expect(authorized).toHaveBeenCalledTimes(1);
+  expect(authorized).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
+    url: '/conversations', params: expect.objectContaining({ branchId: nextBranch.id }),
+  }));
+  await press('Go back');
+  expect(await screen.findByText('Recommended for you')).toBeOnTheScreen();
+  expect(screen.getByText('PKR 1,500')).toBeOnTheScreen();
+});
+
+test.each(['missing', 'replaced', 'wrong company'])('card Chat blocks a %s offering before opening private chat', async problem => {
+  sendMock.mockImplementation(async (schema, config) => {
+    if (config.url === `/public/branches/${branch.id}` && problem === 'wrong company')
+      return schema.parse({ ...branch, company: { ...company, id: id('f') } });
+    if (config.url === `/public/branches/${branch.id}/services/${service.serviceId}`) {
+      if (problem === 'missing') throw new ApiError('NOT_FOUND', 404);
+      if (problem === 'replaced') return schema.parse({ ...service, branchServiceId: id('e') });
+    }
+    return schema.parse(response(config));
+  });
+  jest.mocked(authorized).mockClear();
+  await openExplore();
+  await press('Chat about Leak inspection, Garden Branch');
+  expect(await screen.findByText('Service unavailable')).toBeOnTheScreen();
+  expect(screen.queryByLabelText('Your message')).toBeNull();
+  expect(authorized).not.toHaveBeenCalled();
+  await press('Go back');
+  expect(await screen.findByText('Recommended for you')).toBeOnTheScreen();
+});
+
+test('search card Chat handles offline state and retry and returns to the filtered results', async () => {
+  let fail = true;
+  sendMock.mockImplementation(async (schema, config) => {
+    if (fail && config.url === `/public/branches/${branch.id}`) {
+      fail = false;
+      throw new ApiError('NETWORK');
+    }
+    return schema.parse(response(config));
+  });
+  await openExplore();
+  await press('Leaks');
+  const name = 'Chat about Leak inspection, Garden Branch';
+  expect(await screen.findByRole('button', { name })).toBeEnabled();
+  await act(async () => useSession.setState({ online: false }));
+  expect(screen.getByRole('button', { name })).toBeDisabled();
+  await act(async () => useSession.setState({ online: true }));
+  await press(name);
+  expect(await screen.findByText('Could not open chat')).toBeOnTheScreen();
+  await press('Try again');
+  expect(await screen.findByText('Message Garden Branch')).toBeOnTheScreen();
+  await press('Go back');
+  expect(await screen.findByRole('button', { name })).toBeEnabled();
+  expect(screen.getByLabelText('Search services or companies')).toBeOnTheScreen();
+});
+
 test('Explore opens a result outside the first branch page and only suggests its own branch', async () => {
   const sibling = {
     ...service, serviceId: id('c'), branchServiceId: id('d'), name: 'Tap repair',

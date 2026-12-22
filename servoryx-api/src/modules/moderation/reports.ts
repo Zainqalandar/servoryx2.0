@@ -437,7 +437,7 @@ export function createReports(
       const asset = await models.mediaAssets
         .findOne({
           assetId,
-          purpose: "CHAT_IMAGE",
+          purpose: message.kind === "VOICE" ? "CHAT_VOICE" : "CHAT_IMAGE",
           status: "ATTACHED",
           visibility: "RESTRICTED",
           targetType: "MESSAGE",

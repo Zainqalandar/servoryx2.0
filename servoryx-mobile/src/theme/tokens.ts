@@ -26,7 +26,7 @@ export const sizes = {
   content: 720,
   widePhone: 400,
 } as const;
-export const motion = { quick: 160, normal: 220, pressedOpacity: 0.8 } as const;
+export const motion = { quick: 160, normal: 220, pulse: 900, pressedOpacity: 0.8 } as const;
 export const typography = {
   metric: { fontSize: 70, lineHeight: 76, fontWeight: '700' },
   display: { fontSize: 32, lineHeight: 38, fontWeight: '700' },
@@ -40,6 +40,8 @@ export const typography = {
 
 export const lightColors = {
   canvas: '#F6F7F4',
+  chatField: '#EEF1F3',
+  chatBackground: '#F3F7F6',
   surface: '#FFFFFF',
   ink: '#142D3E',
   muted: '#536472',
@@ -49,6 +51,7 @@ export const lightColors = {
   primarySoft: '#E6F3EE',
   accent: '#E9A53B',
   border: '#D9E1DD',
+  cardShadow: 'rgba(20, 45, 62, 0.08)',
   controlBorder: '#75857E',
   danger: '#B42335',
   onDanger: '#FFFFFF',
@@ -80,6 +83,8 @@ export type Colors = { [Key in keyof typeof lightColors]: string };
 // Same semantic contract as light mode. Gallery preview, pending native visual review.
 export const darkColors: Colors = {
   canvas: '#0E1E28',
+  chatField: '#233E4C',
+  chatBackground: '#0E1E28',
   surface: '#172F3D',
   ink: '#F0F5F1',
   muted: '#B4C4C9',
@@ -89,6 +94,7 @@ export const darkColors: Colors = {
   primarySoft: '#183F39',
   accent: '#F0BE69',
   border: '#38505C',
+  cardShadow: 'rgba(0, 0, 0, 0.18)',
   controlBorder: '#809A9D',
   danger: '#FFB2BB',
   onDanger: '#420B15',

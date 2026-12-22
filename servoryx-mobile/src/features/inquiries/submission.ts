@@ -20,7 +20,11 @@ export function submissionMessage(error: unknown) {
     if (error.status === 404)
       return 'This service or conversation is no longer available. Your draft is still here.';
     if (error.status === 403)
-      return 'This send was refused. Review your access or remove the unavailable photo.';
+      return 'This send was refused. Review your access or remove the unavailable attachment.';
+    if (error.code === 'MEDIA_UNAVAILABLE')
+      return 'Media storage is unavailable. Please retry in a moment.';
+    if (error.status === 415 || error.status === 413)
+      return 'The attachment format or size is unsupported. Choose another photo or record a new message.';
     if (error.status === 400)
       return 'Review your message and attachments, then try again.';
     if (error.status === 429)
@@ -32,6 +36,7 @@ export function submissionMessage(error: unknown) {
 export function useSubmission<T, R>(
   write: (payload: T, key: string, signal: AbortSignal) => Promise<R>,
   accept: (result: R) => void,
+  mayHaveSent: (payload: T) => boolean = () => true,
 ) {
   const attempt = useRef<Attempt<T> | null>(null);
   const active = useRef<AbortController | null>(null);
@@ -60,7 +65,8 @@ export function useSubmission<T, R>(
       result = await write(operation.payload, operation.key, controller.signal);
     } catch (error) {
       if (!controller.signal.aborted) {
-        operation.uncertain ||= ambiguous(error);
+        operation.uncertain ||=
+          mayHaveSent(operation.payload) && ambiguous(error);
         setPhase({ kind: 'failed', error });
       }
       return;

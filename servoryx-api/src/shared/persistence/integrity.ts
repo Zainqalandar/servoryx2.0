@@ -53,6 +53,7 @@ export const mediaTargets = {
   PRODUCT_IMAGE: ["PRODUCT", "image"],
   VERIFICATION_DOCUMENT: ["VERIFICATION", "documents"],
   CHAT_IMAGE: ["MESSAGE", "attachments"],
+  CHAT_VOICE: ["MESSAGE", "attachments"],
   ACCOUNT_PHOTO: ["ACCOUNT", "photo"],
 } as const;
 
@@ -147,7 +148,10 @@ export async function validateReferences(
       integrity("media", "media_reference_invalid");
     if (uploader && !same(asset.uploaderId, uploader))
       integrity("media", "media_uploader_mismatch");
-    if (purpose === "CHAT_IMAGE" && asset.status === "ATTACHED") {
+    if (
+      (purpose === "CHAT_IMAGE" || purpose === "CHAT_VOICE") &&
+      asset.status === "ATTACHED"
+    ) {
       if (asset.targetType !== "MESSAGE")
         integrity("media", "media_attachment_mismatch");
       const attached = await load("messages", asset.targetId);
@@ -472,11 +476,17 @@ export async function validateReferences(
         integrity("quotation", "company_sender_required");
       for (const ref of (value("attachments") as MediaRef[] | undefined) ??
         []) {
-        await media(ref, "CHAT_IMAGE", value("senderId"));
+        await media(
+          ref,
+          value("kind") === "VOICE" ? "CHAT_VOICE" : "CHAT_IMAGE",
+          value("senderId")
+        );
         const asset = await models
           .mediaAssets!.findOne({ assetId: ref.assetId })
           .session(session)
           .lean<Row>();
+        if (asset?.inquiryId && !same(asset.inquiryId, inquiry._id))
+          integrity("attachments", "media_conversation_mismatch");
         if (asset?.companyId && !same(asset.companyId, inquiry.companyId))
           integrity("attachments", "media_company_mismatch");
       }
@@ -641,6 +651,7 @@ export async function validateReferences(
           !same(companyRow.ownerId, uploader._id) &&
           !member &&
           value("purpose") !== "CHAT_IMAGE" &&
+          value("purpose") !== "CHAT_VOICE" &&
           value("status") !== "REVOKED"
         )
           integrity("uploaderId", "media_company_mismatch");
@@ -668,7 +679,7 @@ export async function validateReferences(
             !same(subject.submittedBy, uploader._id)
           )
             integrity("targetId", "media_uploader_mismatch");
-          if (purpose === "CHAT_IMAGE") {
+          if (purpose === "CHAT_IMAGE" || purpose === "CHAT_VOICE") {
             const inquiry = await load("inquiries", subject.inquiryId);
             if (
               value("inquiryId")
@@ -692,7 +703,8 @@ export async function validateReferences(
         )
           integrity("targetId", "media_attachment_missing");
         if (
-          value("purpose") === "CHAT_IMAGE" &&
+          (value("purpose") === "CHAT_IMAGE" ||
+            value("purpose") === "CHAT_VOICE") &&
           !same(subject.senderId, uploader._id)
         )
           integrity("targetId", "media_uploader_mismatch");

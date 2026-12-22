@@ -24,6 +24,11 @@ export const messageInput = z.discriminatedUnion('kind', [
     attachmentAssetIds: attachments.min(1),
   }),
   z.strictObject({
+    kind: z.literal('VOICE'),
+    requestKey,
+    attachmentAssetIds: z.array(assetIdentifier).length(1),
+  }),
+  z.strictObject({
     kind: z.literal('QUOTATION'),
     requestKey,
     quotation: z.strictObject({

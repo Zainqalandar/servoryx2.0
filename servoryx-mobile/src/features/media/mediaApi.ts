@@ -15,6 +15,7 @@ export type MediaScope =
       purpose: 'SERVICE_IMAGE' | 'PRODUCT_IMAGE';
       businessId: string;
     }
+  | { purpose: 'CHAT_VOICE'; inquiryId: string }
   | ({ purpose: 'CHAT_IMAGE' } & (
       | { inquiryId: string; branchServiceId?: never }
       | { inquiryId?: never; branchServiceId: string }
@@ -34,7 +35,7 @@ export function isSupportedPhoto(file: SelectedFile) {
   );
 }
 
-const mime = z.enum(['image/webp', 'application/pdf']);
+const mime = z.enum(['image/webp', 'application/pdf', 'audio/wav']);
 export const mediaReferenceSchema = z.object({
   assetId: z.string().regex(/^[A-Za-z0-9_-]{1,200}$/),
   resourceType: z.enum(['image', 'raw']),
@@ -49,6 +50,7 @@ const uploaded = z.object({
     'SERVICE_IMAGE',
     'PRODUCT_IMAGE',
     'CHAT_IMAGE',
+    'CHAT_VOICE',
     'ACCOUNT_PHOTO',
   ]),
   mimeType: mime,

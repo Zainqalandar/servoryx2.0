@@ -37,6 +37,14 @@ export function messageDto(message: Message, inquiry: Inquiry) {
       ? ('CUSTOMER' as const)
       : ('COMPANY' as const),
     kind: message.kind,
+    ...(message.voice
+      ? {
+          voice: {
+            durationMs: message.voice.durationMs,
+            waveform: [...message.voice.waveform],
+          },
+        }
+      : {}),
     body: message.body ?? null,
     attachments: message.attachments.map(ref => ({
       assetId: ref.assetId,

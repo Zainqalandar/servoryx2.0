@@ -1,5 +1,6 @@
 import { Worker } from 'node:worker_threads';
 import sharp from 'sharp';
+import { normalizeVoice } from './voice';
 import { AppError } from '../../shared/errors';
 import { documentLimit, imageLimit, type UploadInput } from './contracts';
 
@@ -70,6 +71,11 @@ export async function validateContent(
   file: Express.Multer.File,
   purpose: UploadInput['purpose'],
 ) {
+  if (purpose === 'CHAT_VOICE') {
+    if (!['audio/wav', 'audio/x-wav'].includes(file.mimetype))
+      throw new AppError(415, 'INVALID_MEDIA', 'Select a WAV voice note.');
+    return normalizeVoice(file.buffer);
+  }
   if (file.mimetype === 'application/pdf') {
     if (purpose !== 'VERIFICATION_DOCUMENT') throw invalid();
     if (file.size > documentLimit)

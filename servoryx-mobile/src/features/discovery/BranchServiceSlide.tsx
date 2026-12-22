@@ -72,10 +72,10 @@ export function ServiceHeader({
 }: {
   title: string;
   back: () => void;
-  options: () => void;
+  options?: () => void;
   gutter: number;
 }) {
-  const { colors, space } = useAppTheme();
+  const { colors, space, sizes, radius } = useAppTheme();
   const insets = useSafeAreaInsets();
   return (
     <View
@@ -122,12 +122,27 @@ export function ServiceHeader({
       >
         {title}
       </AppText>
-      <PhotoButton label="Service options" icon={EllipsisIcon} open={options} />
+      {options ? (
+        <PhotoButton
+          label="Service options"
+          icon={EllipsisIcon}
+          open={options}
+        />
+      ) : (
+        <View
+          style={{
+            width: sizes.touch,
+            height: sizes.touch,
+            borderRadius: radius.pill,
+            backgroundColor: colors.photoBorder,
+          }}
+        />
+      )}
     </View>
   );
 }
 
-function HeroGradient() {
+export function HeroGradient() {
   const { colors } = useAppTheme();
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
@@ -190,6 +205,31 @@ export function ServiceCompany({
   );
 }
 
+// The loading preview and loaded slide need the same photo-to-panel seam.
+export function useServiceHeroHeight() {
+  const { height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const { space, sizes, typography } = useAppTheme();
+  const detailsHeight =
+    typography.title.lineHeight +
+    typography.section.lineHeight +
+    2 * typography.body.lineHeight +
+    space[4] +
+    sizes.avatar +
+    2 * space[12] +
+    5 * space[16];
+  const controlsHeight =
+    sizes.touch +
+    sizes.control +
+    space[8] +
+    space[12] +
+    Math.max(space[12], insets.bottom);
+  return Math.max(
+    sizes.control * 5 + insets.top,
+    Math.min(height * 0.49, height - detailsHeight - controlsHeight),
+  );
+}
+
 type SlideProps = React.PropsWithChildren<{
   active: boolean;
   servedArea?: string;
@@ -216,33 +256,16 @@ export function BranchServiceSlide({
   scrollX,
   reduced,
 }: SlideProps) {
-  const { width, height } = useWindowDimensions();
+  const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const { colors, space, radius, sizes, typography } = useAppTheme();
+  const { colors, space, radius, sizes } = useAppTheme();
+  const hero = useServiceHeroHeight();
   const body = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const scrollY = useAnimatedValue(0);
   useEffect(() => {
     if (!active) body.current?.scrollTo({ y: 0, animated: false });
   }, [active]);
   const titleShadow = [styles.shadow, { textShadowColor: colors.photoScrim }];
-  const detailsHeight =
-    typography.title.lineHeight +
-    typography.section.lineHeight +
-    2 * typography.body.lineHeight +
-    space[4] +
-    sizes.avatar +
-    2 * space[12] +
-    5 * space[16];
-  const controlsHeight =
-    sizes.touch +
-    sizes.control +
-    space[8] +
-    space[12] +
-    Math.max(space[12], insets.bottom);
-  const hero = Math.max(
-    sizes.control * 5 + insets.top,
-    Math.min(height * 0.49, height - detailsHeight - controlsHeight),
-  );
   const TypeIcon = branch.business.type === 'PLUMBING' ? DropletIcon : ZapIcon;
   const photoY = scrollY.interpolate({
     inputRange: [0, hero],

@@ -42,7 +42,7 @@ export function mediaAccess(models: Models) {
       if (actor.role !== "CUSTOMER") throw forbidden();
       return {};
     }
-    if (input.purpose === "CHAT_IMAGE") {
+    if (input.purpose === "CHAT_IMAGE" || input.purpose === "CHAT_VOICE") {
       if (input.inquiryId) {
         const inquiry = await models.inquiries
           .findById(input.inquiryId)
@@ -51,7 +51,8 @@ export function mediaAccess(models: Models) {
           throw forbidden();
         return { companyId: inquiry.companyId, inquiryId: inquiry._id };
       }
-      if (actor.role !== "CUSTOMER") throw forbidden();
+      if (input.purpose === "CHAT_VOICE" || actor.role !== "CUSTOMER")
+        throw forbidden();
       const link =
         input.branchServiceId &&
         (await availableOffering(models, input.branchServiceId, session));
@@ -203,7 +204,7 @@ export function mediaAccess(models: Models) {
     if (
       asset.status === "ATTACHED" &&
       asset.targetId &&
-      asset.purpose === "CHAT_IMAGE"
+      (asset.purpose === "CHAT_IMAGE" || asset.purpose === "CHAT_VOICE")
     ) {
       const message = await models.messages.findById(asset.targetId);
       const inquiry =

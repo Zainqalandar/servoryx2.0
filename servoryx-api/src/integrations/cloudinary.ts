@@ -5,7 +5,7 @@ import { AppError } from '../shared/errors';
 export type StoredObject = {
   publicId: string;
   resourceType: 'image' | 'raw';
-  format: 'webp' | 'pdf';
+  format: 'webp' | 'pdf' | 'wav';
 };
 
 export interface MediaProvider {

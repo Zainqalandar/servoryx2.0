@@ -11,6 +11,7 @@ import {
 } from '../src/configs/database';
 import { createInquiryService } from '../src/modules/inquiries/service';
 import { inquiryRoutes } from '../src/modules/inquiries/routes';
+import { normalizeVoice } from '../src/modules/media/voice';
 import { startServer } from '../src/runtime';
 import { verificationFixture, fixtureProfile } from './database/companies';
 import { hours } from './database/records';
@@ -329,6 +330,106 @@ describe('P14 atomic inquiry and message contracts', () => {
       .post(mediaPath)
       .set(f.verified.owner.headers)
       .expect(200);
+  });
+
+  test('scopes WAV notes to a participant and inquiry, derives playback data and replays safely', async () => {
+    const sender = await f.account('voice-notes', 'CUSTOMER');
+    const reply = (target: string, input: object, as = sender) =>
+      send(target, input, as);
+    const id = (await start(opening(), sender).expect(201)).body.data.inquiry
+      .id;
+    const other = (await start(opening(), sender).expect(201)).body.data.inquiry
+      .id;
+    const wave = Buffer.alloc(32044);
+    wave.write('RIFF');
+    wave.writeUInt32LE(wave.length - 8, 4);
+    wave.write('WAVEfmt ', 8);
+    wave.writeUInt32LE(16, 16);
+    wave.writeUInt16LE(1, 20);
+    wave.writeUInt16LE(1, 22);
+    wave.writeUInt32LE(16000, 24);
+    wave.writeUInt32LE(32000, 28);
+    wave.writeUInt16LE(2, 32);
+    wave.writeUInt16LE(16, 34);
+    wave.write('data', 36);
+    wave.writeUInt32LE(32000, 40);
+    wave.writeInt16LE(20000, 44);
+    const withMetadata = Buffer.concat([
+      wave.subarray(0, 36),
+      Buffer.from([74, 85, 78, 75, 1, 0, 0, 0, 93, 0]),
+      wave.subarray(36),
+    ]);
+    withMetadata.writeUInt32LE(withMetadata.length - 8, 4);
+    assert.deepEqual(normalizeVoice(withMetadata).buffer, wave);
+    const resized = (bytes: number) => {
+      const file = Buffer.alloc(bytes + 44);
+      wave.copy(file, 0, 0, 44);
+      file.writeUInt32LE(file.length - 8, 4);
+      file.writeUInt32LE(bytes, 40);
+      return file;
+    };
+    assert.throws(() => normalizeVoice(resized(15998)));
+    assert.throws(() => normalizeVoice(resized(3840002)));
+    assert.equal(normalizeVoice(resized(16000)).voice.durationMs, 500);
+    assert.equal(normalizeVoice(resized(3840000)).voice.durationMs, 120000);
+    const uploadKey = randomUUID();
+    const upload = (file: Buffer, account = sender, field = 'inquiryId') =>
+      request(f.app)
+        .post('/api/v1/media')
+        .set(account.headers)
+        .field('purpose', 'CHAT_VOICE')
+        .field(field, id)
+        .field('requestKey', uploadKey)
+        .attach('file', file, {
+          filename: 'note.wav',
+          contentType: 'audio/wav',
+        });
+    await upload(wave, otherCustomer).expect(403);
+    await upload(wave, sender, 'branchServiceId').expect(400);
+    await upload(png).expect(415);
+    assert.throws(() => normalizeVoice(wave.subarray(0, 60)));
+    assert.throws(() => normalizeVoice(Buffer.alloc(4 * 1024 * 1024 + 1)));
+    const stereo = Buffer.from(wave);
+    stereo.writeUInt16LE(2, 22);
+    assert.throws(() => normalizeVoice(stereo));
+    const { ref } = (await upload(wave).expect(201)).body.data;
+    assert.equal(ref.resourceType, 'raw');
+    assert.equal(ref.visibility, 'RESTRICTED');
+    assert.deepEqual((await upload(wave).expect(200)).body.data.ref, ref);
+    const note = {
+      kind: 'VOICE',
+      requestKey: randomUUID(),
+      attachmentAssetIds: [ref.assetId],
+    };
+    await reply(id, { ...note, kind: 'IMAGE' }).expect(403);
+    await reply(id, { ...note, attachmentAssetIds: [] }).expect(400);
+    await reply(id, { ...note, body: 'Unexpected' }).expect(400);
+    await reply(other, note).expect(403);
+    await reply(id, note, f.verified.owner).expect(403);
+    const saved = (await reply(id, note).expect(201)).body.data;
+    assert.equal(saved.voice.durationMs, 1000);
+    assert.equal(saved.voice.waveform.length, 32);
+    assert.equal(saved.voice.waveform[0], 100);
+    assert.equal(saved.voice.waveform[1], 0);
+    assert.equal(saved.body, null);
+    assert.deepEqual((await reply(id, note).expect(200)).body.data, saved);
+    await reply(id, { ...note, attachmentAssetIds: ['different'] }).expect(409);
+    await reply(id, { ...note, requestKey: randomUUID() }).expect(403);
+    const path = '/api/v1/media/' + ref.assetId + '/access';
+    for (const user of [otherCustomer, otherOwner, f.admin])
+      await request(f.app).post(path).set(user.headers).expect(404);
+    const ticket = await request(f.app)
+      .post(path)
+      .set(f.verified.owner.headers)
+      .expect(200);
+    assert.equal(ticket.body.data.mimeType, 'audio/wav');
+    const timeline = await page(
+      root + '/' + id + '/timeline',
+      f.verified.owner,
+    ).expect(200);
+    assert.deepEqual(timeline.body.data.items[0].message, saved);
+    const inbox = await page('/api/v1/conversations', sender).expect(200);
+    assert.deepEqual(inbox.body.data.items[0].message.voice, saved.voice);
   });
 
   test('validates message kinds, image conversation scope and company-only decimal quotations', async () => {

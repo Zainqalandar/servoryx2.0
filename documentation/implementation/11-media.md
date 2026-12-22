@@ -33,6 +33,27 @@ results are in [progress](PROGRESS.md).
 Provider details are in the [Cloudinary access-control guide](https://cloudinary.com/documentation/control_access_to_media)
 and the [Upload API](https://cloudinary.com/documentation/image_upload_api_reference).
 
+## Private chat voice notes
+
+For an existing inquiry, upload one `CHAT_VOICE` part with `inquiryId` and
+its own upload UUID. The server accepts WAV (`audio/wav` or `audio/x-wav`)
+up to 4 MiB, 16 kHz mono signed 16-bit PCM, from 0.5 through 120 seconds.
+It validates the RIFF chunks, strips ancillary data, and computes duration
+and 32 normalized waveform peaks from the samples. Cloudinary stores an
+authenticated raw `.wav`. Check that authenticated raw downloads work with
+the selected provider account. [Message submission](19-inquiries-and-messages.md)
+binds the asset to the sender and exact inquiry. Ordinary media access never
+grants Admins chat playback.
+
+The React Native bridge uses [Android AudioRecord](https://developer.android.com/reference/android/media/AudioRecord)
+and [Apple AVAudioRecorder](https://developer.apple.com/documentation/avfaudio/avaudiorecorder).
+Rebuild the native app after pulling the bridge. Android declares an optional
+microphone and requests `RECORD_AUDIO` on tap. iOS includes
+`NSMicrophoneUsageDescription`. Recordings use the app's private temporary
+directory. Discarding a recording, completing a send or leaving the screen
+clears the temporary recording. Playback requests a fresh short-lived
+ticket and stops when the app goes into the background.
+
 ## Local demo images
 
 On the local `servoryx_demo` API on MongoDB port `27018`, set
@@ -70,8 +91,8 @@ media and uploads.
   is visible only to its active uploader with current scope. Attached
   verification is visible to its Owner and active Admins; attached chat media
   is visible to the inquiry Customer, Company Owner and Managers with the
-  applicable live read permission. Report-bound Admin chat access belongs to
-  a later phase. Missing and forbidden media resolve to `404` for an otherwise
+  applicable live read permission. Admin evidence access uses the separate
+  report route and requires the exact reported message under review. Missing and forbidden media resolve to `404` for an otherwise
   valid requester.
 - An active Customer stages `ACCOUNT_PHOTO` without scope IDs and attaches it
   with `PUT /api/v1/me/photo`. The upload stays restricted. Only the Customer

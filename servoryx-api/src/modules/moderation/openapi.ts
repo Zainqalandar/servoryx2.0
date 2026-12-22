@@ -155,7 +155,7 @@ export const moderationSchemas = {
         object({
           id,
           body: nullable(string),
-          kind: enumeration(["TEXT", "IMAGE", "QUOTATION"]),
+          kind: enumeration(["TEXT", "IMAGE", "VOICE", "QUOTATION"]),
           createdAt: date,
           quotation: nullable(
             object({

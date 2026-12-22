@@ -1,12 +1,11 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '../../components/AppText';
-import { IconButton } from '../../components/Button';
 import {
-  ArrowLeftIcon,
+  ChevronLeftIcon,
   BadgeCheckIcon,
   ChevronRightIcon,
-  EllipsisIcon,
+  MicIcon,
   FileTextIcon,
   ImageIcon,
   WrenchIcon,
@@ -76,8 +75,9 @@ export function ChatName({
       </AppText>
       {verified ? (
         <BadgeCheckIcon
-          color={colors.primary}
-          size={space[16]}
+          fill={colors.primary}
+          color={colors.surface}
+          size={space[20]}
           accessibilityLabel="Verified company"
         />
       ) : null}
@@ -93,7 +93,16 @@ function display(identity: Identity, customer: boolean) {
       : '';
   return {
     name: customer ? identity.companyName : identity.customerName ?? 'Customer',
-    subtitle: [identity.branchName, customer ? identity.city : kind]
+    subtitle: [
+      identity.branchName,
+      customer
+        ? identity.branchName
+            .toLowerCase()
+            .includes(identity.city.toLowerCase())
+          ? ''
+          : identity.city
+        : kind,
+    ]
       .filter(Boolean)
       .join(' · '),
   };
@@ -109,15 +118,14 @@ export function BranchHeader({
   back: () => void;
   details?: () => void;
 }) {
-  const { space, colors } = useAppTheme();
+  const { space, colors, sizes, motion } = useAppTheme();
   const { name, subtitle } = display(identity, customer);
   return (
     <View
       style={[
         styles.row,
         {
-          gap: space[8],
-          paddingHorizontal: space[8],
+          paddingRight: space[12],
           paddingVertical: space[8],
           backgroundColor: colors.surface,
           borderBottomWidth: StyleSheet.hairlineWidth,
@@ -125,10 +133,26 @@ export function BranchHeader({
         },
       ]}
     >
-      <IconButton label="Go back" icon={ArrowLeftIcon} onPress={back} />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Go back"
+        onPress={back}
+        style={({ pressed }) => [
+          styles.back,
+          {
+            width: sizes.touch,
+            height: sizes.touch,
+            opacity: pressed ? motion.pressedOpacity : 1,
+          },
+        ]}
+      >
+        <ChevronLeftIcon color={colors.ink} size={sizes.icon} />
+      </Pressable>
       <Pressable
         style={[styles.row, styles.fill, { gap: space[8] }]}
         disabled={!details}
+        accessibilityLabel={details ? 'Chat details' : undefined}
+        accessibilityHint={details ? name + ', ' + subtitle : undefined}
         accessibilityRole={details ? 'button' : undefined}
         onPress={details}
       >
@@ -140,13 +164,6 @@ export function BranchHeader({
           </AppText>
         </View>
       </Pressable>
-      {details ? (
-        <IconButton
-          label="Chat details"
-          icon={EllipsisIcon}
-          onPress={details}
-        />
-      ) : null}
     </View>
   );
 }
@@ -241,11 +258,15 @@ export function ChatRow({
       : '';
   const Icon = message.quotation
     ? FileTextIcon
+    : message.kind === 'VOICE'
+    ? MicIcon
     : message.kind === 'IMAGE'
     ? ImageIcon
     : null;
   const preview = message.quotation
     ? 'Estimate · ' + formattedPrice(message.quotation.price)
+    : message.kind === 'VOICE'
+    ? 'Voice message'
     : message.body?.replace(/\s+/g, ' ') ?? 'Photo';
   return (
     <Pressable
@@ -350,6 +371,7 @@ export function ChatPill({
   );
 }
 const styles = StyleSheet.create({
+  back: { alignItems: 'center', justifyContent: 'center' },
   pill: { maxWidth: '100%' },
   row: { flexDirection: 'row', alignItems: 'center' },
   fill: { flex: 1, minWidth: 0 },

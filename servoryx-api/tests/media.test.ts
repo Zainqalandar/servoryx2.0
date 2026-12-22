@@ -617,7 +617,7 @@ describe('media access and lifecycle on isolated MongoDB', () => {
   });
 });
 
-test('Cloudinary offline signer uses authenticated original download for images and raw PDFs', () => {
+test('Cloudinary offline signer uses authenticated original download for images, PDFs and voice notes', () => {
   const { config } = fixture();
   assert.equal(createCloudinaryProvider(config), null);
   const provider = createCloudinaryProvider({
@@ -630,6 +630,7 @@ test('Cloudinary offline signer uses authenticated original download for images 
   const objects: StoredObject[] = [
     { publicId: 'fixture-image', resourceType: 'image', format: 'webp' },
     { publicId: 'fixture-file.pdf', resourceType: 'raw', format: 'pdf' },
+    { publicId: 'fixture-note.wav', resourceType: 'raw', format: 'wav' },
   ];
   for (const object of objects) {
     const url = new URL(provider.signedDownload(object, expiration));

@@ -5,6 +5,8 @@ import {
   objectId,
   text,
   assetIdentifier,
+  voiceMetadata,
+  voiceSchema,
   hash,
   date,
   integer,
@@ -101,11 +103,13 @@ export const mediaPurposes = [
   "PRODUCT_IMAGE",
   "VERIFICATION_DOCUMENT",
   "CHAT_IMAGE",
+  "CHAT_VOICE",
   "ACCOUNT_PHOTO",
 ] as const;
 export const restrictedMediaPurposes = new Set<string>([
   "VERIFICATION_DOCUMENT",
   "CHAT_IMAGE",
+  "CHAT_VOICE",
   "ACCOUNT_PHOTO",
 ]);
 export const mediaAsset = defineRecord(
@@ -123,11 +127,13 @@ export const mediaAsset = defineRecord(
         "image/png",
         "image/webp",
         "application/pdf",
+        "audio/wav",
       ]),
       bytes: integer(1, 20971520),
+      voice: voiceMetadata.optional(),
       providerPublicId: z
         .string()
-        .regex(/^servoryx_[a-f0-9]{32}(?:\.pdf)?$/)
+        .regex(/^servoryx_[a-f0-9]{32}(?:\.(?:pdf|wav))?$/)
         .optional(),
       uploadKey: z.uuid().optional(),
       fingerprint: hash.optional(),
@@ -150,10 +156,18 @@ export const mediaAsset = defineRecord(
         (restrictedMediaPurposes.has(value.purpose)
           ? value.visibility === "RESTRICTED"
           : value.visibility === "PUBLIC") &&
-        (value.resourceType === "raw"
-          ? value.mimeType === "application/pdf" &&
-            value.purpose === "VERIFICATION_DOCUMENT"
-          : value.mimeType.startsWith("image/")) &&
+        (value.purpose === "CHAT_VOICE"
+          ? value.resourceType === "raw" &&
+            value.mimeType === "audio/wav" &&
+            !!value.inquiryId &&
+            !!value.providerPublicId &&
+            !!value.voice &&
+            value.voice.durationMs === Math.round((value.bytes - 44) / 32)
+          : !value.voice &&
+            (value.resourceType === "raw"
+              ? value.mimeType === "application/pdf" &&
+                value.purpose === "VERIFICATION_DOCUMENT"
+              : value.mimeType.startsWith("image/"))) &&
         (value.status === "ATTACHED"
           ? !!value.targetType && !!value.targetId
           : value.status === "REVOKED"
@@ -165,7 +179,8 @@ export const mediaAsset = defineRecord(
       const catalogue = ["SERVICE_IMAGE", "PRODUCT_IMAGE"].includes(
         value.purpose
       );
-      const chat = value.purpose === "CHAT_IMAGE";
+      const chat =
+        value.purpose === "CHAT_IMAGE" || value.purpose === "CHAT_VOICE";
       return (
         !!value.businessId === catalogue &&
         ((!catalogue && !chat) || !!value.companyId) &&
@@ -173,10 +188,12 @@ export const mediaAsset = defineRecord(
         (chat
           ? !!value.inquiryId !== !!value.branchServiceId
           : !value.inquiryId && !value.branchServiceId) &&
-        (value.resourceType === "raw"
+        (value.purpose === "CHAT_VOICE"
+          ? value.providerPublicId.endsWith(".wav") && value.bytes <= 3840044
+          : value.resourceType === "raw"
           ? value.providerPublicId.endsWith(".pdf") &&
             value.bytes <= 10 * 1024 * 1024
-          : !value.providerPublicId.endsWith(".pdf") &&
+          : !value.providerPublicId.includes(".") &&
             value.mimeType === "image/webp" &&
             value.bytes <= 5 * 1024 * 1024)
       );
@@ -197,6 +214,7 @@ export const mediaAsset = defineRecord(
     providerDeletedAt: Date,
     purpose: enumField(mediaPurposes),
     mimeType: stringField(80),
+    voice: { type: voiceSchema },
     bytes: {
       type: Number,
       required: true,

@@ -30,7 +30,12 @@ function storedObject(asset: Asset): StoredObject {
   return {
     publicId: asset.providerPublicId,
     resourceType: asset.resourceType,
-    format: asset.resourceType === "raw" ? "pdf" : "webp",
+    format:
+      asset.purpose === "CHAT_VOICE"
+        ? "wav"
+        : asset.resourceType === "raw"
+        ? "pdf"
+        : "webp",
   };
 }
 
@@ -98,7 +103,7 @@ export function createMediaService(
       publicId:
         "servoryx_" +
         randomUUID().replaceAll("-", "") +
-        (content.resourceType === "raw" ? ".pdf" : ""),
+        (content.resourceType === "raw" ? "." + content.format : ""),
       resourceType: content.resourceType,
       format: content.format,
     };
@@ -132,6 +137,7 @@ export function createMediaService(
           : "PUBLIC",
         mimeType: content.mimeType,
         bytes: content.buffer.length,
+        voice: "voice" in content ? content.voice : undefined,
       });
       committed = true;
       return { created: true, data: dto(asset) };

@@ -296,7 +296,11 @@ export function ChatSheet({
                         <AppText variant="meta" color="muted">
                           {messageTime(e.inquiry.createdAt)} ·{' '}
                           {e.message.body?.slice(0, 50) ??
-                            (e.message.quotation ? 'Estimate' : 'Photo')}
+                            (e.message.quotation
+                              ? 'Estimate'
+                              : e.message.kind === 'VOICE'
+                              ? 'Voice message'
+                              : 'Photo')}
                           {e.unread ? ' · ' + e.unread + ' unread' : ''}
                         </AppText>
                       </View>

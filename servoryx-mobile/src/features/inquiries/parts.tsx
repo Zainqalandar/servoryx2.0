@@ -2,8 +2,10 @@ import { MessageReportLink } from '../admin/ReportLinks';
 import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  AppState,
   Image,
   Modal,
+  Pressable,
   StatusBar,
   StyleSheet,
   View,
@@ -13,7 +15,8 @@ import { AppText } from '../../components/AppText';
 import { Button, IconButton } from '../../components/Button';
 import { BottomActionBar, KeyboardForm, Screen } from '../../components/Screen';
 import { LoadingState } from '../../components/States';
-import { Card } from '../../components/Surfaces';
+import { useIsFocused } from '@react-navigation/native';
+import { VoicePlayer } from './VoiceNotes';
 import {
   ArrowLeftIcon,
   CircleAlertIcon,
@@ -46,7 +49,8 @@ import {
 import { submissionMessage } from './submission';
 
 const time = new Intl.DateTimeFormat(undefined, {
-  hour: 'numeric',
+  hour: '2-digit',
+  hour12: false,
   minute: '2-digit',
 });
 const shortDate = new Intl.DateTimeFormat(undefined, {
@@ -62,7 +66,15 @@ const fullTime = new Intl.DateTimeFormat(undefined, {
 });
 const clockTime = (value: string) => time.format(new Date(value));
 export const messageTime = (value: string) => fullTime.format(new Date(value));
-export const messageDay = (value: string) => longDate.format(new Date(value));
+export function messageDay(value: string) {
+  const date = new Date(value);
+  const today = new Date();
+  if (date.toDateString() === today.toDateString()) return 'Today';
+  today.setDate(today.getDate() - 1);
+  return date.toDateString() === today.toDateString()
+    ? 'Yesterday'
+    : longDate.format(date);
+}
 export const inquiryStartedAt = (value: string) =>
   shortDate.format(new Date(value)) + ' · ' + clockTime(value);
 
@@ -261,8 +273,9 @@ export function MessageBubble({
   contextLabel?: string;
 }) {
   const { space, colors, radius } = useAppTheme();
+  const outgoing = mine && !message.quotation;
   const label = byline ? (
-    <AppText variant="label" color="primary">
+    <AppText variant="label" color={outgoing ? 'onPrimary' : 'primary'}>
       {byline}
     </AppText>
   ) : null;
@@ -277,7 +290,11 @@ export function MessageBubble({
   ) : null;
   const stamp = (
     <View style={[styles.stamp, { gap: space[4] }]}>
-      <AppText variant="meta" color="muted">
+      <AppText
+        variant="label"
+        color={outgoing ? 'onPrimary' : 'muted'}
+        style={styles.clock}
+      >
         {clockTime(message.createdAt)}
       </AppText>
       {report}
@@ -320,35 +337,134 @@ export function MessageBubble({
       </View>
     );
   }
+  const media = message.attachments.length > 0;
+  const photoOnly =
+    mine && message.kind === 'IMAGE' && !message.body && !byline && !children;
   return (
-    <Card
+    <View
       style={[
-        {
-          backgroundColor: mine ? colors.primarySoft : colors.surface,
-          padding: space[12],
-          gap: space[4],
-        },
         alignment,
-        children ? styles.withService : undefined,
+        children
+          ? styles.withService
+          : media
+          ? styles.media
+          : styles.textBubble,
+        {
+          backgroundColor: mine ? colors.primary : colors.surface,
+          gap: space[4],
+          padding: photoOnly ? space[4] : space[12],
+          paddingBottom: photoOnly ? space[4] : space[8],
+          borderRadius: radius.card,
+          borderBottomLeftRadius: mine ? radius.card : space[4],
+          borderBottomRightRadius: mine ? space[4] : radius.card,
+          boxShadow: mine
+            ? undefined
+            : [
+                {
+                  offsetX: 0,
+                  offsetY: 2,
+                  blurRadius: 8,
+                  color: colors.cardShadow,
+                },
+              ],
+        },
       ]}
     >
       {label}
       {children}
-      {message.body ? <AppText>{message.body}</AppText> : null}
-      {message.attachments.map((ref, i) => (
-        <Button
-          key={ref.assetId}
-          label={
-            message.attachments.length === 1
-              ? 'View photo'
-              : 'View photo ' + (i + 1)
-          }
-          variant="secondary"
-          onPress={() => showPhoto(ref)}
+      {message.body ? (
+        <AppText color={mine ? 'onPrimary' : 'ink'}>{message.body}</AppText>
+      ) : null}
+      {message.attachments.map((ref, i) =>
+        message.kind === 'VOICE' ? (
+          <VoicePlayer
+            key={ref.assetId}
+            media={ref}
+            voice={message.voice}
+            mine={mine}
+          />
+        ) : (
+          <InlinePhoto
+            key={ref.assetId}
+            photo={ref}
+            label={
+              message.attachments.length === 1
+                ? 'View photo'
+                : 'View photo ' + (i + 1)
+            }
+            open={() => showPhoto(ref)}
+          />
+        ),
+      )}
+      {photoOnly ? (
+        <View
+          pointerEvents="none"
+          style={[
+            styles.overlay,
+            {
+              backgroundColor: colors.photoButton,
+              borderRadius: radius.control,
+              right: space[8],
+              bottom: space[8],
+              paddingHorizontal: space[8],
+            },
+          ]}
+        >
+          <AppText variant="label" color="onFeature" style={styles.clock}>
+            {clockTime(message.createdAt)}
+          </AppText>
+        </View>
+      ) : (
+        stamp
+      )}
+    </View>
+  );
+}
+
+function InlinePhoto({
+  photo,
+  open,
+  label,
+}: {
+  photo: MediaRef;
+  open: () => void;
+  label: string;
+}) {
+  const { ticket, failed, online, fail } = usePhotoTicket(photo);
+  const { colors, space, radius } = useAppTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={open}
+      style={[
+        styles.inlinePhoto,
+        {
+          borderRadius: radius.control,
+          backgroundColor: colors.chatField,
+          gap: space[8],
+        },
+      ]}
+    >
+      {ticket ? (
+        <Image
+          accessibilityLabel="Chat photo"
+          resizeMode="cover"
+          source={{ uri: ticket.url, cache: 'reload' }}
+          style={StyleSheet.absoluteFill}
+          onError={fail}
         />
-      ))}
-      {stamp}
-    </Card>
+      ) : failed || !online ? (
+        <>
+          <ImageOffIcon color={colors.muted} size={space[24]} />
+          <AppText color="muted" variant="meta">
+            {online ? 'Tap to retry photo' : 'Photo offline'}
+          </AppText>
+        </>
+      ) : (
+        <ActivityIndicator color={colors.primary} />
+      )}
+    </Pressable>
   );
 }
 
@@ -391,16 +507,17 @@ export function ChatModal({
   );
 }
 
-export function ChatPhoto({
-  photo,
-  close,
-}: {
-  photo: MediaRef;
-  close: () => void;
-}) {
+function usePhotoTicket({ assetId, resourceType, visibility }: MediaRef) {
+  const focused = useIsFocused();
   const online = useSession(state => state.online);
-  const reduced = useReducedMotion();
   const [attempt, retry] = useState(0);
+  const [active, setActive] = useState(AppState.currentState !== 'background');
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', state =>
+      setActive(state === 'active'),
+    );
+    return () => sub.remove();
+  }, []);
   const [ticket, setTicket] = useState<MediaTicket>();
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -411,8 +528,11 @@ export function ChatPhoto({
     });
     setTicket(undefined);
     setFailed(false);
-    if (online) {
-      fetchMediaTicket(photo, operation.signal).then(
+    if (online && focused && active) {
+      fetchMediaTicket(
+        { assetId, resourceType, visibility },
+        operation.signal,
+      ).then(
         result => {
           if (operation.signal.aborted) return;
           if (
@@ -431,15 +551,36 @@ export function ChatPhoto({
       unregister();
       operation.abort();
     };
-  }, [photo, online, attempt]);
+  }, [assetId, resourceType, visibility, online, focused, active, attempt]);
   useEffect(() => {
     if (!ticket) return;
     const timeout = setTimeout(() => {
       setTicket(undefined);
-      setFailed(true);
+      retry(value => value + 1);
     }, Math.max(0, Date.parse(ticket.expiresAt) - Date.now()));
     return () => clearTimeout(timeout);
   }, [ticket]);
+  return {
+    online,
+    ticket,
+    failed,
+    retry: () => retry(value => value + 1),
+    fail: () => {
+      setTicket(undefined);
+      setFailed(true);
+    },
+  };
+}
+
+export function ChatPhoto({
+  photo,
+  close,
+}: {
+  photo: MediaRef;
+  close: () => void;
+}) {
+  const reduced = useReducedMotion();
+  const { online, ticket, failed, retry, fail } = usePhotoTicket(photo);
   return (
     <Modal
       visible
@@ -456,11 +597,8 @@ export function ChatPhoto({
             unavailable={!online || failed}
             online={online}
             close={close}
-            retry={() => retry(value => value + 1)}
-            fail={() => {
-              setTicket(undefined);
-              setFailed(true);
-            }}
+            retry={retry}
+            fail={fail}
           />
         </ThemeProvider>
       </SafeAreaProvider>
@@ -550,6 +688,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   hidden: { display: 'none' },
+  clock: { fontWeight: '400', fontVariant: ['tabular-nums'] },
+  textBubble: { maxWidth: '78%' },
+  media: { width: '80%' },
+  inlinePhoto: {
+    width: '100%',
+    aspectRatio: 1.66,
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  overlay: { position: 'absolute' },
   withService: { width: '92%' },
   mine: { alignSelf: 'flex-end', maxWidth: '92%' },
   theirs: { alignSelf: 'flex-start', maxWidth: '92%' },

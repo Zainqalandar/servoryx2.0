@@ -377,6 +377,18 @@
     {
       "key": "accountNewPassword",
       "value": ""
+    },
+    {
+      "key": "inquiryVoiceKey",
+      "value": ""
+    },
+    {
+      "key": "inquiryVoiceUploadKey",
+      "value": ""
+    },
+    {
+      "key": "inquiryVoiceId",
+      "value": ""
     }
   ],
   "item": [
@@ -4857,6 +4869,107 @@
           ]
         },
         {
+          "name": "Stage a voice note",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{inquiryCustomerToken}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "purpose",
+                  "value": "CHAT_VOICE",
+                  "type": "text"
+                },
+                {
+                  "key": "inquiryId",
+                  "value": "{{inquiryId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "requestKey",
+                  "value": "{{inquiryVoiceUploadKey}}",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": null,
+                  "contentType": "audio/wav"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/v1/media",
+            "description": "Select a mono 16 kHz PCM16 WAV (0.5–120 s). Use a fresh UUID for each new upload."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if ([200, 201].includes(pm.response.code)) pm.collectionVariables.set(\"inquiryVoiceId\", pm.response.json().data.ref.assetId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Send a voice note",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{inquiryCustomerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kind\": \"VOICE\",\n  \"requestKey\": \"{{inquiryVoiceKey}}\",\n  \"attachmentAssetIds\": [\n    \"{{inquiryVoiceId}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inquiries/{{inquiryId}}/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inquiries",
+                "{{inquiryId}}",
+                "messages"
+              ]
+            },
+            "description": "Stage a private CHAT_VOICE WAV for this inquiry. Keep the same send key for retries."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Submission accepted\", () => pm.expect([200, 201]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Customer branch chats",
           "request": {
             "method": "GET",
@@ -5402,7 +5515,7 @@
                 "review"
               ]
             },
-            "description": "Read submitted state for the signed-in Customer\u2019s inquiry."
+            "description": "Read submitted state for the signed-in Customer’s inquiry."
           },
           "event": [
             {

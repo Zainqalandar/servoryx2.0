@@ -130,6 +130,11 @@ export const inquirySchemas = {
     },
     ['body'],
   ),
+  InquiryVoiceSend: object({
+    kind: kind('VOICE'),
+    requestKey,
+    attachmentAssetIds: { ...attachmentAssetIds, minItems: 1, maxItems: 1 },
+  }),
   InquiryQuotationSend: object({
     kind: kind('QUOTATION'),
     requestKey,
@@ -139,6 +144,7 @@ export const inquirySchemas = {
     oneOf: [
       ref('InquiryTextSend'),
       ref('InquiryImageSend'),
+      ref('InquiryVoiceSend'),
       ref('InquiryQuotationSend'),
     ],
     discriminator: {
@@ -146,6 +152,7 @@ export const inquirySchemas = {
       mapping: {
         TEXT: '#/components/schemas/InquiryTextSend',
         IMAGE: '#/components/schemas/InquiryImageSend',
+        VOICE: '#/components/schemas/InquiryVoiceSend',
         QUOTATION: '#/components/schemas/InquiryQuotationSend',
       },
     },
@@ -167,31 +174,43 @@ export const inquirySchemas = {
     }),
     createdAt: date,
   }),
-  InquiryMessage: object({
-    id,
-    inquiryId: id,
-    senderId: id,
-    senderSide: { type: 'string', enum: ['CUSTOMER', 'COMPANY'] },
-    kind: { type: 'string', enum: ['TEXT', 'IMAGE', 'QUOTATION'] },
-    body: { ...body, nullable: true },
-    attachments: {
-      type: 'array',
-      maxItems: 5,
-      items: object({
-        assetId,
-        resourceType: kind('image'),
-        visibility: kind('RESTRICTED'),
+  InquiryMessage: object(
+    {
+      id,
+      inquiryId: id,
+      senderId: id,
+      senderSide: { type: 'string', enum: ['CUSTOMER', 'COMPANY'] },
+      kind: { type: 'string', enum: ['TEXT', 'IMAGE', 'VOICE', 'QUOTATION'] },
+      body: { ...body, nullable: true },
+      voice: object({
+        durationMs: { type: 'integer', minimum: 500, maximum: 120000 },
+        waveform: {
+          type: 'array',
+          minItems: 32,
+          maxItems: 32,
+          items: { type: 'integer', minimum: 0, maximum: 100 },
+        },
       }),
+      attachments: {
+        type: 'array',
+        maxItems: 5,
+        items: object({
+          assetId,
+          resourceType: { type: 'string', enum: ['image', 'raw'] },
+          visibility: kind('RESTRICTED'),
+        }),
+      },
+      quotation: {
+        ...object({
+          ...quotation,
+          validityNote: { ...text(500), nullable: true },
+        }),
+        nullable: true,
+      },
+      createdAt: date,
     },
-    quotation: {
-      ...object({
-        ...quotation,
-        validityNote: { ...text(500), nullable: true },
-      }),
-      nullable: true,
-    },
-    createdAt: date,
-  }),
+    ['voice'],
+  ),
   InquiryAccepted: object({
     inquiry: ref('Inquiry'),
     firstMessage: ref('InquiryMessage'),
@@ -416,7 +435,7 @@ export const inquiryPaths = {
       'Send an inquiry message',
       'InquiryMessageResponse',
       [pathId],
-      'Customers send text and images to their own inquiries. Owners and Managers reply for active verified companies; Managers need both INQUIRY_READ and INQUIRY_REPLY. Only these company participants can send a quotation. Images must be staged by the sender against this inquiry. Keys are scoped per inquiry and sender.',
+      'Customers can send text, photos and voice notes in their own inquiries. VOICE requires one CHAT_VOICE upload for this inquiry and returns a raw restricted attachment and server-derived voice metadata. Owners and Managers reply for active verified companies; Managers need both INQUIRY_READ and INQUIRY_REPLY. Only these company participants can send a quotation. Images must be staged by the sender against this inquiry. Keys are scoped per inquiry and sender.',
       'InquiryMessageSend',
     ),
   },

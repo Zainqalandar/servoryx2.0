@@ -10,7 +10,7 @@ folder in the [Postman collection](../../servoryx-api/postman/servoryx-foundatio
 | `GET /api/v1/inquiries` | Customer's own inbox, Owner's active company inbox, or Manager's assigned branches in the selected `businessId`. Managers must provide `businessId` and have current `INQUIRY_READ` coverage. Optional `businessId` and `branchId` filters narrow the authorized inbox. |
 | `GET /api/v1/inquiries/{inquiryId}` | Customer owns the inquiry, Owner owns the active company, or Manager has a live `INQUIRY_READ` grant at its branch or parent business. |
 | `GET /api/v1/inquiries/{inquiryId}/messages` | Same permissions as inquiry detail. Returns the paginated history. |
-| `POST /api/v1/inquiries/{inquiryId}/messages` | Customer sends text/images to their own conversation. Company replies require its active verified company and current Owner or Manager permissions. Managers need both `INQUIRY_READ` and `INQUIRY_REPLY`. Only authorized company users can send quotations. |
+| `POST /api/v1/inquiries/{inquiryId}/messages` | Customers can send text, photos and voice notes to their own conversation. Company replies require its active verified company and current Owner or Manager permissions. Managers need both `INQUIRY_READ` and `INQUIRY_REPLY`. Only authorized company users can send quotations. |
 
 ## Branch chats
 
@@ -68,7 +68,13 @@ original offering names and effective price even when the catalogue changes.
   `body` as a caption. `QUOTATION` needs `quotation.price` (decimal-string
   `amount` and explicit `currencyCode`), `estimateText` up to 2,000 characters
   and optional `validityNote` up to 500 characters. These are conversation estimates.
-- Use the existing `CHAT_IMAGE` [upload and authorized delivery routes](11-media.md).
+- A later `VOICE` message requires exactly one `CHAT_VOICE` asset for the
+  sender and inquiry. Send `kind`, `requestKey` and `attachmentAssetIds` only.
+  The response includes one restricted raw reference and a `voice` object with
+  `durationMs` and `waveform` (32 integers from 0 through 100). The server
+  derives both values from PCM. History, inbox and live events use this DTO.
+- Use the existing [upload and authorized delivery routes](11-media.md) for
+  `CHAT_IMAGE` and `CHAT_VOICE`.
   Supply asset IDs returned by the uploader's own session. The transaction binds
   them to the message. The response includes restricted references, with no
   delivery URL. Use `POST /api/v1/media/{assetId}/access` to request access.
@@ -100,7 +106,10 @@ In Postman, enter separate local Customer and company access tokens. Select
 an enabled public `branchServiceId` from the discovery response and supply
 fresh UUIDs for the initial create and message examples. Run the matching and
 changed-content retry requests against the same UUID. Stage an image before
-using the optional image example. Keep tokens and signed media URLs local.
+using the optional image example. For audio, run **Stage a voice note** with
+a WAV file and `inquiryVoiceUploadKey`, set `inquiryVoiceId` to the returned
+asset ID, then **Send a voice note** with a separate `inquiryVoiceKey`.
+Keep tokens and signed media URLs local.
 
 ## Mobile consumer
 
@@ -111,7 +120,7 @@ using the optional image example. Keep tokens and signed media URLs local.
    existing branch history.
 2. Type the required first text and optionally attach a photo. The composer
    shows the selected service and branch. Once sent, the service card travels
-   with the opening message on both sides. Use **Switch discussion** to
+   with the opening message on both sides. Use the **Service** chip to
    choose the reply target or **New discussion** to start another topic,
    even for the same service. Finish a pending draft before switching.
 3. Open **Messages** to search or filter chats. Owners can see all company
@@ -120,9 +129,18 @@ using the optional image example. Keep tokens and signed media URLs local.
    Reply requires its own grant. The tab displays unread messages. The
    **Unread** chip counts chats. Incoming items advance the read position
    when visible in a focused foreground conversation.
-4. Open chat details for **Shared photos** and **Estimates**. A private image
-   requires a fresh restricted media ticket. Company users with reply access
-   can use **Message options → New quotation**. An estimate is a message.
+4. Tap the chat identity for **Shared photos** and **Estimates**. Tap a
+   photo in a message to enlarge it. Company users with reply access can
+   tap **Estimate** beside **Service** to send a quotation.
+5. In an existing discussion, **+** opens the system photo picker. Selecting
+   one supported photo sends it immediately. Cancelling sends nothing.
+   Typed text remains a separate draft. Tap the mic for voice recording,
+   the trash icon to discard or the send button to finish and send. At
+   two minutes recording stops and waits for that decision. Play requests
+   a fresh private media ticket. Only one note plays at a time.
+6. The send button shows progress during upload and server confirmation.
+   Retrying after an upload timeout uses the same upload key. Retrying a
+   message after upload reuses the asset and message key.
    Scroll up for older messages. See the
    [live inbox and reconnect contract](20-realtime-inquiries.md).
 

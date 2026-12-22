@@ -46,6 +46,7 @@ import type { PublicService } from './discoveryApi';
 import { MoreFromBranch } from './MoreFromBranch';
 import { serviceTarget, type ExploreStack } from './navigation';
 import { BackHeader, isUnavailable, RequestState } from './parts';
+import { ServiceViewerSkeleton } from './ServiceViewerSkeleton';
 import { useViewerServices } from './useViewerServices';
 
 function PagingControls({
@@ -210,6 +211,12 @@ export function BranchServiceViewer({
   const scrollX = useAnimatedValue(Math.max(0, position) * width);
   const moving = useRef(false);
   const title = direct ? 'Service details' : 'Branch services';
+  const dockStyle = {
+    paddingHorizontal: gutter,
+    paddingBottom: Math.max(insets.bottom, space[12]),
+    gap: space[12],
+    backgroundColor: colors.surface,
+  };
   const servedArea =
     direct?.coverage &&
     branch?.serviceAreas.find(
@@ -363,18 +370,36 @@ export function BranchServiceViewer({
       !failure &&
       (profile.isPending ||
         (!!branch && (direct ? detail.isPending : page.isPending)));
+    const label = direct ? 'service details' : 'branch services';
+    if (online && pending)
+      return (
+        <View style={[styles.fill, { backgroundColor: colors.feature }]}>
+          {focused ? <StatusBar barStyle="light-content" /> : null}
+          <ServiceHeader
+            title={title}
+            back={navigation.goBack}
+            gutter={gutter}
+          />
+          <ServiceViewerSkeleton
+            label={`Loading ${label}`}
+            gutter={gutter}
+            dockStyle={dockStyle}
+            reduced={reduced || !focused}
+          />
+        </View>
+      );
     return (
       <Screen style={{ gap: space[16] }}>
         <BackHeader onBack={navigation.goBack} inline title={title} />
         {!online ? <OfflineBanner /> : null}
         <RequestState
-          pending={online && pending}
+          pending={false}
           error={failure}
           retry={() => {
             retry();
             if (direct && detail.error) detail.refetch();
           }}
-          label={direct ? 'service details' : 'branch services'}
+          label={label}
         />
         {!direct && branch && page.isSuccess && !services.length ? (
           <EmptyState
@@ -434,14 +459,7 @@ export function BranchServiceViewer({
     />
   );
   const dock = (
-    <View
-      style={{
-        paddingHorizontal: gutter,
-        paddingBottom: Math.max(insets.bottom, space[12]),
-        gap: space[12],
-        backgroundColor: colors.surface,
-      }}
-    >
+    <View style={dockStyle}>
       {position === services.length - 1 && isFetchNextPageError ? (
         <Button
           compact

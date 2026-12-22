@@ -11,6 +11,21 @@ export function serviceTarget({
   return { companyId, businessId, branchId, serviceId, branchServiceId };
 }
 
+export function matchesOffering(
+  service: PublicService,
+  scope: Pick<ServiceTarget, 'companyId' | 'businessId' | 'branchId'>,
+  serviceId: string,
+  offeringId: string,
+) {
+  return (
+    service.branchServiceId === offeringId &&
+    service.serviceId === serviceId &&
+    service.companyId === scope.companyId &&
+    service.businessId === scope.businessId &&
+    service.branchId === scope.branchId
+  );
+}
+
 export type ExploreStack = {
   Discovery: undefined;
   BranchSearch: { filters: ServiceFilters };
@@ -36,6 +51,6 @@ export type ExploreStack = {
     branchId: string;
     forceNew?: boolean;
   };
-  NewInquiry: InquirySelection & { fromCityExplore?: boolean; forceNew?: boolean };
+  NewInquiry: (InquirySelection | ServiceTarget) & { fromCityExplore?: boolean; forceNew?: boolean };
   InquiryConversation: { inquiryId: string };
 };

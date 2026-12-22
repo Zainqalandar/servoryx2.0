@@ -374,6 +374,12 @@ export function ExploreScreen({
               service={item}
               selectedCity={location?.city.name}
               openCompany={() => openBranch(item.company.id, item.branchId)}
+              openChat={() =>
+                navigation.push('NewInquiry', {
+                  ...serviceTarget(item),
+                  fromCityExplore: true,
+                })
+              }
               openService={() =>
                 navigation.push('ServiceDetail', {
                   ...serviceTarget(item),

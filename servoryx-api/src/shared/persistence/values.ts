@@ -81,6 +81,17 @@ export const publicImage = mediaRef.refine(
 export const restrictedMedia = mediaRef.refine(
   (value) => value.visibility === "RESTRICTED"
 );
+export const voiceMetadata = z.strictObject({
+  durationMs: z.number().int().min(500).max(120000),
+  waveform: z.array(z.number().int().min(0).max(100)).length(32),
+});
+export const voiceSchema = new Schema(
+  {
+    durationMs: { type: Number, required: true },
+    waveform: { type: [Number], required: true },
+  },
+  { _id: false, versionKey: false, strict: "throw" }
+);
 export const restrictedImage = restrictedMedia.refine(
   (value) => value.resourceType === "image"
 );
