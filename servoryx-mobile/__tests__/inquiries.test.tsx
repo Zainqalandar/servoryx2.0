@@ -556,6 +556,32 @@ test('another service in the same branch keeps the timeline and submits the new 
     }),
   ]);
 });
+
+test('keeps the existing conversation open when the first-message draft is dismissed', async () => {
+  const old = {
+    ...inquiry,
+    id: id('8'),
+    branchServiceId: id('7'),
+    offering: { ...inquiry.offering, serviceName: 'Drain cleaning' },
+  };
+  authorizedMock(req => {
+    if (req.url === '/conversations')
+      return inbox(req.params.branchServiceId ? [] : [old]);
+    if (req.url === '/inquiries/' + old.id || req.url === thread) return old;
+    if (
+      req.url === '/inquiries/' + old.id + '/timeline' ||
+      req.url === thread + '/timeline'
+    )
+      return page([entry(opening, old)]);
+    throw new Error('Unexpected API request');
+  });
+  await newChat();
+  expect(await screen.findByText(opening.body!)).toBeOnTheScreen();
+  await press('Cancel discussion');
+  expect(await screen.findByText(opening.body!)).toBeOnTheScreen();
+  expect(screen.queryByText('Asking about')).toBeNull();
+  expect(screen.getByLabelText('Message')).toBeOnTheScreen();
+});
 test('switching service targets the selected inquiry and a typed draft locks the selector', async () => {
   const alt = {
     ...inquiry,

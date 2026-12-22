@@ -76,6 +76,7 @@ export function NewInquiryScreen({ route, navigation }: Props) {
   const key = inquiryKeys(account, 'CUSTOMER');
   const access = { role: 'CUSTOMER' as const, key };
   const { branchId, branchServiceId, forceNew } = target;
+  const [draftVisible, setDraftVisible] = useState(true);
   // Resolve the destination once. An inbox refresh must never replace a typed draft.
   const existing = useQuery({
     queryKey: [...key, 'destination', route.key, branchServiceId],
@@ -108,6 +109,14 @@ export function NewInquiryScreen({ route, navigation }: Props) {
     return (
       <Conversation
         id={match.inquiry.id}
+        back={navigation.goBack}
+        access={access}
+      />
+    );
+  if (!draftVisible && last)
+    return (
+      <Conversation
+        id={last.inquiry.id}
         back={navigation.goBack}
         access={access}
       />
@@ -163,7 +172,13 @@ export function NewInquiryScreen({ route, navigation }: Props) {
         </Screen>
       </>
     );
-  const draft = <FirstMessage navigation={navigation} selection={selection} />;
+  const draft = (
+    <FirstMessage
+      navigation={navigation}
+      selection={selection}
+      onCancel={() => (last ? setDraftVisible(false) : navigation.goBack())}
+    />
+  );
   if (last)
     return (
       <Conversation
@@ -207,9 +222,11 @@ export function NewInquiryScreen({ route, navigation }: Props) {
 function FirstMessage({
   selection,
   navigation,
+  onCancel,
 }: {
   selection: InquirySelection;
   navigation: Props['navigation'];
+  onCancel: () => void;
 }) {
   const { colors, space } = useAppTheme();
   const insets = useSafeAreaInsets();
@@ -270,7 +287,7 @@ function FirstMessage({
             icon={XIcon}
             label="Cancel discussion"
             disabled={submit.locked || busy}
-            onPress={navigation.goBack}
+            onPress={onCancel}
           />
         </View>
         <OfferingCard offering={selection.offering} image={selection.image} />
