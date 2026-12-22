@@ -360,6 +360,7 @@ export function ConversationComposer({
     backgroundColor: colors.chatField,
   };
   const sending = pending || finishing;
+  const showSend = keyboardVisible || !!content || !!note;
   return (
     <View style={{ gap: space[4] }}>
       {!online ? <OfflineBanner /> : null}
@@ -488,31 +489,31 @@ export function ConversationComposer({
                   setBody(text);
                 }}
               />
-              keyboardVisible || !!content ? null : (
-              <Pressable
-                accessibilityLabel="Record voice message"
-                accessibilityRole="button"
-                disabled={busy || !online}
-                onPress={() => {
-                  edit();
-                  capture.start();
-                }}
-                style={({ pressed }) => [
-                  styles.center,
-                  button,
-                  { opacity: pressed ? motion.pressedOpacity : 1 },
-                ]}
-              >
-                {capture.starting ? (
-                  <ActivityIndicator color={colors.primary} />
-                ) : (
-                  <MicIcon color={colors.primary} size={sizes.icon} />
-                )}
-              </Pressable>
-              )
+              {!showSend ? (
+                <Pressable
+                  accessibilityLabel="Record voice message"
+                  accessibilityRole="button"
+                  disabled={busy || !online}
+                  onPress={() => {
+                    edit();
+                    capture.start();
+                  }}
+                  style={({ pressed }) => [
+                    styles.center,
+                    button,
+                    { opacity: pressed ? motion.pressedOpacity : 1 },
+                  ]}
+                >
+                  {capture.starting ? (
+                    <ActivityIndicator color={colors.primary} />
+                  ) : (
+                    <MicIcon color={colors.primary} size={sizes.icon} />
+                  )}
+                </Pressable>
+              ) : null}
             </>
           )}
-          {keyboardVisible || !!content || !!note ? (
+          {showSend ? (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={note ? 'Send voice message' : 'Send message'}

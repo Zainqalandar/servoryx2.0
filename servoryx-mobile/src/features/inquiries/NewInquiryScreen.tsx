@@ -176,7 +176,7 @@ export function NewInquiryScreen({ route, navigation }: Props) {
     <FirstMessage
       navigation={navigation}
       selection={selection}
-      onCancel={() => (last ? setDraftVisible(false) : navigation.goBack())}
+      onCancel={last ? () => setDraftVisible(false) : undefined}
     />
   );
   if (last)
@@ -226,7 +226,7 @@ function FirstMessage({
 }: {
   selection: InquirySelection;
   navigation: Props['navigation'];
-  onCancel: () => void;
+  onCancel?: () => void;
 }) {
   const { colors, space } = useAppTheme();
   const insets = useSafeAreaInsets();
@@ -235,6 +235,7 @@ function FirstMessage({
   const account = useInquiryAccount();
   const client = useQueryClient();
   const [body, setBody] = useState('');
+  const [showOffering, setShowOffering] = useState(true);
   const [photoOpen, setPhotoOpen] = useState(false);
   const [asset, setAsset] = useState<MediaRef>();
   const [busy, setBusy] = useState(false);
@@ -279,18 +280,25 @@ function FirstMessage({
         contentContainerStyle={{ gap: space[4] }}
       >
         {!online ? <OfflineBanner /> : null}
-        <View style={styles.row}>
-          <AppText color="primary" variant="label" style={styles.fill}>
-            Asking about
-          </AppText>
-          <IconButton
-            icon={XIcon}
-            label="Cancel discussion"
-            disabled={submit.locked || busy}
-            onPress={onCancel}
-          />
-        </View>
-        <OfferingCard offering={selection.offering} image={selection.image} />
+        {showOffering ? (
+          <>
+            <View style={styles.row}>
+              <AppText color="primary" variant="label" style={styles.fill}>
+                Asking about
+              </AppText>
+              <IconButton
+                icon={XIcon}
+                label={onCancel ? 'Cancel discussion' : 'Hide service preview'}
+                disabled={submit.locked || busy}
+                onPress={onCancel ?? (() => setShowOffering(false))}
+              />
+            </View>
+            <OfferingCard
+              offering={selection.offering}
+              image={selection.image}
+            />
+          </>
+        ) : null}
         {photoOpen ? (
           <>
             <PhotoAttachment

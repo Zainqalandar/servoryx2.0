@@ -336,9 +336,15 @@ test('searches conversations on the server and keeps an unconfirmed reply as a d
   expect(screen.queryByText('Socket inspection')).toBeNull();
   await press('Open chat with Harbour Plumbing, Clifton branch');
   expect(await screen.findByText(opening.body!)).toBeOnTheScreen();
+  expect(
+    screen.getByRole('button', { name: 'Record voice message' }),
+  ).toBeOnTheScreen();
   await act(async () =>
     fireEvent.changeText(screen.getByLabelText('Message'), reply.body!),
   );
+  expect(
+    screen.queryByRole('button', { name: 'Record voice message' }),
+  ).toBeNull();
   await press('Send message');
   expect(
     await screen.findByRole('button', { name: 'Send message', busy: true }),
