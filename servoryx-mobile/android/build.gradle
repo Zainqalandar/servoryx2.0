@@ -18,4 +18,13 @@ buildscript {
     }
 }
 
+project(":react-native-image-picker") { imagePicker ->
+    imagePicker.pluginManager.withPlugin("com.android.library") {
+        // Image Picker pins SDK 35, but React Native's fbjni requires SDK 36 or newer.
+        imagePicker.extensions.getByName("androidComponents").finalizeDsl { library ->
+            library.compileSdk = rootProject.ext.compileSdkVersion
+        }
+    }
+}
+
 apply plugin: "com.facebook.react.rootproject"

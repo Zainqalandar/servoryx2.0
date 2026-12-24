@@ -137,9 +137,9 @@ Upload handling accepts up to four simultaneous uploads per API process and
 
 ## Mobile native setup
 
-- Android builds continue to target SDK 37 with min SDK 24. Image Picker 8.3.0
-  compiles against SDK Platform 35. Install `platforms/android-35` alongside
-  `platforms/android-37.0` using the existing setup guide.
+- Android builds target SDK 37 with min SDK 24. Gradle compiles Image Picker
+  8.3.0 using the project's SDK 37 because React Native's fbjni dependency
+  requires compile SDK 36 or higher.
 - Android photo selection uses the system photo picker or its AndroidX
   fallback. The manifest requests the optional Google Play photo picker backport. Document selection uses the system document picker. The app does
   not request Camera, media library, broad storage or microphone permissions.
