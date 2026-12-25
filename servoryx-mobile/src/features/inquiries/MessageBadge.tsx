@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 import {
   useQuery,
@@ -13,24 +13,50 @@ import { useAppTheme } from '../../theme/ThemeProvider';
 import { useOptionalManagerAccess } from '../manager/ManagerAccessProvider';
 import { inquiryApi, type Message } from './inquiryApi';
 import { openInquiryConnection } from './liveConnection';
+import { acknowledgeDelivery, chatRetry } from './queries';
+
+type Batch = { account: string; timeline: boolean; cancel: () => void };
+const batches = new WeakMap<QueryClient, Batch>();
 
 export function updateChats(
   client: QueryClient,
   account: string,
   includeTimeline = false,
 ) {
-  return client.invalidateQueries({
-    queryKey: ['inquiries', account],
-    predicate: q =>
-      q.queryKey.some(
-        k =>
-          k === 'list' ||
-          k === 'badge' ||
-          k === 'branches' ||
-          k === 'topics' ||
-          (includeTimeline && k === 'timeline-head'),
-      ),
-  });
+  // One send can trigger a local confirmation, an inbox hint and a read.
+  // Use a fixed window so continuous activity cannot postpone updates forever.
+  const pending = batches.get(client);
+  if (pending?.account === account) {
+    pending.timeline ||= includeTimeline;
+    return;
+  }
+  pending?.cancel();
+  const batch = { account, timeline: includeTimeline, cancel };
+  const unregister = onSessionEnd(cancel);
+  const timer = setTimeout(() => {
+    cancel();
+    client.invalidateQueries(
+      {
+        queryKey: ['inquiries', account],
+        predicate: q =>
+          q.queryKey.some(
+            k =>
+              k === 'list' ||
+              k === 'badge' ||
+              k === 'branches' ||
+              k === 'topics' ||
+              (batch.timeline && k === 'timeline-head'),
+          ),
+      },
+      { cancelRefetch: false },
+    );
+  }, 800);
+  function cancel() {
+    clearTimeout(timer);
+    unregister();
+    batches.delete(client);
+  }
+  batches.set(client, batch);
 }
 
 export function useMessageUpdates() {
@@ -54,35 +80,19 @@ export function useMessageUpdates() {
   const enabled =
     !!account && online && (!isManager || (!manager?.notice && !!businessId));
   const customer = session.state === 'active' && session.role === 'CUSTOMER';
-  const delivered = useRef<{ account: string; latest: Map<string, string> }>({
-    account: '',
-    latest: new Map(),
-  });
   const acknowledge = useCallback(
-    async (message: Message, signal: AbortSignal) => {
-      if (!account || signal.aborted || customer === (message.senderSide === 'CUSTOMER'))
-        return;
-      if (delivered.current.account !== account)
-        delivered.current = { account, latest: new Map() };
-      const { latest } = delivered.current;
-      const { inquiryId, id, createdAt } = message;
-      const position = createdAt + id;
-      if (position <= (latest.get(inquiryId) ?? '')) return;
-      latest.delete(inquiryId);
-      latest.set(inquiryId, position);
-      if (latest.size > 100) {
-        const oldest = latest.keys().next().value;
-        if (oldest) latest.delete(oldest);
-      }
-      try {
-        await inquiryApi.read(inquiryId, id, signal, 'DELIVERED');
-      } catch {
-        if (latest.get(inquiryId) === position) latest.delete(inquiryId);
-      }
+    (message: Message) => {
+      if (!account || customer === (message.senderSide === 'CUSTOMER')) return;
+      acknowledgeDelivery(client, account, message.inquiryId, message.id).catch(
+        () => {
+          // A later inbox refresh or the open conversation can retry delivery.
+        },
+      );
     },
-    [account, customer],
+    [client, account, customer],
   );
   const count = useQuery({
+    ...chatRetry,
     queryKey: [
       'inquiries',
       account,
@@ -96,7 +106,8 @@ export function useMessageUpdates() {
         null,
         signal,
       );
-      await Promise.all(inbox.items.map(item => acknowledge(item.message, signal)));
+      if (!signal.aborted && AppState.currentState === 'active')
+        inbox.items.forEach(item => acknowledge(item.message));
       return inbox.unreadMessages;
     },
     enabled,
@@ -105,11 +116,8 @@ export function useMessageUpdates() {
   useEffect(() => {
     if (!enabled) return;
     let stop: (() => void) | undefined;
-    let delivery: AbortController | undefined;
     let ended = false;
     const pause = () => {
-      delivery?.abort();
-      delivery = undefined;
       stop?.();
       stop = undefined;
     };
@@ -125,15 +133,11 @@ export function useMessageUpdates() {
     };
     const start = () => {
       if (!stop && !ended) {
-        const controller = new AbortController();
-        delivery = controller;
         stop = openInquiryConnection(null, {
           joined: refresh,
           changed: refresh,
           denied: revoke,
-          message: message => {
-            void acknowledge(message, controller.signal);
-          },
+          message: acknowledge,
         });
       }
     };

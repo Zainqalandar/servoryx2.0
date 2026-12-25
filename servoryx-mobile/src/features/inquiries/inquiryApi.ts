@@ -74,6 +74,13 @@ export type OfferingContext = z.infer<typeof offering>;
 const publicPhoto = chatImage
   .extend({ visibility: z.literal('PUBLIC') })
   .nullable();
+export const receiptEvent = z.strictObject({
+  inquiryId: recordId,
+  messageId: recordId,
+  createdAt: utc,
+  status: z.enum(['DELIVERED', 'SEEN']),
+});
+export type ReceiptEvent = z.infer<typeof receiptEvent>;
 const receipt = z.enum(['SENT', 'DELIVERED', 'SEEN']);
 export type MessageReceipt = z.infer<typeof receipt>;
 const identity = z.object({

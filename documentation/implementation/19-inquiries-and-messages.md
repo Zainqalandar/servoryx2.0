@@ -160,7 +160,11 @@ loaded chat pages can also render from a bounded encrypted device snapshot.
 Reopening silently recovers messages after the saved inquiry cursor and
 checks recent branch activity for other discussions and receipt changes.
 The inbox uses a spinner for a manual pull-to-refresh. Initial uncached
-queries still display a loading state.
+queries still display a loading state. A transient network, 429 or server error
+on a chat query gets one automatic retry. Throttled requests use the server’s
+numeric Retry-After delay when available. Access denials still retire the chat.
+The inbox and chat share delivery acknowledgements for the same saved message.
+The sender applies live receipt updates directly to outgoing bubbles.
 
 Keep the same key and payload when retrying an unconfirmed send. Drafts stay
 in memory while the screen is open. The app merges retries and live updates

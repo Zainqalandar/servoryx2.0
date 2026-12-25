@@ -18,6 +18,38 @@ type Page<T> = {
 
 export const chatCacheTime = 15 * 60 * 1000;
 
+// Retry only transient reads. Keep the previous page visible during backoff.
+export const chatRetry = {
+  retry: (failures: number, error: Error) =>
+    failures < 1 &&
+    error instanceof ApiError &&
+    (error.code === 'NETWORK' ||
+      error.status === 429 ||
+      (error.status ?? 0) >= 500),
+  retryDelay: (_failures: number, error: Error) =>
+    error instanceof ApiError && error.status === 429
+      ? error.retryAfterMs ?? 3000
+      : 500,
+};
+
+// Inbox, room and reconnect can all receive the same saved message.
+// A shared query owns the request until completion or session cancellation.
+export function acknowledgeDelivery(
+  client: QueryClient,
+  account: string,
+  inquiryId: string,
+  messageId: string,
+) {
+  return client.fetchQuery({
+    queryKey: ['inquiries', account, 'delivery', inquiryId, messageId],
+    queryFn: ({ signal }) =>
+      inquiryApi.read(inquiryId, messageId, signal, 'DELIVERED'),
+    staleTime: Infinity,
+    gcTime: chatCacheTime,
+    retry: false,
+  });
+}
+
 export const inquiryKeys = (
   account: string,
   role: string,
@@ -80,9 +112,9 @@ export async function syncConversationHead(
   const updates = new Map(entries.map(entry => [entry.message.id, entry]));
   client.setQueryData<History>(key, previous => {
     if (!previous) return previous;
-    const pages = previous.pages.map(page => ({
-      ...page,
-      items: page.items.map(entry => {
+    const pages = previous.pages.map(cachedPage => ({
+      ...cachedPage,
+      items: cachedPage.items.map(entry => {
         const id = entry.message.id;
         const updated = updates.get(id) ?? entry;
         updates.delete(id);
@@ -119,6 +151,7 @@ export function useInquiryPages<T>(
     readonly unknown[],
     string | null
   >({
+    ...chatRetry,
     queryKey: key,
     initialPageParam: null as string | null,
     getNextPageParam: page => page.page.nextCursor ?? undefined,

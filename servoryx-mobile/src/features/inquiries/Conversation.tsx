@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useState, useRef } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  useRef,
+} from 'react';
 import {
   FlatList,
   AppState,
@@ -51,6 +57,7 @@ import {
 } from './parts';
 import {
   chatCacheTime,
+  chatRetry,
   defaultInboxKey,
   denied,
   mergeSaved,
@@ -94,6 +101,9 @@ function ConversationScope({ id, back, access, draft }: ConversationProps) {
     if (!lost) return;
     discardChatPages(access.key);
     client.removeQueries({ queryKey: access.key });
+    client.removeQueries({
+      queryKey: ['inquiries', access.key[1], 'delivery'],
+    });
     onDenied?.();
   }, [lost, onDenied, access.key, client, id]);
   return lost ? (
@@ -139,6 +149,7 @@ function ConversationContent({
   const focused = useIsFocused();
   const activeId = selected?.id ?? id;
   const detail = useQuery({
+    ...chatRetry,
     queryKey: [...access.key, 'detail', activeId],
     queryFn: ({ signal }) => inquiryApi.detail(activeId, signal),
     initialData: () =>
@@ -175,6 +186,11 @@ function ConversationContent({
   );
   const hasHistory = !!history.data;
   const head = useQuery({
+    ...chatRetry,
+    // The history request already fetched the head. Reconcile once the
+    // socket joins (or via the REST fallback) and on subsequent hints.
+    initialData: null,
+    staleTime: Infinity,
     queryKey: [...access.key, 'timeline-head', activeId],
     queryFn: ({ signal }) =>
       syncConversationHead(client, timelineKey, activeId, signal),
@@ -203,6 +219,7 @@ function ConversationContent({
   const live = useLiveConversation(
     activeId,
     access.key,
+    timelineKey,
     eligible && online && hasHistory && !readDenied,
     firstPage?.anchorId === activeId ? firstPage.syncCursor : undefined,
     refreshSilently,
@@ -284,8 +301,7 @@ function ConversationContent({
   function accept(message: Message) {
     setPending(undefined);
     live.accept([message]);
-    updateChats(client, account);
-    refreshSilently();
+    updateChats(client, account, true);
     list.current?.scrollToOffset({ offset: 0, animated: false });
   }
   if (lost) return null;
@@ -392,7 +408,9 @@ function ConversationContent({
               <MessageBubble
                 message={item.message}
                 mine={mine}
-                receipt={e?.receipt}
+                receipt={
+                  mine ? live.receiptFor(item.message, e?.receipt) : null
+                }
                 byline={byline}
                 service={topic.offering.serviceName}
                 showPhoto={setPhoto}

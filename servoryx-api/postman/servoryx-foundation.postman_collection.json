@@ -5207,7 +5207,7 @@
               "mode": "raw",
               "raw": "{\n  \"messageId\": \"{{readThroughMessageId}}\",\n  \"status\": \"DELIVERED\"\n}"
             },
-            "description": "Send a company reply and load the customer timeline first. Delivery leaves the unread count unchanged."
+            "description": "Send a company reply and load the customer timeline first. Delivery leaves the unread count unchanged. An advance emits receipt:changed with inquiryId, messageId, createdAt and status to the authorized opposite-side chat."
           }
         },
         {

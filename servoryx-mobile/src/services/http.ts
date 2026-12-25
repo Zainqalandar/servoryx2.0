@@ -7,6 +7,7 @@ export class ApiError extends Error {
     readonly code: string,
     readonly status?: number,
     readonly details: ReadonlyArray<{ path: string; code: string }> = [],
+    readonly retryAfterMs?: number,
   ) {
     super(code);
     this.name = 'ApiError';
@@ -57,10 +58,14 @@ export async function send<T>(
     if (axios.isAxiosError(error)) {
       if (!error.response) throw new ApiError('NETWORK');
       const result = errorEnvelope.safeParse(error.response.data);
+      const seconds = Number(error.response.headers?.['retry-after']);
       throw new ApiError(
         result.success ? result.data.error.code : 'UNAVAILABLE',
         error.response.status,
         result.success ? result.data.error.details : undefined,
+        Number.isFinite(seconds) && seconds > 0
+          ? Math.min(seconds * 1000, 3600000)
+          : undefined,
       );
     }
     throw new ApiError('INVALID_RESPONSE');

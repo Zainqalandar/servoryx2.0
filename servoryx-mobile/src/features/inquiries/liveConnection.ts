@@ -3,7 +3,12 @@ import { z } from 'zod';
 import { publicConfig } from '../../config/publicConfig';
 import { ApiError } from '../../services/http';
 import { realtimeAccess } from '../../services/session';
-import { savedMessage, type Message } from './inquiryApi';
+import {
+  receiptEvent,
+  savedMessage,
+  type Message,
+  type ReceiptEvent,
+} from './inquiryApi';
 
 const ack = z.discriminatedUnion('ok', [
   z.object({ ok: z.literal(true) }),
@@ -21,7 +26,7 @@ export function openInquiryConnection(
   events: {
     joined: () => void;
     changed?: () => void;
-    receiptChanged?: () => void;
+    receiptChanged?: (event?: ReceiptEvent) => void;
     message: (message: Message) => void;
     denied: () => void;
   },
@@ -139,8 +144,12 @@ export function openInquiryConnection(
     const result = accessChange.safeParse(value);
     if (result.success && result.data.inquiryId === inquiryId) deny();
   });
-  socket.on('receipt:changed', () => {
-    if (inquiryId && socket.connected) events.receiptChanged?.();
+  socket.on('receipt:changed', (value: unknown) => {
+    if (!inquiryId || !socket.connected) return;
+    // A server running the previous contract sends a refresh hint only.
+    if (value === undefined) return events.receiptChanged?.();
+    const event = receiptEvent.safeParse(value);
+    if (event.success) events.receiptChanged?.(event.data);
   });
   socket.on('message:committed', (value: unknown) => {
     const result = savedMessage.safeParse(value);

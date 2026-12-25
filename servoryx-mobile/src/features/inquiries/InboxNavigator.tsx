@@ -8,7 +8,7 @@ import React, {
   useState,
 } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
+import { useIsFocused } from '@react-navigation/native';
 import {
   createNativeStackNavigator,
   type NativeStackScreenProps,
@@ -66,6 +66,7 @@ function Inbox({ navigation }: NativeStackScreenProps<InquiryStack, 'Inbox'>) {
   const client = useQueryClient();
   const { space } = useAppTheme();
   const account = useInquiryAccount();
+  const focused = useIsFocused();
   const online = useSession(s => s.online);
   const customer = access.role === 'CUSTOMER';
   const manager = access.role === 'MANAGER';
@@ -84,7 +85,7 @@ function Inbox({ navigation }: NativeStackScreenProps<InquiryStack, 'Inbox'>) {
   const branches = useInquiryPages(
     [...access.key, 'branches'],
     (cursor, signal) => inquiryApi.branches(access.businessId, cursor, signal),
-    !customer,
+    focused && online && !customer,
   );
   const options = branches.data?.pages.flatMap(p => p.items) ?? [];
   const businesses = Array.from(
@@ -121,7 +122,7 @@ function Inbox({ navigation }: NativeStackScreenProps<InquiryStack, 'Inbox'>) {
         });
       return result;
     },
-    true,
+    focused && online,
     false,
     defaultList ? () => readChatPage(cacheKey, conversationInbox) : undefined,
   );
@@ -145,11 +146,6 @@ function Inbox({ navigation }: NativeStackScreenProps<InquiryStack, 'Inbox'>) {
       setPulling(false);
     }
   }
-  useFocusEffect(
-    useCallback(() => {
-      refresh();
-    }, [refresh]),
-  );
   useEffect(() => {
     if (lost) {
       discardChatPages(access.key);
@@ -527,8 +523,9 @@ export function ManagerInbox() {
     return () => {
       client.cancelQueries({ queryKey: scope });
       client.removeQueries({ queryKey: scope });
+      client.removeQueries({ queryKey: ['inquiries', account, 'delivery'] });
     };
-  }, [client, scope, ready]);
+  }, [client, account, scope, ready]);
 
   const controls = (
     <View style={{ gap: space[8] }}>

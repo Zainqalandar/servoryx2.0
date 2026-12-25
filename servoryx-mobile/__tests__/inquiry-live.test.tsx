@@ -7,6 +7,7 @@ import { renderUI } from './support/render';
 import { Conversation } from '../src/features/inquiries/Conversation';
 import { openInquiryConnection } from '../src/features/inquiries/liveConnection';
 import type { Inquiry, Message } from '../src/features/inquiries/inquiryApi';
+import { useMessageUpdates } from '../src/features/inquiries/MessageBadge';
 import { inquiryKeys } from '../src/features/inquiries/queries';
 import { queryClient } from '../src/services/queryClient';
 import { authorized, useSession } from '../src/services/session';
@@ -272,6 +273,131 @@ test('updates outgoing ticks after receipt events without a bottom refresh indic
     receipt = 'SEEN';
     await act(async () => events?.receiptChanged?.());
     expect(await screen.findByLabelText('Seen')).toBeOnTheScreen();
+  } finally {
+    queryClient.clear();
+  }
+});
+
+test('socket receipts update saved and live messages without a GET and cannot regress or cross discussions', async () => {
+  let socket: Parameters<typeof openInquiryConnection>[1] | undefined;
+  jest.mocked(openInquiryConnection).mockImplementation((_, callbacks) => {
+    socket = callbacks;
+    return () => {};
+  });
+  const outgoing: Message = {
+    ...opening,
+    senderSide: 'CUSTOMER',
+    senderId: account,
+  };
+  let fetches = 0;
+  jest.mocked(authorized).mockImplementation(async (schema, config) => {
+    if (config.url === route) return schema.parse(row);
+    if (config.url === route + '/messages') return schema.parse(page([], null));
+    if (config.url === route + '/timeline') {
+      fetches++;
+      return schema.parse({
+        ...page([], 'checkpoint'),
+        items: [{ ...timelineEntry(outgoing), receipt: 'SENT' }],
+      });
+    }
+    throw new Error('Unexpected fixture request');
+  });
+  try {
+    await renderUI(thread());
+    expect(await screen.findByLabelText('Sent')).toBeOnTheScreen();
+    await waitFor(() => expect(socket).toBeDefined());
+    const before = fetches;
+    const position = {
+      inquiryId: row.id,
+      messageId: live.id,
+      createdAt: live.createdAt,
+    };
+    await act(async () => {
+      socket?.receiptChanged?.({ ...position, status: 'DELIVERED' });
+      socket?.message({ ...outgoing, id: live.id, body: live.body });
+    });
+    await waitFor(() =>
+      expect(screen.getAllByLabelText('Delivered')).toHaveLength(2),
+    );
+    await act(async () => {
+      socket?.receiptChanged?.({
+        ...position,
+        status: 'SEEN',
+        messageId: outgoing.id,
+      });
+      socket?.receiptChanged?.({
+        ...position,
+        status: 'SEEN',
+        inquiryId: id('5'),
+      });
+      socket?.receiptChanged?.({
+        ...position,
+        status: 'DELIVERED',
+        messageId: missed.id,
+      });
+    });
+    expect(await screen.findByLabelText('Seen')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Delivered')).toBeOnTheScreen();
+    expect(fetches).toBe(before);
+  } finally {
+    queryClient.clear();
+  }
+});
+
+function InboxSubscription() {
+  useMessageUpdates();
+  return null;
+}
+
+test('the inbox and open room share one delivery acknowledgement, including in-flight duplicates', async () => {
+  const sockets = new Map<
+    string | null,
+    Parameters<typeof openInquiryConnection>[1]
+  >();
+  jest.mocked(openInquiryConnection).mockImplementation((key, callbacks) => {
+    sockets.set(key, callbacks);
+    return () => sockets.delete(key);
+  });
+  let deliveries = 0;
+  let release: (() => void) | undefined;
+  jest.mocked(authorized).mockImplementation(async (schema, config) => {
+    if (config.url === '/conversations')
+      return schema.parse({
+        ...page([], null),
+        unreadChats: 0,
+        unreadMessages: 0,
+      });
+    if (config.url === route) return schema.parse(row);
+    if (config.url === route + '/timeline') return schema.parse(page([], null));
+    if (config.url === route + '/read') {
+      if (config.data.status === 'DELIVERED') {
+        deliveries++;
+        await new Promise<void>(resolve => {
+          release = resolve;
+        });
+      }
+      return schema.parse({ recorded: true });
+    }
+    throw new Error('Unexpected fixture request');
+  });
+  try {
+    await renderUI(
+      <>
+        <InboxSubscription />
+        {thread()}
+      </>,
+    );
+    await waitFor(() => expect(sockets.size).toBe(2));
+    await act(async () => {
+      sockets.get(null)?.message(live);
+      sockets.get(row.id)?.message(live);
+      sockets.get(null)?.message(live);
+    });
+    expect(await screen.findByText(live.body!)).toBeOnTheScreen();
+    await waitFor(() => expect(release).toBeDefined());
+    await act(async () => release?.());
+    await act(async () => sockets.get(null)?.message(live));
+    expect(deliveries).toBe(1);
   } finally {
     queryClient.clear();
   }

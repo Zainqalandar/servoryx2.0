@@ -3,15 +3,26 @@ import { AppState } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { onSessionEnd } from '../../services/queryClient';
-import { inquiryApi, type Message } from './inquiryApi';
+import {
+  inquiryApi,
+  type Message,
+  type MessageReceipt,
+  type ReceiptEvent,
+} from './inquiryApi';
 import { openInquiryConnection } from './liveConnection';
 import { chatCacheTime, denied, mergeSaved } from './queries';
 
 type LiveHistory = { messages: Message[]; cursor?: string };
 
+type Positions = Record<
+  string,
+  Partial<Record<ReceiptEvent['status'], string>>
+>;
+
 export function useLiveConversation(
   id: string,
   scope: readonly string[],
+  timelineKey: readonly string[],
   enabled: boolean,
   initialCursor: string | null | undefined,
   refreshHead: (afterInFlight?: boolean) => unknown,
@@ -22,6 +33,23 @@ export function useLiveConversation(
     () => [...(JSON.parse(scopeSignature) as string[]), 'live', id],
     [scopeSignature, id],
   );
+  // The branch can contain several inquiries. Retain each high-water mark
+  // separately so a delayed REST page or socket packet cannot undo a read.
+  const receiptKey = useMemo(() => [...timelineKey, 'receipts'], [timelineKey]);
+  const receipts = useQuery<Positions>({
+    queryKey: receiptKey,
+    enabled: false,
+    gcTime: chatCacheTime,
+    queryFn: async () => ({}),
+  });
+  function receiptFor(message: Message, saved?: MessageReceipt | null) {
+    const row = receipts.data?.[message.inquiryId];
+    if (!row || saved === 'SEEN') return saved;
+    const position = message.createdAt + message.id;
+    if (row.SEEN && position <= row.SEEN) return 'SEEN';
+    if (row.DELIVERED && position <= row.DELIVERED) return 'DELIVERED';
+    return saved;
+  }
   const resume = useRef<() => void>(() => undefined);
   const identity = JSON.stringify(key);
   const [rejected, setRejected] = useState('');
@@ -58,11 +86,13 @@ export function useLiveConversation(
       if (!enabled || lost) return;
       let stop: (() => void) | undefined;
       let active: AbortController | undefined;
+      let fallback: ReturnType<typeof setTimeout> | undefined;
       let receiptRefresh: ReturnType<typeof setTimeout> | undefined;
       let sessionEnded = false;
       let joinedOnce = false;
 
       function pause() {
+        clearTimeout(fallback);
         clearTimeout(receiptRefresh);
         active?.abort();
         active = undefined;
@@ -116,25 +146,44 @@ export function useLiveConversation(
         resume.current = () => {
           catchUp();
         };
+        // Avoid a second simultaneous cursor fetch when the socket connects.
+        // Keep REST recovery available if the transport never joins.
+        fallback = setTimeout(() => {
+          if (signal.aborted) return;
+          refreshHead();
+          catchUp();
+        }, 1500);
         stop = openInquiryConnection(id, {
           joined: () => {
             if (signal.aborted) return;
+            clearTimeout(fallback);
             refreshHead(joinedOnce);
             joinedOnce = true;
             catchUp();
           },
-          receiptChanged: () => {
+          receiptChanged: event => {
             if (signal.aborted) return;
-            clearTimeout(receiptRefresh);
-            receiptRefresh = setTimeout(() => refreshHead(true), 150);
+            if (!event) {
+              clearTimeout(receiptRefresh);
+              receiptRefresh = setTimeout(() => refreshHead(true), 100);
+              return;
+            }
+            const { inquiryId, status, createdAt, messageId } = event;
+            const position = createdAt + messageId;
+            client.setQueryData<Positions>(receiptKey, previous => {
+              const row = previous?.[inquiryId];
+              if (position <= (row?.[status] ?? '')) return previous;
+              return {
+                ...previous,
+                [inquiryId]: { ...row, [status]: position },
+              };
+            });
           },
           message: message => {
             if (!signal.aborted) merge([message]);
           },
           denied: revoke,
         });
-        // REST recovery is also available when the websocket transport cannot connect.
-        catchUp();
       }
 
       const listener = AppState.addEventListener('change', state => {
@@ -151,12 +200,23 @@ export function useLiveConversation(
         unregister();
         pause();
       };
-    }, [client, enabled, id, identity, key, lost, merge, refreshHead]),
+    }, [
+      client,
+      enabled,
+      id,
+      identity,
+      key,
+      lost,
+      merge,
+      receiptKey,
+      refreshHead,
+    ]),
   );
 
   return {
     messages: buffer.data?.messages ?? [],
     lost,
+    receiptFor,
     accept: merge,
     resync: () => resume.current(),
   };

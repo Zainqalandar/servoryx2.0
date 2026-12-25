@@ -23,8 +23,13 @@ type Row = { _id: Id; createdAt: Date };
 type Entry = Row & { inquiry: Inquiry; message: Message; unread: number };
 type Branch = Records['branches'] & Row;
 type Receipt = 'SENT' | 'DELIVERED' | 'SEEN';
-export type ReceiptChange = {
+export type ReceiptEvent = {
   inquiryId: string;
+  messageId: string;
+  createdAt: string;
+  status: Exclude<Receipt, 'SENT'>;
+};
+export type ReceiptChange = ReceiptEvent & {
   branchId: string;
   customerId: string;
   readerIsCustomer: boolean;
@@ -554,6 +559,9 @@ export function conversationService(
         await receipt.save({ session });
         return {
           inquiryId: id,
+          messageId: String(message._id),
+          createdAt: toUtcDate(message.createdAt),
+          status,
           branchId: String(topic.branchId),
           customerId: String(topic.customerId),
           readerIsCustomer,

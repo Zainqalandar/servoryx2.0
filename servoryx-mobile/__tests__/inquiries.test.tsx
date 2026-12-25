@@ -20,8 +20,9 @@ import type {
   InquirySelection,
   Message,
 } from '../src/features/inquiries/inquiryApi';
+import { updateChats } from '../src/features/inquiries/MessageBadge';
 import { ApiError } from '../src/services/http';
-import { queryClient } from '../src/services/queryClient';
+import { clearSessionScope, queryClient } from '../src/services/queryClient';
 import { authorized, useSession } from '../src/services/session';
 
 jest.mock('../src/services/session', () => ({
@@ -139,7 +140,7 @@ beforeEach(() => {
     online: true,
   });
 });
-afterEach(() => queryClient.clear());
+afterEach(() => clearSessionScope());
 
 test('keeps the initial draft and key after a lost response, then opens the one accepted conversation', async () => {
   const writes: unknown[] = [];
@@ -358,8 +359,9 @@ test('searches conversations on the server and keeps an unconfirmed reply as a d
   expect(
     await screen.findByRole('button', { name: 'Send message', busy: true }),
   ).toBeOnTheScreen();
-  expect(screen.getByLabelText('Your draft')).toHaveDisplayValue(reply.body!);
-  expect(screen.queryByText(reply.body!)).toBeNull();
+  expect(screen.getByLabelText('Your draft')).toHaveDisplayValue('');
+  expect(await screen.findByLabelText('Sending')).toBeOnTheScreen();
+  expect(screen.getByText(reply.body!)).toBeOnTheScreen();
   await act(async () => rejectSend(new ApiError('NETWORK')));
   expect(await screen.findByText('Send not confirmed')).toBeOnTheScreen();
   expect(screen.getByLabelText('Your draft')).toHaveDisplayValue(reply.body!);
@@ -888,4 +890,41 @@ test('a media outage before send allows returning to the draft without writing a
       { kind: 'TEXT', body: 'Keep my draft', requestKey: expect.any(String) },
     ]),
   );
+});
+
+test('recovers transient inbox and chat errors and batches live refreshes while the inbox is hidden', async () => {
+  let lists = 0;
+  let timelines = 0;
+  let failNext = false;
+  authorizedMock(req => {
+    if (req.url === '/conversations') {
+      if (++lists === 1) throw new ApiError('NETWORK');
+      return inbox([inquiry]);
+    }
+    if (req.url === thread) return inquiry;
+    if (req.url === thread + '/timeline') {
+      timelines++;
+      if (failNext) {
+        failNext = false;
+        throw new ApiError('RATE_LIMITED', 429, [], 100);
+      }
+      return page([entry()]);
+    }
+    throw new Error('Unexpected API request');
+  });
+  await renderUI(
+    <NavigationContainer>
+      <CustomerInbox />
+    </NavigationContainer>,
+  );
+  await press('Open chat with Harbour Plumbing, Clifton branch');
+  expect(await screen.findByText(opening.body!)).toBeOnTheScreen();
+  expect(lists).toBe(2);
+  const before = timelines;
+  failNext = true;
+  for (let i = 0; i < 20; i++) updateChats(queryClient, customerId, true);
+  await waitFor(() => expect(timelines).toBe(before + 2), { timeout: 3000 });
+  expect(screen.queryByText('Could not refresh messages')).toBeNull();
+  expect(screen.getByText(opening.body!)).toBeOnTheScreen();
+  expect(lists).toBe(2);
 });

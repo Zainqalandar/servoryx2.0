@@ -118,6 +118,16 @@ export const inquirySchemas = {
     unreadChats: count,
   }),
   ConversationInboxResponse: envelope('ConversationInbox'),
+  InquiryReceiptEvent: {
+    ...object({
+      inquiryId: id,
+      messageId: id,
+      createdAt: date,
+      status: { type: 'string', enum: ['DELIVERED', 'SEEN'] },
+    }),
+    description:
+      'Socket.IO receipt:changed after commit. The position is the saved message timestamp and ID within this inquiry. SEEN implies delivery.',
+  },
   InquiryRead: object(
     {
       messageId: id,
@@ -386,7 +396,7 @@ export const inquiryPaths = {
       'Record delivery or advance personal read position',
       'InquiryReadResponse',
       [pathId],
-      'Requires current read access and a saved message in the exact inquiry. DELIVERED acknowledges an incoming message without changing unread counts. SEEN advances the viewer’s read position and implies delivery. Older or repeated positions are no-ops.',
+      'Requires current read access and a saved message in the exact inquiry. DELIVERED acknowledges an incoming message without changing unread counts. SEEN advances the viewer’s read position and implies delivery. Older or repeated positions are no-ops. An advance sends InquiryReceiptEvent to authorized opposite-side open chats.',
       'InquiryRead',
     ),
   },

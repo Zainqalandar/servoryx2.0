@@ -273,12 +273,24 @@ describe('P16 live REST-backed inquiries', () => {
       .set(bearer(customer))
       .send({ messageId: saved.id, status: 'DELIVERED' })
       .expect(200);
-    assert.equal(await receipt, undefined);
+    const position = {
+      inquiryId: conversation,
+      messageId: saved.id,
+      createdAt: saved.createdAt,
+    };
+    assert.deepEqual(await receipt, { ...position, status: 'DELIVERED' });
     const timeline = await request(base)
       .get(route + '/timeline')
       .set(bearer(owner))
       .expect(200);
     assert.equal(timeline.body.data.items[0].receipt, 'DELIVERED');
+    const seen = event(two, 'receipt:changed');
+    await request(base)
+      .post(route + '/read')
+      .set(bearer(customer))
+      .send({ messageId: saved.id })
+      .expect(200);
+    assert.deepEqual(await seen, { ...position, status: 'SEEN' });
     assert.deepEqual(receiptEchoes, []);
     inbox.disconnect();
     one.disconnect();

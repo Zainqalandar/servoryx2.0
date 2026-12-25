@@ -8,7 +8,7 @@ import { AppError } from '../../shared/errors';
 import type { createAuthService } from '../auth/service';
 import type { createInquiryService } from '../inquiries/service';
 import type { SavedMessageDto } from '../inquiries/dto';
-import type { ReceiptChange } from '../inquiries/conversations';
+import type { ReceiptChange, ReceiptEvent } from '../inquiries/conversations';
 
 const path = '/socket.io';
 const room = (id: string) => 'inquiry:' + id;
@@ -40,7 +40,7 @@ interface ServerEvents {
   'inbox:changed': () => void;
   'inbox:access-changed': () => void;
   'message:committed': (message: SavedMessageDto) => void;
-  'receipt:changed': () => void;
+  'receipt:changed': (event: ReceiptEvent) => void;
   'inquiry:access-changed': (event: { inquiryId: string }) => void;
   'session:ended': (event: { code: SessionCode }) => void;
 }
@@ -363,7 +363,12 @@ export function createRealtimeGateway(
               state.epoch === epoch &&
               state.expiresAt > Date.now()
             )
-              socket.emit('receipt:changed');
+              socket.emit('receipt:changed', {
+                inquiryId: receipt.inquiryId,
+                messageId: receipt.messageId,
+                createdAt: receipt.createdAt,
+                status: receipt.status,
+              });
           })
           .catch(() => limitedLog('receipt_delivery_failed'));
       }

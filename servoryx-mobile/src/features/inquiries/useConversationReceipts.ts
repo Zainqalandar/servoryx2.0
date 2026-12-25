@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { ApiError } from '../../services/http';
 import { inquiryApi, type Message } from './inquiryApi';
 import { updateChats } from './MessageBadge';
-import { denied } from './queries';
+import { acknowledgeDelivery, denied } from './queries';
 
 function positions(messages: Message[]) {
   const latest = new Map<string, [string, string]>();
@@ -35,25 +35,28 @@ function useReceiptPosition(
     const controller = new AbortController();
     const { signal } = controller;
     let timer: ReturnType<typeof setTimeout>;
-    let delay = status === 'DELIVERED' ? 100 : 350;
+    let delay = status === 'DELIVERED' ? 0 : 60;
     async function submit() {
       let changed = false;
       let retry = false;
+      let retryAfter = 0;
       for (const { topic, id, position } of pending) {
         if (signal.aborted) break;
         if (position <= (recorded.current.get(topic) ?? '')) continue;
         try {
-          await inquiryApi.read(
-            topic,
-            id,
-            signal,
-            status === 'DELIVERED' ? status : undefined,
-          );
+          if (status === 'DELIVERED')
+            await acknowledgeDelivery(client, account, topic, id);
+          else await inquiryApi.read(topic, id, signal);
           if (signal.aborted) break;
           recorded.current.set(topic, position);
           changed = true;
         } catch (error) {
           if (signal.aborted) break;
+          if (error instanceof ApiError && error.status === 429) {
+            retry = true;
+            retryAfter = error.retryAfterMs ?? 3000;
+            break;
+          }
           if (denied(error)) {
             onDenied();
             break;
@@ -61,7 +64,6 @@ function useReceiptPosition(
           if (
             !(error instanceof ApiError) ||
             !error.status ||
-            error.status === 429 ||
             error.status >= 500
           )
             retry = true;
@@ -70,7 +72,7 @@ function useReceiptPosition(
       if (changed && status === 'SEEN') updateChats(client, account);
       if (retry && !signal.aborted) {
         delay = Math.min(Math.max(delay * 2, 2000), 30000);
-        timer = setTimeout(submit, delay);
+        timer = setTimeout(submit, Math.max(delay, retryAfter));
       }
     }
     timer = setTimeout(submit, delay);
