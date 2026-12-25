@@ -25,7 +25,7 @@ export const businessPatch = businessFields
   .partial()
   .refine(value => Object.keys(value).length > 0);
 
-export const branchInput = z.strictObject({
+const branchFields = z.strictObject({
   name: text(160),
   address: text(500),
   contactPhone: phoneNumber,
@@ -56,7 +56,11 @@ export const branchInput = z.strictObject({
     [...days].sort((a, b) => a.weekday - b.weekday),
   ),
 });
-export const branchPatch = branchInput
+export const branchInput = branchFields.extend({
+  countryCode: branchFields.shape.countryCode.default('PK'),
+  priceCurrencyCode: branchFields.shape.priceCurrencyCode.default('PKR'),
+});
+export const branchPatch = branchFields
   .partial()
   .refine(value => Object.keys(value).length > 0);
 

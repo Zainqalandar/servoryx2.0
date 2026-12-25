@@ -1,136 +1,197 @@
 import React, { useEffect, useState } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
-import MapView, { Marker, type LatLng } from 'react-native-maps';
+import { Modal, StyleSheet, View } from 'react-native';
+import {
+  SafeAreaProvider,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
+import { Camera, Map, Marker } from '@maplibre/maplibre-react-native';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
 import { MapPinIcon } from '../../components/icons';
-import { LoadingState, UnavailableState } from '../../components/States';
-import { publicConfig } from '../../config/publicConfig';
+import { BottomActionBar } from '../../components/Screen';
+import {
+  ErrorState,
+  LoadingState,
+  UnavailableState,
+} from '../../components/States';
 import { useAppTheme } from '../../theme/ThemeProvider';
+import { useReducedMotion } from '../../theme/useReducedMotion';
+import { openMapStyle } from '../discovery/openMapStyle';
+import { BackHeader } from '../discovery/parts';
 import { Stack } from './shared';
+
+export type BranchCoordinates = { latitude: number; longitude: number };
+
+type PinProps = {
+  location?: BranchCoordinates;
+  cityCenter?: BranchCoordinates | null;
+  online: boolean;
+  onChange: (value: BranchCoordinates) => void;
+};
 
 export function BranchMapPin({
   location,
+  cityCenter,
   onChange,
   online,
   disabled,
-}: {
-  location?: LatLng;
-  onChange: (value: LatLng) => void;
-  online: boolean;
-  disabled: boolean;
-}) {
+}: PinProps & { disabled: boolean }) {
   const [open, setOpen] = useState(false);
+  const reducedMotion = useReducedMotion();
+  const close = () => setOpen(false);
   return (
     <Stack>
+      {location ? (
+        <AppText variant="meta" color="muted">
+          {'Pin set · ' +
+            location.latitude.toFixed(5) +
+            ', ' +
+            location.longitude.toFixed(5)}
+        </AppText>
+      ) : null}
       <Button
-        label={open ? 'Hide map' : 'Set pin on map'}
+        label={location ? 'Adjust map pin' : 'Set pin on map'}
         icon={MapPinIcon}
-        accessibilityState={{ expanded: open }}
         variant="secondary"
-        onPress={() => setOpen(value => !value)}
-        disabled={disabled}
+        onPress={() => setOpen(true)}
+        disabled={disabled || !online}
       />
       {open ? (
-        publicConfig.mapsAvailable && online ? (
-          <PinMap location={location} onChange={onChange} disabled={disabled} />
-        ) : (
-          <UnavailableState
-            title="Map unavailable"
-            message="Enter the saved pin using latitude and longitude."
-          />
-        )
+        <Modal
+          animationType={reducedMotion ? 'none' : 'slide'}
+          onRequestClose={close}
+        >
+          <SafeAreaProvider>
+            <PinMap
+              location={location}
+              cityCenter={cityCenter}
+              online={online}
+              close={close}
+              onChange={point => {
+                onChange(point);
+                close();
+              }}
+            />
+          </SafeAreaProvider>
+        </Modal>
       ) : null}
     </Stack>
   );
 }
 
+const pakistanCenter = { latitude: 30.4, longitude: 70.4 };
+
 function PinMap({
   location,
+  cityCenter,
   onChange,
-  disabled,
-}: {
-  location?: LatLng;
-  onChange: (value: LatLng) => void;
-  disabled: boolean;
-}) {
-  const { colors, radius } = useAppTheme();
+  online,
+  close,
+}: PinProps & { close: () => void }) {
+  const { colors, space, sizes } = useAppTheme();
+  const insets = useSafeAreaInsets();
+  const [point, setPoint] = useState(location);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
+  const center = point ?? cityCenter ?? pakistanCenter;
+
   useEffect(() => {
-    if (ready || failed) return;
+    if (!online || ready || failed) return;
     const timer = setTimeout(() => setFailed(true), 12000);
     return () => clearTimeout(timer);
-  }, [attempt, failed, ready]);
-  const region = location
-    ? { ...location, latitudeDelta: 0.08, longitudeDelta: 0.08 }
-    : { latitude: 0, longitude: 0, latitudeDelta: 70, longitudeDelta: 70 };
-  if (failed)
-    return (
-      <Stack>
-        <UnavailableState
-          title="Map unavailable"
-          message="Enter latitude and longitude or retry the map."
-        />
+  }, [online, ready, failed]);
+
+  return (
+    <View style={[styles.flex, { backgroundColor: colors.canvas }]}>
+      <View
+        style={{
+          gap: space[8],
+          paddingTop: insets.top + space[12],
+          paddingLeft: Math.max(insets.left, space[20]),
+          paddingRight: Math.max(insets.right, space[20]),
+          paddingBottom: space[12],
+        }}
+      >
+        <BackHeader inline title="Branch map pin" onBack={close} />
+        <AppText color="muted">Zoom in and tap the branch location.</AppText>
+      </View>
+      <View style={[styles.map, { backgroundColor: colors.primarySoft }]}>
+        {!online ? (
+          <UnavailableState
+            title="Map offline"
+            message="Reconnect or enter the coordinates on the branch form."
+          />
+        ) : failed ? (
+          <ErrorState
+            title="Could not load the map"
+            message="Retry the map or enter the coordinates on the branch form."
+            onRetry={() => {
+              setReady(false);
+              setFailed(false);
+            }}
+          />
+        ) : (
+          <>
+            <Map
+              testID="branch-pin-map"
+              accessibilityLabel="Map for choosing the branch pin"
+              style={StyleSheet.absoluteFill}
+              mapStyle={openMapStyle.street}
+              logo={false}
+              androidView="texture"
+              attributionPosition={{
+                bottom: space[8],
+                left: Math.max(insets.left, space[8]),
+              }}
+              onDidFinishRenderingMapFully={() => setReady(true)}
+              onDidFailLoadingMap={() => setFailed(true)}
+              onPress={event => {
+                if (!ready) return;
+                const [longitude, latitude] = event.nativeEvent.lngLat;
+                setPoint({ latitude, longitude });
+              }}
+            >
+              <Camera
+                initialViewState={{
+                  center: [center.longitude, center.latitude],
+                  zoom: location ? 16 : cityCenter ? 12 : 5,
+                }}
+              />
+              {point ? (
+                <Marker
+                  lngLat={[point.longitude, point.latitude]}
+                  anchor="bottom"
+                >
+                  <MapPinIcon
+                    size={sizes.control}
+                    color={colors.primary}
+                    fill={colors.surface}
+                  />
+                </Marker>
+              ) : null}
+            </Map>
+            {!ready ? (
+              <View pointerEvents="none">
+                <LoadingState label="Loading pin map" />
+              </View>
+            ) : null}
+          </>
+        )}
+      </View>
+      <BottomActionBar>
         <Button
-          label="Retry pin map"
-          variant="secondary"
+          label="Use this pin"
+          disabled={!point || !ready || failed || !online}
           onPress={() => {
-            setAttempt(value => value + 1);
-            setFailed(false);
+            if (point) onChange(point);
           }}
         />
-      </Stack>
-    );
-  return (
-    <Stack>
-      <AppText color="muted">
-        Tap the map or drag the pin. You can also type the coordinates.
-      </AppText>
-      <View
-        style={[
-          styles.map,
-          { borderRadius: radius.card, backgroundColor: colors.primarySoft },
-        ]}
-      >
-        <MapView
-          key={attempt}
-          style={StyleSheet.absoluteFill}
-          accessibilityLabel="Branch map pin editor"
-          initialRegion={region}
-          onMapReady={Platform.OS === 'ios' ? () => setReady(true) : undefined}
-          onMapLoaded={
-            Platform.OS === 'android' ? () => setReady(true) : undefined
-          }
-          toolbarEnabled={false}
-          onPress={
-            disabled || !ready
-              ? undefined
-              : event => onChange(event.nativeEvent.coordinate)
-          }
-        >
-          {location ? (
-            <Marker
-              coordinate={location}
-              title="Branch pin"
-              draggable={!disabled && ready}
-              onDragEnd={event => {
-                if (!disabled) onChange(event.nativeEvent.coordinate);
-              }}
-            />
-          ) : null}
-        </MapView>
-        {!ready ? (
-          <View pointerEvents="none">
-            <LoadingState label="Loading pin map" />
-          </View>
-        ) : null}
-      </View>
-    </Stack>
+      </BottomActionBar>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  map: { aspectRatio: 1.2, overflow: 'hidden', justifyContent: 'center' },
+  flex: { flex: 1 },
+  map: { flex: 1, justifyContent: 'center' },
 });

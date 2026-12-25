@@ -144,15 +144,15 @@ test("Owner workspace progresses from draft and Admin correction to a publicly e
         name: "Workspace Branch",
         address: "16 Test Road",
         contactPhone: "+92211234567",
-        countryCode: "PK",
         city: "Karachi",
         serviceAreas: ["Clifton"],
         location: { latitude: 24.86, longitude: 67.01 },
         timezone: "Asia/Karachi",
-        priceCurrencyCode: "PKR",
         workingHours: hours(),
       })
       .expect(201);
+    assert.equal(branch.body.data.countryCode, "PK");
+    assert.equal(branch.body.data.priceCurrencyCode, "PKR");
     await api
       .patch(businessPath + "/branches/" + branch.body.data.id)
       .set(auth)

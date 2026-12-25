@@ -111,6 +111,12 @@ export function exploreCity(key: string) {
   return cityByKey.get(key);
 }
 
+export function resolveExploreCity(key: string) {
+  return exploreCity(key) ?? cities.find(city =>
+    city.branchKeys.some(alias => alias.replaceAll(' ', '-') === key),
+  );
+}
+
 const nearbyCityKm = 120;
 const earthRadiusKm = 6371;
 const radians = (degrees: number) => degrees * (Math.PI / 180);
@@ -150,11 +156,15 @@ export function findExploreCities(term: string) {
         })
     : featured.map((name) => cityByKey.get(normalizedKey(name))!);
   return {
-    items: matching.slice(0, 20).map(({ key, name, region }) => ({
-      key,
-      name,
-      region,
-    })),
+    items: matching.slice(0, 20).map(({ key, name, region }) => {
+      const center = exploreCityCenters[key];
+      return {
+        key,
+        name,
+        region,
+        center: center ? { latitude: center[0], longitude: center[1] } : null,
+      };
+    }),
     truncated: term ? matching.length > 20 : cities.length > matching.length,
   };
 }

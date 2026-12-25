@@ -114,7 +114,14 @@ export const catalogueSchemas = {
     type: businessType,
     active: flag,
   }),
-  OwnerBranchInput: object(branch),
+  OwnerBranchInput: object(
+    {
+      ...branch,
+      countryCode: { ...branch.countryCode, default: 'PK' },
+      priceCurrencyCode: { ...currency, default: 'PKR' },
+    },
+    Object.keys(branch).filter(key => key !== 'countryCode' && key !== 'priceCurrencyCode'),
+  ),
   OwnerBranchPatch: patch(branch),
   OwnerBranch: object({
     ...identity,

@@ -47,6 +47,7 @@ export function usePublicPage<Result extends Page<unknown>>(
   key: readonly unknown[],
   fetchPage: (cursor: string | null, signal: AbortSignal) => Promise<Result>,
   enabled = true,
+  cache?: { staleTime: number; gcTime: number },
 ) {
   const query = useInfiniteQuery({
     queryKey: ['discovery', ...key],
@@ -54,6 +55,7 @@ export function usePublicPage<Result extends Page<unknown>>(
     initialPageParam: null as string | null,
     getNextPageParam: page => page.page.nextCursor ?? undefined,
     enabled,
+    ...cache,
   });
   return {
     ...query,
@@ -90,4 +92,5 @@ export const useCompanyBranches = (
         signal,
       ),
     enabled,
+    { staleTime: 30_000, gcTime: 2 * 60_000 },
   );

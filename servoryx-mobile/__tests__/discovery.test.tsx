@@ -12,6 +12,7 @@ import { BranchMap } from '../src/features/discovery/BranchMap';
 import { branchHours } from '../src/features/discovery/branchHours';
 import { publicConfig } from '../src/config/publicConfig';
 import { ApiError, send } from '../src/services/http';
+import { discoveryApi } from '../src/features/discovery/discoveryApi';
 import { queryClient } from '../src/services/queryClient';
 import { useSession,authorized } from '../src/services/session';
 import { preferences } from '../src/services/storage';
@@ -32,6 +33,30 @@ jest.mock('../src/services/session', () => ({
 }));
 
 const sendMock = jest.mocked(send);
+
+test('loads published Lahore coverage when the branch coverage endpoint is missing', async () => {
+  const signal = new AbortController().signal;
+  const results = {
+    items: [{ key: 'johar town', name: 'Johar Town' }],
+    truncated: false,
+  };
+  sendMock.mockReset();
+  sendMock.mockRejectedValueOnce(new ApiError('NOT_FOUND', 404)).mockResolvedValueOnce(results);
+
+  await expect(discoveryApi.branchCoverageAreas('lahore', 'johar', signal))
+    .resolves.toEqual({ ...results, source: 'published' });
+  expect(sendMock.mock.calls.map(([, request]) => request)).toEqual([
+    { url: '/public/branch-coverage-areas', params: { cityKey: 'lahore', q: 'johar' }, signal },
+    { url: '/public/explore/areas', params: { cityKey: 'lahore', q: 'johar' }, signal },
+  ]);
+
+  const unavailable = new ApiError('UNAVAILABLE', 503);
+  sendMock.mockClear();
+  sendMock.mockRejectedValueOnce(unavailable);
+  await expect(discoveryApi.branchCoverageAreas('lahore', 'johar', signal)).rejects.toBe(unavailable);
+  expect(sendMock).toHaveBeenCalledTimes(1);
+});
+
 const id = (digit: string) => digit.repeat(24);
 const company = {
   id: id('1'),

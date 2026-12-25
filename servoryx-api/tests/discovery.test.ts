@@ -958,7 +958,17 @@ describe('public discovery and profiles on isolated MongoDB', () => {
     const explore = (resource: string, params: object = {}) =>
       request(app).get(root + '/explore/' + resource).query(params);
     const ku = (await explore('cities', { q: '  MIRPURKHAS  ' }).expect(200)).body.data;
-    assert.deepEqual(ku.items, [{ key: 'mirpur-khas', name: 'Mirpur Khas', region: 'Sindh' }]);
+    assert.deepEqual(ku.items.map(({ key, name, region }: { key: string; name: string; region: string }) =>
+      ({ key, name, region })), [{ key: 'mirpur-khas', name: 'Mirpur Khas', region: 'Sindh' }]);
+    assert.equal(typeof ku.items[0].center.latitude, 'number');
+    const coverage = (cityKey: string, q: string) =>
+      request(app).get(root + '/branch-coverage-areas').query({ cityKey, q });
+    const clifton = (await coverage('karachi', 'clifton').expect(200)).body.data;
+    assert.deepEqual(clifton.items[0], { key: 'clifton', name: 'Clifton' });
+    assert.deepEqual((await coverage('lahore', 'clifton').expect(200)).body.data.items, []);
+    assert.deepEqual((await coverage('mirpurkhas', 'mirpur khas').expect(200)).body.data.items[0],
+      { key: 'mirpur khas', name: 'Mirpur Khas' });
+    await coverage('unknown', '').expect(400);
     assert.deepEqual((await explore('services', { cityKey: 'skardu' }).expect(200)).body.data.items, []);
     await explore('branches', { cityKey: 'unknown' }).expect(400);
     await explore('services', { cityKey: 'thatta', countryCode: 'GB' }).expect(400);

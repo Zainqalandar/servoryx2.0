@@ -149,9 +149,16 @@ export type SubmissionInput = {
   documentAssetIds: string[];
 };
 export type BusinessInput = Pick<Business, 'name' | 'description' | 'type'>;
-export type BranchInput = Omit<
+export type BranchInput = Pick<
   Branch,
-  'id' | 'businessId' | 'createdAt' | 'updatedAt' | 'active'
+  | 'name'
+  | 'address'
+  | 'contactPhone'
+  | 'city'
+  | 'serviceAreas'
+  | 'location'
+  | 'timezone'
+  | 'workingHours'
 >;
 export type ServiceInput = Pick<
   Service,

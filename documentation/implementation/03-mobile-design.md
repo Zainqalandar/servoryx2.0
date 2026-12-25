@@ -104,7 +104,7 @@ Auth gate restores a secure session before private routes. Deep links hold their
 | Company setup/edit        | Name/contact/address/description/count, logo/cover, draft validation                                                 | P12              |
 | Verification              | Document upload/list, current status, correction note, submit/resubmit, decision history                             | P12              |
 | Business tools            | Plumbing/Electrical profiles, create/edit, duplicate-type feedback                                                   | P12              |
-| Branch tools              | Branch list, create/edit, country/city/address/map pin, timezone, hours, coverage and deactivation                   | P12              |
+| Branch tools              | Branch list, address, Pakistan city search, coverage multi-select, map pin, weekly hours, timezone and deactivation | P12              |
 | Catalogue tools           | Service list/create/edit, image and base price; category compatible with business type                               | P12              |
 | Branch availability       | Parent catalogue rows, enabled switches, override/base-price controls and effective price                            | P12              |
 | Manager list              | Active/revoked memberships and pending/expired invitation states                                                     | P13              |

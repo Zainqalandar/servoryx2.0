@@ -14,7 +14,7 @@ import {
   text,
 } from '../../shared/persistence/values';
 import type { Types } from 'mongoose';
-import { exploreCity } from './exploreCities';
+import { exploreCity, resolveExploreCity } from './exploreCities';
 
 export const exploreSeed = z.string().regex(/^[A-Za-z0-9_-]{1,40}$/);
 
@@ -90,6 +90,14 @@ const exploreTerm = z.string().trim().max(120).transform(normalizedKey);
 export const exploreCitiesQuery = z.strictObject({ q: exploreTerm.default('') });
 export const exploreAreasQuery = exploreCitiesQuery.extend({
   cityKey: exploreCityKey,
+});
+export const branchCoverageQuery = exploreCitiesQuery.extend({
+  cityKey: z.string().max(120).transform((value, context) => {
+    const city = resolveExploreCity(normalizedKey(value).replaceAll(' ', '-'));
+    if (city) return city;
+    context.addIssue({ code: 'custom', message: 'Choose a supported Pakistani city.' });
+    return z.NEVER;
+  }),
 });
 const exploreListingQuery = paginationSchema.extend({
   cityKey: exploreCityKey,

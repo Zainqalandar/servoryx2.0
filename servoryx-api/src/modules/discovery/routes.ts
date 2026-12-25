@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { success } from '../../shared/contracts';
 import { paginationSchema } from '../../shared/pagination';
 import {
+  branchCoverageQuery,
   branchParams,
   branchServiceQuery,
   businessParams,
@@ -16,6 +17,7 @@ import {
   scopedPage,
   serviceParams,
 } from './contracts';
+import { findCoverageAreas } from './branchCoverage';
 import { findExploreCities } from './exploreCities';
 import { parseExploreFeed } from './exploreFeed';
 import type { RecordView } from '../analytics/activity';
@@ -60,6 +62,13 @@ export function discoveryRoutes(
   router.get(
     '/public/explore/areas',
     endpoint(req => service.cityAreas(exploreAreasQuery.parse(req.query)), true),
+  );
+  router.get(
+    '/public/branch-coverage-areas',
+    endpoint(req => {
+      const { cityKey, q } = branchCoverageQuery.parse(req.query);
+      return findCoverageAreas(cityKey, q);
+    }, true),
   );
   router.get(
     '/public/explore/branches',

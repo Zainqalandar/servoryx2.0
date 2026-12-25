@@ -78,7 +78,9 @@ export function createCatalogueClient(
         url: branchId
           ? branchPath(id, branchId)
           : businessPath(id) + '/branches',
-        data: input,
+        data: branchId
+          ? input
+          : { ...input, countryCode: 'PK', priceCurrencyCode: 'PKR' },
         signal: mutationSignal,
       }),
     services: (id: string, cursor: string | null, signal: AbortSignal) =>

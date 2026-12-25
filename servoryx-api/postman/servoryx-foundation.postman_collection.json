@@ -2065,6 +2065,83 @@
           ]
         },
         {
+          "name": "Find a Pakistani city",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/public/explore/cities?q=karachi",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "public",
+                "explore",
+                "cities"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "karachi"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Find areas for branch coverage",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/public/branch-coverage-areas?cityKey=karachi&q=clifton",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "public",
+                "branch-coverage-areas"
+              ],
+              "query": [
+                {
+                  "key": "cityKey",
+                  "value": "karachi"
+                },
+                {
+                  "key": "q",
+                  "value": "clifton"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Create branch",
           "request": {
             "method": "POST",
@@ -2094,7 +2171,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Central branch\",\n  \"address\": \"Synthetic address\",\n  \"contactPhone\": \"+92211234567\",\n  \"countryCode\": \"PK\",\n  \"city\": \"Karachi\",\n  \"serviceAreas\": [\n    \"Clifton\"\n  ],\n  \"location\": {\n    \"latitude\": 24.86,\n    \"longitude\": 67.01\n  },\n  \"timezone\": \"Asia/Karachi\",\n  \"priceCurrencyCode\": \"PKR\",\n  \"workingHours\": [\n    {\n      \"weekday\": 0,\n      \"intervals\": []\n    },\n    {\n      \"weekday\": 1,\n      \"intervals\": [\n        {\n          \"open\": \"09:00\",\n          \"close\": \"17:00\",\n          \"overnight\": false\n        }\n      ]\n    },\n    {\n      \"weekday\": 2,\n      \"intervals\": [\n        {\n          \"open\": \"09:00\",\n          \"close\": \"17:00\",\n          \"overnight\": false\n        }\n      ]\n    },\n    {\n      \"weekday\": 3,\n      \"intervals\": [\n        {\n          \"open\": \"09:00\",\n          \"close\": \"17:00\",\n          \"overnight\": false\n        }\n      ]\n    },\n    {\n      \"weekday\": 4,\n      \"intervals\": [\n        {\n          \"open\": \"09:00\",\n          \"close\": \"17:00\",\n          \"overnight\": false\n        }\n      ]\n    },\n    {\n      \"weekday\": 5,\n      \"intervals\": [\n        {\n          \"open\": \"09:00\",\n          \"close\": \"17:00\",\n          \"overnight\": false\n        }\n      ]\n    },\n    {\n      \"weekday\": 6,\n      \"intervals\": []\n    }\n  ]\n}",
+              "raw": "{\n  \"name\": \"Central branch\",\n  \"address\": \"Synthetic address\",\n  \"contactPhone\": \"+92211234567\",\n  \"city\": \"Karachi\",\n  \"serviceAreas\": [\n    \"Clifton\"\n  ],\n  \"location\": {\n    \"latitude\": 24.86,\n    \"longitude\": 67.01\n  },\n  \"timezone\": \"Asia/Karachi\",\n  \"workingHours\": [\n    {\n      \"weekday\": 0,\n      \"intervals\": []\n    },\n    {\n      \"weekday\": 1,\n      \"intervals\": [\n        {\n          \"open\": \"09:00\",\n          \"close\": \"17:00\",\n          \"overnight\": false\n        }\n      ]\n    },\n    {\n      \"weekday\": 2,\n      \"intervals\": [\n        {\n          \"open\": \"09:00\",\n          \"close\": \"17:00\",\n          \"overnight\": false\n        }\n      ]\n    },\n    {\n      \"weekday\": 3,\n      \"intervals\": [\n        {\n          \"open\": \"09:00\",\n          \"close\": \"17:00\",\n          \"overnight\": false\n        }\n      ]\n    },\n    {\n      \"weekday\": 4,\n      \"intervals\": [\n        {\n          \"open\": \"09:00\",\n          \"close\": \"17:00\",\n          \"overnight\": false\n        }\n      ]\n    },\n    {\n      \"weekday\": 5,\n      \"intervals\": [\n        {\n          \"open\": \"09:00\",\n          \"close\": \"17:00\",\n          \"overnight\": false\n        }\n      ]\n    },\n    {\n      \"weekday\": 6,\n      \"intervals\": []\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -5200,8 +5277,16 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/inquiries/{{inquiryId}}/read",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "inquiries", "{{inquiryId}}", "read"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inquiries",
+                "{{inquiryId}}",
+                "read"
+              ]
             },
             "body": {
               "mode": "raw",

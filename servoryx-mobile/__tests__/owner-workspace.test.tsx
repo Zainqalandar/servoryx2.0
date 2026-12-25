@@ -11,6 +11,7 @@ import { ApiError } from '../src/services/http';
 import { authorized, useSession } from '../src/services/session';
 import { queryClient } from '../src/services/queryClient';
 import { branchForm, decimalAmount } from '../src/features/owner/forms';
+import { discoveryApi } from '../src/features/discovery/discoveryApi';
 import type {
   Company,
   Offering,
@@ -165,6 +166,7 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
+  jest.restoreAllMocks();
   queryClient.clear();
   useSession.setState({ session: { state: 'guest' }, online: true });
 });
@@ -389,7 +391,7 @@ test('rejects normalized duplicate coverage and overnight overlap without roundi
     contactPhone: branch.contactPhone,
     countryCode: branch.countryCode,
     city: branch.city,
-    serviceAreas: 'Garden, garden',
+    serviceAreas: ['Garden', 'garden'],
     latitude: '24.86',
     longitude: '67.01',
     timezone: branch.timezone,
@@ -417,6 +419,11 @@ test('rejects normalized duplicate coverage and overnight overlap without roundi
 
 test('highlights overlapping branch hours and keeps location and hours through a retry', async () => {
   const writes: unknown[] = [];
+  jest.spyOn(discoveryApi, 'branchCoverageAreas').mockResolvedValue({
+    items: [{ key: 'clifton', name: 'Clifton' }],
+    truncated: false,
+    source: 'directory',
+  });
   const scheduled = {
     ...branch,
     workingHours: branch.workingHours.map(day =>
@@ -447,10 +454,11 @@ test('highlights overlapping branch hours and keeps location and hours through a
     params: { businessId: business.id, branchId: branch.id },
   });
   await press('Add interval');
-  fireEvent.changeText(
-    screen.getByLabelText('Coverage areas'),
-    'Garden, Clifton',
+  await press('Edit coverage areas');
+  await act(async () =>
+    fireEvent.press(await screen.findByRole('checkbox', { name: 'Clifton' })),
   );
+  await press('Apply coverage areas');
   fireEvent.changeText(screen.getByLabelText('Opening time 2'), '16:00');
   fireEvent.changeText(screen.getByLabelText('Closing time 2'), '18:30');
   await press('Save branch');
@@ -461,13 +469,126 @@ test('highlights overlapping branch hours and keeps location and hours through a
   expect(
     await screen.findByText('Couldn’t save this branch'),
   ).toBeOnTheScreen();
-  expect(screen.getByLabelText('Coverage areas')).toHaveDisplayValue(
-    'Garden, Clifton',
-  );
+  expect(
+    screen.getByRole('checkbox', { name: 'Garden', checked: true }),
+  ).toBeOnTheScreen();
+  expect(
+    screen.getByRole('checkbox', { name: 'Clifton', checked: true }),
+  ).toBeOnTheScreen();
   expect(screen.getByLabelText('Opening time 2')).toHaveDisplayValue('17:30');
   await press('Retry save');
   expect(writes).toHaveLength(2);
+  expect(writes[0]).toMatchObject({
+    serviceAreas: ['Garden', 'Clifton'],
+    location: scheduled.location,
+  });
   expect(writes[1]).toEqual(writes[0]);
+});
+
+test('sets a branch pin and saves only coverage selected for the current city', async () => {
+  const writes: unknown[] = [];
+  const point = { latitude: 31.49, longitude: 74.34 };
+  const lahore = {
+    key: 'lahore',
+    name: 'Lahore',
+    region: 'Punjab',
+    center: point,
+  };
+  mockApi(config => {
+    if (config.url === companyPath) return company;
+    if (config.url === businessPath) return business;
+    if (config.url === branchPath) return branch;
+    if (config.url === businessPath + '/branches' && config.method === 'POST') {
+      writes.push(config.data);
+      return { ...branch, ...config.data };
+    }
+    return page([]);
+  });
+  jest.spyOn(discoveryApi, 'cities').mockResolvedValue({
+    items: [
+      {
+        key: 'karachi',
+        name: 'Karachi',
+        region: 'Sindh',
+        center: branch.location,
+      },
+      lahore,
+    ],
+    truncated: false,
+  });
+  const coverage = jest
+    .spyOn(discoveryApi, 'branchCoverageAreas')
+    .mockImplementation(async key => ({
+      items:
+        key === 'karachi'
+          ? [{ key: 'clifton', name: 'Clifton' }]
+          : [
+              { key: 'model town', name: 'Model Town' },
+              { key: 'johar town', name: 'Johar Town' },
+            ],
+      truncated: false,
+      source: 'directory',
+    }));
+
+  await open({ name: 'BranchEdit', params: { businessId: business.id } });
+  expect(await screen.findByText('Add branch')).toBeOnTheScreen();
+  expect(screen.queryByLabelText('Country code')).toBeNull();
+  expect(screen.queryByText('Branch currency')).toBeNull();
+  fireEvent.changeText(screen.getByLabelText('Branch name'), 'City branch');
+  fireEvent.changeText(screen.getByLabelText('Address'), '8 Main Road');
+  fireEvent.changeText(
+    screen.getByLabelText('Contact phone'),
+    branch.contactPhone,
+  );
+  await press('Choose a city');
+  fireEvent.press(
+    await screen.findByRole('radio', { name: 'Karachi · Sindh' }),
+  );
+  await press('Choose coverage areas');
+  fireEvent.press(await screen.findByRole('checkbox', { name: 'Clifton' }));
+  await press('Apply coverage areas');
+  await press('City: Karachi');
+  fireEvent.press(
+    await screen.findByRole('radio', { name: 'Lahore · Punjab' }),
+  );
+  expect(screen.queryByRole('checkbox', { name: 'Clifton' })).toBeNull();
+  await press('Choose coverage areas');
+  fireEvent.press(await screen.findByRole('checkbox', { name: 'Johar Town' }));
+  fireEvent.press(await screen.findByRole('checkbox', { name: 'Model Town' }));
+  await press('Apply coverage areas');
+  expect(coverage.mock.calls.map(([key]) => key)).toEqual([
+    'karachi',
+    'lahore',
+  ]);
+  await press('Set pin on map');
+  const map = await screen.findByTestId('branch-pin-map');
+  expect(
+    screen.getByTestId('company-osm-camera').props.initialViewState.center,
+  ).toEqual([point.longitude, point.latitude]);
+  fireEvent(map, 'didFinishRenderingMapFully');
+  fireEvent.press(map, {
+    nativeEvent: { lngLat: [point.longitude, point.latitude] },
+  });
+  await press('Use this pin');
+  fireEvent(
+    await screen.findByRole('switch', { name: 'Open on Monday' }),
+    'valueChange',
+    true,
+  );
+  await press('Save branch');
+  expect(writes).toHaveLength(1);
+  expect(writes[0]).toMatchObject({
+    city: 'Lahore',
+    serviceAreas: ['Johar Town', 'Model Town'],
+    location: point,
+    workingHours: expect.arrayContaining([
+      {
+        weekday: 1,
+        intervals: [{ open: '09:00', close: '17:00', overnight: false }],
+      },
+    ]),
+  });
+  expect(writes[0]).toMatchObject({ countryCode: 'PK', priceCurrencyCode: 'PKR' });
 });
 
 test('blocks enablement when the catalogue price uses a different currency', async () => {

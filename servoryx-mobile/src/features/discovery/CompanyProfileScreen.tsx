@@ -34,7 +34,7 @@ import {
   RequestState,
   typeLabels,
 } from './parts';
-import { useCompanyBranches } from './queries';
+import { distinctBranches, useCompanyBranches } from './queries';
 
 const tabs = ['Branches', 'About'] as const;
 type Tab = (typeof tabs)[number];
@@ -160,27 +160,52 @@ export function CompanyProfileScreen({
     queryFn: ({ signal }) => discoveryApi.company(companyId, signal),
   });
   const company = isUnavailable(profile.error) ? undefined : profile.data;
-  const branches = useCompanyBranches(
+  const allBranches = useCompanyBranches(
     companyId,
-    category,
+    undefined,
     selectedBranchId,
     !!company,
   );
-  const page = isUnavailable(branches.error)
+  const allData = isUnavailable(allBranches.error)
     ? undefined
-    : branches.data?.pages.at(-1);
+    : allBranches.data;
+  const allPage = allData?.pages.at(-1);
+  const allItems = useMemo(() => {
+    const branches = allData?.pages.flatMap(result => result.items) ?? [];
+    if (allPage?.selected) branches.push(allPage.selected);
+    return distinctBranches(branches);
+  }, [allData, allPage]);
+  const matchingItems = useMemo(
+    () => category
+      ? allItems.filter(branch => branch.business.type === category)
+      : allItems,
+    [allItems, category],
+  );
+  const knownCategoryTotal = category === 'ELECTRICAL'
+    ? allPage?.summary.electrical
+    : allPage?.summary.plumbing;
+  const needsCategoryPage = !!category && !!allBranches.hasNextPage &&
+    knownCategoryTotal !== undefined && matchingItems.length < knownCategoryTotal;
+  const categoryBranches = useCompanyBranches(
+    companyId,
+    category,
+    selectedBranchId,
+    !!company && needsCategoryPage,
+  );
+  const branches = needsCategoryPage ? categoryBranches : allBranches;
+  const categoryData = needsCategoryPage && !isUnavailable(categoryBranches.error)
+    ? categoryBranches.data
+    : undefined;
+  const categoryPage = categoryData?.pages.at(-1);
+  const page = categoryPage ?? allPage;
   const entry = page?.selected;
   const items = useMemo(() => {
-    if (!page) return [];
-    const unique = new Map(
-      branches.data?.pages.flatMap(result =>
-        result.items.map(item => [item.id, item] as const),
-      ),
-    );
-    if (entry && (!category || entry.business.type === category))
-      unique.set(entry.id, entry);
-    return [...unique.values()];
-  }, [branches.data, category, entry, page]);
+    if (isUnavailable(branches.error)) return [];
+    if (!categoryData) return matchingItems;
+    const results = categoryData.pages.flatMap(result => result.items);
+    if (entry && entry.business.type === category) results.push(entry);
+    return distinctBranches(results);
+  }, [branches.error, category, categoryData, entry, matchingItems]);
   const selected =
     items.find(branch => branch.id === selection?.id) ?? items[0];
   const summary = page?.summary;
@@ -211,12 +236,10 @@ export function CompanyProfileScreen({
     if (!online) return;
     setRefreshing(true);
     try {
-      const requests = [profile.refetch()];
-      if (company) {
-        await Promise.all([...requests, branches.refetch()]);
-      } else {
-        await Promise.all(requests);
-      }
+      const requests: Promise<unknown>[] = [profile.refetch()];
+      if (company) requests.push(allBranches.refetch());
+      if (company && needsCategoryPage) requests.push(categoryBranches.refetch());
+      await Promise.all(requests);
     } finally {
       setRefreshing(false);
     }
@@ -426,7 +449,7 @@ export function CompanyProfileScreen({
                   ) : null}
                   <RequestState
                     label="company branches"
-                    pending={online && branches.isPending}
+                    pending={online && allBranches.isPending}
                     error={
                       branches.isFetchNextPageError ? null : branches.error
                     }
@@ -434,6 +457,12 @@ export function CompanyProfileScreen({
                       branches.refetch();
                     }}
                   />
+                  {online && needsCategoryPage && categoryBranches.isPending &&
+                  !items.length ? (
+                    <AppText variant="meta" color="muted" accessibilityLiveRegion="polite">
+                      Loading more branches…
+                    </AppText>
+                  ) : null}
                   {branches.isSuccess && !items.length ? (
                     <EmptyState
                       title="No available branches"
@@ -460,7 +489,6 @@ export function CompanyProfileScreen({
                       }}
                     >
                       <CompanyBranchMap
-                        key={category ?? 'all'}
                         items={items}
                         selectedId={selected.id}
                         focus={
@@ -518,7 +546,7 @@ export function CompanyProfileScreen({
       footer={
         company && tab === 'Branches' && page ? (
           <PageFooter
-            more={branches.hasNextPage}
+            more={(!category || needsCategoryPage) && branches.hasNextPage}
             pending={branches.isFetchingNextPage}
             failed={branches.isFetchNextPageError}
             load={() => {

@@ -60,13 +60,7 @@ export const weekdayNames = [
   'Friday',
   'Saturday',
 ] as const;
-export function splitAreas(value: string) {
-  return value
-    .split(/[,\n]/)
-    .map(area => area.trim())
-    .filter(Boolean);
-}
-const areaKey = (value: string) =>
+export const branchLocationKey = (value: string) =>
   value.normalize('NFKC').replace(/\s+/g, ' ').trim().toLowerCase();
 function coordinate(max: number, label: string) {
   return z
@@ -153,31 +147,21 @@ export const branchForm = z.object({
   name: text(160),
   address: text(500),
   contactPhone: phone,
-  countryCode: z
-    .string()
-    .trim()
-    .regex(/^[A-Za-z]{2}$/, 'Enter a two-letter country code.'),
-  city: text(120),
-  serviceAreas: text(6200).superRefine((value, context) => {
-    const areas = splitAreas(value);
-    if (
-      !areas.length ||
-      areas.length > 50 ||
-      areas.some(area => area.length > 120)
-    )
-      context.addIssue({
-        code: 'custom',
-        message: 'Enter 1 to 50 areas, each up to 120 characters.',
-      });
-    if (new Set(areas.map(areaKey)).size !== areas.length)
-      context.addIssue({
-        code: 'custom',
-        message: 'List each coverage area once.',
-      });
-  }),
+  city: z.string().trim().min(1, 'Choose a city.').max(120),
+  serviceAreas: z
+    .array(text(120))
+    .min(1, 'Select at least one coverage area.')
+    .max(50, 'Select up to 50 coverage areas.')
+    .superRefine((areas, context) => {
+      if (new Set(areas.map(branchLocationKey)).size !== areas.length)
+        context.addIssue({
+          code: 'custom',
+          message: 'Select each coverage area once.',
+        });
+    }),
   latitude: coordinate(90, 'Latitude'),
   longitude: coordinate(180, 'Longitude'),
   timezone,
-  priceCurrencyCode: currency,
   workingHours,
 });
+export type BranchFields = z.infer<typeof branchForm>;

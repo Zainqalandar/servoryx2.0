@@ -27,11 +27,28 @@ verification, scope and save states.
 - Create one Plumbing and one Electrical business per company. Open a business
   to manage branches and the shared service catalogue. Scope labels show the
   current company, business and branch.
-- Enter each branch's address, contact, country, city, coverage, map
-  coordinates, timezone, hours and currency. New forms start with PK,
-  Asia/Karachi and PKR. All weekdays start closed. Enter coordinates manually
-  or set the pin on a configured map. This picker does not request the
-  device's location.
+- Enter the address and phone number, then search for a Pakistani city and
+  select one or more coverage areas. Changing the city clears the draft's
+  areas and map pin. New branches use PK, PKR and Asia/Karachi by default.
+- Open **Set pin on map**, zoom to the address, tap it and choose **Use this
+  pin**. The MapLibre/OpenFreeMap picker starts at the selected city's centre
+  or the saved pin and requires no Google Maps key or location permission.
+  **Enter coordinates** is available from the form if the map is unavailable.
+- Open a weekday and turn on its **Open** switch. A new open day starts at
+  09:00–17:00. Adjust the times in 24-hour format and add up to three
+  intervals. Use **Closes the next day** for an overnight interval.
+- City search uses `GET /api/v1/public/explore/cities?q=...`. Branch setup
+  uses `GET /api/v1/public/branch-coverage-areas?cityKey=karachi&q=clifton`.
+  Its areas are available before the first branch is created. The bundled
+  directory uses populated sections and selected postal names from GeoNames
+  under CC BY 4.0. Areas are grouped by proximity to supported city centres
+  and are approximate. The city's own name is also available as a coverage
+  label where neighbourhood detail is limited.
+  [GeoNames data and licence](https://www.geonames.org/export/)
+- On an older API that returns `404 NOT_FOUND` for branch coverage, the
+  Company app uses the selected city's published areas from the existing Explore
+  endpoint. New branch requests also send PK and PKR automatically so they can
+  save on that API version.
 - Add a catalogue service with a P06 business-scoped image and a base price.
   Category is optional. The editor lists active categories for that business
   type and preserves an existing selection until changed.

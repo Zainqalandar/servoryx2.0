@@ -26,9 +26,11 @@ still show `enabled: true` in the Owner view after deactivation. Its computed
 
 ## Branches and catalogue
 
-Branch input requires name, address, contact phone, two-letter country code,
-city, 1–50 service areas, latitude, longitude, IANA timezone or UTC,
-`priceCurrencyCode`, and seven entries for local weekly working hours.
+Branch input requires name, address, contact phone, city, 1–50 service areas,
+latitude, longitude, IANA timezone or UTC, and seven entries for local weekly
+working hours. New branches default to `PK` and `PKR` if the create request
+omits the two-letter `countryCode` and `priceCurrencyCode`. Omitting these
+fields from an edit keeps the stored values.
 Country codes are trimmed and uppercased. City and area display labels are
 trimmed, while their separate server-derived keys use Unicode NFKC, collapsed
 whitespace, and lowercase. Duplicate normalized service areas fail validation.

@@ -145,7 +145,7 @@ export const discoverySchemas = {
     servicePreview: object(servicePreview),
   }),
   PublicService: object(publicService),
-  ExploreCity: object({ ...cityOption, region: text(120) }),
+  ExploreCity: object({ ...cityOption, region: text(120), center: { ...coordinates, nullable: true } }),
   ExploreArea: object(cityOption),
   ExploreCities: optionList('ExploreCity', 20),
   ExploreAreas: optionList('ExploreArea', 30),
@@ -379,6 +379,11 @@ export const discoveryPaths = {
   '/api/v1/public/explore/areas': {
     get: operation('listExploreAreas', 'Find publicly served areas in a city',
       'Returns distinct coverage labels from eligible local branches. No distance or address matching. Refine the search if truncated.',
+      'ExploreAreas', { query: [cityKey, exploreTerm] }),
+  },
+  '/api/v1/public/branch-coverage-areas': {
+    get: operation('listBranchCoverageAreas', 'Find coverage areas for branch setup',
+      'Returns up to 30 selectable area names from the GeoNames locality directory for a supported city, even before a branch serves the city. Search by area name to refine the results. The city name is also available as a coverage label.',
       'ExploreAreas', { query: [cityKey, exploreTerm] }),
   },
   '/api/v1/public/explore/branches': {

@@ -7,19 +7,16 @@ import type {
   NativeStackScreenProps,
 } from '@react-navigation/native-stack';
 import { useQueryClient } from '@tanstack/react-query';
-import {
-  Controller,
-  useFieldArray,
-  useForm,
-  useWatch,
-  type Control,
-} from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import type { z } from 'zod';
 import { AppText } from '../../components/AppText';
-import { Button, IconButton } from '../../components/Button';
+import { Button } from '../../components/Button';
 import { CompanyGroup, CompanyRow } from '../../components/CompanySurfaces';
-import { CircleAlertIcon, MapPinIcon, XIcon } from '../../components/icons';
+import {
+  CircleAlertIcon,
+  ChevronDownIcon,
+  MapPinIcon,
+} from '../../components/icons';
 import { BottomActionBar, Screen } from '../../components/Screen';
 import { OfflineBanner, UnavailableState } from '../../components/States';
 import {
@@ -33,20 +30,24 @@ import { useAppTheme } from '../../theme/ThemeProvider';
 import { useReducedMotion } from '../../theme/useReducedMotion';
 import { BackHeader } from '../discovery/parts';
 import type { Branch } from './contracts';
-import { currency } from './contracts';
-import { branchForm, splitAreas, weekdayNames } from './forms';
+import {
+  branchForm,
+  branchLocationKey,
+  weekdayNames,
+  type BranchFields,
+} from './forms';
 import type { OwnerStack } from './navigation';
 import { ownerApi } from './ownerApi';
 import { useBranch, useBusiness, useOwnerPage } from './queries';
-import { BranchMapPin } from './BranchMapPin';
+import { BranchMapPin, type BranchCoordinates } from './BranchMapPin';
+import { BranchLocationFields } from './BranchLocationFields';
+import { BranchWorkingHours } from './BranchWorkingHours';
 import { OwnerForm, OwnerNotice, OwnerPair, OwnerTitle } from './OwnerVisuals';
 import {
   applyFieldErrors,
   FetchState,
   OwnerField,
   OwnerHeader,
-  OwnerChoice,
-  OwnerToggle,
   PageControls,
   SaveFeedback,
   Stack,
@@ -56,8 +57,6 @@ import {
   priceLabel,
 } from './shared';
 
-const currencies = currency.options.map(value => ({ value, label: value }));
-type BranchFields = z.infer<typeof branchForm>;
 type BranchNavigation = NativeStackNavigationProp<OwnerStack>;
 
 export function BranchEditScreen({
@@ -193,29 +192,28 @@ export function BranchEditor({
   const write = useOwnerWrite<Branch>();
   const client = useQueryClient();
   const { key, api } = useOperations();
-  const { space } = useAppTheme();
-  const [day, setDay] = useState('1');
+  const [day, setDay] = useState<number | undefined>(1);
+  const [cityCenter, setCityCenter] = useState<BranchCoordinates | null>();
+  const [manualPin, setManualPin] = useState(false);
   const form = useForm<BranchFields>({
     resolver: zodResolver(branchForm),
     defaultValues: {
       name: branch?.name ?? '',
       address: branch?.address ?? '',
       contactPhone: branch?.contactPhone ?? '',
-      countryCode: branch?.countryCode ?? 'PK',
       city: branch?.city ?? '',
-      serviceAreas: branch?.serviceAreas.join('\n') ?? '',
+      serviceAreas: branch?.serviceAreas ?? [],
       latitude: branch ? String(branch.location.latitude) : '',
       longitude: branch ? String(branch.location.longitude) : '',
       timezone: branch?.timezone ?? 'Asia/Karachi',
-      priceCurrencyCode: branch?.priceCurrencyCode ?? 'PKR',
       workingHours:
         branch?.workingHours ??
         weekdayNames.map((_, weekday) => ({ weekday, intervals: [] })),
     },
   });
-  const [lat, lng] = useWatch({
+  const [lat, lng, city, areas] = useWatch({
     control: form.control,
-    name: ['latitude', 'longitude'],
+    name: ['latitude', 'longitude', 'city', 'serviceAreas'],
   });
   const pin =
     lat.trim() &&
@@ -225,15 +223,13 @@ export function BranchEditor({
       ? { latitude: Number(lat), longitude: Number(lng) }
       : undefined;
   const submit = form.handleSubmit(
-    ({ latitude, longitude, serviceAreas, ...values }) =>
+    ({ latitude, longitude, ...values }) =>
       write.run(
         () =>
           api.saveBranch(
             businessId,
             {
               ...values,
-              countryCode: values.countryCode.toUpperCase(),
-              serviceAreas: splitAreas(serviceAreas),
               location: {
                 latitude: Number(latitude),
                 longitude: Number(longitude),
@@ -253,13 +249,11 @@ export function BranchEditor({
             name: 'name',
             address: 'address',
             contactPhone: 'contactPhone',
-            countryCode: 'countryCode',
             city: 'city',
             serviceAreas: 'serviceAreas',
             'location.latitude': 'latitude',
             'location.longitude': 'longitude',
             timezone: 'timezone',
-            priceCurrencyCode: 'priceCurrencyCode',
             workingHours: 'workingHours',
           }),
       ),
@@ -267,18 +261,11 @@ export function BranchEditor({
       const schedule = errors.workingHours;
       if (Array.isArray(schedule)) {
         const first = schedule.findIndex(Boolean);
-        if (first >= 0) setDay(String(first));
+        if (first >= 0) setDay(first);
       }
     },
   );
-  const scheduleError = form.formState.errors.workingHours;
-  const selectedDay = Number(day);
-  const overlap = Array.isArray(scheduleError)
-    ? scheduleError[selectedDay]?.intervals?.find(
-        (interval: { open?: { message?: string } } | undefined) =>
-          interval?.open?.message?.startsWith('Overlaps'),
-      )?.open?.message
-    : undefined;
+  const errors = form.formState.errors;
   const requestStatus =
     write.error instanceof ApiError ? write.error.status : undefined;
   const retry = !!write.error && (!requestStatus || requestStatus >= 500);
@@ -341,54 +328,39 @@ export function BranchEditor({
       </Stack>
       <Stack>
         <SectionHeader title="Location and coverage" />
-        <OwnerPair>
-          <OwnerField
-            name="countryCode"
-            label="Country code"
-            control={form.control}
-            maxLength={2}
-            autoCapitalize="characters"
-            editable={!write.busy}
-          />
-          <OwnerField
-            name="city"
-            label="City"
-            control={form.control}
-            maxLength={120}
-            editable={!write.busy}
-          />
-        </OwnerPair>
-        <OwnerField
-          name="serviceAreas"
-          label="Coverage areas"
-          hint="Separate areas with commas or line breaks."
-          control={form.control}
-          area
-          style={{ minHeight: space[40] + space[12] }}
-          maxLength={6200}
-          editable={!write.busy}
+        <BranchLocationFields
+          city={city}
+          areas={areas}
+          cityError={errors.city?.message}
+          areaError={errors.serviceAreas?.message}
+          disabled={write.busy}
+          online={write.online}
+          onCity={option => {
+            if (branchLocationKey(city) !== branchLocationKey(option.name)) {
+              form.setValue('serviceAreas', [], { shouldDirty: true });
+              form.setValue('latitude', '', { shouldDirty: true });
+              form.setValue('longitude', '', { shouldDirty: true });
+              form.clearErrors(['serviceAreas', 'latitude', 'longitude']);
+            }
+            setCityCenter(option.center);
+            form.setValue('city', option.name, {
+              shouldDirty: true,
+              shouldValidate: true,
+            });
+          }}
+          onAreas={values =>
+            form.setValue('serviceAreas', values, {
+              shouldDirty: true,
+              shouldValidate: true,
+            })
+          }
         />
       </Stack>
       <Stack>
         <SectionHeader title="Map pin" />
-        <OwnerPair>
-          <OwnerField
-            name="latitude"
-            label="Latitude"
-            control={form.control}
-            keyboardType="numbers-and-punctuation"
-            editable={!write.busy}
-          />
-          <OwnerField
-            name="longitude"
-            label="Longitude"
-            control={form.control}
-            keyboardType="numbers-and-punctuation"
-            editable={!write.busy}
-          />
-        </OwnerPair>
         <BranchMapPin
           location={pin}
+          cityCenter={cityCenter}
           disabled={write.busy}
           online={write.online}
           onChange={point => {
@@ -402,153 +374,45 @@ export function BranchEditor({
             });
           }}
         />
-      </Stack>
-      <Stack>
-        <SectionHeader title="Working hours" description={branch?.name} />
-        <OwnerPair>
-          <OwnerField
-            name="timezone"
-            label="Timezone"
-            hint="Use an IANA timezone such as Asia/Karachi or UTC."
-            control={form.control}
-            autoCapitalize="none"
-            autoCorrect={false}
-            maxLength={100}
-            editable={!write.busy}
-          />
-          <OwnerChoice
-            label="Day"
-            disclosure
-            value={day}
-            onChange={setDay}
-            disabled={write.busy}
-            options={weekdayNames.map((label, index) => ({
-              value: String(index),
-              label,
-            }))}
-          />
-        </OwnerPair>
-        <AppText variant="subtitle" accessibilityRole="header">
-          {weekdayNames[selectedDay]} intervals
-        </AppText>
-        <DayIntervals
-          key={day}
-          day={selectedDay}
-          control={form.control}
+        <Button
+          label={manualPin ? 'Hide coordinates' : 'Enter coordinates'}
+          icon={ChevronDownIcon}
+          variant="ghost"
+          accessibilityState={{ expanded: manualPin }}
           disabled={write.busy}
+          onPress={() => setManualPin(value => !value)}
         />
-        {overlap ? (
-          <OwnerNotice
-            title="Intervals overlap"
-            message={overlap}
-            tone="danger"
-            icon={CircleAlertIcon}
-          />
-        ) : null}
-        {scheduleError && !overlap && !Array.isArray(scheduleError) ? (
-          <AppText color="danger" accessibilityRole="alert">
-            {scheduleError.message ?? 'Check the highlighted working hours.'}
-          </AppText>
-        ) : null}
-        <AppText variant="meta" color="muted">
-          A day without an interval is closed.
-        </AppText>
-      </Stack>
-      <Controller
-        control={form.control}
-        name="priceCurrencyCode"
-        render={({ field, fieldState }) => (
-          <Stack>
-            <OwnerChoice
-              label="Branch currency"
-              disclosure
-              options={currencies}
-              value={field.value}
-              onChange={field.onChange}
-              disabled={write.busy}
-            />
-            {fieldState.error ? (
-              <AppText accessibilityRole="alert" color="danger">
-                {fieldState.error.message}
-              </AppText>
-            ) : null}
-          </Stack>
-        )}
-      />
-    </OwnerForm>
-  );
-}
-
-function DayIntervals({
-  day,
-  control,
-  disabled,
-}: {
-  day: number;
-  control: Control<BranchFields>;
-  disabled: boolean;
-}) {
-  const name = `workingHours.${day}.intervals` as const;
-  const intervals = useFieldArray({ control, name });
-  return (
-    <Stack>
-      {!intervals.fields.length ? (
-        <AppText color="muted">{weekdayNames[day]} · Closed</AppText>
-      ) : null}
-      {intervals.fields.map((field, index) => (
-        <Stack key={field.id}>
+        {manualPin ? (
           <OwnerPair>
             <OwnerField
-              control={control}
-              name={`${name}.${index}.open` as const}
-              label={'Opening time ' + (index + 1)}
-              placeholder="09:00"
-              maxLength={5}
-              editable={!disabled}
+              name="latitude"
+              label="Latitude"
+              control={form.control}
+              keyboardType="numbers-and-punctuation"
+              editable={!write.busy}
             />
             <OwnerField
-              control={control}
-              name={`${name}.${index}.close` as const}
-              label={'Closing time ' + (index + 1)}
-              placeholder="17:00"
-              maxLength={5}
-              editable={!disabled}
+              name="longitude"
+              label="Longitude"
+              control={form.control}
+              keyboardType="numbers-and-punctuation"
+              editable={!write.busy}
             />
           </OwnerPair>
-          <Controller
-            control={control}
-            name={`${name}.${index}.overnight` as const}
-            render={({ field: value }) => (
-              <OwnerToggle
-                label={'Closes next day for interval ' + (index + 1)}
-                checked={value.value}
-                change={value.onChange}
-                disabled={disabled}
-              />
-            )}
-          />
-          <IconButton
-            label={'Remove interval ' + (index + 1)}
-            icon={XIcon}
-            onPress={() => intervals.remove(index)}
-            disabled={disabled}
-          />
-        </Stack>
-      ))}
-      {intervals.fields.length < 3 ? (
-        <Button
-          label="Add interval"
-          variant="secondary"
-          disabled={disabled}
-          onPress={() =>
-            intervals.append(
-              { open: '', close: '', overnight: false },
-              { shouldFocus: false },
-            )
-          }
-        />
-      ) : null}
-    </Stack>
+        ) : errors.latitude || errors.longitude ? (
+          <AppText color="danger" accessibilityRole="alert">
+            Set a map pin or enter valid coordinates.
+          </AppText>
+        ) : null}
+      </Stack>
+      <BranchWorkingHours
+        control={form.control}
+        day={day}
+        onDay={setDay}
+        disabled={write.busy}
+        error={errors.workingHours}
+      />
+    </OwnerForm>
   );
 }
 

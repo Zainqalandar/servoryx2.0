@@ -1,6 +1,6 @@
 # Servoryx — implementation progress
 
-Last updated **22 December 2026**. P24 handover is complete. P22 implementation and local acceptance evidence are recorded in the [requirement matrix](29-acceptance-evidence.md); release acceptance remains open for the outstanding P22 native and participant checks and P23 release verification.
+Last updated **25 December 2026**. P24 handover is complete. P22 implementation and local acceptance evidence are recorded in the [requirement matrix](29-acceptance-evidence.md); release acceptance remains open for the outstanding P22 native and participant checks and P23 release verification.
 
 ## Planning completed
 
@@ -2041,3 +2041,16 @@ the user's request.
 - A temporary two-client probe using the realtime test fixture and isolated MongoDB replica set sent 20 alternating Customer and Owner messages. All 40 receipt payloads matched. From starting the receipt POST to the sender's socket event, delivery median was 31.8 ms (p95 43.5 ms) and seen median was 30.5 ms (p95 60.1 ms). These local measurements exclude mobile visibility detection, rendering and device network delays.
 - Mobile `npm run typecheck`, ESLint on changed TypeScript files with `--max-warnings=0`, and `node_modules/.bin/jest --runInBand --testTimeout=15000 --silent __tests__/{inquiries,inquiry-live,Accessibility}.test.tsx` passed (22 tests). Scenarios include transient network and 429 recovery, 20 refresh hints coalesced, one delivery POST for duplicate inbox/room events, and out-of-order receipts. The pending-send assertion now covers the existing clock bubble and failed draft restoration.
 - Android and iOS Metro debug bundles returned HTTP 200 and contained the updated receipt code on the final check. `git diff --check` passed. Two physical devices and iOS native build/device checks remain unverified. iOS requires macOS and Xcode. Next outstanding numbered prompt remains **P22**.
+
+### 25 December 2026 — Company branch setup
+
+- Updated the shared Owner and authorized Manager branch editor with city search, coverage multi-select, a MapLibre/OpenFreeMap pin picker and an expandable weekly schedule. Changing the city clears the draft's areas and pin. Creating a branch defaults its country and currency to PK and PKR on the API. Existing edits omit those fields. The coordinates fallback and overnight intervals remain available.
+- Added a public branch coverage endpoint independent of existing branch inventory. It uses a bundled 25 December 2026 GeoNames Pakistan locality snapshot grouped approximately by city. The API returns the city's own name as a coverage label where neighbourhood detail is limited. The city list supplies map centres. Updated OpenAPI, Postman and the Owner guide. Used the installed MapLibre dependency and existing native configuration.
+- API typecheck, test typecheck, build and OpenAPI validation passed (102 paths). Catalogue, discovery, Owner workspace and OpenAPI integration tests passed (21 tests on isolated MongoDB). The running local API returned the expected Karachi and Lahore coverage. The OpenFreeMap style endpoint responded successfully.
+- Mobile typecheck, targeted ESLint, Postman JSON parsing and `git diff --check` passed. Mobile Owner and Manager workspace suites passed (17 tests), covering changing city, selecting multiple areas, pin selection with a simulated map, opening hours, overlaps and save retries. Android Company ARM64 debug assembly passed. Both Android and iOS Metro bundles included the updated branch flow.
+- Pen.dev was blocked by the workspace plan usage limit. The changes use the existing React Native owner design and shared controls. Android interaction with the new form and live tile rendering remain unchecked on device because a branch draft was already open. Native iOS verification requires macOS/Xcode. Next outstanding numbered prompt remains **P22**.
+
+### 25 December 2026 — Hosted Lahore coverage fix
+
+- The connected Company build uses the hosted API, where the new branch coverage endpoint returned `404 NOT_FOUND`. The existing Explore endpoint was live and returned 15 published Lahore areas. The Company selector uses that endpoint with the same city and search query when it receives this specific 404. The GeoNames directory remains the primary endpoint where available. New branch requests send PK and PKR automatically for compatibility with the hosted API.
+- On the connected Android device, selected Lahore and opened Coverage areas. The picker loaded the published list and displayed Johar Town. No branch was saved during verification. The Android Metro bundle included the fix. Mobile typecheck, targeted ESLint and all 51 Discovery, Owner and Manager tests passed. Native iOS verification remains open. Next outstanding numbered prompt remains **P22**.

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { send } from '../../services/http';
+import { ApiError, send } from '../../services/http';
 
 const id = z.string().regex(/^[a-f0-9]{24}$/);
 export const businessType = z.enum(['PLUMBING', 'ELECTRICAL']);
@@ -149,7 +149,10 @@ const locationOption = z.object({
   key: z.string().min(1).max(120),
   name: z.string().min(1).max(120),
 });
-const cityOption = locationOption.extend({ region: z.string().min(1).max(120) });
+const cityOption = locationOption.extend({
+  region: z.string().min(1).max(120),
+  center: coordinates.nullish(),
+});
 export const exploreLocation = z.object({
   city: cityOption,
   area: locationOption.optional(),
@@ -213,12 +216,27 @@ const businessPath = (businessId: string) =>
   publicPath + 'businesses/' + id.parse(businessId);
 const companyPath = (companyId: string) =>
   publicPath + 'companies/' + id.parse(companyId);
+const exploreAreas = (cityKey: string, q: string, signal: AbortSignal) =>
+  send(areaResults, { url: '/public/explore/areas', params: { cityKey, q }, signal });
 
 export const discoveryApi = {
   cities: (q: string, signal: AbortSignal) =>
     send(cityResults, { url: '/public/explore/cities', params: { q }, signal }),
-  areas: (cityKey: string, q: string, signal: AbortSignal) =>
-    send(areaResults, { url: '/public/explore/areas', params: { cityKey, q }, signal }),
+  areas: exploreAreas,
+  async branchCoverageAreas(cityKey: string, q: string, signal: AbortSignal) {
+    try {
+      const results = await send(areaResults, {
+        url: '/public/branch-coverage-areas', params: { cityKey, q }, signal,
+      });
+      return { ...results, source: 'directory' as const };
+    } catch (error) {
+      if (!(error instanceof ApiError) || error.status !== 404 || error.code !== 'NOT_FOUND' || signal.aborted) {
+        throw error;
+      }
+      const results = await exploreAreas(cityKey, q, signal);
+      return { ...results, source: 'published' as const };
+    }
+  },
   exploreBranches: ({ seed, ...filters }: ExploreFeedFilters, limit: number, cursor: string | null, signal: AbortSignal) =>
     send(cityBranchPage, {
       url: filters.cityKey ? '/public/explore/branches' : '/public/explore/feed/branches',
