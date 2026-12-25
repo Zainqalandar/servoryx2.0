@@ -74,6 +74,8 @@ export type OfferingContext = z.infer<typeof offering>;
 const publicPhoto = chatImage
   .extend({ visibility: z.literal('PUBLIC') })
   .nullable();
+const receipt = z.enum(['SENT', 'DELIVERED', 'SEEN']);
+export type MessageReceipt = z.infer<typeof receipt>;
 const identity = z.object({
   companyName: z.string(),
   branchName: z.string(),
@@ -94,6 +96,7 @@ const entry = z.object({
     .object({ name: z.string(), role: z.enum(['MANAGER', 'OWNER']) })
     .nullable(),
   unread: z.number().int().nonnegative(),
+  receipt: receipt.nullable().optional(),
 });
 export type ChatEntry = z.infer<typeof entry>;
 export type Identity = z.infer<typeof identity>;
@@ -156,12 +159,15 @@ const messagePage = page(savedMessage).extend({
     .nullable()
     .optional(),
 });
-const conversations = page(entry).extend({
+export const conversationInbox = page(entry).extend({
   unreadChats: z.number().int().nonnegative(),
   unreadMessages: z.number().int().nonnegative(),
 });
-const timeline = page(entry).extend({
+export const conversationTimeline = page(entry).extend({
   syncCursor: messagePage.shape.syncCursor,
+});
+export const cachedConversationTimeline = conversationTimeline.extend({
+  anchorId: recordId,
 });
 const branches = page(
   z.object({
@@ -176,7 +182,7 @@ const branches = page(
 );
 export const inquiryApi = {
   chats: (search: ChatSearch, cursor: string | null, signal: AbortSignal) =>
-    authorized(conversations, {
+    authorized(conversationInbox, {
       url: '/conversations',
       params: { ...search, cursor },
       signal,
@@ -197,22 +203,27 @@ export const inquiryApi = {
     signal: AbortSignal,
     kind?: 'IMAGE' | 'QUOTATION',
   ) =>
-    authorized(timeline, {
+    authorized(conversationTimeline, {
       url: route(id) + '/timeline',
       params: { cursor, kind },
       signal,
     }),
   discussions: (id: string, cursor: string | null, signal: AbortSignal) =>
-    authorized(timeline, {
+    authorized(conversationTimeline, {
       url: route(id) + '/discussions',
       params: { cursor },
       signal,
     }),
-  read: (id: string, messageId: string, signal: AbortSignal) =>
+  read: (
+    id: string,
+    messageId: string,
+    signal: AbortSignal,
+    status?: 'DELIVERED',
+  ) =>
     authorized(z.object({ recorded: z.literal(true) }), {
       url: route(id) + '/read',
       method: 'POST',
-      data: { messageId },
+      data: { messageId, ...(status ? { status } : {}) },
       signal,
     }),
   list: (

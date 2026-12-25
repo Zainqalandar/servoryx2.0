@@ -132,7 +132,12 @@ Password recovery or email OTP screens require a real delivery/security workflow
 
 **Messages** groups each Customer’s conversations by branch, even when two branches share an Owner or Manager. Customer rows identify the company and branch. Company rows identify the customer by name and initials and include the branch. Owner and Manager filters use the current access scope. The tab badge counts unread messages and the Unread filter counts chats. See the [design references](../design/messages-branch-chat/image-prompts.md) and [REST and mobile behavior](19-inquiries-and-messages.md).
 
-**Chat** uses the [company conversation mockups](../design/company-chat-preview/image-prompts.md). A compact back chevron and the tappable branch identity lead the header. The Service chip changes the discussion. Company staff with reply access also see Estimate. The opening message retains the original service card. White incoming and teal outgoing bubbles show the saved time. Private images appear inline and expand on tap. Voice notes show a playback control, waveform and duration. The composer keeps its draft and replaces the send icon with progress during submission. Plus sends the selected photo immediately. The microphone swaps the input for a timer, live levels, discard and send controls. Failed sends offer retry.
+**Chat** uses the [company conversation mockups](../design/company-chat-preview/image-prompts.md). A compact back chevron and the tappable branch identity lead the header. The Service chip changes the discussion. Company staff with reply access also see Estimate. The opening message retains the original service card. White incoming and teal outgoing bubbles show the saved time. Private images appear inline and expand on tap. Voice notes show a playback control, waveform and duration. The outgoing bubble displays a small clock during submission. Plus sends the selected photo immediately. The microphone swaps the input for a timer, live levels, discard and send controls. Failed sends preserve the draft and offer retry.
+
+Outgoing bubble timestamps carry an accessible receipt label and one tick for
+sent, two ticks for delivered, or two blue ticks for seen. Live refreshes keep
+the loaded chat visible. The timeline spinner appears for initial loading or a
+manual pull-to-refresh.
 
 **Owner workspace:** clear current business/branch scope above operations. Use compact lists for branches and catalogue, generous forms for editing. Manager access editor has separate target rows and action checkboxes with a final readable summary; avoid a single “full access” toggle that conceals scope.
 

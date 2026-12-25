@@ -39,7 +39,7 @@ import {
 } from './inquiryApi';
 import { updateChats } from './MessageBadge';
 import { inquiryKeys, useInquiryAccount } from './queries';
-import { PhotoAttachment, SendStatus } from './parts';
+import { PendingMessageBubble, PhotoAttachment, SendStatus } from './parts';
 import { useSubmission } from './submission';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -249,7 +249,8 @@ function FirstMessage({
       });
     },
   );
-  const disabled = !online || busy || (photoOpen && !asset);
+  const pending = submit.phase.kind === 'pending' ? submit.phase : undefined;
+  const disabled = !online || busy || submit.locked || (photoOpen && !asset);
   function write() {
     if (disabled) return;
     const content = body.trim();
@@ -327,13 +328,17 @@ function FirstMessage({
           </>
         ) : null}
         <SendStatus
-          pending={submit.phase.kind === 'pending'}
           online={online}
           error={
             submit.phase.kind === 'failed' ? submit.phase.error : undefined
           }
           retry={submit.retry}
         />
+        {pending ? (
+          <PendingMessageBubble
+            message={{ text: pending.payload.body, createdAt: pending.startedAt }}
+          />
+        ) : null}
       </ScrollView>
       <View style={[styles.row, { gap: space[8], paddingTop: space[8] }]}>
         <IconButton
@@ -353,7 +358,7 @@ function FirstMessage({
             placeholder="Message"
             style={{ maxHeight: space[40] * 2 }}
             maxLength={5000}
-            value={body}
+            value={pending ? '' : body}
             editable={!submit.locked}
             error={
               showError && !body.trim()
@@ -366,11 +371,12 @@ function FirstMessage({
             }}
           />
         </View>
-        {submit.phase.kind === 'idle' ? (
+        {submit.phase.kind !== 'failed' ? (
           <IconButton
             label="Send message"
             primary
             icon={SendIcon}
+            busy={!!pending}
             disabled={disabled}
             onPress={write}
           />

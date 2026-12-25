@@ -50,7 +50,13 @@ import {
   type SendMessage,
 } from './inquiryApi';
 import { InquiryHeading } from './InquiryVisuals';
-import { ChatModal, ContextCard, SendStatus } from './parts';
+import {
+  ChatModal,
+  ContextCard,
+  PendingMessageBubble,
+  SendStatus,
+  type PendingMessage,
+} from './parts';
 import { useSubmission } from './submission';
 
 const currencies = currency.options.map(value => ({ value, label: value }));
@@ -68,6 +74,19 @@ type Outgoing =
       uploadKey: string;
       assetId?: string;
     };
+
+function pendingText(payload: Outgoing) {
+  switch (payload.kind) {
+    case 'TEXT':
+      return payload.body;
+    case 'IMAGE':
+      return 'Photo';
+    case 'VOICE':
+      return 'Voice message';
+    case 'QUOTATION':
+      return payload.quotation.estimateText;
+  }
+}
 
 export function DiscussionChip({
   inquiry,
@@ -118,6 +137,7 @@ export function ConversationComposer({
   company,
   onAccepted,
   onDirty,
+  onPending,
   onDenied,
   discussion,
   covered,
@@ -127,6 +147,7 @@ export function ConversationComposer({
   discussion: React.ReactNode;
   covered: boolean;
   onDirty: (dirty: boolean) => void;
+  onPending: (message: PendingMessage | undefined) => void;
   onAccepted: (message: Message) => void;
   onDenied?: () => void;
 }) {
@@ -231,7 +252,19 @@ export function ConversationComposer({
     // while allowing the user to return to the text draft in that case.
     payload => !('file' in payload) || !!payload.assetId,
   );
-  const pending = submission.phase.kind === 'pending';
+  const phase = submission.phase;
+  const pending = phase.kind === 'pending';
+  const pendingTextValue = pending ? pendingText(phase.payload) : '';
+  const pendingTime = pending ? phase.startedAt : undefined;
+  const hiddenDraft = pending && phase.payload.kind === 'TEXT';
+  useEffect(() => {
+    if (!pendingTime) {
+      onPending(undefined);
+      return;
+    }
+    onPending({ text: pendingTextValue, createdAt: pendingTime });
+    return () => onPending(undefined);
+  }, [onPending, pendingTextValue, pendingTime]);
   const error =
     submission.phase.kind === 'failed' ? submission.phase.error : undefined;
   const { locked } = submission;
@@ -331,18 +364,17 @@ export function ConversationComposer({
   }
   const quoteActions = (
     <>
-      <SendStatus
-        online={online}
-        pending={false}
-        error={error}
-        retry={submission.retry}
-      />
+      {pendingTime ? (
+        <PendingMessageBubble
+          message={{ text: pendingTextValue, createdAt: pendingTime }}
+        />
+      ) : null}
+      <SendStatus online={online} error={error} retry={submission.retry} />
       {!error ? (
         <Button
           label="Send quotation"
           onPress={sendQuote}
           disabled={!online || pending}
-          loading={pending}
         />
       ) : null}
     </>
@@ -360,7 +392,12 @@ export function ConversationComposer({
     backgroundColor: colors.chatField,
   };
   const sending = pending || finishing;
-  const showSend = keyboardVisible || !!content || !!note;
+  const showSend = sending || keyboardVisible || !!content || !!note;
+  const voiceSend =
+    !!note ||
+    finishing ||
+    (submission.phase.kind === 'pending' &&
+      submission.phase.payload.kind === 'VOICE');
   return (
     <View style={{ gap: space[4] }}>
       {!online ? <OfflineBanner /> : null}
@@ -394,12 +431,7 @@ export function ConversationComposer({
         />
       ) : null}
       {!modal ? (
-        <SendStatus
-          online={online}
-          pending={false}
-          error={error}
-          retry={submission.retry}
-        />
+        <SendStatus online={online} error={error} retry={submission.retry} />
       ) : null}
       {error && !locked && !modal && !quote ? (
         <Button label="Dismiss" compact variant="ghost" onPress={edit} />
@@ -471,7 +503,7 @@ export function ConversationComposer({
                 placeholder={company ? 'Write a reply' : 'Message'}
                 placeholderTextColor={colors.muted}
                 selectionColor={colors.primary}
-                value={body}
+                value={hiddenDraft ? '' : body}
                 multiline
                 maxLength={5000}
                 editable={!busy}
@@ -516,7 +548,9 @@ export function ConversationComposer({
           {showSend ? (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={note ? 'Send voice message' : 'Send message'}
+              accessibilityLabel={
+                voiceSend ? 'Send voice message' : 'Send message'
+              }
               accessibilityState={{ busy: sending }}
               disabled={
                 !online || busy || !!error || (note ? note.ms < 500 : !content)
@@ -531,11 +565,7 @@ export function ConversationComposer({
                 },
               ]}
             >
-              {sending ? (
-                <ActivityIndicator color={colors.onPrimary} />
-              ) : (
-                <SendIcon color={colors.onPrimary} size={sizes.icon} />
-              )}
+              <SendIcon color={colors.onPrimary} size={sizes.icon} />
             </Pressable>
           ) : null}
         </View>

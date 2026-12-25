@@ -3,9 +3,9 @@ import { ApiError } from '../../services/http';
 import { onSessionEnd } from '../../services/queryClient';
 import { requestKey } from '../../services/requestKey';
 
-type Phase =
+type Phase<T> =
   | { kind: 'idle' }
-  | { kind: 'pending' }
+  | { kind: 'pending'; payload: T; startedAt: string }
   | { kind: 'failed'; error: unknown };
 type Attempt<T> = { payload: T; key: string; uncertain: boolean };
 
@@ -40,7 +40,7 @@ export function useSubmission<T, R>(
 ) {
   const attempt = useRef<Attempt<T> | null>(null);
   const active = useRef<AbortController | null>(null);
-  const [phase, setPhase] = useState<Phase>({ kind: 'idle' });
+  const [phase, setPhase] = useState<Phase<T>>({ kind: 'idle' });
 
   useEffect(() => {
     const dispose = () => {
@@ -59,7 +59,11 @@ export function useSubmission<T, R>(
     if (active.current) return;
     const controller = new AbortController();
     active.current = controller;
-    setPhase({ kind: 'pending' });
+    setPhase({
+      kind: 'pending',
+      payload: operation.payload,
+      startedAt: new Date().toISOString(),
+    });
     let result: R;
     try {
       result = await write(operation.payload, operation.key, controller.signal);

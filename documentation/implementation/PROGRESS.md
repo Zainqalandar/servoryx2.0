@@ -2006,3 +2006,28 @@ the user's request.
 - Metro served both Android and iOS debug JavaScript bundles with HTTP 200. Parsed the iOS Info.plist and checked that the native source is referenced by the Xcode build phase. `git diff --check` passed. iOS build, signing and device checks require macOS and Xcode. A physical microphone recording, live Cloudinary transfer and playback between two accounts remain unverified. No private chat was sent during the device checks. Next outstanding prompt remains **P22**.
 - Follow-up composer adjustment: added 12 dp below the safe-area inset. The microphone occupies the action slot while the composer is idle. Send takes the same slot when the keyboard opens, or when text is present. Voice recording keeps its explicit send action. Mobile inquiry tests (11 passed), mobile typecheck and `git diff --check` passed after this adjustment.
 - In `NewInquiryScreen.tsx`, closing the service preview in a first-time company chat keeps the composer open with the same selected service and any typed text. Tests, builds and device checks were skipped at the user's request. Next outstanding prompt remains **P22**.
+
+### 25 December 2026 — Chat receipts and send progress
+
+- Added one tick for server-confirmed sends, two ticks when the other side’s foreground app acknowledges the chat through that message, and blue double ticks when the other side views it. Delivery and read positions are durable, separate and scoped to the exact inquiry. Delivery preserves personal unread counts. Receipt events refresh the authorized branch timeline and reconnect restores saved states.
+- Background refreshes no longer activate the inverted list’s pull-to-refresh spinner. The first-message and existing chat composers keep progress on Send during upload and confirmation. Failed sends preserve drafts and stable retry keys. Updated the OpenAPI, Postman and chat guides. Changes were made directly in code as requested. No dependencies or native configuration were added.
+- API `npm run build`, `npm run test:types`, `npm run openapi:validate` (101 paths), and `node_modules/.bin/tsx --test --test-concurrency=2 tests/{inquiries,realtime,openapi}.test.ts` (20 passed) verified scoped receipt transitions, retries, unread counts, realtime delivery and contract validation. The running local API exposed the updated receipt contract.
+- Mobile `npm run typecheck`, targeted ESLint with `--max-warnings=0`, and `npm test -- --runInBand --testTimeout=15000 --silent __tests__/{inquiries,inquiry-live,Accessibility}.test.tsx` passed (19 tests). Android and iOS Metro debug bundles returned HTTP 200 on the final check. Postman JSON parsing and `git diff --check` passed.
+- Native device interaction remains unverified on Android and iOS. iOS build and device verification require macOS and Xcode. Next outstanding numbered prompt remains **P22**.
+
+### 25 December 2026 — Reopen chats from cached history
+
+- Cached branch history, chat details and the live inquiry cursor in session memory for 15 minutes after leaving the conversation. The previously loaded timeline renders on return. The existing inquiry cursor recovers newer messages, while recent branch pages reconcile other discussions and receipt updates without reloading the older pages. The initial loader is reserved for a chat whose history is absent. Logout and permission changes still clear scoped chat data.
+- Updated the chat guides. Automated checks and live Android/iOS verification were skipped at the user's request. Next outstanding numbered prompt remains **P22**.
+
+### 25 December 2026 — Restore recent chats after app restart
+
+- Added a bounded, encrypted snapshot for the default inbox and recently loaded conversation pages using the existing iOS Keychain and Android Keystore-backed storage. Restores the snapshot once the account session is verified. The saved timeline cursor and existing background synchronization recover new messages. Cache entries expire after seven days and are cleared for logout or scoped access changes.
+- Inbox foreground refresh, realtime invalidations and revalidation now run silently. Only a manual pull activates the top refresh indicator. Updated the chat and session guides using the existing mobile dependencies.
+- Automated checks and Android/iOS device checks were skipped at the user's request. Next outstanding numbered prompt remains **P22**.
+
+### 25 December 2026 — Pending clock and recipient delivery
+
+- Replaced Send-button progress with a local outgoing clock bubble. Saved messages show a single tick, delivered messages show neutral double ticks and seen messages show blue double ticks. Failed requests retain their existing draft and retry key.
+- Authorized inbox sockets receive incoming messages for delivery acknowledgement even when another screen is open. The app also acknowledges recent incoming entries returned by the inbox after reconnect. Unread counts and seen receipts still depend on viewing the conversation.
+- Checked a live Android preview with a synthetic conversation. Visually confirmed the pending clock with the Send icon visible, single tick, neutral double ticks and blue double ticks. Fixed an inverted empty message shown under the pending bubble and checked the updated preview. Restored the normal app entry point after the preview. Automated suites, iOS device and real two-account delivery were outside this preview. Next outstanding numbered prompt remains **P22**.

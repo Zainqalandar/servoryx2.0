@@ -143,11 +143,15 @@ afterEach(() => queryClient.clear());
 
 test('keeps the initial draft and key after a lost response, then opens the one accepted conversation', async () => {
   const writes: unknown[] = [];
-  authorizedMock(req => {
+  let rejectSend: (() => void) | undefined;
+  authorizedMock(async req => {
     if (req.url === '/conversations') return inbox([]);
     if (req.url === '/inquiries' && req.method === 'POST') {
       writes.push(req.data);
-      if (writes.length === 1) throw new ApiError('NETWORK');
+      if (writes.length === 1)
+        await new Promise((_, reject) => {
+          rejectSend = () => reject(new ApiError('NETWORK'));
+        });
       return { inquiry, firstMessage: opening };
     }
     if (req.url === thread) return inquiry;
@@ -166,6 +170,11 @@ test('keeps the initial draft and key after a lost response, then opens the one 
     ),
   );
   await press('Send message');
+  expect(
+    await screen.findByRole('button', { name: 'Send message', busy: true }),
+  ).toBeDisabled();
+  expect(screen.queryByText('Sending…')).toBeNull();
+  await act(async () => rejectSend?.());
   expect(
     await screen.findByText(/Send could not be confirmed/),
   ).toBeOnTheScreen();

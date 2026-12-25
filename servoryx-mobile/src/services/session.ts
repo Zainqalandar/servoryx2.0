@@ -14,6 +14,7 @@ import {
 import { preferences, secureSession } from './storage';
 import { ApiError, send } from './http';
 import { clearSessionScope, queryClient } from './queryClient';
+import { closeChatPageCache, openChatPageCache } from './chatPageCache';
 
 type SessionState =
   | { state: 'restoring' | 'signingOut' }
@@ -50,6 +51,7 @@ function resetScope() {
   scope.abort();
   scope = new AbortController();
   clearSessionScope();
+  return closeChatPageCache();
 }
 function assertCurrent(epoch: number) {
   if (epoch !== generation) throw new ApiError('CANCELLED');
@@ -62,17 +64,21 @@ function terminal(error: unknown) {
   );
 }
 async function clearLocal(notice?: string) {
-  resetScope();
+  const clearChats = resetScope();
   publish({ state: 'signingOut' });
   try {
-    await enqueueStorage(() => secureSession.clear());
+    await Promise.all([enqueueStorage(() => secureSession.clear()), clearChats]);
     publish({ state: 'guest', notice });
   } catch {
     publish({ state: 'clearError' });
   }
 }
 
-async function accept(result: SessionResponse, epoch: number) {
+async function accept(
+  result: SessionResponse,
+  epoch: number,
+  restoreCache = false,
+) {
   assertCurrent(epoch);
   if (roleAudience(result.account.role) !== publicConfig.audience)
     throw new ApiError('AUDIENCE_MISMATCH');
@@ -92,6 +98,16 @@ async function accept(result: SessionResponse, epoch: number) {
     await secureSession.write(next);
   });
   assertCurrent(epoch);
+  if (current.state !== 'active') {
+    await openChatPageCache(
+      result.account.id,
+      result.account.role,
+      next.installationId,
+      restoreCache,
+      scope.signal,
+    );
+    assertCurrent(epoch);
+  }
   saved = next;
   access = result.accessToken;
   accessExpires = Date.parse(result.accessExpiresAt);
@@ -127,7 +143,7 @@ function refresh() {
         signal: scope.signal,
       });
       try {
-        await accept(result, epoch);
+        await accept(result, epoch, true);
       } catch (error) {
         if (epoch === generation) {
           // A rotated token that cannot be persisted must not leave a usable server session.
@@ -175,6 +191,7 @@ export function restoreSession() {
       assertCurrent(epoch);
       saved = stored;
       if (!saved) {
+        closeChatPageCache().catch(() => undefined);
         publish({ state: 'guest' });
         return;
       }
@@ -200,9 +217,11 @@ export async function startSession(form: {
   password: string;
   name?: string;
 }) {
-  resetScope();
+  const clearChats = resetScope();
   refreshFlight = null;
   const epoch = generation;
+  await clearChats.catch(() => undefined);
+  assertCurrent(epoch);
   const installation = await preferences.installation().catch(() => null);
   assertCurrent(epoch);
   const registration = form.name !== undefined;
@@ -231,10 +250,10 @@ export async function startSession(form: {
 
 export async function signOut() {
   const credential = saved;
-  resetScope();
+  const clearChats = resetScope();
   publish({ state: 'signingOut' });
   try {
-    await enqueueStorage(() => secureSession.clear());
+    await Promise.all([enqueueStorage(() => secureSession.clear()), clearChats]);
   } catch {
     // Keep only the revocation credential in memory until the user retries cleanup.
     saved = credential;

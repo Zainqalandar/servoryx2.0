@@ -1,6 +1,7 @@
 // Public v1 icon subpaths keep Metro/Jest from traversing the full icon catalogue.
 export { default as ArrowRightIcon } from 'lucide-react-native/icons/arrow-right';
 export { default as CheckIcon } from 'lucide-react-native/icons/check';
+export { default as CheckCheckIcon } from 'lucide-react-native/icons/check-check';
 export { default as ChevronDownIcon } from 'lucide-react-native/icons/chevron-down';
 export { default as CircleAlertIcon } from 'lucide-react-native/icons/circle-alert';
 export { default as CompassIcon } from 'lucide-react-native/icons/compass';

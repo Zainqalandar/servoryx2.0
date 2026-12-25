@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import {
   FlatList,
   AppState,
@@ -9,7 +9,7 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
-import { useFocusEffect, useIsFocused } from '@react-navigation/native';
+import { useIsFocused } from '@react-navigation/native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '../../components/AppText';
@@ -22,6 +22,11 @@ import {
   OfflineBanner,
   UnavailableState,
 } from '../../components/States';
+import {
+  discardChatPages,
+  readChatPage,
+  rememberChatPage,
+} from '../../services/chatPageCache';
 import { useSession } from '../../services/session';
 import { useAppTheme } from '../../theme/ThemeProvider';
 import type { MediaRef } from '../media/mediaApi';
@@ -29,15 +34,32 @@ import { ChatSheet, type Panel, useChatLinks } from './ChatSheet';
 import { BranchHeader, OfferingCard } from './ChatViews';
 import { updateChats } from './MessageBadge';
 import { ConversationComposer, DiscussionChip } from './ConversationComposer';
-import { inquiryApi, type Inquiry, type Message } from './inquiryApi';
-import { ChatHeader, ChatPhoto, MessageBubble, messageDay } from './parts';
 import {
+  cachedConversationTimeline,
+  conversationInbox,
+  inquiryApi,
+  type Inquiry,
+  type Message,
+} from './inquiryApi';
+import {
+  ChatHeader,
+  ChatPhoto,
+  MessageBubble,
+  PendingMessageBubble,
+  messageDay,
+  type PendingMessage,
+} from './parts';
+import {
+  chatCacheTime,
+  defaultInboxKey,
   denied,
   mergeSaved,
+  syncConversationHead,
   useInquiryAccount,
   useInquiryPages,
 } from './queries';
 import { useLiveConversation } from './useLiveConversation';
+import { useConversationReceipts } from './useConversationReceipts';
 
 export type ConversationAccess = {
   key: readonly string[];
@@ -70,6 +92,7 @@ function ConversationScope({ id, back, access, draft }: ConversationProps) {
   const retire = useCallback(() => setLost(true), []);
   useEffect(() => {
     if (!lost) return;
+    discardChatPages(access.key);
     client.removeQueries({ queryKey: access.key });
     onDenied?.();
   }, [lost, onDenied, access.key, client, id]);
@@ -109,6 +132,8 @@ function ConversationContent({
   const [panel, show] = useState<Panel>();
   const [selected, select] = useState<Inquiry>();
   const [dirty, setDirty] = useState(false);
+  const [pending, setPending] = useState<PendingMessage>();
+  const [pulling, setPulling] = useState(false);
   const customer = access.role === 'CUSTOMER';
   const links = useChatLinks(() => show(undefined));
   const focused = useIsFocused();
@@ -116,32 +141,73 @@ function ConversationContent({
   const detail = useQuery({
     queryKey: [...access.key, 'detail', activeId],
     queryFn: ({ signal }) => inquiryApi.detail(activeId, signal),
+    initialData: () =>
+      readChatPage(
+        defaultInboxKey(access.key, access.businessId),
+        conversationInbox,
+      )?.items.find(entry => entry.inquiry.id === activeId)?.inquiry,
+    initialDataUpdatedAt: 0,
+    gcTime: chatCacheTime,
   });
   const row = detail.data;
   const eligible = !!row && (access.allows?.(row, false) ?? true);
-  const history = useInquiryPages(
-    [...access.key, 'timeline', activeId],
-    (cursor, signal) => inquiryApi.timeline(activeId, cursor, signal),
-    eligible && !denied(detail.error),
+  const scope = JSON.stringify(access.key);
+  const branch = row ? row.branchId + '/' + row.customerId : activeId;
+  const timelineKey = useMemo(
+    () => [...(JSON.parse(scope) as string[]), 'timeline', branch],
+    [scope, branch],
   );
+  const history = useInquiryPages(
+    timelineKey,
+    async (cursor, signal) => {
+      const page = {
+        ...(await inquiryApi.timeline(activeId, cursor, signal)),
+        anchorId: activeId,
+      };
+      if (!cursor && !signal.aborted) rememberChatPage(timelineKey, page);
+      return page;
+    },
+    eligible && online && !denied(detail.error),
+    true,
+    row && eligible
+      ? () => readChatPage(timelineKey, cachedConversationTimeline)
+      : undefined,
+  );
+  const hasHistory = !!history.data;
+  const head = useQuery({
+    queryKey: [...access.key, 'timeline-head', activeId],
+    queryFn: ({ signal }) =>
+      syncConversationHead(client, timelineKey, activeId, signal),
+    enabled:
+      hasHistory && focused && online && eligible && !denied(detail.error),
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
   const readDenied =
-    denied(detail.error) || denied(history.error) || (!!row && !eligible);
+    denied(detail.error) ||
+    denied(history.error) ||
+    denied(head.error) ||
+    (!!row && !eligible);
   const { refetch: refreshDetail } = detail;
   const { refetch: refreshHistory } = history;
+  const { refetch: refreshHead } = head;
+  const refreshSilently = useCallback(
+    (afterInFlight = false) => {
+      if (!online || !focused) return;
+      if (!hasHistory) return refreshHistory({ cancelRefetch: false });
+      return refreshHead({ cancelRefetch: afterInFlight });
+    },
+    [online, focused, hasHistory, refreshHead, refreshHistory],
+  );
+  const firstPage = history.data?.pages[0];
   const live = useLiveConversation(
     activeId,
     access.key,
-    eligible && online && !readDenied,
-    history.data?.pages[0]?.syncCursor,
-    refreshHistory,
+    eligible && online && hasHistory && !readDenied,
+    firstPage?.anchorId === activeId ? firstPage.syncCursor : undefined,
+    refreshSilently,
   );
   const lost = readDenied || live.lost;
-  useFocusEffect(
-    useCallback(() => {
-      if (eligible && online && !lost) refreshHistory();
-    }, [eligible, online, lost, refreshHistory]),
-  );
-
   useEffect(() => {
     if (lost) onAccessLost();
   }, [lost, onAccessLost]);
@@ -150,6 +216,9 @@ function ConversationContent({
   const indexed = new Map(entries.map(e => [e.message.id, e]));
   const items = mergeSaved([...entries.map(e => e.message), ...live.messages]);
   const list = useRef<FlatList<{ message: Message; day?: string }>>(null);
+  useEffect(() => {
+    if (pending) list.current?.scrollToOffset({ offset: 0, animated: false });
+  }, [pending]);
   // Viewability callbacks can keep the same indices after a live prepend.
   // Resolve those indices against the latest timeline, including on foreground.
   const [visible, setVisible] = useState<number[]>([]);
@@ -170,7 +239,6 @@ function ConversationContent({
     },
     [],
   );
-  const receipts = useRef(new Map<string, string>());
   const [foreground, setForeground] = useState(
     AppState.currentState !== 'background' &&
       AppState.currentState !== 'inactive',
@@ -181,59 +249,28 @@ function ConversationContent({
     );
     return () => change.remove();
   }, []);
-  const readKey = JSON.stringify(
-    visible.flatMap(index => {
-      const msg = items[index];
-      return msg && (msg.senderSide === 'COMPANY') === customer
-        ? [[msg.inquiryId, msg.id]]
-        : [];
-    }),
-  );
-  useEffect(() => {
-    if (!online || !foreground || !focused || lost || panel || photo) return;
-    const newest = new Map<string, string>();
-    for (const [topic, msg] of JSON.parse(readKey) as [string, string][])
-      if (!newest.has(topic)) newest.set(topic, msg);
-    const pending = Array.from(newest).filter(
-      ([topic, msg]) => receipts.current.get(topic) !== msg,
-    );
-    if (!pending.length) return;
-    const controller = new AbortController();
-    const timer = setTimeout(async () => {
-      let changed = false;
-      for (const [topic, msg] of pending) {
-        if (controller.signal.aborted) break;
-        try {
-          await inquiryApi.read(topic, msg, controller.signal);
-          receipts.current.set(topic, msg);
-          changed = true;
-        } catch (e) {
-          if (denied(e) && !controller.signal.aborted) onAccessLost();
-        }
-      }
-      if (changed) updateChats(client, account);
-    }, 350);
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [
-    readKey,
-    online,
-    foreground,
-    focused,
-    lost,
-    panel,
-    photo,
-    client,
+  useConversationReceipts(
+    items,
+    visible,
+    customer,
+    eligible && online && foreground && focused && !lost,
+    !panel && !photo,
     account,
     onAccessLost,
-  ]);
+  );
   const refresh = () => {
-    refreshDetail();
-    refreshHistory();
     live.resync();
+    return Promise.all([refreshDetail(), refreshSilently()]);
   };
+  async function pullToRefresh() {
+    if (!online || pulling) return;
+    setPulling(true);
+    try {
+      await refresh();
+    } finally {
+      setPulling(false);
+    }
+  }
   const canSend = !!row && (access.allows?.(row, true) ?? true);
   const timeline = items.map((message, index) => {
     const day = messageDay(message.createdAt);
@@ -245,9 +282,10 @@ function ConversationContent({
   });
 
   function accept(message: Message) {
+    setPending(undefined);
     live.accept([message]);
     updateChats(client, account);
-    refreshHistory();
+    refreshSilently();
     list.current?.scrollToOffset({ offset: 0, animated: false });
   }
   if (lost) return null;
@@ -305,10 +343,10 @@ function ConversationContent({
       <FlatList
         ref={list}
         onViewableItemsChanged={viewable}
-        refreshing={history.isRefetching}
-        onRefresh={refresh}
+        refreshing={pulling}
+        onRefresh={pullToRefresh}
         testID="inquiry-messages"
-        inverted={items.length > 0}
+        inverted={items.length > 0 || !!pending}
         data={timeline}
         keyExtractor={({ message }) => message.id}
         renderItem={({ item, index }) => {
@@ -354,6 +392,7 @@ function ConversationContent({
               <MessageBubble
                 message={item.message}
                 mine={mine}
+                receipt={e?.receipt}
                 byline={byline}
                 service={topic.offering.serviceName}
                 showPhoto={setPhoto}
@@ -425,18 +464,20 @@ function ConversationContent({
           ) : undefined
         }
         ListHeaderComponent={
-          history.error && !history.isFetchNextPageError ? (
+          pending ? (
+            <PendingMessageBubble message={pending} />
+          ) : (head.error || history.error) && !history.isFetchNextPageError ? (
             <ErrorState
               title="Could not refresh messages"
               message="Try again to load saved messages."
               onRetry={() => {
-                refreshHistory();
+                refreshSilently();
               }}
             />
           ) : undefined
         }
         ListEmptyComponent={
-          online && history.isPending ? (
+          pending ? undefined : online && history.isPending ? (
             <LoadingState label="Loading messages…" />
           ) : history.isSuccess ? (
             <EmptyState
@@ -480,6 +521,7 @@ function ConversationContent({
                 discussion={discussion}
                 covered={!!photo || !!panel}
                 onDirty={setDirty}
+                onPending={setPending}
                 inquiry={row}
                 company={access.role !== 'CUSTOMER'}
                 onAccepted={accept}
@@ -522,6 +564,7 @@ function ConversationContent({
               t.customerId === row.customerId &&
               t.branchId === row.branchId
             ) {
+              client.setQueryData([...access.key, 'detail', t.id], t);
               select(t);
               show(undefined);
             }

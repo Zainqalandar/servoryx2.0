@@ -66,14 +66,52 @@ const page = (
   page: { limit: 50, hasMore: !!nextCursor, nextCursor },
 });
 const route = '/inquiries/' + row.id;
+const timelineEntry = (saved: Message) => ({
+  inquiry: row,
+  message: saved,
+  unread: 0,
+  staff: null,
+  first: false,
+  available: true,
+  image: null,
+  identity: {
+    ...row.offering,
+    city: 'Karachi',
+    verified: true,
+    logo: null,
+    businessType: 'PLUMBING',
+    customerName: null,
+  },
+});
 
-test('deduplicates live deliveries, closes on background, recovers REST pages from the saved checkpoint and clears denied data', async () => {
+function thread(onDenied?: () => void) {
+  return (
+    <NavigationContainer>
+      <stack.Navigator
+        screenOptions={{ headerShown: false, animation: 'none' }}
+      >
+        <stack.Screen name="Thread">
+          {() => (
+            <Conversation
+              id={row.id}
+              back={() => {}}
+              access={{ key: scope, role: 'CUSTOMER', onDenied }}
+            />
+          )}
+        </stack.Screen>
+      </stack.Navigator>
+    </NavigationContainer>
+  );
+}
+
+const lifecycle = new Set<(state: AppStateStatus) => void>();
+beforeEach(() => {
   useSession.setState({
     session: { state: 'active', role: 'CUSTOMER', accountId: account },
     online: true,
   });
-  const lifecycle = new Set<(state: AppStateStatus) => void>();
-  const spy = jest
+  lifecycle.clear();
+  jest
     .spyOn(AppState, 'addEventListener')
     .mockImplementation((type, listener) => {
       if (type === 'change')
@@ -84,6 +122,9 @@ test('deduplicates live deliveries, closes on background, recovers REST pages fr
         },
       };
     });
+});
+
+test('deduplicates live deliveries, closes on background, recovers REST pages from the saved checkpoint and clears denied data', async () => {
   const events: Parameters<typeof openInquiryConnection>[1][] = [];
   const stop = jest.fn();
   jest.mocked(openInquiryConnection).mockImplementation((_, callbacks) => {
@@ -92,35 +133,20 @@ test('deduplicates live deliveries, closes on background, recovers REST pages fr
   });
   const cursors: string[] = [];
   const reads: string[] = [];
+  const deliveries: string[] = [];
   let available = false;
   jest.mocked(authorized).mockImplementation(async (schema, config) => {
     if (config.url === route) return schema.parse(row);
     if (config.url === route + '/read') {
-      reads.push(config.data.messageId);
+      (config.data.status === 'DELIVERED' ? deliveries : reads).push(
+        config.data.messageId,
+      );
       return schema.parse({ recorded: true });
     }
     if (config.url === route + '/timeline')
       return schema.parse({
         ...page([], 'checkpoint'),
-        items: [
-          {
-            inquiry: row,
-            message: opening,
-            unread: 0,
-            staff: null,
-            first: false,
-            available: true,
-            image: null,
-            identity: {
-              ...row.offering,
-              city: 'Karachi',
-              verified: true,
-              logo: null,
-              businessType: 'PLUMBING',
-              customerName: null,
-            },
-          },
-        ],
+        items: [timelineEntry(opening)],
       });
     if (config.url === route + '/messages') {
       if (!config.params.after)
@@ -140,27 +166,13 @@ test('deduplicates live deliveries, closes on background, recovers REST pages fr
   });
   const onDenied = jest.fn();
   try {
-    await renderUI(
-      <NavigationContainer>
-        <stack.Navigator
-          screenOptions={{ headerShown: false, animation: 'none' }}
-        >
-          <stack.Screen name="Thread">
-            {() => (
-              <Conversation
-                id={row.id}
-                back={() => {}}
-                access={{ key: scope, role: 'CUSTOMER', onDenied }}
-              />
-            )}
-          </stack.Screen>
-        </stack.Navigator>
-      </NavigationContainer>,
-    );
+    await renderUI(thread(onDenied));
     expect(
       await screen.findByText(opening.body!, {}, { timeout: 5000 }),
     ).toBeOnTheScreen();
     await waitFor(() => expect(events).toHaveLength(1));
+    await waitFor(() => expect(deliveries).toEqual([opening.id]));
+    expect(reads).toEqual([]);
     await fireEvent(
       screen.getByTestId('inquiry-messages'),
       'viewableItemsChanged',
@@ -215,7 +227,52 @@ test('deduplicates live deliveries, closes on background, recovers REST pages fr
     );
     expect(onDenied).toHaveBeenCalled();
   } finally {
-    spy.mockRestore();
+    queryClient.clear();
+  }
+});
+
+test('updates outgoing ticks after receipt events without a bottom refresh indicator', async () => {
+  let events: Parameters<typeof openInquiryConnection>[1] | undefined;
+  jest.mocked(openInquiryConnection).mockImplementation((_, callbacks) => {
+    events = callbacks;
+    return () => {};
+  });
+  const outgoing: Message = {
+    ...opening,
+    senderSide: 'CUSTOMER',
+    senderId: account,
+  };
+  let receipt = 'SENT';
+  let release: (() => void) | undefined;
+  jest.mocked(authorized).mockImplementation(async (schema, config) => {
+    if (config.url === route) return schema.parse(row);
+    if (config.url === route + '/messages') return schema.parse(page([], null));
+    if (config.url === route + '/timeline') {
+      if (receipt === 'DELIVERED')
+        await new Promise<void>(resolve => {
+          release = resolve;
+        });
+      return schema.parse({
+        ...page([], 'checkpoint'),
+        items: [{ ...timelineEntry(outgoing), receipt }],
+      });
+    }
+    throw new Error('Unexpected fixture request');
+  });
+  try {
+    await renderUI(thread());
+    expect(await screen.findByLabelText('Sent')).toBeOnTheScreen();
+    await waitFor(() => expect(events).toBeDefined());
+    receipt = 'DELIVERED';
+    await act(async () => events?.receiptChanged?.());
+    await waitFor(() => expect(release).toBeDefined());
+    expect(screen.getByTestId('inquiry-messages').props.refreshing).toBe(false);
+    await act(async () => release?.());
+    expect(await screen.findByLabelText('Delivered')).toBeOnTheScreen();
+    receipt = 'SEEN';
+    await act(async () => events?.receiptChanged?.());
+    expect(await screen.findByLabelText('Seen')).toBeOnTheScreen();
+  } finally {
     queryClient.clear();
   }
 });

@@ -23,7 +23,8 @@ take one payload and one acknowledgement callback.
 | Client → server | `inquiry:leave` | `{ inquiryId }`. Releases the matching room on this connection. Disconnect also releases it. |
 | Server → client | `inbox:changed` | No payload. A saved message triggers a refresh for authorized inbox sockets, including a new discussion with no open room. |
 | Server → client | `inbox:access-changed` | No payload. A change to the account’s grants or membership invalidates the cached scope and chat queries. |
-| Server → client | `message:committed` | Saved `InquiryMessage` DTO, including server timestamp and restricted asset references. Each recipient passes current session and inquiry policy checks. |
+| Server → client | `message:committed` | Saved `InquiryMessage` DTO. Sent to authorized inquiry-room sockets and to the opposite side’s authorized inbox sockets. Inbox clients use receipt of the saved message to acknowledge delivery, even with the chat closed. |
+| Server → client | `receipt:changed` | No payload. After a committed delivery or read advance, authorized open chats on the opposite side of the same customer and branch refresh the timeline. |
 | Server → client | `inquiry:access-changed` | `{ inquiryId }` for a room the socket already held. The server removes the room and the app drops private chat data and refreshes scope. |
 | Server → client | `session:ended` | `{ code }` with `ACCESS_EXPIRED`, `SESSION_INVALID` or `ACCOUNT_BLOCKED`. The server closes the connection and the app uses the existing session refresh path. |
 
@@ -47,7 +48,8 @@ The foreground Messages badge uses a connection without a joined room. For a
 committed message the server identifies the customer, owner and active company
 members, then checks each candidate connection against the current session and
 inquiry read policy. The hint carries no identifier, preview or unread count.
-The app reloads scoped REST data on the hint and on reconnect. The badge also
+The app refreshes the inbox and the open branch timeline's recent entries on the
+hint and on reconnect. The badge also
 rechecks its total every minute while enabled. Other discussions in the same
 branch can therefore update while one inquiry room is open.
 
@@ -65,7 +67,14 @@ The app closes its subscription on conversation blur, background, offline,
 logout and scope changes. It reconnects with a fresh access token as appropriate.
 Foreground and reconnect fetch from the REST checkpoint. Live packets merge
 by saved ID and leave that checkpoint at the last REST-confirmed position.
+The branch timeline keeps its older pages in memory for 15 minutes after exit.
+Recent branch updates fetch only as far as the first cached message, keeping
+the loaded history visible. Account and permission changes still clear scoped data.
 The original REST send and its stable retry key remain the write path.
+The timeline also restores saved receipt states on reconnect. The recipient
+app acknowledges incoming socket messages and loaded inbox or chat entries
+in the foreground. It records seen positions when incoming messages are
+visible in the focused chat.
 Socket.IO events are transient and can be missed or repeated. See the
 [Socket.IO disconnection behavior](https://socket.io/docs/v4/tutorial/handling-disconnections).
 

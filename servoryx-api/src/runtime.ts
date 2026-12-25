@@ -204,7 +204,7 @@ export async function startServer(
       routes.use(showcaseRoutes(createShowcaseService(database.connection, models, media), auth.authenticate, recordView));
       routes.use(authRoutes(auth, logger));
       routes.use(mediaRoutes(media, auth.authenticate, logger));
-      routes.use(inquiryRoutes(inquiries, auth.authenticate, realtime.publish));
+      routes.use(inquiryRoutes(inquiries, auth.authenticate, realtime.publish, realtime.publishReceipt));
       const companies = createCompanyService(database.connection, models, media);
       routes.use(companyRoutes(companies, auth.authenticate));
       const records = createAdminRecords(database.connection, models, realtime.moderationChanged);

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 import {
   useQuery,
@@ -6,11 +6,12 @@ import {
   type QueryClient,
 } from '@tanstack/react-query';
 import { AppText } from '../../components/AppText';
+import { discardChatPages } from '../../services/chatPageCache';
 import { onSessionEnd } from '../../services/queryClient';
 import { useSession } from '../../services/session';
 import { useAppTheme } from '../../theme/ThemeProvider';
 import { useOptionalManagerAccess } from '../manager/ManagerAccessProvider';
-import { inquiryApi } from './inquiryApi';
+import { inquiryApi, type Message } from './inquiryApi';
 import { openInquiryConnection } from './liveConnection';
 
 export function updateChats(
@@ -27,7 +28,7 @@ export function updateChats(
           k === 'badge' ||
           k === 'branches' ||
           k === 'topics' ||
-          (includeTimeline && k === 'timeline'),
+          (includeTimeline && k === 'timeline-head'),
       ),
   });
 }
@@ -52,6 +53,35 @@ export function useMessageUpdates() {
     undefined;
   const enabled =
     !!account && online && (!isManager || (!manager?.notice && !!businessId));
+  const customer = session.state === 'active' && session.role === 'CUSTOMER';
+  const delivered = useRef<{ account: string; latest: Map<string, string> }>({
+    account: '',
+    latest: new Map(),
+  });
+  const acknowledge = useCallback(
+    async (message: Message, signal: AbortSignal) => {
+      if (!account || signal.aborted || customer === (message.senderSide === 'CUSTOMER'))
+        return;
+      if (delivered.current.account !== account)
+        delivered.current = { account, latest: new Map() };
+      const { latest } = delivered.current;
+      const { inquiryId, id, createdAt } = message;
+      const position = createdAt + id;
+      if (position <= (latest.get(inquiryId) ?? '')) return;
+      latest.delete(inquiryId);
+      latest.set(inquiryId, position);
+      if (latest.size > 100) {
+        const oldest = latest.keys().next().value;
+        if (oldest) latest.delete(oldest);
+      }
+      try {
+        await inquiryApi.read(inquiryId, id, signal, 'DELIVERED');
+      } catch {
+        if (latest.get(inquiryId) === position) latest.delete(inquiryId);
+      }
+    },
+    [account, customer],
+  );
   const count = useQuery({
     queryKey: [
       'inquiries',
@@ -60,17 +90,26 @@ export function useMessageUpdates() {
       businessId,
       scope?.map(g => g.id),
     ],
-    queryFn: async ({ signal }) =>
-      (await inquiryApi.chats({ businessId, limit: 1 }, null, signal))
-        .unreadMessages,
+    queryFn: async ({ signal }) => {
+      const inbox = await inquiryApi.chats(
+        { businessId, limit: 20, filter: 'unread' },
+        null,
+        signal,
+      );
+      await Promise.all(inbox.items.map(item => acknowledge(item.message, signal)));
+      return inbox.unreadMessages;
+    },
     enabled,
     refetchInterval: 60000,
   });
   useEffect(() => {
     if (!enabled) return;
     let stop: (() => void) | undefined;
+    let delivery: AbortController | undefined;
     let ended = false;
     const pause = () => {
+      delivery?.abort();
+      delivery = undefined;
       stop?.();
       stop = undefined;
     };
@@ -80,17 +119,23 @@ export function useMessageUpdates() {
     const revoke = () => {
       if (ended) return;
       client.cancelQueries({ queryKey: ['inquiries', account] });
+      discardChatPages(['inquiries', account]);
       client.resetQueries({ queryKey: ['inquiries', account] });
       client.invalidateQueries({ queryKey: ['manager', account] });
     };
     const start = () => {
-      if (!stop && !ended)
+      if (!stop && !ended) {
+        const controller = new AbortController();
+        delivery = controller;
         stop = openInquiryConnection(null, {
           joined: refresh,
           changed: refresh,
           denied: revoke,
-          message: refresh,
+          message: message => {
+            void acknowledge(message, controller.signal);
+          },
         });
+      }
     };
     const unbind = onSessionEnd(() => {
       ended = true;
@@ -110,7 +155,7 @@ export function useMessageUpdates() {
       pause();
       listener.remove();
     };
-  }, [account, client, enabled, businessId]);
+  }, [account, client, enabled, businessId, acknowledge]);
   return enabled && !count.error ? count.data : undefined;
 }
 export function MessageBadge({ total }: { total: number | undefined }) {

@@ -19,6 +19,9 @@ import { useIsFocused } from '@react-navigation/native';
 import { VoicePlayer } from './VoiceNotes';
 import {
   ArrowLeftIcon,
+  CheckCheckIcon,
+  CheckIcon,
+  ClockIcon,
   CircleAlertIcon,
   DropletIcon,
   FileTextIcon,
@@ -39,7 +42,7 @@ import {
   type MediaScope,
   type MediaTicket,
 } from '../media/mediaApi';
-import type { Message, OfferingContext } from './inquiryApi';
+import type { Message, MessageReceipt, OfferingContext } from './inquiryApi';
 import {
   InquiryFeature,
   InquiryHeading,
@@ -188,17 +191,15 @@ export function PhotoAttachment({
 
 export function SendStatus({
   error,
-  pending,
   online,
   retry,
 }: {
   error?: unknown;
-  pending: boolean;
   online: boolean;
   retry: () => void;
 }) {
   const { colors, radius, sizes, space } = useAppTheme();
-  if (!pending && !error) return null;
+  if (!error) return null;
   return (
     <View style={{ gap: space[8] }}>
       <View
@@ -208,10 +209,10 @@ export function SendStatus({
             gap: space[12],
             padding: space[12],
             borderRadius: radius.control,
-            backgroundColor: pending ? colors.primarySoft : colors.dangerSoft,
+            backgroundColor: colors.dangerSoft,
           },
         ]}
-        accessibilityRole={pending ? undefined : 'alert'}
+        accessibilityRole="alert"
         accessibilityLiveRegion="polite"
       >
         <View
@@ -225,30 +226,59 @@ export function SendStatus({
             },
           ]}
         >
-          {pending ? (
-            <ActivityIndicator color={colors.primary} accessible={false} />
-          ) : (
-            <CircleAlertIcon
-              color={colors.danger}
-              size={sizes.smallIcon}
-              accessible={false}
-            />
-          )}
+          <CircleAlertIcon
+            color={colors.danger}
+            size={sizes.smallIcon}
+            accessible={false}
+          />
         </View>
         <View style={styles.title}>
-          <AppText variant="label" color={pending ? 'primary' : 'danger'}>
-            {pending ? 'Sending…' : 'Send not confirmed'}
+          <AppText variant="label" color="danger">
+            Send not confirmed
           </AppText>
-          <AppText variant="meta">
-            {pending
-              ? 'Waiting for server confirmation.'
-              : submissionMessage(error)}
-          </AppText>
+          <AppText variant="meta">{submissionMessage(error)}</AppText>
         </View>
       </View>
-      {!pending ? (
-        <Button label="Retry send" disabled={!online} onPress={retry} />
-      ) : null}
+      <Button label="Retry send" disabled={!online} onPress={retry} />
+    </View>
+  );
+}
+
+export type PendingMessage = {
+  text: string;
+  createdAt: string;
+};
+
+export function PendingMessageBubble({ message }: { message: PendingMessage }) {
+  const { colors, space, radius } = useAppTheme();
+  return (
+    <View
+      style={[
+        styles.mine,
+        styles.textBubble,
+        {
+          backgroundColor: colors.primary,
+          borderRadius: radius.card,
+          borderBottomRightRadius: space[4],
+          gap: space[4],
+          padding: space[12],
+          paddingBottom: space[8],
+        },
+      ]}
+    >
+      <AppText color="onPrimary">{message.text}</AppText>
+      <View style={[styles.stamp, { gap: space[4] }]}>
+        <AppText variant="label" color="onPrimary" style={styles.clock}>
+          {clockTime(message.createdAt)}
+        </AppText>
+        <View accessible accessibilityLabel="Sending">
+          <ClockIcon
+            size={space[12]}
+            color={colors.chatTickOnPrimary}
+            accessible={false}
+          />
+        </View>
+      </View>
     </View>
   );
 }
@@ -262,6 +292,7 @@ export function MessageBubble({
   byline,
   children,
   service,
+  receipt,
 }: {
   service?: string;
   children?: React.ReactNode;
@@ -271,6 +302,7 @@ export function MessageBubble({
   showPhoto: (ref: MediaRef) => void;
   inquiryId: string;
   contextLabel?: string;
+  receipt?: MessageReceipt | null;
 }) {
   const { space, colors, radius } = useAppTheme();
   const outgoing = mine && !message.quotation;
@@ -288,6 +320,36 @@ export function MessageBubble({
       contextLabel={contextLabel}
     />
   ) : null;
+  const state = receipt ?? 'SENT';
+  const Tick = state === 'SENT' ? CheckIcon : CheckCheckIcon;
+  function ticks(overPhoto = false) {
+    const color =
+      state === 'SEEN'
+        ? overPhoto
+          ? colors.chatSeenOnPhoto
+          : outgoing
+          ? colors.chatSeenOnPrimary
+          : colors.chatSeen
+        : overPhoto
+        ? colors.onFeature
+        : outgoing
+        ? colors.chatTickOnPrimary
+        : colors.muted;
+    return mine ? (
+      <View
+        accessible
+        accessibilityLabel={
+          state === 'SEEN'
+            ? 'Seen'
+            : state === 'DELIVERED'
+            ? 'Delivered'
+            : 'Sent'
+        }
+      >
+        <Tick size={space[16]} color={color} accessible={false} />
+      </View>
+    ) : null;
+  }
   const stamp = (
     <View style={[styles.stamp, { gap: space[4] }]}>
       <AppText
@@ -297,6 +359,7 @@ export function MessageBubble({
       >
         {clockTime(message.createdAt)}
       </AppText>
+      {ticks()}
       {report}
     </View>
   );
@@ -401,18 +464,21 @@ export function MessageBubble({
           pointerEvents="none"
           style={[
             styles.overlay,
+            styles.stamp,
             {
               backgroundColor: colors.photoButton,
               borderRadius: radius.control,
               right: space[8],
               bottom: space[8],
               paddingHorizontal: space[8],
+              gap: space[4],
             },
           ]}
         >
           <AppText variant="label" color="onFeature" style={styles.clock}>
             {clockTime(message.createdAt)}
           </AppText>
+          {ticks(true)}
         </View>
       ) : (
         stamp

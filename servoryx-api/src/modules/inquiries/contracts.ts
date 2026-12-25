@@ -75,7 +75,10 @@ export const conversationQuery = paging
     ...input,
     cursor: cursor ? decodeCursor(cursor) : undefined,
   }));
-export const readInput = z.strictObject({ messageId: recordId });
+export const readInput = z.strictObject({
+  messageId: recordId,
+  status: z.enum(['DELIVERED', 'SEEN']).default('SEEN'),
+});
 export const discussionQuery = paging.transform(({ cursor, limit }) => ({
   limit,
   cursor: cursor ? decodeCursor(cursor) : undefined,

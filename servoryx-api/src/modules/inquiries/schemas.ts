@@ -12,6 +12,7 @@ import {
   date,
   integer,
   idField,
+  optionalId,
   stringField,
   enumField,
   countField,
@@ -232,24 +233,33 @@ export const notification = defineRecord(
   ],
 );
 
-// A reader advances independently for each service discussion in a branch chat.
+// Each participant advances delivery and read positions independently.
 export const inquiryRead = defineRecord(
-  z.strictObject({
-    accountId: objectId,
-    inquiryId: objectId,
-    messageId: objectId,
-    through: date,
-  }),
+  z
+    .strictObject({
+      accountId: objectId,
+      inquiryId: objectId,
+      messageId: objectId.optional(),
+      through: date.optional(),
+      deliveredMessageId: objectId.optional(),
+      deliveredThrough: date.optional(),
+    })
+    .refine(r => !!r.messageId === !!r.through)
+    .refine(r => !!r.deliveredMessageId === !!r.deliveredThrough)
+    .refine(r => !!r.messageId || !!r.deliveredMessageId),
   {
     accountId: idField('accounts'),
     inquiryId: idField('inquiries'),
-    messageId: idField('messages'),
-    through: { type: Date, required: true },
+    messageId: optionalId('messages'),
+    through: { type: Date },
+    deliveredMessageId: optionalId('messages'),
+    deliveredThrough: { type: Date },
   },
   [
     [
       { accountId: 1, inquiryId: 1 },
       { unique: true, name: 'inquiry_reader_unique' },
     ],
+    [{ inquiryId: 1 }],
   ],
 );

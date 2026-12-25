@@ -264,6 +264,22 @@ describe('P16 live REST-backed inquiries', () => {
     assert.deepEqual(seenByStranger, []);
     assert.deepEqual(hints, [[]]);
     assert.deepEqual(foreignHints, []);
+    const receiptEchoes: unknown[] = [];
+    one.on('receipt:changed', (...args: unknown[]) => receiptEchoes.push(args));
+    const receipt = event(two, 'receipt:changed');
+    const route = api + '/inquiries/' + conversation;
+    await request(base)
+      .post(route + '/read')
+      .set(bearer(customer))
+      .send({ messageId: saved.id, status: 'DELIVERED' })
+      .expect(200);
+    assert.equal(await receipt, undefined);
+    const timeline = await request(base)
+      .get(route + '/timeline')
+      .set(bearer(owner))
+      .expect(200);
+    assert.equal(timeline.body.data.items[0].receipt, 'DELIVERED');
+    assert.deepEqual(receiptEchoes, []);
     inbox.disconnect();
     one.disconnect();
     two.disconnect();

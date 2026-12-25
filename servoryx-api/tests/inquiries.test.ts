@@ -674,11 +674,21 @@ describe('P14 atomic inquiry and message contracts', () => {
     const older = first.inquiry.id;
     const newer = second.inquiry.id;
     const timeline = root + '/' + older + '/timeline';
-    const read = (id: string, messageId: string, actor: Account) =>
+    const read = (
+      id: string,
+      messageId: string,
+      actor: Account,
+      status?: 'DELIVERED',
+    ) =>
       request(f.app)
         .post(root + '/' + id + '/read')
         .set(actor.headers)
-        .send({ messageId });
+        .send({ messageId, status });
+    const firstReceipt = async () =>
+      (await page(timeline, otherCustomer).expect(200)).body.data.items.find(
+        (item: { message: { id: string } }) =>
+          item.message.id === first.firstMessage.id,
+      ).receipt;
     await page(api, f.admin).expect(403);
     await page(api, manager).expect(400);
     await page(timeline, customer).expect(404);
@@ -715,11 +725,26 @@ describe('P14 atomic inquiry and message contracts', () => {
           .expect(200)
       ).body.data;
     assert.equal((await inbox(manager)).unreadMessages, 2);
+    assert.equal(await firstReceipt(), 'SENT');
+    await read(older, first.firstMessage.id, otherCustomer, 'DELIVERED').expect(
+      404,
+    );
+    await read(older, first.firstMessage.id, customer, 'DELIVERED').expect(404);
+    await read(older, second.firstMessage.id, manager, 'DELIVERED').expect(404);
+    await Promise.all(
+      [1, 2].map(() =>
+        read(older, first.firstMessage.id, manager, 'DELIVERED').expect(200),
+      ),
+    );
+    assert.equal(await firstReceipt(), 'DELIVERED');
+    assert.equal((await inbox(manager)).unreadMessages, 2);
     await read(older, second.firstMessage.id, manager).expect(404);
     await read(older, first.firstMessage.id, customer).expect(404);
     await Promise.all(
       [1, 2].map(() => read(older, first.firstMessage.id, manager).expect(200)),
     );
+    await read(older, first.firstMessage.id, manager, 'DELIVERED').expect(200);
+    assert.equal(await firstReceipt(), 'SEEN');
     assert.equal((await inbox(manager, 'unread')).unreadMessages, 1);
     assert.equal((await inbox(owner, 'unread')).unreadMessages, 3);
     const reply = (

@@ -14,6 +14,7 @@ import {
   messagePageQuery,
 } from './contracts';
 import type { SavedMessageDto } from './dto';
+import type { ReceiptChange } from './conversations';
 import type { createInquiryService } from './service';
 
 const empty = z.strictObject({});
@@ -22,6 +23,7 @@ export function inquiryRoutes(
   service: ReturnType<typeof createInquiryService>,
   authenticate: (header: string | undefined) => Promise<Actor>,
   publish?: (message: SavedMessageDto) => void,
+  publishReceipt?: (receipt: ReceiptChange) => void,
 ) {
   const router = Router();
   function read(
@@ -74,14 +76,17 @@ export function inquiryRoutes(
   }
   router.post(
     '/inquiries/:inquiryId/read',
-    write(async (actor, req) => ({
-      created: false,
-      data: await service.markRead(
+    write(async (actor, req) => {
+      const { messageId, status } = readInput.parse(req.body);
+      const receipt = await service.markRead(
         actor,
         inquiryParams.parse(req.params).inquiryId,
-        readInput.parse(req.body).messageId,
-      ),
-    })),
+        messageId,
+        status,
+      );
+      if (receipt) publishReceipt?.(receipt);
+      return { created: false, data: { recorded: true } };
+    }),
   );
 
   router.get(

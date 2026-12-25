@@ -5135,8 +5135,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Authorized read\", () => pm.response.to.have.status(200));",
-                  "const first = pm.response.json().data.items.find(r => r.inquiry.id === pm.variables.get(\"inquiryId\"));",
-                  "if (first) pm.variables.set(\"readThroughMessageId\", first.message.id);"
+                  "const first = pm.response.json().data.items.find(r => r.inquiry.id === pm.variables.get(\"inquiryId\") && r.message.senderSide === \"COMPANY\");",
+                  "pm.variables.set(\"readThroughMessageId\", first ? first.message.id : \"\");"
                 ]
               }
             }
@@ -5185,6 +5185,32 @@
           ]
         },
         {
+          "name": "Acknowledge message delivery",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{inquiryCustomerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inquiries/{{inquiryId}}/read",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "inquiries", "{{inquiryId}}", "read"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"messageId\": \"{{readThroughMessageId}}\",\n  \"status\": \"DELIVERED\"\n}"
+            },
+            "description": "Send a company reply and load the customer timeline first. Delivery leaves the unread count unchanged."
+          }
+        },
+        {
           "name": "Mark discussion read",
           "request": {
             "method": "POST",
@@ -5213,7 +5239,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"messageId\": \"{{readThroughMessageId}}\"\n}"
+              "raw": "{\n  \"messageId\": \"{{readThroughMessageId}}\",\n  \"status\": \"SEEN\"\n}"
             }
           },
           "event": [

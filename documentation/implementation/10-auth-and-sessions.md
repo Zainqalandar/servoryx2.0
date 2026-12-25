@@ -106,6 +106,13 @@ P23 owns separate application IDs and packaging.
 Android uses the React Native Config Gradle script and CLI autolinking.
 The iOS CocoaPods spec generates the config from the mobile project root,
 with Keychain, AsyncStorage and NetInfo autolinked through the existing Podfile.
+
+The chats feature uses a separate Keychain service for a bounded snapshot of
+recent inbox and timeline pages. The cache is tied to the authenticated account,
+its role, the installation, the app audience and the API origin. It is loaded
+after session verification. Manager pages also require the current membership,
+business and grant scope. Logout clears the snapshot. Access changes discard
+affected scoped pages.
 Run `bundle exec pod install` from `ios/` on a Mac after the install. Keychain
 11 advertises iOS 15.1 and React Native 0.82+ support. These match the existing
 source constraints. See [Keychain installation](https://oblador.github.io/react-native-keychain/installation.html)

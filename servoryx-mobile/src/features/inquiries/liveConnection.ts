@@ -21,6 +21,7 @@ export function openInquiryConnection(
   events: {
     joined: () => void;
     changed?: () => void;
+    receiptChanged?: () => void;
     message: (message: Message) => void;
     denied: () => void;
   },
@@ -138,11 +139,14 @@ export function openInquiryConnection(
     const result = accessChange.safeParse(value);
     if (result.success && result.data.inquiryId === inquiryId) deny();
   });
+  socket.on('receipt:changed', () => {
+    if (inquiryId && socket.connected) events.receiptChanged?.();
+  });
   socket.on('message:committed', (value: unknown) => {
     const result = savedMessage.safeParse(value);
     if (
       result.success &&
-      result.data.inquiryId === inquiryId &&
+      (inquiryId === null || result.data.inquiryId === inquiryId) &&
       socket.connected
     )
       events.message(result.data);

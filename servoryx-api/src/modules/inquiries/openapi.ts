@@ -58,34 +58,44 @@ const businessType = { type: 'string', enum: ['PLUMBING', 'ELECTRICAL'] };
 const count = { type: 'integer', minimum: 0 };
 const entryPage = page('ConversationEntry');
 export const inquirySchemas = {
-  ConversationEntry: object({
-    inquiry: ref('Inquiry'),
-    message: ref('InquiryMessage'),
-    unread: count,
-    first: { type: 'boolean' },
-    identity: object({
-      companyName: text(160),
-      branchName: text(160),
-      city: { type: 'string' },
-      verified: { type: 'boolean' },
-      businessType: {
-        ...businessType,
-        nullable: true,
-        enum: [...businessType.enum, null],
-      },
-      logo: photo,
-      customerName: { ...text(120), nullable: true },
-    }),
-    staff: {
-      ...object({
-        name: text(120),
-        role: { type: 'string', enum: ['MANAGER', 'OWNER'] },
+  ConversationEntry: object(
+    {
+      inquiry: ref('Inquiry'),
+      message: ref('InquiryMessage'),
+      unread: count,
+      first: { type: 'boolean' },
+      identity: object({
+        companyName: text(160),
+        branchName: text(160),
+        city: { type: 'string' },
+        verified: { type: 'boolean' },
+        businessType: {
+          ...businessType,
+          nullable: true,
+          enum: [...businessType.enum, null],
+        },
+        logo: photo,
+        customerName: { ...text(120), nullable: true },
       }),
-      nullable: true,
+      staff: {
+        ...object({
+          name: text(120),
+          role: { type: 'string', enum: ['MANAGER', 'OWNER'] },
+        }),
+        nullable: true,
+      },
+      available: { type: 'boolean' },
+      image: photo,
+      receipt: {
+        type: 'string',
+        nullable: true,
+        enum: ['SENT', 'DELIVERED', 'SEEN', null],
+        description:
+          'Included in the unfiltered timeline. Applies to messages from the viewer’s side. Null for incoming messages.',
+      },
     },
-    available: { type: 'boolean' },
-    image: photo,
-  }),
+    ['receipt'],
+  ),
   ConversationBranch: object({
     id,
     name: text(160),
@@ -108,7 +118,17 @@ export const inquirySchemas = {
     unreadChats: count,
   }),
   ConversationInboxResponse: envelope('ConversationInbox'),
-  InquiryRead: object({ messageId: id }),
+  InquiryRead: object(
+    {
+      messageId: id,
+      status: {
+        type: 'string',
+        enum: ['DELIVERED', 'SEEN'],
+        default: 'SEEN',
+      },
+    },
+    ['status'],
+  ),
   InquiryReadResult: object({ recorded: { type: 'boolean', enum: [true] } }),
   InquiryReadResponse: envelope('InquiryReadResult'),
   InquiryCreate: object(
@@ -348,7 +368,7 @@ export const inquiryPaths = {
           schema: { type: 'string', enum: ['IMAGE', 'QUOTATION'] },
         },
       ],
-      'Anchor determines customer and branch. Messages newest first. Only company members see staff names.',
+      'Anchor determines customer and branch. Messages newest first. Only company members see staff names. The unfiltered timeline includes delivery and read receipts.',
     ),
   },
   [detail + '/discussions']: {
@@ -363,10 +383,10 @@ export const inquiryPaths = {
   [detail + '/read']: {
     post: operation(
       'markInquiryRead',
-      'Advance personal read position',
+      'Record delivery or advance personal read position',
       'InquiryReadResponse',
       [pathId],
-      'Requires current read access and a saved message in the exact inquiry. An older or repeated position is a no-op.',
+      'Requires current read access and a saved message in the exact inquiry. DELIVERED acknowledges an incoming message without changing unread counts. SEEN advances the viewer’s read position and implies delivery. Older or repeated positions are no-ops.',
       'InquiryRead',
     ),
   },

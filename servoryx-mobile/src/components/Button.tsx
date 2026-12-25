@@ -103,20 +103,29 @@ export function IconButton({
   onPress,
   disabled = false,
   primary = false,
+  loading = false,
+  busy = loading,
 }: {
   label: string;
   icon: LucideIcon;
   onPress: PressableProps['onPress'];
   disabled?: boolean;
   primary?: boolean;
+  loading?: boolean;
+  busy?: boolean;
 }) {
   const { colors, sizes, radius, motion } = useAppTheme();
+  const foreground = disabled
+    ? colors.disabledInk
+    : primary
+    ? colors.onPrimary
+    : colors.primary;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
+      accessibilityState={{ disabled: disabled || loading, busy }}
+      disabled={disabled || loading}
       onPress={onPress}
       style={({ pressed }) => [
         styles.iconButton,
@@ -134,17 +143,11 @@ export function IconButton({
         },
       ]}
     >
-      <Icon
-        size={sizes.icon}
-        color={
-          disabled
-            ? colors.disabledInk
-            : primary
-            ? colors.onPrimary
-            : colors.primary
-        }
-        accessible={false}
-      />
+      {loading ? (
+        <ActivityIndicator color={foreground} accessible={false} />
+      ) : (
+        <Icon size={sizes.icon} color={foreground} accessible={false} />
+      )}
     </Pressable>
   );
 }

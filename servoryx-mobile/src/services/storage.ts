@@ -6,6 +6,7 @@ import type { ThemeMode } from '../theme/ThemeProvider';
 
 const identity = `servoryx.${publicConfig.audience}.${publicConfig.apiOrigin}`;
 const service = `${identity}.session.v1`;
+const chatService = `${identity}.recent-chats.v1`;
 const installationKey = `${identity}.installation`;
 const themeKey = 'servoryx.theme';
 export const secureSession = {
@@ -28,6 +29,26 @@ export const secureSession = {
     const removed = await Keychain.resetGenericPassword({ service });
     if (!removed && (await Keychain.getGenericPassword({ service })))
       throw new Error('Secure storage unavailable.');
+  },
+};
+export const secureChatPages = {
+  async read() {
+    const entry = await Keychain.getGenericPassword({ service: chatService });
+    return entry ? entry.password : null;
+  },
+  async write(value: string) {
+    const saved = await Keychain.setGenericPassword('chat-cache', value, {
+      service: chatService,
+      accessible: Keychain.ACCESSIBLE.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+      securityLevel: Keychain.SECURITY_LEVEL.SECURE_SOFTWARE,
+      storage: Keychain.STORAGE_TYPE.AES_GCM_NO_AUTH,
+    });
+    if (!saved) throw new Error('Secure chat storage unavailable.');
+  },
+  async clear() {
+    const removed = await Keychain.resetGenericPassword({ service: chatService });
+    if (!removed && (await Keychain.getGenericPassword({ service: chatService })))
+      throw new Error('Secure chat storage unavailable.');
   },
 };
 export const preferences = {

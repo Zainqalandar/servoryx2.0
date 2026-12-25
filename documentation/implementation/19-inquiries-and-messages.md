@@ -26,7 +26,7 @@ authorization, retry keys and review eligibility.
 | `GET /api/v1/conversations/branches` | Owner and Manager only. Paged branch choices with authorized history. Accepts `businessId` (required for Managers), `branchId`, `limit` and `cursor`. |
 | `GET /api/v1/inquiries/{inquiryId}/timeline` | Checks read access to the selected inquiry and derives the customer, company, business and branch. Returns a mixed, paged message history. Optional `kind=IMAGE` or `kind=QUOTATION` filters the history. |
 | `GET /api/v1/inquiries/{inquiryId}/discussions` | Same scope, one latest entry per inquiry. Accepts `limit` and `cursor`. |
-| `POST /api/v1/inquiries/{inquiryId}/read` | Body `{ "messageId": "…" }`. Checks access and exact inquiry membership, then advances this viewer’s read position. Repeating an earlier position is safe. Returns `{ recorded: true }`. |
+| `POST /api/v1/inquiries/{inquiryId}/read` | Body `{ "messageId": "…", "status": "DELIVERED" }` records receipt of incoming history through that message. `status: "SEEN"` or an omitted status advances this viewer’s read position and implies delivery. The route checks current access and exact inquiry membership. Repeating an earlier position is safe. Returns `{ recorded: true }`. |
 
 The server sorts chats by the latest committed message. Search is literal,
 case-insensitive and limited to 120 characters. It includes company, business,
@@ -47,6 +47,13 @@ latest message in the branch chat came from the Customer. Any authorized team
 reply clears that state. Totals reflect scope and search before filtering
 and pagination. Opening a push notification and reading chat history have
 independent state.
+
+The unfiltered timeline includes `receipt` for outgoing messages. `SENT`
+means the API saved the message, `DELIVERED` means the other side’s app
+acknowledged receipt through that message, and `SEEN` means the other
+side advanced its read position. Any authorized company reader can acknowledge
+a customer message. Each account’s unread count remains personal. Incoming
+messages have a null receipt. Push delivery leaves chat receipts untouched.
 
 Missing and inaccessible conversations return `404 NOT_FOUND` on direct
 detail and message routes. Admin sessions have no general conversation access.
@@ -138,11 +145,22 @@ Keep tokens and signed media URLs local.
    the trash icon to discard or the send button to finish and send. At
    two minutes recording stops and waits for that decision. Play requests
    a fresh private media ticket. Only one note plays at a time.
-6. The send button shows progress during upload and server confirmation.
+6. A local outgoing bubble shows a small clock during upload and server
+   confirmation. The send icon stays in place.
    Retrying after an upload timeout uses the same upload key. Retrying a
    message after upload reuses the asset and message key.
-   Scroll up for older messages. See the
+   One tick means sent, two mean delivered and two blue ticks mean seen.
+   Socket and reconnect updates refresh in the background. Pull-to-refresh
+   shows progress only when requested. Scroll up for older messages. See the
    [live inbox and reconnect contract](20-realtime-inquiries.md).
+
+Recently opened chats render their saved pages from memory. After a full app
+restart and a successful session restore, the default inbox and recently
+loaded chat pages can also render from a bounded encrypted device snapshot.
+Reopening silently recovers messages after the saved inquiry cursor and
+checks recent branch activity for other discussions and receipt changes.
+The inbox uses a spinner for a manual pull-to-refresh. Initial uncached
+queries still display a loading state.
 
 Keep the same key and payload when retrying an unconfirmed send. Drafts stay
 in memory while the screen is open. The app merges retries and live updates

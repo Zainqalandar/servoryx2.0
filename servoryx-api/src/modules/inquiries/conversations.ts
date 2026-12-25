@@ -22,7 +22,26 @@ type Id = Types.ObjectId;
 type Row = { _id: Id; createdAt: Date };
 type Entry = Row & { inquiry: Inquiry; message: Message; unread: number };
 type Branch = Records['branches'] & Row;
+type Receipt = 'SENT' | 'DELIVERED' | 'SEEN';
+export type ReceiptChange = {
+  inquiryId: string;
+  branchId: string;
+  customerId: string;
+  readerIsCustomer: boolean;
+};
 const newest = { createdAt: -1, _id: -1 } as const;
+function includesPosition(
+  target: Row,
+  through: Date | undefined,
+  messageId: Id | undefined,
+) {
+  return (
+    !!through &&
+    (through > target.createdAt ||
+      (+through === +target.createdAt &&
+        String(messageId) >= String(target._id)))
+  );
+}
 const position = (row: Row) => ({
   v: 1 as const,
   createdAt: toUtcDate(row.createdAt),
@@ -65,11 +84,11 @@ export function conversationService(
   ) => Promise<Inquiry>,
 ) {
   // Enrich only the bounded result page. Account photos are private to the account.
-  async function present(actor: Actor, rows: Entry[]) {
+  async function present(actor: Actor, rows: Entry[], withReceipts = false) {
     if (!rows.length) return [];
     const customer = actor.role === 'CUSTOMER';
     const topics = rows.map(row => row.inquiry);
-    const [companies, branches, businesses, services, links, people] =
+    const [companies, branches, businesses, services, links, people, receipts] =
       await Promise.all([
         models.companies
           .find({ _id: { $in: topics.map(t => t.companyId) } })
@@ -104,7 +123,21 @@ export function conversationService(
               })
               .select('name role')
               .lean(),
+        withReceipts
+          ? models.inquiryReads
+              .find({
+                inquiryId: { $in: topics.map(t => t._id) },
+                accountId: customer
+                  ? { $ne: actor._id }
+                  : topics[0]!.customerId,
+              })
+              .select(
+                'inquiryId through messageId deliveredThrough deliveredMessageId',
+              )
+              .lean()
+          : [],
       ]);
+    const byInquiry = Map.groupBy(receipts, r => String(r.inquiryId));
     return rows.map(({ inquiry: t, message: m, unread }) => {
       const company = companies.find(c => c._id.equals(t.companyId));
       const branch = branches.find(b => b._id.equals(t.branchId));
@@ -119,6 +152,19 @@ export function conversationService(
         links.some(l => l._id.equals(t.branchServiceId) && l.enabled)
       );
       const sender = people.find(p => p._id.equals(m.senderId));
+      let receipt: Receipt | null = null;
+      if (withReceipts && m.senderId.equals(t.customerId) === customer) {
+        const positions = byInquiry.get(String(t._id)) ?? [];
+        receipt = positions.some(r =>
+          includesPosition(m, r.through, r.messageId),
+        )
+          ? 'SEEN'
+          : positions.some(r =>
+              includesPosition(m, r.deliveredThrough, r.deliveredMessageId),
+            )
+          ? 'DELIVERED'
+          : 'SENT';
+      }
       return {
         inquiry: inquiryDto(t),
         message: messageDto(m, t),
@@ -140,6 +186,7 @@ export function conversationService(
             : null,
         available,
         image: available ? publicMedia(service?.image) : null,
+        ...(withReceipts ? { receipt } : {}),
       };
     });
   }
@@ -460,37 +507,60 @@ export function conversationService(
     const latest = result.items.find(r => r.inquiry._id.equals(anchor._id));
     return {
       page: result.page,
-      items: await present(actor, result.items),
+      items: await present(actor, result.items, !discussions && !page.kind),
       syncCursor: latest ? encodeCursor(position(latest)) : null,
     };
   }
 
-  async function markRead(actor: Actor, id: string, messageId: string) {
+  async function markRead(
+    actor: Actor,
+    id: string,
+    messageId: string,
+    status: 'DELIVERED' | 'SEEN',
+  ): Promise<ReceiptChange | undefined> {
     const save = () =>
       inTransaction(connection, async session => {
         const topic = await authorize(actor, id, 'read', session);
         const key = { accountId: actor._id, inquiryId: topic._id };
         const message = await models.messages
           .findOne({ _id: messageId, inquiryId: topic._id })
-          .select('createdAt')
+          .select('createdAt senderId')
           .session(session);
         if (!message)
           throw new AppError(404, 'NOT_FOUND', 'Message unavailable.');
+        const readerIsCustomer = actor.role === 'CUSTOMER';
+        const incoming =
+          message.senderId.equals(topic.customerId) !== readerIsCustomer;
+        if (status === 'DELIVERED' && !incoming)
+          throw new AppError(404, 'NOT_FOUND', 'Message unavailable.');
         const read = await models.inquiryReads.findOne(key).session(session);
-        if (
-          read &&
-          (read.through > message.createdAt ||
-            (+read.through === +message.createdAt &&
-              String(read.messageId) >= messageId))
-        )
-          return;
+        if (includesPosition(message, read?.through, read?.messageId)) return;
         const receipt = read ?? new models.inquiryReads(key);
-        receipt.through = message.createdAt;
-        receipt.messageId = message._id;
+        if (status === 'DELIVERED') {
+          if (
+            includesPosition(
+              message,
+              read?.deliveredThrough,
+              read?.deliveredMessageId,
+            )
+          )
+            return;
+          receipt.deliveredThrough = message.createdAt;
+          receipt.deliveredMessageId = message._id;
+        } else {
+          receipt.through = message.createdAt;
+          receipt.messageId = message._id;
+        }
         await receipt.save({ session });
+        return {
+          inquiryId: id,
+          branchId: String(topic.branchId),
+          customerId: String(topic.customerId),
+          readerIsCustomer,
+        };
       });
     try {
-      await save();
+      return await save();
     } catch (error) {
       if (
         !(
@@ -499,9 +569,8 @@ export function conversationService(
         )
       )
         throw error;
-      await save();
+      return save();
     }
-    return { recorded: true };
   }
   return { conversations, branches, timeline, markRead };
 }

@@ -445,15 +445,21 @@ export async function validateReferences(
     }
     case "inquiryReads": {
       await actor(value("accountId"));
-      const message = await load("messages", value("messageId"));
-      derive("inquiryId", message.inquiryId);
-      const through = value("through");
-      if (
-        !(through instanceof Date) ||
-        !(message.createdAt instanceof Date) ||
-        through.getTime() !== message.createdAt.getTime()
-      )
-        integrity("through", "reference_scope_mismatch");
+      for (const [messageField, dateField] of [
+        ["messageId", "through"],
+        ["deliveredMessageId", "deliveredThrough"],
+      ] as const) {
+        if (!value(messageField)) continue;
+        const message = await load("messages", value(messageField));
+        derive("inquiryId", message.inquiryId);
+        const through = value(dateField);
+        if (
+          !(through instanceof Date) ||
+          !(message.createdAt instanceof Date) ||
+          through.getTime() !== message.createdAt.getTime()
+        )
+          integrity(dateField, "reference_scope_mismatch");
+      }
       break;
     }
     case "messages": {

@@ -27,17 +27,28 @@ import {
 import { Avatar, ChatRow, ChatPill } from './ChatViews';
 import { SearchField } from '../../components/TextField';
 import { useSession } from '../../services/session';
+import {
+  discardChatPages,
+  readChatPage,
+  rememberChatPage,
+} from '../../services/chatPageCache';
 import { useAppTheme } from '../../theme/ThemeProvider';
 import { useReducedMotion } from '../../theme/useReducedMotion';
 import { PublicList } from '../discovery/parts';
 import { useManagerAccess } from '../manager/ManagerAccessProvider';
 import { OwnerChoice, PageControls } from '../owner/shared';
 import { Conversation, type ConversationAccess } from './Conversation';
-import { inquiryApi, type Inquiry, type ChatFilter } from './inquiryApi';
+import {
+  conversationInbox,
+  inquiryApi,
+  type Inquiry,
+  type ChatFilter,
+} from './inquiryApi';
 import type { InquiryStack } from './navigation';
 import { InquiryAccessChanged, InquiryHeading } from './InquiryVisuals';
 
 import {
+  defaultInboxKey,
   denied,
   inquiryKeys,
   useInquiryAccount,
@@ -52,6 +63,7 @@ const InboxContext = createContext<{
 
 function Inbox({ navigation }: NativeStackScreenProps<InquiryStack, 'Inbox'>) {
   const { access, controls } = useContext(InboxContext)!;
+  const client = useQueryClient();
   const { space } = useAppTheme();
   const account = useInquiryAccount();
   const online = useSession(s => s.online);
@@ -63,6 +75,7 @@ function Inbox({ navigation }: NativeStackScreenProps<InquiryStack, 'Inbox'>) {
   const [ownerBusiness, setBusiness] = useState<string>();
   const [branchId, setBranch] = useState<string>();
   const [choose, setChoose] = useState<'business' | 'branch'>();
+  const [pulling, setPulling] = useState(false);
   const businessId = access.businessId ?? ownerBusiness;
   useEffect(() => {
     const timer = setTimeout(() => setQuery(text.trim()), 250);
@@ -85,33 +98,64 @@ function Inbox({ navigation }: NativeStackScreenProps<InquiryStack, 'Inbox'>) {
   const available = options.filter(
     b => !businessId || b.businessId === businessId,
   );
+  const defaultList = !q && filter === 'all' && !branchId && !ownerBusiness;
+  const cacheKey = defaultInboxKey(access.key, access.businessId);
   const page = useInquiryPages(
     [...access.key, 'list', businessId, branchId, q, filter],
-    (cursor, signal) =>
-      inquiryApi.chats(
+    async (cursor, signal) => {
+      const result = await inquiryApi.chats(
         { businessId, branchId, q: q || undefined, filter },
         cursor,
         signal,
-      ),
+      );
+      if (defaultList && !cursor && !signal.aborted)
+        rememberChatPage(cacheKey, {
+          ...result,
+          items: result.items.map(entry => ({
+            ...entry,
+            message: {
+              ...entry.message,
+              body: entry.message.body?.slice(0, 240) ?? null,
+            },
+          })),
+        });
+      return result;
+    },
+    true,
+    false,
+    defaultList ? () => readChatPage(cacheKey, conversationInbox) : undefined,
   );
   const lost = denied(page.error) || denied(branches.error);
   const { onDenied } = access;
   const { refetch } = page;
   const { refetch: refreshBranches } = branches;
-  const refresh = useCallback(() => {
-    if (online) {
-      refetch();
-      if (!customer) refreshBranches();
-    }
+  const refresh = useCallback(async () => {
+    if (!online) return;
+    await Promise.all([
+      refetch({ cancelRefetch: false }),
+      customer ? undefined : refreshBranches({ cancelRefetch: false }),
+    ]);
   }, [online, refetch, customer, refreshBranches]);
+  async function pullToRefresh() {
+    if (pulling || !online) return;
+    setPulling(true);
+    try {
+      await refresh();
+    } finally {
+      setPulling(false);
+    }
+  }
   useFocusEffect(
     useCallback(() => {
       refresh();
     }, [refresh]),
   );
   useEffect(() => {
-    if (lost) onDenied?.();
-  }, [lost, onDenied]);
+    if (lost) {
+      discardChatPages(access.key);
+      onDenied?.();
+    }
+  }, [lost, onDenied, access.key]);
   const seen = new Set<string>();
   const key = (i: Inquiry) => i.customerId + '-' + i.branchId;
   const items = lost
@@ -143,8 +187,8 @@ function Inbox({ navigation }: NativeStackScreenProps<InquiryStack, 'Inbox'>) {
         <InquiryHeading title="Messages" />
         <InquiryAccessChanged
           online={online}
-          refreshing={page.isRefetching}
-          refresh={refresh}
+          refreshing={pulling}
+          refresh={pullToRefresh}
         />
       </Screen>
     );
@@ -153,8 +197,8 @@ function Inbox({ navigation }: NativeStackScreenProps<InquiryStack, 'Inbox'>) {
       grouped
       items={items}
       identify={e => key(e.inquiry)}
-      refreshing={page.isRefetching}
-      onRefresh={refresh}
+      refreshing={pulling}
+      onRefresh={pullToRefresh}
       header={
         <View style={{ gap: space[8] }}>
           <InquiryHeading title="Messages" />
@@ -311,9 +355,13 @@ function Inbox({ navigation }: NativeStackScreenProps<InquiryStack, 'Inbox'>) {
           entry={item}
           account={account}
           customer={customer}
-          open={() =>
-            navigation.navigate('Conversation', { inquiryId: item.inquiry.id })
-          }
+          open={() => {
+            client.setQueryData(
+              [...access.key, 'detail', item.inquiry.id],
+              item.inquiry,
+            );
+            navigation.navigate('Conversation', { inquiryId: item.inquiry.id });
+          }}
         />
       )}
       empty={
@@ -445,14 +493,19 @@ export function ManagerInbox() {
         previous.current.signature !== signature));
   const { refresh } = access;
   const onDenied = useCallback(() => {
+    if (access.account)
+      discardChatPages(inquiryKeys(access.account, 'MANAGER'));
     setRestricted(true);
     refresh();
-  }, [refresh]);
+  }, [access.account, refresh]);
   useEffect(() => {
-    if (changed) setRestricted(true);
+    if (changed && access.account) {
+      discardChatPages(inquiryKeys(access.account, 'MANAGER'));
+      setRestricted(true);
+    }
     if (!memberId || grantsLoaded)
       previous.current = { member: memberId, signature };
-  }, [changed, memberId, grantsLoaded, signature]);
+  }, [access.account, changed, memberId, grantsLoaded, signature]);
 
   const account = access.account ?? '';
   const businessId = business?.value;
@@ -490,6 +543,7 @@ export function ManagerInbox() {
               label: entry.companyName,
             }))}
             onChange={id => {
+              if (id !== memberId) discardChatPages(scope);
               access.switchCompany(id);
               setBusiness(undefined);
               setRestricted(false);
@@ -505,6 +559,7 @@ export function ManagerInbox() {
           options={choices}
           value={businessId ?? ''}
           onChange={value => {
+            if (value !== businessId) discardChatPages(scope);
             setBusiness(value);
             access.chooseBusiness(value);
           }}

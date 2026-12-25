@@ -8,6 +8,7 @@ import { AppError } from '../../shared/errors';
 import type { createAuthService } from '../auth/service';
 import type { createInquiryService } from '../inquiries/service';
 import type { SavedMessageDto } from '../inquiries/dto';
+import type { ReceiptChange } from '../inquiries/conversations';
 
 const path = '/socket.io';
 const room = (id: string) => 'inquiry:' + id;
@@ -39,6 +40,7 @@ interface ServerEvents {
   'inbox:changed': () => void;
   'inbox:access-changed': () => void;
   'message:committed': (message: SavedMessageDto) => void;
+  'receipt:changed': () => void;
   'inquiry:access-changed': (event: { inquiryId: string }) => void;
   'session:ended': (event: { code: SessionCode }) => void;
 }
@@ -50,7 +52,7 @@ type Connection = {
   familyId: string;
   epoch: number;
   joining: boolean;
-  current?: { id: string; companyId: string };
+  current?: { id: string; companyId: string; branchId: string; customerId: string };
 };
 type Auth = Pick<ReturnType<typeof createAuthService>, 'authenticateSession'>;
 type Inquiries = Pick<ReturnType<typeof createInquiryService>, 'detail'|'inboxAudience'>;
@@ -254,7 +256,12 @@ export function createRealtimeGateway(
           await socket.leave(room(inquiryId));
           return ack({ ok: false, code: 'UNAVAILABLE' });
         }
-        state.current = { id: inquiryId, companyId: access.companyId };
+        state.current = {
+          id: inquiryId,
+          companyId: access.companyId,
+          branchId: access.branchId,
+          customerId: access.customerId,
+        };
         ack({ ok: true });
       } catch {
         limitedLog('realtime_join_failed');
@@ -334,9 +341,36 @@ export function createRealtimeGateway(
         if (connections.get(socket)?.familyId === familyId)
           end(socket, 'SESSION_INVALID');
     },
+    publishReceipt(receipt: ReceiptChange) {
+      for (const socket of io.sockets.sockets.values()) {
+        const state = connections.get(socket);
+        const thread = state?.current;
+        if (
+          !state ||
+          thread?.branchId !== receipt.branchId ||
+          thread.customerId !== receipt.customerId ||
+          (state.accountId === receipt.customerId) === receipt.readerIsCustomer
+        )
+          continue;
+        const epoch = state.epoch;
+        void authorize(socket, state, receipt.inquiryId, epoch)
+          .then(access => {
+            if (
+              access &&
+              typeof access !== 'string' &&
+              socket.connected &&
+              !closed &&
+              state.epoch === epoch &&
+              state.expiresAt > Date.now()
+            )
+              socket.emit('receipt:changed');
+          })
+          .catch(() => limitedLog('receipt_delivery_failed'));
+      }
+    },
     publish(message: SavedMessageDto) {
-      // A content-free hint for inbox clients, even for the first message
-      // of a discussion that did not exist when the socket connected.
+      // Inbox sockets also receive incoming messages so the recipient can
+      // acknowledge delivery without opening the conversation.
       if (io.sockets.sockets.size)
         void inquiries
           .inboxAudience(message.inquiryId)
@@ -355,8 +389,12 @@ export function createRealtimeGateway(
                     socket.connected &&
                     epoch === state.epoch &&
                     state.expiresAt > Date.now()
-                  )
+                  ) {
                     socket.emit('inbox:changed');
+                    const recipientIsCustomer = state.accountId === access.customerId;
+                    if (recipientIsCustomer !== (message.senderSide === 'CUSTOMER'))
+                      socket.emit('message:committed', message);
+                  }
                 })
                 .catch(() => limitedLog('inbox_delivery_failed'));
             }
