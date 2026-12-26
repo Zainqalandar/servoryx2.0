@@ -122,7 +122,19 @@ const caseDetail = adminReport.extend({
     .nullable(),
   audit,
 });
+const publicPhoto = mediaReferenceSchema
+  .extend({
+    visibility: z.literal('PUBLIC'),
+    resourceType: z.literal('image'),
+  })
+  .nullish();
+const coordinates = z.object({
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+});
+const count = z.number().int().nonnegative();
 const record = z.object({
+  coordinates: coordinates.nullish(),
   id: recordId,
   kind: recordKind,
   name: z.string(),
@@ -142,6 +154,26 @@ const record = z.object({
 });
 const recordDetail = record.extend({
   details: z.object({
+    ownerName: z.string().nullish(),
+    companyName: z.string().nullish(),
+    businessName: z.string().nullish(),
+    trade: businessType.nullish(),
+    categoryName: z.string().nullish(),
+    logo: publicPhoto,
+    cover: publicPhoto,
+    image: publicPhoto,
+    businesses: z
+      .array(
+        z.object({
+          id: recordId,
+          name: z.string(),
+          type: businessType,
+          active: z.boolean(),
+        }),
+      )
+      .max(2)
+      .optional(),
+    catalogue: z.object({ services: count, products: count }).nullish(),
     description: z.string().nullable(),
     address: z.string().nullable(),
     contactPhone: z.string().nullable(),
@@ -151,9 +183,7 @@ const recordDetail = record.extend({
     currency: z.string().nullable(),
     serviceAreas: z.array(z.string()),
     price: money.nullable(),
-    location: z
-      .object({ latitude: z.number(), longitude: z.number() })
-      .nullable(),
+    location: coordinates.nullable(),
     hours: z.array(
       z.object({
         weekday: z.number().int().min(0).max(6),

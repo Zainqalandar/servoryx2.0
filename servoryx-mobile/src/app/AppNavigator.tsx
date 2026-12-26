@@ -1,7 +1,7 @@
 import { useBranchLink } from './navigation/useBranchLink';
 import { AdminVerificationDetail } from '../features/admin/AdminQueues';
 import { AdminReportDetail, ReportFormScreen, YourReports } from '../features/admin/ReportScreens';
-import { AdminCategory, AdminRecordDetail, AdminRecords } from '../features/admin/RecordScreens';
+import { AdminCategory, AdminRecordDetail, AdminRecordHistory, AdminRecords } from '../features/admin/RecordScreens';
 import { AnalyticsScreen } from '../features/analytics/AnalyticsScreen';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -11,7 +11,7 @@ import { useAppTheme } from '../theme/ThemeProvider';
 import { useReducedMotion } from '../theme/useReducedMotion';
 import { AuthScreen } from '../features/auth/AuthScreen';
 import { AuthBrand } from '../features/auth/AuthBrand';
-import { EditProfileScreen, ProfileScreen } from '../features/auth/ProfileScreen';
+import { EditProfileScreen, AdminMore } from '../features/auth/ProfileScreen';
 import { CompanyAccount, CompanyVerificationDocuments } from '../features/auth/CompanyAccount';
 import { CustomerAccount } from '../features/auth/CustomerAccount';
 import {
@@ -230,7 +230,7 @@ export function AppNavigator({
                 ) : (
                   <CompanyNavigator
                     role={session.role}
-                    profile={session.role === 'ADMIN' ? ProfileScreen : CompanyAccount}
+                    profile={session.role === 'ADMIN' ? AdminMore : CompanyAccount}
                   />
                 )
               }
@@ -262,9 +262,11 @@ export function AppNavigator({
                 />
               </>
             ) : null}
+            {session.role !== 'CUSTOMER' ? (
+              <Stack.Screen name="CompanyEditProfile" component={EditProfileScreen} />
+            ) : null}
             {session.role === 'OWNER' || session.role === 'MANAGER' ? (
               <>
-                <Stack.Screen name="CompanyEditProfile" component={EditProfileScreen} />
                 {session.role === 'OWNER' ? (
                   <Stack.Screen name="CompanyVerificationDocuments" component={CompanyVerificationDocuments} />
                 ) : null}
@@ -286,6 +288,7 @@ export function AppNavigator({
                 <Stack.Screen name="AdminReportDetail" component={AdminReportDetail} />
                 <Stack.Screen name="AdminRecords" component={AdminRecords} />
                 <Stack.Screen name="AdminRecordDetail" component={AdminRecordDetail} />
+                <Stack.Screen name="AdminRecordHistory" component={AdminRecordHistory} />
                 <Stack.Screen name="AdminCategory" component={AdminCategory} />
               </>
             ) : (

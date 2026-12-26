@@ -8,6 +8,7 @@ import type { z } from "zod";
 import { accessDenied, createAccessPolicy, type Actor } from "../access/policy";
 import { businessTypes, normalizedKey } from "../../shared/persistence/values";
 import { moneyDto } from "../../shared/persistence/values";
+import { publicMedia } from "../discovery/dto";
 import { publicPageResult, type PublicPage } from "../discovery/contracts";
 import {
   inTransaction,
@@ -31,7 +32,13 @@ export type RequestContext = {
   requestId: string;
   session: ClientSession;
 };
-type Row = Record<string, unknown> & { _id: Types.ObjectId; createdAt: Date };
+type Row = Record<string, unknown> & {
+  _id: Types.ObjectId;
+  createdAt: Date;
+  location?: Records["branches"]["location"];
+  logo?: Records["companies"]["logo"];
+  image?: Records["services"]["image"];
+};
 const id = (value: unknown) => (value == null ? null : String(value));
 export const unavailable = () =>
   new AppError(404, "NOT_FOUND", "This record is unavailable.");
@@ -88,6 +95,7 @@ const projection = {
   city: 1,
   countryCode: 1,
   categoryId: 1,
+  location: 1,
 } as const;
 
 const searchableFields: Partial<Record<Kind, readonly string[]>> = {
@@ -121,6 +129,9 @@ function recordDto(kind: Kind, row: Row) {
     city: textOrNull(row.city),
     countryCode: textOrNull(row.countryCode),
     categoryId: id(row.categoryId),
+    coordinates: kind === "BRANCH" && row.location
+      ? { latitude: row.location.latitude, longitude: row.location.longitude }
+      : null,
   };
 }
 
@@ -260,6 +271,51 @@ export function createAdminRecords(
     });
   }
 
+  // Resolve display names from stored relationships, never from navigation input.
+  async function context(kind: Kind, row: Row, session: ClientSession) {
+    const owner = kind === "COMPANY" && row.ownerId
+      ? await models.accounts.findOne({ _id: row.ownerId, role: "OWNER" })
+          .select("name").session(session).lean()
+      : null;
+    const company = row.companyId
+      ? await models.companies.findById(row.companyId)
+          .select(kind === "BUSINESS" ? "name logo cover" : "name").session(session).lean()
+      : null;
+    const business = company && row.businessId
+      ? await models.businesses.findOne({ _id: row.businessId, companyId: company._id })
+          .select("name type").session(session).lean()
+      : null;
+    const category = kind === "SERVICE" && business && row.categoryId
+      ? await models.serviceCategories.findOne({ _id: row.categoryId, businessType: business.type })
+          .select("name").session(session).lean()
+      : null;
+    const businesses = kind === "COMPANY"
+      ? await models.businesses.find({ companyId: row._id }).select("name type active")
+          .sort({ type: 1 }).limit(2).session(session).lean()
+      : [];
+    const scope = kind === "BUSINESS" && company ? { companyId: company._id, businessId: row._id } : null;
+    const catalogue = scope
+      ? {
+          services: await models.services.countDocuments(scope).session(session),
+          products: await models.productListings.countDocuments(scope).session(session),
+        }
+      : null;
+    return {
+      ownerName: owner?.name ?? null,
+      companyName: company?.name ?? null,
+      businessName: business?.name ?? null,
+      trade: business?.type ?? null,
+      categoryName: category?.name ?? null,
+      logo: publicMedia(kind === "COMPANY" ? row.logo : company?.logo),
+      cover: publicMedia(company?.cover),
+      image: business && (kind === "SERVICE" || kind === "PRODUCT") ? publicMedia(row.image) : null,
+      businesses: businesses.map(item => ({
+        id: String(item._id), name: item.name, type: item.type, active: item.active,
+      })),
+      catalogue,
+    };
+  }
+
   async function detailInSession(
     kind: Kind,
     targetId: string,
@@ -283,7 +339,8 @@ export function createAdminRecords(
             timezone: 1,
             serviceAreas: 1,
             workingHours: 1,
-            location: 1,
+            logo: 1,
+            image: 1,
           },
         },
       ])
@@ -295,9 +352,13 @@ export function createAdminRecords(
       | undefined;
     const hours = (row.workingHours ??
       []) as Records["branches"]["workingHours"];
+    const links = await context(kind, row, session);
     return {
       ...recordDto(kind, row),
+      businessId: links.businessName ? id(row.businessId) : null,
+      categoryId: links.categoryName ? id(row.categoryId) : null,
       details: {
+        ...links,
         description: textOrNull(row.description ?? row.caption),
         address: textOrNull(row.address),
         contactPhone: textOrNull(row.contactPhone),

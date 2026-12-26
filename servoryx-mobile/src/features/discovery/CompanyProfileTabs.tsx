@@ -14,6 +14,53 @@ import { ReportLink } from '../admin/ReportLinks';
 import type { PublicCompany } from './discoveryApi';
 import { PublicContact, typeLabels } from './parts';
 
+const tabs = ['Branches', 'About'] as const;
+export type CompanyTab = (typeof tabs)[number];
+
+export function CompanyTabs({
+  tab,
+  total,
+  onChange,
+}: {
+  tab: CompanyTab;
+  total?: number;
+  onChange: (value: CompanyTab) => void;
+}) {
+  const { colors, sizes, space } = useAppTheme();
+  return (
+    <View
+      accessibilityRole="tablist"
+      style={[styles.wrap, styles.divider, { borderColor: colors.border }]}
+    >
+      {tabs.map(value => (
+        <Pressable
+          key={value}
+          accessibilityRole="tab"
+          accessibilityState={{ selected: value === tab }}
+          onPress={() => {
+            if (value !== tab) onChange(value);
+          }}
+          style={[
+            styles.control,
+            value === tab && styles.activeTab,
+            {
+              minHeight: sizes.touch,
+              paddingHorizontal: space[8],
+              borderColor: colors.primary,
+            },
+          ]}
+        >
+          <AppText variant="label" color={value === tab ? 'primary' : 'muted'}>
+            {value === 'Branches' && total !== undefined
+              ? `Branches (${total})`
+              : value}
+          </AppText>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
 export function CompanyAboutTab({
   company,
   counts,
@@ -135,6 +182,10 @@ export function CompanyAboutTab({
 }
 
 const styles = StyleSheet.create({
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
+  divider: { borderBottomWidth: 1 },
+  activeTab: { borderBottomWidth: 2 },
+  control: { alignItems: 'center', justifyContent: 'center' },
   line: { flexDirection: 'row', alignItems: 'center' },
   fill: { flex: 1 },
   icon: { alignItems: 'center', justifyContent: 'center' },

@@ -6913,7 +6913,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Expected status\", () => pm.expect([200]).to.include(pm.response.code));"
+                  "pm.test(\"Expected status\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Record context and public photos\", () => { const d = pm.response.json().data.details; pm.expect(d.businesses).to.be.an('array'); for (const key of ['image', 'cover', 'logo']) if (d[key] !== null) { pm.expect(d[key].visibility).to.eql('PUBLIC'); pm.expect(d[key].resourceType).to.eql('image'); } });"
                 ]
               }
             }

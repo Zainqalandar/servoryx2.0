@@ -358,6 +358,40 @@ describe('P21 Admin decisions, reporting and bounded private evidence', () => {
     );
   });
 
+  test('Admin profiles include disabled branches, scoped links and public images only', async () => {
+    const g = await graph(f.db.models);
+    const otherCompany = await graph(f.db.models);
+    const get = (kind: string, id: string) =>
+      request(f.app).get(recordPath + '/' + kind + '/' + id).set(f.admin.headers).expect(200);
+    g.branch.active = false;
+    await g.branch.save();
+    const company = (await get('COMPANY', g.company.id)).body.data.details;
+    assert.equal(company.ownerName, g.owner.name);
+    assert.deepEqual(company.businesses, [
+      { id: g.business.id, type: 'PLUMBING', name: g.business.name, active: true },
+    ]);
+    const business = (await get('BUSINESS', g.business.id)).body.data.details;
+    assert.deepEqual(business.catalogue, { services: 1, products: 0 });
+    const page = await request(f.app).get(recordPath + '/BRANCH')
+      .query({ parentId: g.business.id }).set(f.admin.headers).expect(200);
+    assert.equal(page.body.data.total, 1);
+    assert.equal(page.body.data.items[0].state, 'DISABLED');
+    assert.deepEqual(page.body.data.items[0].coordinates, { latitude: 24.86, longitude: 67.01 });
+    const detail = (await get('SERVICE', g.service.id)).body.data.details;
+    assert.equal(detail.companyName, g.company.name);
+    assert.equal(detail.businessName, g.business.name);
+    assert.deepEqual(detail.image, g.image);
+    await request(f.app).get(recordPath + '/SERVICE/' + g.service.id)
+      .set(customer.headers).expect(403);
+    // Simulate a malformed legacy reference without bypassing the API under test.
+    await f.db.models.services.collection.updateOne({ _id: g.service._id }, {
+      $set: { 'image.visibility': 'RESTRICTED', businessId: otherCompany.business._id },
+    });
+    const malformed = (await get('SERVICE', g.service.id)).body.data.details;
+    assert.equal(malformed.image, null);
+    assert.equal(malformed.businessName, null);
+  });
+
   test('blocks sessions and public Owner eligibility, preserves verification, and guards category types', async () => {
     const g = await graph(f.db.models);
     g.owner.credentialHash = await hashPassword(password);

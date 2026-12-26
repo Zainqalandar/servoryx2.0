@@ -51,7 +51,13 @@ const audit = {
     note: nullable(note),
   }),
 };
+const coordinates = nullable(object({
+  latitude: { type: "number", minimum: -90, maximum: 90 },
+  longitude: { type: "number", minimum: -180, maximum: 180 },
+}));
+const publicPhoto = { nullable: true, type: "object", allOf: [ref("PublicImage")] };
 const record = {
+  coordinates,
   id,
   kind: kinds,
   name: string,
@@ -185,6 +191,20 @@ export const moderationSchemas = {
       ...record,
       audit,
       details: object({
+        ownerName: nullable(string),
+        companyName: nullable(string),
+        businessName: nullable(string),
+        trade: nullable(string),
+        categoryName: nullable(string),
+        logo: publicPhoto,
+        cover: publicPhoto,
+        image: publicPhoto,
+        businesses: {
+          type: "array",
+          maxItems: 2,
+          items: object({ id, name: string, type: enumeration(businessTypes), active: flag }),
+        },
+        catalogue: nullable(object({ services: count, products: count })),
         description: nullable(string),
         address: nullable(string),
         contactPhone: nullable(string),
@@ -374,7 +394,7 @@ export const moderationPaths = {
   "/api/v1/admin/records/{kind}/{id}": {
     get: operation(
       "inspectAdminRecord",
-      "Read a platform record and its latest moderation audit",
+      "Read record details, linked names, public image references and recent audit",
       "AdminRecordDetail",
       [path("kind", kinds), path("id")]
     ),

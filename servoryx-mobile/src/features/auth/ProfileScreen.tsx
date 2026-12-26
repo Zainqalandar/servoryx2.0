@@ -1,18 +1,30 @@
-import { YourReportsLink } from '../admin/ReportLinks';
+import {
+  CompanyGroup,
+  CompanyHero,
+  CompanyRow,
+} from '../../components/CompanySurfaces';
 import React, { useState } from 'react';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import type { AppStack } from '../../app/navigation/types';
 import { AccountSettingsPage } from './AccountSettingsPage';
-import { StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, Switch, View } from 'react-native';
 import { z } from 'zod';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
-import { MoonIcon, SunIcon, UserRoundIcon } from '../../components/icons';
-import { KeyboardForm } from '../../components/Screen';
-import { AppHeader, Card, StatusBadge } from '../../components/Surfaces';
+import {
+  MoonIcon,
+  UserPenIcon,
+  LayersIcon,
+  ListIcon,
+  ShieldCheckIcon,
+  BellIcon,
+  LogOutIcon,
+} from '../../components/icons';
+import { Screen } from '../../components/Screen';
+import { AppHeader, Card } from '../../components/Surfaces';
 import {
   ErrorState,
   LoadingState,
@@ -31,19 +43,9 @@ import {
 import type { Account } from '../../services/authContracts';
 import { authMessage } from './messages';
 import { ApiError } from '../../services/http';
-import { VerificationUploads } from '../media/VerificationUploads';
-import { notificationNavigation } from '../notifications/navigation';
-
 const profile = z.object({
   name: z.string().trim().min(2, 'Enter at least two characters.').max(120),
 });
-const roles = {
-  CUSTOMER: 'Customer',
-  OWNER: 'Owner',
-  MANAGER: 'Manager',
-  ADMIN: 'Administrator',
-};
-
 export function ProfileEditor({
   account,
   online,
@@ -119,7 +121,9 @@ export function ProfileEditor({
       />
     </>
   );
-  return embedded ? fields : (
+  return embedded ? (
+    fields
+  ) : (
     <Card>
       <AppText variant="subtitle">Personal details</AppText>
       {fields}
@@ -171,129 +175,135 @@ export function EditProfileScreen() {
   );
 }
 
-export function ProfileScreen() {
+export function AdminMore() {
+  const navigation = useNavigation<NavigationProp<AppStack>>();
   const { query, online } = useCurrentAccount();
   const { theme, setMode } = useThemeMode();
-  const { colors, radius, sizes, space } = theme;
-  const ThemeIcon = theme.mode === 'dark' ? SunIcon : MoonIcon;
-  const [preferenceError, setPreferenceError] = useState(false);
-  const toggleTheme = async () => {
-    const next = theme.mode === 'dark' ? 'light' : 'dark';
+  const { colors, sizes, space } = theme;
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
+  async function toggle(dark: boolean) {
+    setSaving(true);
     try {
+      const next = dark ? 'dark' : 'light';
       await preferences.saveTheme(next);
       setMode(next);
-      setPreferenceError(false);
+      setFailed(false);
     } catch {
-      setPreferenceError(true);
+      setFailed(true);
+    } finally {
+      setSaving(false);
     }
-  };
+  }
   return (
-    <KeyboardForm topInset bottomInset={false}>
-      <AppHeader title="Your profile" />
-      <YourReportsLink />
-      <Button
-        label="Notifications"
-        variant="secondary"
-        onPress={() => {
-          if (notificationNavigation.isReady())
-            notificationNavigation.navigate('Notifications');
-        }}
-      />
+    <Screen bottomInset={false} style={{ gap: space[20] }}>
+      <AppHeader title="More" display />
       {!online ? <OfflineBanner /> : null}
       {query.isError ? (
         <ErrorState
-          title="Could not refresh your profile"
+          title="Could not load your profile"
           message={authMessage(query.error)}
           onRetry={() => {
             query.refetch();
           }}
         />
-      ) : null}
-      {query.isPending && online ? (
-        <LoadingState label="Loading your profile" />
-      ) : null}
-      {query.data ? (
-        <>
-          <Card>
-            <View style={[styles.identity, { gap: space[12] }]}>
-              <View
-                style={[
-                  styles.avatar,
-                  {
-                    backgroundColor: colors.primarySoft,
-                    borderRadius: radius.control,
-                    height: sizes.touch,
-                    width: sizes.touch,
-                  },
-                ]}
-              >
-                <UserRoundIcon
+      ) : query.data ? (
+        <CompanyHero>
+          <View style={[styles.row, { gap: space[8] }]}>
+            <View style={[styles.fill, { gap: space[4] }]}>
+              <View style={[styles.row, { gap: space[4] }]}>
+                <ShieldCheckIcon
                   size={sizes.smallIcon}
-                  color={colors.primary}
+                  color={colors.featureProgress}
                   accessible={false}
                 />
+                <AppText
+                  variant="label"
+                  color="featureProgress"
+                  style={styles.fill}
+                >
+                  Administrator
+                </AppText>
               </View>
-              <StatusBadge label={roles[query.data.role]} />
+              <AppText variant="title" color="onFeature">
+                {query.data.name}
+              </AppText>
+              <AppText
+                variant="meta"
+                color="featureMuted"
+                textBreakStrategy="simple"
+              >
+                {query.data.email}
+              </AppText>
             </View>
-            <AppText variant="section">{query.data.name}</AppText>
-            <AppText variant="meta" color="muted">
-              {query.data.email}
-            </AppText>
-          </Card>
-          <ProfileEditor
-            key={query.data.id}
-            account={query.data}
-            online={online}
-          />
-          {query.data.role === 'OWNER' ? (
-            <VerificationUploads
-              key={'verification-' + query.data.id}
-              accountId={query.data.id}
-              online={online}
+            <Image
+              source={require('../../assets/admin-shield.png')}
+              accessible={false}
+              style={{
+                width: sizes.avatar + space[32],
+                height: sizes.avatar + space[32],
+              }}
             />
-          ) : null}
-        </>
+          </View>
+        </CompanyHero>
+      ) : online ? (
+        <LoadingState label="Loading your profile" />
       ) : null}
-      <Card>
-        <View style={[styles.row, { gap: space[12] }]}>
-          <ThemeIcon
-            size={sizes.smallIcon}
-            color={colors.primary}
-            accessible={false}
-          />
-          <AppText variant="subtitle">Appearance</AppText>
-        </View>
-        <Button
-          label={theme.mode === 'dark' ? 'Use light theme' : 'Use dark theme'}
-          variant="secondary"
-          onPress={() => {
-            toggleTheme();
-          }}
+      <CompanyGroup title="My account">
+        <CompanyRow
+          title="Edit profile"
+          icon={UserPenIcon}
+          onPress={() => navigation.navigate('CompanyEditProfile')}
         />
-        {preferenceError ? (
-          <AppText accessibilityRole="alert" color="danger">
-            Could not save your preference.
-          </AppText>
-        ) : null}
-      </Card>
-      <Button
-        label="Sign out"
-        variant="secondary"
+        <CompanyRow
+          title="Notifications"
+          icon={BellIcon}
+          onPress={() => navigation.navigate('Notifications')}
+        />
+        <View style={[styles.row, { paddingRight: space[12] }]}>
+          <View style={styles.fill}>
+            <CompanyRow title="Dark mode" icon={MoonIcon} />
+          </View>
+          <Switch
+            accessibilityLabel="Dark mode"
+            disabled={saving}
+            value={theme.mode === 'dark'}
+            onValueChange={toggle}
+            trackColor={{ true: colors.primary, false: colors.controlBorder }}
+          />
+        </View>
+      </CompanyGroup>
+      {failed ? (
+        <AppText color="danger" accessibilityRole="alert">
+          Could not save your preference. Try again.
+        </AppText>
+      ) : null}
+      <CompanyGroup title="Platform records">
+        <CompanyRow
+          title="Accounts and listings"
+          icon={LayersIcon}
+          onPress={() => navigation.navigate('AdminRecords')}
+        />
+        <CompanyRow
+          title="Service categories"
+          icon={ListIcon}
+          onPress={() =>
+            navigation.navigate('AdminRecords', { kind: 'CATEGORY' })
+          }
+        />
+      </CompanyGroup>
+      <CompanyRow
+        title="Sign out"
+        tone="danger"
+        icon={LogOutIcon}
         onPress={() => {
           signOut();
         }}
       />
-    </KeyboardForm>
+    </Screen>
   );
 }
-
 const styles = StyleSheet.create({
+  fill: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center' },
-  identity: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    flexWrap: 'wrap',
-  },
-  avatar: { justifyContent: 'center', alignItems: 'center' },
 });

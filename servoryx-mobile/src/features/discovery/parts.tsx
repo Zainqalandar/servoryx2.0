@@ -259,7 +259,7 @@ export function PublicPhoto({
         />
       ) : unavailable ? (
         <View style={[styles.photoMessage, { gap: space[8] }]}>
-          <AppText color="onFeature">Photo unavailable</AppText>
+          <AppText color={subtle ? 'ink' : 'onFeature'}>Photo unavailable</AppText>
           <Button
             label="Retry photo"
             variant="secondary"

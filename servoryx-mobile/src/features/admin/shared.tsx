@@ -253,7 +253,7 @@ export function Queue<T extends { id: string }>({
   const failed = query.isError && !query.isFetchNextPageError;
   const pages =
     online &&
-    focused &&
+    (focused || parts[0] === 'records') &&
     !failed &&
     !search?.pending &&
     (!query.isFetching || query.isFetchedAfterMount)

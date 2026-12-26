@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, View, useWindowDimensions } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import type { AppStack } from '../../app/navigation/types';
@@ -7,6 +7,10 @@ import { AppText } from '../../components/AppText';
 import { Button, IconButton } from '../../components/Button';
 import {
   BriefcaseBusinessIcon,
+  PencilIcon,
+  RotateCcwIcon,
+  SlidersHorizontalIcon,
+  TrashIcon,
   Building2Icon,
   DropletIcon,
   ListIcon,
@@ -19,12 +23,27 @@ import {
   type LucideIcon,
 } from '../../components/icons';
 import { BottomActionBar, KeyboardForm } from '../../components/Screen';
-import { OfflineBanner } from '../../components/States';
+import { OfflineBanner, Skeleton } from '../../components/States';
 import { Card, FilterChip, SectionHeader } from '../../components/Surfaces';
 import { SearchField, TextField } from '../../components/TextField';
 import { ApiError } from '../../services/http';
 import { useSession } from '../../services/session';
 import { useAppTheme } from '../../theme/ThemeProvider';
+import { CompanyGroup, CompanyRow } from '../../components/CompanySurfaces';
+import { BackHeader, PublicList } from '../discovery/parts';
+import {
+  OrganisationProfile,
+  useOrganisationSelection,
+} from './OrganisationProfile';
+import { RecordDecision } from './RecordDecision';
+import {
+  AccountProfile,
+  BranchProfile,
+  Field,
+  LatestDecision,
+  ListingProfile,
+  styles as profileStyles,
+} from './RecordProfiles';
 import { ChatHeader } from '../inquiries/parts';
 import {
   adminApi,
@@ -32,7 +51,6 @@ import {
   decisionNote,
   recordKind,
   type AdminRecord,
-  type ModerationState,
   type RecordKind,
 } from './api';
 import {
@@ -44,7 +62,6 @@ import {
 import {
   AuditHistory,
   changesFor,
-  DecisionForm,
   formatStatus,
   kindLabel,
   LoadPanel,
@@ -269,133 +286,73 @@ export function AdminRecords({
   );
 }
 
-const prompts: Record<ModerationState, string> = {
-  ACTIVE: 'Activate',
-  BLOCKED: 'Block',
-  DISABLED: 'Deactivate',
-  HIDDEN: 'Hide',
-  REMOVED: 'Remove',
-  VISIBLE: 'Make visible',
-};
-
-function Details({ data }: { data: AdminRecord }) {
-  const d = data.details;
-  const fields = [
-    { label: 'Email', value: data.email },
-    { label: 'Role', value: data.role && formatStatus(data.role) },
-    {
-      label: 'Business type',
-      value: data.businessType && formatStatus(data.businessType),
-    },
-    {
-      label: 'Verification',
-      value: data.verificationStatus && formatStatus(data.verificationStatus),
-    },
-    {
-      label: 'Publication',
-      value:
-        data.published === null
-          ? null
-          : data.published
-          ? 'Published by company'
-          : 'Unpublished by company',
-    },
-    { label: 'Address', value: d.address },
-    { label: 'City', value: data.city },
-    { label: 'Country', value: data.countryCode },
-    {
-      label: 'Contact',
-      value: [d.contactPhone, d.contactEmail].filter(Boolean).join(' · '),
-    },
-    { label: 'Employees', value: d.employeeCount?.toLocaleString() },
-    { label: 'Timezone', value: d.timezone },
-    { label: 'Currency', value: d.currency },
-    { label: 'Coverage', value: d.serviceAreas.join(', ') },
-    {
-      label: 'Coordinates',
-      value: d.location && `${d.location.latitude}, ${d.location.longitude}`,
-    },
-    {
-      label: 'Price',
-      value: d.price && `${d.price.currencyCode} ${d.price.amount}`,
-    },
-  ].filter(field => field.value?.length);
+export function AdminRecordHistory({
+  route,
+  navigation,
+}: NativeStackScreenProps<AppStack, 'AdminRecordHistory'>) {
+  const target = route.params;
+  const { query, data, online, blocked } = useAdminData(
+    ['record-detail', target.kind, target.id],
+    signal => adminApi.record(target, signal),
+  );
   return (
-    <>
-      <Card>
-        <StateBadge value={data.state} />
-        <SectionHeader title={data.name} description={kindLabel[data.kind]} />
-        {d.description ? <AppText>{d.description}</AppText> : null}
-        {fields.map(field => (
-          <View key={field.label}>
-            <AppText variant="label" color="muted">
-              {field.label}
-            </AppText>
-            <AppText>{field.value}</AppText>
-          </View>
-        ))}
-        <AppText variant="meta" color="muted">
-          Created {showDate(data.createdAt)}
-        </AppText>
-        {d.hours.length ? (
-          <>
-            <AppText variant="subtitle">Working hours</AppText>
-            {d.hours.map(day => (
-              <AppText key={day.weekday}>
-                {
-                  [
-                    'Sunday',
-                    'Monday',
-                    'Tuesday',
-                    'Wednesday',
-                    'Thursday',
-                    'Friday',
-                    'Saturday',
-                  ][day.weekday]
-                }{' '}
-                ·{' '}
-                {day.intervals.length
-                  ? day.intervals
-                      .map(
-                        range =>
-                          `${range.open}–${range.close}${
-                            range.overnight ? ' next day' : ''
-                          }`,
-                      )
-                      .join(', ')
-                  : 'Closed'}
-              </AppText>
-            ))}
-          </>
-        ) : null}
-      </Card>
-    </>
+    <KeyboardForm>
+      <ChatHeader title="Audit history" compact onBack={navigation.goBack} />
+      {data ? (
+        <>
+          <SectionHeader
+            title={data.name}
+            description={
+              data.role
+                ? formatStatus(data.role) + ' account'
+                : kindLabel[data.kind]
+            }
+          />
+          {data.audit.length ? (
+            <AuditHistory items={data.audit} />
+          ) : (
+            <AppText color="muted">No decisions yet</AppText>
+          )}
+        </>
+      ) : (
+        <LoadPanel
+          label="audit history"
+          online={online}
+          blocked={blocked}
+          failed={query.error}
+          pending={query.isPending || query.isFetching}
+          retry={() => {
+            query.refetch();
+          }}
+        />
+      )}
+    </KeyboardForm>
   );
 }
-const children: Partial<Record<RecordKind, RecordKind[]>> = {
-  COMPANY: ['BUSINESS'],
-  BUSINESS: ['BRANCH', 'SERVICE', 'PRODUCT'],
-};
 
 export function AdminRecordDetail({
   navigation,
   route,
 }: NativeStackScreenProps<AppStack, 'AdminRecordDetail'>) {
   const target = route.params;
-  const operation = useOperation();
   const deletion = useOperation();
   const client = useQueryClient();
-  const [next, setNext] = useState<ModerationState>();
+  const [managing, setManaging] = useState(false);
+  const [note, setNote] = useState('');
+  const selection = useOrganisationSelection();
+  function closeDecision() {
+    setManaging(false);
+    setNote('');
+  }
+  const { space } = useAppTheme();
+  const { width, fontScale } = useWindowDimensions();
   const { key, query, data, online, blocked, saved } = useAdminData(
     ['record-detail', target.kind, target.id],
     signal => adminApi.record(target, signal),
   );
-  async function reload() {
-    const result = await query.refetch();
-    if (!result.isSuccess) return;
-    if (result.data?.state !== data?.state) setNext(undefined);
-    operation.clear();
-  }
+  useEffect(() => {
+    if (blocked) closeDecision();
+  }, [blocked]);
   function confirmCategoryDeletion(category: AdminRecord) {
     Alert.alert(
       'Delete category?',
@@ -450,169 +407,185 @@ export function AdminRecordDetail({
   const categoryInUse =
     deletion.error instanceof ApiError &&
     deletion.error.details.some(detail => detail.code === 'category_in_use');
-  const label = kindLabel[target.kind].toLowerCase();
+  const label =
+    target.kind === 'CATEGORY' ? 'Category' : kindLabel[target.kind];
+  const heading = (
+    <View style={[profileStyles.row, { gap: space[8] }]}>
+      <View style={profileStyles.fill}>
+        <BackHeader
+          inline
+          title={label + ' details'}
+          onBack={navigation.goBack}
+        />
+      </View>
+      {data ? (
+        <View>
+          <StateBadge value={data.state} />
+        </View>
+      ) : null}
+    </View>
+  );
+  if (!data)
+    return (
+      <KeyboardForm>
+        {heading}
+        {online && query.isPending ? (
+          <Skeleton label={'Loading ' + label.toLowerCase()} />
+        ) : (
+          <LoadPanel
+            label={label.toLowerCase()}
+            online={online}
+            blocked={blocked}
+            failed={query.error}
+            pending={query.isFetching || query.isPending}
+            retry={() => {
+              query.refetch();
+            }}
+          />
+        )}
+      </KeyboardForm>
+    );
+  const canChange =
+    data.role !== 'ADMIN' && changesFor(data.kind, data.state).length > 0;
+  const stacked = width < 360 || fontScale > 1.1;
+  const dock = (
+    <BottomActionBar>
+      <View style={[!stacked && profileStyles.row, { gap: space[8] }]}>
+        <Button
+          label="History"
+          variant="secondary"
+          icon={RotateCcwIcon}
+          disabled={deletion.busy}
+          style={!stacked && !canChange ? profileStyles.fill : undefined}
+          onPress={() => navigation.navigate('AdminRecordHistory', target)}
+        />
+        {canChange ? (
+          <Button
+            label="Manage status"
+            icon={SlidersHorizontalIcon}
+            style={!stacked ? profileStyles.fill : undefined}
+            disabled={deletion.busy}
+            onPress={() => setManaging(true)}
+          />
+        ) : null}
+      </View>
+    </BottomActionBar>
+  );
   return (
-    <KeyboardForm topInset>
-      <ChatHeader title={kindLabel[target.kind]} onBack={navigation.goBack} />
-      {!data ? (
-        <LoadPanel
-          label={label}
-          online={online}
-          blocked={blocked}
-          failed={query.error}
-          pending={query.isPending || query.isFetching}
-          retry={() => {
-            query.refetch();
-          }}
+    <>
+      {data.kind === 'COMPANY' || data.kind === 'BUSINESS' ? (
+        <OrganisationProfile
+          selection={selection}
+          data={data}
+          heading={heading}
+          dock={dock}
         />
       ) : (
-        <>
-          <Details data={data} />
-          {data.ownerId ||
-          data.companyId ||
-          data.businessId ||
-          children[data.kind]?.length ? (
-            <Card>
-              <SectionHeader title="Related records" />
-              {data.ownerId ? (
-                <Button
-                  label="Owner account"
-                  variant="secondary"
-                  onPress={() =>
-                    navigation.push('AdminRecordDetail', {
-                      kind: 'ACCOUNT',
-                      id: data.ownerId!,
-                    })
-                  }
-                />
-              ) : null}
-              {data.companyId ? (
-                <Button
-                  label="Parent company"
-                  variant="secondary"
-                  onPress={() =>
-                    navigation.push('AdminRecordDetail', {
-                      kind: 'COMPANY',
-                      id: data.companyId!,
-                    })
-                  }
-                />
-              ) : null}
-              {data.businessId ? (
-                <Button
-                  label="Parent business"
-                  variant="secondary"
-                  onPress={() =>
-                    navigation.push('AdminRecordDetail', {
-                      kind: 'BUSINESS',
-                      id: data.businessId!,
-                    })
-                  }
-                />
-              ) : null}
-              {children[data.kind]?.map(kind => (
-                <Button
-                  key={kind}
-                  label={plural[kind]}
-                  variant="secondary"
-                  onPress={() =>
-                    navigation.push('AdminRecords', {
-                      kind,
-                      parentId: data.id,
-                      title: data.name,
-                    })
-                  }
-                />
-              ))}
-            </Card>
-          ) : null}
-          {data.kind === 'CATEGORY' ? (
-            <Button
-              label="Edit category name"
-              variant="secondary"
-              disabled={deletion.busy}
-              onPress={() =>
-                navigation.navigate('AdminCategory', { id: data.id })
-              }
-            />
-          ) : null}
-          {data.role !== 'ADMIN' && changesFor(data.kind, data.state).length ? (
-            next ? (
-              <DecisionForm
-                key={next}
-                label={prompts[next] + ' ' + label}
-                online={online}
-                operation={operation}
-                danger={['REMOVED', 'BLOCKED', 'DISABLED'].includes(next)}
-                reload={reload}
-                reloading={query.isRefetching}
-                onCancel={() => {
-                  setNext(undefined);
-                  operation.clear();
-                }}
-                onSave={note => {
-                  operation.run(
-                    signal =>
-                      adminApi.recordAction(
-                        target,
-                        { expectedState: data.state, state: next, note },
-                        signal,
-                      ),
-                    value => {
-                      saved(value);
-                      setNext(undefined);
-                    },
-                  );
-                }}
-              >
-                <AppText color="muted">
-                  {data.name} · {formatStatus(data.state)} →{' '}
-                  {formatStatus(next)}
-                </AppText>
-                {data.kind === 'ACCOUNT' && next === 'BLOCKED' ? (
-                  <AppText color="muted">
-                    Active sessions will end. Blocking an Owner also deactivates
-                    their company.
-                  </AppText>
-                ) : null}
-              </DecisionForm>
-            ) : (
-              <Card>
-                <SectionHeader title="Moderation actions" />
-                {changesFor(data.kind, data.state).map(value => (
-                  <Button
-                    key={value}
-                    label={prompts[value] + ' ' + label}
-                    variant="secondary"
-                    disabled={deletion.busy}
-                    onPress={() => setNext(value)}
-                  />
-                ))}
-              </Card>
-            )
-          ) : null}
-          {data.kind === 'CATEGORY' && !next ? (
-            <Card>
-              {deletion.error ? (
-                <AppText color="danger" accessibilityLiveRegion="polite">
-                  {categoryInUse
-                    ? 'Services use this category. You can deactivate it or remove its service assignments before deleting.'
-                    : 'Could not delete the category. Try again.'}
-                </AppText>
-              ) : null}
-              <Button
-                label="Delete category"
-                variant="dangerGhost"
-                disabled={!online}
-                loading={deletion.busy}
-                onPress={() => confirmCategoryDeletion(data)}
-              />
-            </Card>
-          ) : null}
-          <AuditHistory items={data.audit} />
-        </>
+        <PublicList
+          heading={heading}
+          dock={dock}
+          items={[]}
+          identify={() => ''}
+          render={() => null}
+          header={
+            <View style={{ gap: space[16] }}>
+              {data.kind === 'ACCOUNT' ? (
+                <AccountProfile data={data} />
+              ) : data.kind === 'BRANCH' ? (
+                <BranchProfile data={data} />
+              ) : data.kind === 'CATEGORY' ? (
+                <>
+                  <CompanyGroup>
+                    <CompanyRow
+                      title={data.name}
+                      detail={
+                        data.businessType
+                          ? formatStatus(data.businessType) +
+                            ' service category'
+                          : label
+                      }
+                      icon={
+                        data.businessType === 'ELECTRICAL'
+                          ? ZapIcon
+                          : DropletIcon
+                      }
+                      tone={
+                        data.businessType === 'ELECTRICAL'
+                          ? 'electrical'
+                          : 'plumbing'
+                      }
+                    />
+                  </CompanyGroup>
+                  <CompanyGroup title="Category information">
+                    <Field
+                      label="Business type"
+                      value={
+                        data.businessType
+                          ? formatStatus(data.businessType)
+                          : null
+                      }
+                    />
+                    <Field label="Created" value={showDate(data.createdAt)} />
+                  </CompanyGroup>
+                  <CompanyGroup title="Category settings">
+                    <CompanyRow
+                      title="Edit category name"
+                      icon={PencilIcon}
+                      detail="Keep the same business type"
+                      onPress={
+                        deletion.busy
+                          ? undefined
+                          : () =>
+                              navigation.navigate('AdminCategory', {
+                                id: data.id,
+                              })
+                      }
+                    />
+                  </CompanyGroup>
+                  <LatestDecision data={data} />
+                  <Card style={{ padding: space[12] }}>
+                    <Button
+                      label="Delete category"
+                      icon={TrashIcon}
+                      variant="dangerGhost"
+                      loading={deletion.busy}
+                      onPress={() => confirmCategoryDeletion(data)}
+                    />
+                    {deletion.error ? (
+                      <AppText color="danger" accessibilityRole="alert">
+                        {categoryInUse
+                          ? 'Services use this category. You can deactivate it or remove its service assignments before deleting.'
+                          : 'Could not delete the category. Try again.'}
+                      </AppText>
+                    ) : (
+                      <AppText variant="meta" color="muted">
+                        Only unused categories can be deleted.
+                      </AppText>
+                    )}
+                  </Card>
+                </>
+              ) : (
+                <ListingProfile data={data} />
+              )}
+            </View>
+          }
+        />
       )}
-    </KeyboardForm>
+      {managing && data.role !== 'ADMIN' ? (
+        <RecordDecision
+          data={data}
+          saved={saved}
+          note={note}
+          setNote={setNote}
+          close={closeDecision}
+          reloading={query.isRefetching}
+          reload={async () => {
+            const result = await query.refetch();
+            return result.isSuccess ? result.data : undefined;
+          }}
+        />
+      ) : null}
+    </>
   );
 }
 

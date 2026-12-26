@@ -151,7 +151,8 @@ See [local demo image delivery](11-media.md#local-demo-images).
 1. Sign in on Company with the seeded Admin and open **Verification**. Demo Horizon Services is pending. Open the submitted profile and revision. The synthetic document displays an unavailable preview and cannot satisfy approval; to demonstrate a successful approval, configure Cloudinary and use a newly submitted real test document. The request-correction decision on the seeded pending revision can be used to demonstrate state history.
 2. Open **Reports** and inspect the seeded review report. The queue opens case-scoped evidence. Resolve or dismiss after reviewing the target; hiding the Clifton review changes the public Harbor aggregate. With the base seed alone, it becomes 2.0 across 2 reviews. Do the rating demonstration before moderation.
 3. Open **Overview → Service categories** and create a temporary category. Open its details, choose **Delete category** and confirm. Categories assigned to services can be deactivated. To demonstrate private message review, first report a message from an authorized participant and inspect that exact report; the Admin case opens the reported message only.
-4. Open **Overview → Platform records** and search Accounts by name or email. Switch the record type and search its records. The total covers the current search across all pages.
+4. Open **More → Accounts and listings** and search Accounts by name or email. Switch to Companies and open a record. Select a map pin or list row and choose **View branch**. Go back and open **About** to inspect the owner, businesses and catalogue. The total covers the current search across all pages.
+5. Open a product and compare the company publication setting with its Admin status. Review **History** and open **Manage status**. Cancel to leave the record unchanged. **More** also has the Admin profile editor, notifications, theme switch and sign out.
 
 ## Suggested presentation order
 

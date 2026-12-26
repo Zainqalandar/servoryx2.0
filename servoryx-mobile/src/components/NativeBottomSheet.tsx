@@ -60,7 +60,7 @@ export function NativeBottomSheet({
       <KeyboardAvoidingView
         style={styles.layer}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        enabled={list}
+        enabled={list || Platform.OS === 'ios'}
       >
         <Pressable
           style={[

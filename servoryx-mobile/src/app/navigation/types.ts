@@ -54,6 +54,7 @@ export type AppStack = {
   AdminReportDetail: { id: string };
   AdminRecords: RecordListTarget | undefined;
   AdminRecordDetail: RecordTarget;
+  AdminRecordHistory: RecordTarget;
   AdminCategory: { id?: string } | undefined;
   Development: undefined;
 };

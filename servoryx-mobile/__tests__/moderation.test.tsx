@@ -437,3 +437,184 @@ test('the protected viewer obtains a fresh revision-bound PDF ticket only when i
   expect(open).toHaveBeenCalledWith(url);
   open.mockRestore();
 });
+
+const details = {
+  description: null,
+  address: null,
+  contactPhone: null,
+  contactEmail: null,
+  employeeCount: null,
+  timezone: null,
+  currency: null,
+  serviceAreas: [],
+  price: null,
+  location: null,
+  hours: [],
+};
+
+test('company branches use Admin counts and keep disabled branches in the trade filter', async () => {
+  const electrical = 'd'.repeat(24);
+  const plumbing = 'e'.repeat(24);
+  const branchId = 'f'.repeat(24);
+  const calls = jest.mocked(authorized);
+  calls.mockImplementation(async (schema, request) => {
+    if (request.url === '/admin/records/BRANCH') {
+      const electricalScope = request.params.parentId === electrical;
+      return schema.parse({
+        total: electricalScope ? 21 : 1,
+        page: {
+          limit: 20,
+          hasMore: electricalScope,
+          nextCursor: electricalScope ? 'next-page' : null,
+        },
+        items: [
+          {
+            ...category,
+            kind: 'BRANCH',
+            companyId: id,
+            businessId: request.params.parentId,
+            id: electricalScope ? messageId : branchId,
+            name: electricalScope ? 'Power branch' : 'Water branch',
+            state: electricalScope ? 'ACTIVE' : 'DISABLED',
+          },
+        ],
+      });
+    }
+    if (request.url === '/admin/records/BRANCH/' + branchId)
+      return schema.parse({
+        ...category,
+        kind: 'BRANCH',
+        id: branchId,
+        name: 'Water branch',
+        state: 'DISABLED',
+        details: {
+          ...details,
+          serviceAreas: ['Central'],
+          hours: [
+            {
+              weekday: 2,
+              intervals: [{ open: '23:00', close: '03:00', overnight: true }],
+            },
+          ],
+        },
+        audit: [],
+      });
+    return schema.parse({
+      ...category,
+      kind: 'COMPANY',
+      name: 'Trade fixture',
+      verificationStatus: 'VERIFIED',
+      details: {
+        ...details,
+        businesses: [
+          { id: electrical, type: 'ELECTRICAL', name: 'Power', active: true },
+          { id: plumbing, type: 'PLUMBING', name: 'Water', active: false },
+        ],
+      },
+      audit: [],
+    });
+  });
+  await nav(
+    <Stack.Screen
+      name="AdminRecordDetail"
+      component={AdminRecordDetail}
+      initialParams={{ kind: 'COMPANY', id }}
+    />,
+  );
+  expect(await screen.findByText('Branches (22)')).toBeTruthy();
+  expect(screen.getByText('Water branch')).toBeTruthy();
+  await act(async () =>
+    fireEvent.press(screen.getByRole('radio', { name: 'Plumbing 1' })),
+  );
+  expect(screen.queryByText('Power branch')).toBeNull();
+  expect(screen.getByText('Plumbing · Disabled')).toBeTruthy();
+  await press('View branch');
+  expect(await screen.findByText('23:00 – 03:00 next day')).toBeTruthy();
+  expect(screen.getByText('Central')).toBeTruthy();
+  expect(
+    calls.mock.calls.every(([, config]) =>
+      config.url?.startsWith('/admin/records/'),
+    ),
+  ).toBe(true);
+});
+
+test('a product decision requires a note and preserves it through a conflict without auto-submitting', async () => {
+  const calls = jest.mocked(authorized);
+  const writes: unknown[] = [];
+  calls.mockImplementation(async (schema, request) => {
+    if (request.method === 'POST') {
+      writes.push(request.data);
+      if (writes.length === 1) throw new ApiError('CONFLICT', 409);
+    }
+    return schema.parse({
+      ...category,
+      kind: 'PRODUCT',
+      name: 'Fixture product',
+      published: false,
+      state:
+        writes.length === 0
+          ? 'ACTIVE'
+          : writes.length === 1
+          ? 'HIDDEN'
+          : 'REMOVED',
+      details: {
+        ...details,
+        price: { currencyCode: 'PKR', amount: '1050.00' },
+      },
+      audit: [],
+    });
+  });
+  await nav(
+    <Stack.Screen
+      name="AdminRecordDetail"
+      component={AdminRecordDetail}
+      initialParams={{ kind: 'PRODUCT', id }}
+    />,
+  );
+  expect(await screen.findByText('Unpublished')).toBeTruthy();
+  expect(screen.getByText('PKR 1,050.00')).toBeTruthy();
+  await press('Manage status');
+  await press('Hide product');
+  await press('Hide product');
+  expect(await screen.findByText(/Enter a decision note/)).toBeTruthy();
+  expect(writes).toHaveLength(0);
+  fireEvent.changeText(screen.getByLabelText('Decision note'), 'Fixture note');
+  await press('Hide product');
+  expect(await screen.findByText('Decision changed')).toBeTruthy();
+  await press('Reload record');
+  await press('Remove product');
+  expect(screen.getByDisplayValue('Fixture note')).toBeTruthy();
+  expect(writes).toHaveLength(1);
+  await press('Remove product');
+  expect(await screen.findByLabelText('Removed')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Manage status' })).toBeNull();
+  expect(writes).toEqual([
+    { state: 'HIDDEN', expectedState: 'ACTIVE', note: 'Fixture note' },
+    { state: 'REMOVED', expectedState: 'HIDDEN', note: 'Fixture note' },
+  ]);
+});
+
+test('Admin accounts can be inspected but cannot be blocked', async () => {
+  jest
+    .mocked(authorized)
+    .mockImplementation(async schema =>
+      schema.parse({
+        ...category,
+        kind: 'ACCOUNT',
+        name: 'Admin fixture',
+        role: 'ADMIN',
+        details,
+        audit: [],
+      }),
+    );
+  await nav(
+    <Stack.Screen
+      name="AdminRecordDetail"
+      component={AdminRecordDetail}
+      initialParams={{ kind: 'ACCOUNT', id }}
+    />,
+  );
+  expect(await screen.findByText('Admin account')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Manage status' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'History' })).toBeTruthy();
+});

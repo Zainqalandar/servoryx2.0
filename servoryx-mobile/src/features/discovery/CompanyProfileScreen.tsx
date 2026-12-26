@@ -16,7 +16,7 @@ import { Card } from '../../components/Surfaces';
 import { useSession } from '../../services/session';
 import { useAppTheme } from '../../theme/ThemeProvider';
 import { CompanyBranchMap } from './CompanyBranchMap';
-import { CompanyAboutTab } from './CompanyProfileTabs';
+import { CompanyAboutTab, CompanyTabs, type CompanyTab } from './CompanyProfileTabs';
 import {
   discoveryApi,
   type BusinessType,
@@ -35,9 +35,6 @@ import {
   typeLabels,
 } from './parts';
 import { distinctBranches, useCompanyBranches } from './queries';
-
-const tabs = ['Branches', 'About'] as const;
-type Tab = (typeof tabs)[number];
 
 function BranchIcon({ type }: { type: BusinessType }) {
   const { colors, radius, sizes } = useAppTheme();
@@ -146,7 +143,7 @@ export function CompanyProfileScreen({
   const { colors, sizes, space, radius } = useAppTheme();
   const online = useSession(state => state.online);
   const list = useRef<FlatList<CompanyBranch>>(null);
-  const [tab, setTab] = useState<Tab>('Branches');
+  const [tab, setTab] = useState<CompanyTab>('Branches');
   const branchesOffset = useRef(0);
   const [category, setCategory] = useState<BusinessType>();
   const [selection, setSelection] = useState(
@@ -331,48 +328,14 @@ export function CompanyProfileScreen({
                   {company.employeeCount === 1 ? 'employee' : 'employees'}
                 </AppText>
               </View>
-              <View
-                accessibilityRole="tablist"
-                style={[
-                  styles.wrap,
-                  styles.divider,
-                  { borderColor: colors.border },
-                ]}
-              >
-                {tabs.map(value => (
-                  <Pressable
-                    key={value}
-                    accessibilityRole="tab"
-                    accessibilityState={{ selected: value === tab }}
-                    onPress={() => {
-                      if (value === tab) return;
-                      setTab(value);
-                      list.current?.scrollToOffset({
-                        offset: 0,
-                        animated: false,
-                      });
-                    }}
-                    style={[
-                      styles.control,
-                      value === tab && styles.activeTab,
-                      {
-                        minHeight: sizes.touch,
-                        paddingHorizontal: space[8],
-                        borderColor: colors.primary,
-                      },
-                    ]}
-                  >
-                    <AppText
-                      variant="label"
-                      color={value === tab ? 'primary' : 'muted'}
-                    >
-                      {value === 'Branches' && summary
-                        ? `Branches (${summary.total})`
-                        : value}
-                    </AppText>
-                  </Pressable>
-                ))}
-              </View>
+              <CompanyTabs
+                tab={tab}
+                total={summary?.total}
+                onChange={value => {
+                  setTab(value);
+                  list.current?.scrollToOffset({ offset: 0, animated: false });
+                }}
+              />
               {tab === 'Branches' ? (
                 <>
                   <View style={{ gap: space[4] }}>
@@ -569,8 +532,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   grow: { flexGrow: 1, flexShrink: 1 },
-  divider: { borderBottomWidth: 1 },
-  activeTab: { borderBottomWidth: 2 },
   category: { borderWidth: 1 },
   control: { alignItems: 'center', justifyContent: 'center' },
   serviceAction: { flexDirection: 'row-reverse' },

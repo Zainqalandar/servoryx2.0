@@ -110,6 +110,7 @@ type CompanyMapProps = {
   select: (id: string) => void;
   online: boolean;
   compact?: boolean;
+  markerAction?: string;
 };
 
 export function CompanyBranchMap({ online, ...props }: CompanyMapProps) {
@@ -151,6 +152,7 @@ function CompanyTileMap({
   onShowAll,
   select,
   compact = false,
+  markerAction,
   onFailure,
 }: Omit<CompanyMapProps, 'online'> & {
   onFailure: () => void;
@@ -317,6 +319,8 @@ function CompanyTileMap({
               const active = branch.id === selectedId;
               const label = grouped
                 ? `Show ${group.length} nearby branches`
+                : markerAction
+                ? markerAction + ' ' + branch.name
                 : compact
                 ? `View services at ${branch.name}`
                 : `Select ${branch.name} on map`;
@@ -364,7 +368,7 @@ function CompanyTileMap({
                       <MapPinIcon
                         size={space[24]}
                         color={colors.onPrimary}
-                        fill={active || compact ? colors.primary : colors.muted}
+                        fill={active || (compact && !markerAction) ? colors.primary : colors.muted}
                         accessible={false}
                       />
                     )}
