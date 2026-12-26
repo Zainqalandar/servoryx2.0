@@ -1,17 +1,20 @@
 import React from 'react';
+import { Dimensions } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { screen, userEvent } from '@testing-library/react-native';
+import {
+  fireEvent,
+  screen,
+  userEvent,
+  waitFor,
+} from '@testing-library/react-native';
 import type { AppStack } from '../src/app/navigation/types';
 import { Button } from '../src/components/Button';
 import { uploadMedia, fetchMediaTicket } from '../src/features/media/mediaApi';
 import { selectPhoto } from '../src/features/media/pickers';
 import { ShowcaseEditor } from '../src/features/showcase/ShowcaseEditor';
-import {
-  ManageShowcaseScreen,
-  PublicShowcaseScreen,
-  ShowcaseDetailScreen,
-} from '../src/features/showcase/ShowcaseScreens';
+import { ManageShowcaseScreen } from '../src/features/showcase/ShowcaseScreens';
+import { PublicShowcaseScreen } from '../src/features/showcase/ProductGallery';
 import { ApiError, send } from '../src/services/http';
 import { queryClient } from '../src/services/queryClient';
 import { authorized, useSession } from '../src/services/session';
@@ -188,35 +191,111 @@ test('keeps a product draft through upload and save failures, then saves the sam
   ]);
 });
 
-test('public gallery follows a product into details and exposes a retry when media fails', async () => {
-  useSession.setState({
-    session: { state: 'active', role: 'CUSTOMER', accountId: id('e') },
-  });
+test('browses details in place using the arrows, thumbnails and swipe, then returns directly to the business', async () => {
+  const mixer = {
+    ...product,
+    id: id('2'),
+    name: 'Basin mixer',
+    description: 'A single-lever tap.',
+    price: null,
+  };
   jest.mocked(send).mockImplementation(async (schema, request) => {
-    if (request.url === scopePath(true))
+    const items = [product, mixer];
+    if (request.url === scopePath(true)) {
       return schema.parse({
         scopeName: 'Business fixture',
-        items: [product],
+        items,
         page: pagination,
       });
-    expect(request.url).toBe(scopePath(true) + '/' + product.id);
-    return schema.parse({ scopeName: 'Business fixture', item: product });
+    }
+    return schema.parse({
+      scopeName: 'Business fixture',
+      item: items.find(item => request.url?.endsWith(item.id)),
+    });
   });
   await nav(
     <>
-      <Stack.Screen
-        name="PublicShowcase"
-        component={PublicShowcaseScreen}
-        initialParams={target}
-      />
-      <Stack.Screen name="ShowcaseDetail" component={ShowcaseDetailScreen} />
+      <Stack.Screen name="Session">
+        {({ navigation }) => (
+          <Button
+            label="Open business products"
+            onPress={() => navigation.navigate('PublicShowcase', target)}
+          />
+        )}
+      </Stack.Screen>
+      <Stack.Screen name="PublicShowcase" component={PublicShowcaseScreen} />
     </>,
   );
-  await press('View Brass valve');
+  await press('Open business products');
   expect(await screen.findByText(product.description)).toBeTruthy();
-  expect((await screen.findAllByText('PKR 0.00')).length).toBeGreaterThan(0);
+  expect(screen.getByText('PKR 0.00')).toBeTruthy();
+  expect(
+    screen.getByRole('button', { name: 'Previous product' }),
+  ).toBeDisabled();
   await press('Retry photo');
   expect(await screen.findByText('Photo unavailable')).toBeTruthy();
+  await press('Next product');
+  expect(await screen.findByText(mixer.description)).toBeTruthy();
+  expect(screen.getByText('Price not listed')).toBeTruthy();
+  expect(screen.getByText('2 of 2')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Next product' })).toBeDisabled();
+  await press('View Brass valve');
+  expect(await screen.findByText(product.description)).toBeTruthy();
+  const pager = screen.getByTestId('product-photo-pager');
+  fireEvent(pager, 'scrollBeginDrag');
+  const width = Math.min(Dimensions.get('window').width - 32, 720);
+  fireEvent(pager, 'momentumScrollEnd', {
+    nativeEvent: { contentOffset: { x: width } },
+  });
+  expect(await screen.findByText(mixer.description)).toBeTruthy();
+  await press('Go back');
+  expect(
+    await screen.findByRole('button', { name: 'Open business products' }),
+  ).toBeTruthy();
+});
+
+test('deduplicates cursor pages and removes a product withdrawn while browsing', async () => {
+  const second = {
+    ...product,
+    id: id('2'),
+    name: 'Wall elbow',
+    description: 'A wall fitting.',
+  };
+  let withdrawn = false;
+  jest.mocked(send).mockImplementation(async (schema, request) => {
+    if (request.url === scopePath(true)) {
+      const nextPage = !!request.params?.cursor;
+      return schema.parse({
+        scopeName: 'Business fixture',
+        items: nextPage && !withdrawn ? [product, second] : [product],
+        page:
+          nextPage || withdrawn
+            ? pagination
+            : { limit: 1, hasMore: true, nextCursor: 'next_page' },
+      });
+    }
+    if (request.url?.endsWith(second.id)) {
+      withdrawn = true;
+      throw new ApiError('NOT_FOUND', 404);
+    }
+    return schema.parse({ scopeName: 'Business fixture', item: product });
+  });
+  await nav(
+    <Stack.Screen
+      name="PublicShowcase"
+      component={PublicShowcaseScreen}
+      initialParams={target}
+    />,
+  );
+  expect(await screen.findByText('1 of 2')).toBeTruthy();
+  await press('Next product');
+  expect(await screen.findByText('1 of 1')).toBeTruthy();
+  await waitFor(() =>
+    expect(
+      screen.queryByRole('button', { name: 'View Wall elbow' }),
+    ).toBeNull(),
+  );
+  expect(screen.getByText(product.description)).toBeTruthy();
 });
 
 test('revoked business product access stops paging and removes scoped content', async () => {
@@ -252,7 +331,5 @@ test('revoked business product access stops paging and removes scoped content', 
   await press('Load more');
   expect(await screen.findByText('Workspace unavailable')).toBeTruthy();
   expect(screen.queryByText(name)).toBeNull();
-  expect(
-    screen.queryByRole('button', { name: 'Add product' }),
-  ).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Add product' })).toBeNull();
 });

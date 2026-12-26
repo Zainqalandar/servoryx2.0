@@ -61,11 +61,8 @@ import {
 } from '../features/reviews/FeedbackScreen';
 
 import { ShowcaseEditor } from '../features/showcase/ShowcaseEditor';
-import {
-  ManageShowcaseScreen,
-  PublicShowcaseScreen,
-  ShowcaseDetailScreen,
-} from '../features/showcase/ShowcaseScreens';
+import { ManageShowcaseScreen } from '../features/showcase/ShowcaseScreens';
+import { PublicShowcaseScreen } from '../features/showcase/ProductGallery';
 
 const Stack = createNativeStackNavigator<AppStack>();
 
@@ -262,10 +259,6 @@ export function AppNavigator({
                 <Stack.Screen
                   name="PublicShowcase"
                   component={PublicShowcaseScreen}
-                />
-                <Stack.Screen
-                  name="ShowcaseDetail"
-                  component={ShowcaseDetailScreen}
                 />
               </>
             ) : null}

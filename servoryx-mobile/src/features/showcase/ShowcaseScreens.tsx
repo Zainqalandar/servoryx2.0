@@ -1,18 +1,11 @@
-import { ReportLink } from '../admin/ReportLinks';
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import {
-  useInfiniteQuery,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query';
+import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import type { AppStack } from '../../app/navigation/types';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
-import { PackageIcon } from '../../components/icons';
-import { Screen } from '../../components/Screen';
 import { Card, StatusBadge } from '../../components/Surfaces';
 import {
   EmptyState,
@@ -23,13 +16,7 @@ import {
 } from '../../components/States';
 import { useSession } from '../../services/session';
 import { useAppTheme } from '../../theme/ThemeProvider';
-import {
-  DiscoveryRow,
-  formattedPrice,
-  PageFooter,
-  PublicList,
-  PublicPhoto,
-} from '../discovery/parts';
+import { formattedPrice, PageFooter, PublicList } from '../discovery/parts';
 import { ChatHeader } from '../inquiries/parts';
 import { denied, useInquiryAccount } from '../inquiries/queries';
 import {
@@ -57,53 +44,21 @@ export function ShowcaseScopeHeading({
   );
 }
 
-export function PublicShowcaseScreen(
-  props: NativeStackScreenProps<AppStack, 'PublicShowcase'>,
-) {
-  return (
-    <ShowcaseList navigation={props.navigation} target={props.route.params} />
-  );
-}
-export function ManageShowcaseScreen(
-  props: NativeStackScreenProps<AppStack, 'ManageShowcase'>,
-) {
-  return (
-    <ShowcaseList
-      navigation={props.navigation}
-      target={props.route.params}
-      manage
-    />
-  );
-}
-function ShowcaseList({
-  target,
-  manage = false,
+export function ManageShowcaseScreen({
   navigation,
-}: {
-  target: ShowcaseTarget;
-  manage?: boolean;
-  navigation: Pick<
-    NativeStackScreenProps<AppStack, 'PublicShowcase'>['navigation'],
-    'navigate' | 'goBack'
-  >;
-}) {
+  route,
+}: NativeStackScreenProps<AppStack, 'ManageShowcase'>) {
+  const target = route.params;
   const online = useSession(state => state.online);
   const focused = useIsFocused();
   const { space } = useAppTheme();
   const account = useInquiryAccount();
   const client = useQueryClient();
   const [lost, setLost] = useState(false);
-  const queryKey = showcaseKey(target, manage ? account : null);
+  const queryKey = showcaseKey(target, account);
   const query = useInfiniteQuery({
     queryKey,
     queryFn: async ({ pageParam, signal }) => {
-      if (!manage) {
-        const result = await showcaseApi.publicList(target, pageParam, signal);
-        return {
-          ...result,
-          items: result.items.map(item => ({ item, status: undefined })),
-        };
-      }
       const result = await showcaseApi.managedList(target, pageParam, signal);
       return {
         ...result,
@@ -120,18 +75,17 @@ function ShowcaseList({
     },
     initialPageParam: null as string | null,
     getNextPageParam: page => page.page.nextCursor ?? undefined,
-    enabled: online && focused && !lost && (!manage || !!account),
-    refetchInterval: manage && online && focused && !lost ? 12000 : false,
+    enabled: online && focused && !lost && !!account,
+    refetchInterval: online && focused && !lost ? 12000 : false,
   });
   const forbidden = lost || denied(query.error);
   useEffect(() => {
-    if (manage && forbidden) {
+    if (forbidden) {
       setLost(true);
       client.removeQueries({ queryKey: showcaseKey(target, account) });
     }
-  }, [manage, forbidden, client, target, account]);
-  const first =
-    !forbidden && (!manage || focused) ? query.data?.pages[0] : undefined;
+  }, [forbidden, client, target, account]);
+  const first = !forbidden && focused ? query.data?.pages[0] : undefined;
   const failed = query.isError && !query.isFetchNextPageError;
   const rows =
     first && !failed
@@ -153,15 +107,9 @@ function ShowcaseList({
           <ChatHeader title="Products" onBack={navigation.goBack} />
           {!online ? <OfflineBanner /> : null}
           {first && !failed ? (
-            manage ? (
-              <ShowcaseScopeHeading target={target} name={first.scopeName} />
-            ) : (
-              <AppText variant="subtitle" color="muted">
-                {first.scopeName}
-              </AppText>
-            )
+            <ShowcaseScopeHeading target={target} name={first.scopeName} />
           ) : null}
-          {manage && first && !failed ? (
+          {first && !failed ? (
             <Button
               label="Add product"
               disabled={!online}
@@ -170,46 +118,33 @@ function ShowcaseList({
           ) : null}
         </View>
       }
-      render={({ item: { item, status } }) =>
-        !manage ? (
-          <PublicShowcaseCard
-            item={item}
+      render={({ item: { item, status } }) => (
+        <Card>
+          <ItemSummary item={item} />
+          {status ? (
+            <StatusBadge
+              label={status}
+              tone={status === 'Published' ? 'success' : 'neutral'}
+            />
+          ) : null}
+          <Button
+            variant="secondary"
+            label="Edit product"
+            accessibilityLabel={`Edit ${item.name}`}
             onPress={() =>
-              navigation.navigate('ShowcaseDetail', { ...target, id: item.id })
+              navigation.navigate('EditShowcase', {
+                ...target,
+                id: item.id,
+              })
             }
           />
-        ) : (
-          <Card>
-            <ItemSummary item={item} />
-            {status ? (
-              <StatusBadge
-                label={status}
-                tone={status === 'Published' ? 'success' : 'neutral'}
-              />
-            ) : null}
-            <Button
-              variant="secondary"
-              label="Edit product"
-              accessibilityLabel={`Edit ${item.name}`}
-              onPress={() =>
-                navigation.navigate('EditShowcase', {
-                  ...target,
-                  id: item.id,
-                })
-              }
-            />
-          </Card>
-        )
-      }
+        </Card>
+      )}
       empty={
         forbidden ? (
           <UnavailableState
-            title={manage ? 'Workspace unavailable' : 'Listing unavailable'}
-            message={
-              manage
-                ? 'Return to your workspace to choose a scope you can manage.'
-                : 'Return to Explore to find an available listing.'
-            }
+            title="Workspace unavailable"
+            message="Return to your workspace to choose a scope you can manage."
           />
         ) : failed ? (
           <ErrorState
@@ -224,11 +159,7 @@ function ShowcaseList({
         ) : query.isSuccess ? (
           <EmptyState
             title="No products yet"
-            message={
-              manage
-                ? 'Add the first item to this scope.'
-                : 'Published items will appear here.'
-            }
+            message="Add the first item to this scope."
           />
         ) : undefined
       }
@@ -256,40 +187,6 @@ function ShowcaseList({
   );
 }
 
-function PublicShowcaseCard({
-  item,
-  onPress,
-}: {
-  item: ShowcaseItem;
-  onPress: () => void;
-}) {
-  return (
-    <DiscoveryRow
-      title={item.name}
-      label={`View ${item.name}`}
-      hint={item.price ? formattedPrice(item.price) : undefined}
-      onPress={onPress}
-      leading={
-        <PublicPhoto
-          media={item.image}
-          title={item.name}
-          thumbnail
-          placeholder={PackageIcon}
-        />
-      }
-    >
-      {item.price ? (
-        <AppText variant="label" color="primary">
-          {formattedPrice(item.price)}
-        </AppText>
-      ) : null}
-      <AppText variant="label" color="primary">
-        View details
-      </AppText>
-    </DiscoveryRow>
-  );
-}
-
 function ItemSummary({ item }: { item: ShowcaseItem }) {
   return (
     <>
@@ -298,67 +195,5 @@ function ItemSummary({ item }: { item: ShowcaseItem }) {
         {item.price ? formattedPrice(item.price) : 'Price not listed'}
       </AppText>
     </>
-  );
-}
-
-export function ShowcaseDetailScreen({
-  navigation,
-  route,
-}: NativeStackScreenProps<AppStack, 'ShowcaseDetail'>) {
-  const target = route.params;
-  const { space } = useAppTheme();
-  const online = useSession(state => state.online);
-  const query = useQuery({
-    queryKey: [...showcaseKey(target, null), target.id],
-    queryFn: ({ signal }) => showcaseApi.publicDetail(target, signal),
-    enabled: online,
-  });
-  const item = !query.isError ? query.data?.item : undefined;
-  return (
-    <Screen style={{ gap: space[16] }}>
-      <ChatHeader title="Product details" onBack={navigation.goBack} />
-      {!online ? <OfflineBanner /> : null}
-      {denied(query.error) ? (
-        <UnavailableState
-          title="Listing unavailable"
-          message="Return to the gallery to see published items."
-        />
-      ) : query.isError ? (
-        <ErrorState
-          title="Could not open the listing"
-          message="Check your connection and try again."
-          onRetry={() => {
-            query.refetch();
-          }}
-        />
-      ) : item && query.data ? (
-        <>
-          <PublicPhoto
-            media={item.image}
-            title={item.name}
-            aspectRatio={1}
-            fit="contain"
-            showFailure
-          />
-          <AppText variant="display" accessibilityRole="header">
-            {item.name}
-          </AppText>
-          <AppText color="muted">{query.data.scopeName}</AppText>
-          <AppText variant="section" color={item.price ? 'primary' : 'muted'}>
-            {item.price ? formattedPrice(item.price) : 'Price not listed'}
-          </AppText>
-          <AppText>{item.description}</AppText>
-          <ReportLink
-            target={{
-              targetType: 'PRODUCT',
-              targetId: item.id,
-              title: item.name,
-            }}
-          />
-        </>
-      ) : online ? (
-        <LoadingState label="Loading listing…" />
-      ) : null}
-    </Screen>
   );
 }

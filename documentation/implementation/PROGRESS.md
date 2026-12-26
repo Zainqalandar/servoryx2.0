@@ -1,6 +1,6 @@
 # Servoryx — implementation progress
 
-Last updated **25 December 2026**. P24 handover is complete. P22 implementation and local acceptance evidence are recorded in the [requirement matrix](29-acceptance-evidence.md); release acceptance remains open for the outstanding P22 native and participant checks and P23 release verification.
+Last updated **26 December 2026**. P24 handover is complete. P22 implementation and local acceptance evidence are recorded in the [requirement matrix](29-acceptance-evidence.md); release acceptance remains open for the outstanding P22 native and participant checks and P23 release verification.
 
 ## Planning completed
 
@@ -2054,3 +2054,10 @@ the user's request.
 
 - The connected Company build uses the hosted API, where the new branch coverage endpoint returned `404 NOT_FOUND`. The existing Explore endpoint was live and returned 15 published Lahore areas. The Company selector uses that endpoint with the same city and search query when it receives this specific 404. The GeoNames directory remains the primary endpoint where available. New branch requests send PK and PKR automatically for compatibility with the hosted API.
 - On the connected Android device, selected Lahore and opened Coverage areas. The picker loaded the published list and displayed Johar Town. No branch was saved during verification. The Android Metro bundle included the fix. Mobile typecheck, targeted ESLint and all 51 Discovery, Owner and Manager tests passed. Native iOS verification remains open. Next outstanding numbered prompt remains **P22**.
+
+### 26 December 2026 — Single-page business product gallery
+
+- Implemented the selected [photo slider](../design/business-products/01-photo-slider.png) directly in the Customer React Native app. The business profile now opens a full product with a swipeable photo, arrows and a thumbnail strip. Selection stays on one route. The options menu offers refresh and reporting for the selected product. The Owner and Manager screens retain their existing management workflow.
+- `ProductGallery.tsx` and `usePublicProducts.ts` use the business-scoped public catalogue, product detail and media endpoints. Cursor pages merge by product ID. The viewer rechecks the selected product and refreshes the catalogue if it is withdrawn. Updated the [products guide](23-products.md).
+- Mobile `npm run typecheck`, targeted ESLint with `--max-warnings=0` and `git diff --check` passed. The showcase and discovery suites passed with `node_modules/.bin/jest --runInBand --silent --testTimeout=18000 __tests__/showcase.test.tsx __tests__/discovery.test.tsx` (38 tests). Checks cover swipe, arrows, thumbnail selection, one-step Back, photo retry, zero and missing prices, cursor overlap and a product withdrawn during browsing.
+- Android `./gradlew :app:assembleCustomerDebug -PreactNativeArchitectures=arm64-v8a --offline --max-workers=2 --console=plain` passed. On the [connected Android Customer device](../design/business-products/android-product-gallery.png), opened **Products** from the live demo business, saw eight products, moved from 1 to 2 with the arrow, swiped to 3, tapped the thumbnail for 2, opened and closed the product options, then used Back to return to the business. Both Android and iOS Metro bundles returned HTTP 200 and contained the new gallery. Native iOS verification requires macOS/Xcode. Next outstanding numbered prompt remains **P22**.

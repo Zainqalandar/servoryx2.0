@@ -5,7 +5,6 @@ import type { ExploreStack } from '../../features/discovery/navigation';
 import type { InquiryStack } from '../../features/inquiries/navigation';
 import type {
   ShowcaseDraft,
-  ShowcaseRecord,
   ShowcaseTarget,
 } from '../../features/showcase/api';
 import type { AnalyticsTarget } from '../../features/analytics/api';
@@ -47,7 +46,6 @@ export type AppStack = {
   CompanyFeedback: ReviewTarget;
   Analytics: AnalyticsTarget | undefined;
   PublicShowcase: ShowcaseTarget;
-  ShowcaseDetail: ShowcaseRecord;
   ManageShowcase: ShowcaseTarget;
   EditShowcase: ShowcaseDraft;
   SubmitReport: ReportTarget;

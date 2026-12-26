@@ -10,6 +10,18 @@ routes, posts, upload purpose, Manager action and analytics dimension are retire
 The academic chapters remain a historical baseline; FR-10 is no longer a release
 acceptance requirement.
 
+## Customer product viewer
+
+From a business profile, **Products** opens the first published product with its
+photo, name, description and price. Swipe the photo, use the previous/next
+arrows, or tap a thumbnail to change products. Back returns to the business.
+The counter shows a trailing `+` while further catalogue pages are available.
+The options menu refreshes the catalogue and lets eligible accounts report the
+selected product. A missing price reads **Price not listed**.
+
+The [selected design](../design/business-products/01-photo-slider.png) uses
+sample photography. The app displays the public image uploaded for each product.
+
 ## Contract
 
 All routes below use `/api/v1` and the existing product URLs. Requests to other

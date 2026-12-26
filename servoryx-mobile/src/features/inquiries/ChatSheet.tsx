@@ -65,18 +65,6 @@ export function useChatLinks(close: () => void) {
         },
       });
     },
-    branch: (t: Inquiry) => {
-      close();
-      navigation.navigate('Session', {
-        screen: 'Explore',
-        initial: false,
-        params: {
-          screen: 'BranchProfile',
-          initial: false,
-          params: { branchId: t.branchId },
-        },
-      });
-    },
     start: (t: Inquiry) => {
       close();
       navigation.navigate('Session', {
@@ -220,9 +208,9 @@ export function ChatSheet({
                       onPress={() => links.company(topic)}
                     />
                     <Button
-                      label="View branch"
+                      label="View service"
                       variant="ghost"
-                      onPress={() => links.branch(topic)}
+                      onPress={() => links.service(topic)}
                     />
                     <WriteReviewLink
                       inquiryId={topic.id}

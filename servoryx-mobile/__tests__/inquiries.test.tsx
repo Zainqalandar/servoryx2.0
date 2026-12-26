@@ -615,6 +615,7 @@ test('switching service targets the selected inquiry and a typed draft locks the
   };
   const messages = [entry(), entry(other, alt)];
   const replies: string[] = [];
+  const exploreNavigation = jest.fn();
   authorizedMock(req => {
     if (req.url === '/conversations') return inbox([inquiry]);
     if (req.url === thread) return inquiry;
@@ -628,7 +629,7 @@ test('switching service targets the selected inquiry and a typed draft locks the
     throw new Error('Unexpected request');
   });
   await renderUI(
-    <NavigationContainer>
+    <NavigationContainer onUnhandledAction={exploreNavigation}>
       <CustomerInbox />
     </NavigationContainer>,
   );
@@ -654,6 +655,31 @@ test('switching service targets the selected inquiry and a typed draft locks the
   await press('Send message');
   await waitFor(() =>
     expect(replies).toEqual(['/inquiries/' + alt.id + '/messages']),
+  );
+  await press('Chat details');
+  await press('View service');
+  expect(screen.queryByRole('button', { name: 'Refresh messages' })).toBeNull();
+  expect(exploreNavigation).toHaveBeenCalledWith(
+    expect.objectContaining({
+      type: 'NAVIGATE',
+      payload: expect.objectContaining({
+        name: 'Session',
+        params: expect.objectContaining({
+          screen: 'Explore',
+          params: expect.objectContaining({
+            screen: 'ServiceDetail',
+            params: {
+              companyId: alt.companyId,
+              businessId: alt.businessId,
+              branchId: alt.branchId,
+              serviceId: alt.serviceId,
+              branchServiceId: alt.branchServiceId,
+              fromCityExplore: true,
+            },
+          }),
+        }),
+      }),
+    }),
   );
 });
 

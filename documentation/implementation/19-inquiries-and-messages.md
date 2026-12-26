@@ -136,8 +136,10 @@ Keep tokens and signed media URLs local.
    Reply requires its own grant. The tab displays unread messages. The
    **Unread** chip counts chats. Incoming items advance the read position
    when visible in a focused foreground conversation.
-4. Tap the chat identity for **Shared photos** and **Estimates**. Tap a
-   photo in a message to enlarge it. Company users with reply access can
+4. Tap the chat identity for **Shared photos** and **Estimates**. Customers
+   can tap **View service** here to open the Explore service details for the
+   currently selected discussion and branch. Tap a photo in a message to
+   enlarge it. Company users with reply access can
    tap **Estimate** beside **Service** to send a quotation.
 5. In an existing discussion, **+** opens the system photo picker. Selecting
    one supported photo sends it immediately. Cancelling sends nothing.
