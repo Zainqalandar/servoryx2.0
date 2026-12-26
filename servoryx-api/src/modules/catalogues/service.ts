@@ -231,8 +231,23 @@ export function createCatalogueService(
         'OWNER_ONLY',
         session,
       );
+      if (!business.active) throw unavailable();
       business.set(input);
       return businessDto(await business.save({ session }));
+    });
+  }
+
+  async function deactivateBusiness(actor: Actor, params: BusinessParams) {
+    return inTransaction(connection, async session => {
+      const { business } = await businessFor(
+        actor,
+        params,
+        'OWNER_ONLY',
+        session,
+      );
+      if (!business.active) return;
+      business.active = false;
+      await business.save({ session });
     });
   }
 
@@ -639,6 +654,7 @@ export function createCatalogueService(
     createBusiness,
     getBusiness,
     updateBusiness,
+    deactivateBusiness,
     listBusinesses,
     createBranch,
     getBranch,

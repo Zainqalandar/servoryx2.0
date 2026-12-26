@@ -176,6 +176,11 @@ export const ownerApi = {
       data: id ? fields : { ...fields, type },
     });
   },
+  deactivateBusiness: (id: string) =>
+    authorized(z.undefined(), {
+      method: 'DELETE',
+      url: businessPath(id),
+    }),
   deactivateBranch: (id: string, branchId: string) =>
     authorized(z.undefined(), {
       method: 'DELETE',

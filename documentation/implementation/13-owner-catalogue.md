@@ -8,7 +8,8 @@ that company. A record outside the authorized route scope returns 404.
 | Method and suffix | Operation |
 | --- | --- |
 | `GET /` and `POST /` | List business profiles or create a `PLUMBING` or `ELECTRICAL` profile. The company can have one of each type. |
-| `GET /{businessId}` and `PATCH /{businessId}` | Read a business or edit its name and description. Business type is fixed after creation. |
+| `GET /{businessId}` and `PATCH /{businessId}` | Read a business or edit an active business's name and description. Business type is fixed after creation. |
+| `DELETE /{businessId}` | Deactivate a business and return `204`. Only the company Owner can perform this action. |
 | `GET /{businessId}/branches` and `POST /{businessId}/branches` | List or create branches. |
 | `GET`, `PATCH`, `DELETE /{businessId}/branches/{branchId}` | Read, edit or deactivate a branch. |
 | `GET /{businessId}/services` and `POST /{businessId}/services` | List or create services in the shared business catalogue. |
@@ -18,11 +19,14 @@ that company. A record outside the authorized route scope returns 404.
 | `GET`, `PUT /{businessId}/branches/{branchId}/services/{serviceId}` | Read or set availability and price for a same-business service. |
 
 Lists use the existing bounded `limit` and `cursor` query parameters, ordered by
-creation time and ID, newest first. Owner lists include inactive branch and
-service records. Branch and service deactivation is idempotent and retains the
-record, branch-service links and saved inquiry snapshots. A configured link can
-still show `enabled: true` in the Owner view after deactivation. Its computed
-`available` is false and it cannot be used for a new inquiry.
+creation time and ID, newest first. Owner lists include inactive business,
+branch and service records. Deactivation is idempotent and retains the records,
+branch-service links and saved inquiry snapshots. A configured link can still
+show `enabled: true` in the Owner view after deactivation. Its computed
+`available` is false and it cannot be used for a new inquiry. An inactive
+business and its offerings disappear from public discovery. Existing
+conversations remain accessible to authorized participants. The inactive
+business retains its company's Plumbing or Electrical slot.
 
 ## Branches and catalogue
 

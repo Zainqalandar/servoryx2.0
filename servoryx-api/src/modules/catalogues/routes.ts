@@ -91,6 +91,14 @@ export function catalogueRoutes(
         ),
       ),
     );
+    router.delete(
+      business,
+      endpoint(
+        (actor, req) =>
+          catalogue.deactivateBusiness(actor, businessParams.parse(req.params)),
+        204,
+      ),
+    );
   }
 
   router.get(

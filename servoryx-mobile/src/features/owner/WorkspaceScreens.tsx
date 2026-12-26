@@ -1,4 +1,5 @@
 import React from 'react';
+import { Alert } from 'react-native';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useQueryClient } from '@tanstack/react-query';
@@ -229,7 +230,7 @@ function BusinessEdit({
   );
   if (
     !active.error &&
-    (id ? query.data : list.isSuccess && choices.length > 0)
+    (id ? query.data?.active : list.isSuccess && choices.length > 0)
   ) {
     return (
       <BusinessForm
@@ -256,6 +257,12 @@ function BusinessEdit({
           active.refetch();
         }}
       />
+      {id && query.data?.active === false ? (
+        <UnavailableState
+          title="Inactive business"
+          message="You can view the business and its existing records from the workspace."
+        />
+      ) : null}
       {!id && list.isSuccess && !choices.length ? (
         <UnavailableState
           title="Both business types are set up"
@@ -278,6 +285,7 @@ function BusinessForm({
   navigation: NativeStackScreenProps<OwnerStack, 'BusinessEdit'>['navigation'];
 }) {
   const write = useOwnerWrite<Business>();
+  const deletion = useOwnerWrite<void>();
   const client = useQueryClient();
   const account = useOwnerScope();
   const form = useForm<z.infer<typeof businessForm>>({
@@ -307,12 +315,36 @@ function BusinessForm({
         }),
     ),
   );
+  function confirmDeletion(business: Business) {
+    Alert.alert(
+      'Delete business?',
+      `${business.name} and its branches, services and products will be hidden from customers. ` +
+        'New inquiries will stop and existing conversations will stay available. ' +
+        `This record still uses your ${typeLabel[business.type]} slot.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete business',
+          style: 'destructive',
+          onPress: () =>
+            deletion.run(() => ownerApi.deactivateBusiness(business.id), () => {
+              client.setQueryData<Business>(
+                [...ownerKey(account), 'business', business.id],
+                current => current && { ...current, active: false },
+              );
+              navigation.goBack();
+            }),
+        },
+      ],
+      { cancelable: true },
+    );
+  }
   return (
     <OwnerForm
       actions={
         <Button
           label="Save business"
-          disabled={!write.online}
+          disabled={!write.online || deletion.busy}
           loading={write.busy}
           onPress={() => {
             submit();
@@ -378,6 +410,21 @@ function BusinessForm({
         error={write.error}
         conflict="This business type already exists or the company status changed. Check the workspace."
       />
+      {editing ? (
+        <Stack>
+          <Button
+            label="Delete business"
+            variant="destructive"
+            disabled={!deletion.online || write.busy}
+            loading={deletion.busy}
+            onPress={() => confirmDeletion(editing)}
+          />
+          <SaveFeedback
+            error={deletion.error}
+            fallback="Could not delete this business. Try again."
+          />
+        </Stack>
+      ) : null}
     </OwnerForm>
   );
 }

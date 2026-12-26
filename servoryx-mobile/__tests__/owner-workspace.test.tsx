@@ -1,4 +1,5 @@
 import React from 'react';
+import { Alert } from 'react-native';
 import {
   NavigationContainer,
   type InitialState,
@@ -169,6 +170,53 @@ afterEach(() => {
   jest.restoreAllMocks();
   queryClient.clear();
   useSession.setState({ session: { state: 'guest' }, online: true });
+});
+
+test('warns before deleting a business and returns to its inactive workspace after a successful retry', async () => {
+  const warning = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  let active = true;
+  let attempts = 0;
+  mockApi(config => {
+    if (config.url === companyPath) return company;
+    if (config.url === businessesPath) return page([{ ...business, active }]);
+    if (config.url === businessPath && config.method === 'DELETE') {
+      attempts += 1;
+      if (attempts === 1) throw new ApiError('INTERNAL_ERROR', 500);
+      active = false;
+      return undefined;
+    }
+    if (config.url === businessPath) return { ...business, active };
+    if (config.url === businessPath + '/branches') return page([]);
+    throw new ApiError('NOT_FOUND', 404);
+  });
+
+  await open({ name: 'Business', params: { businessId: business.id } });
+  await press('Edit business profile');
+  await press('Delete business');
+  const [title, message, buttons] = warning.mock.calls[0]!;
+  expect(title).toBe('Delete business?');
+  expect(message).toContain(business.name);
+  expect(buttons).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ text: 'Cancel', style: 'cancel' }),
+    ]),
+  );
+  expect(attempts).toBe(0);
+
+  await act(async () =>
+    buttons?.find(button => button.style === 'destructive')?.onPress?.(),
+  );
+  expect(
+    await screen.findByText('Could not delete this business. Try again.'),
+  ).toBeOnTheScreen();
+  await press('Delete business');
+  const retryButtons = warning.mock.calls[1]?.[2];
+  await act(async () =>
+    retryButtons?.find(button => button.style === 'destructive')?.onPress?.(),
+  );
+  expect(await screen.findByText('Inactive business')).toBeOnTheScreen();
+  expect(attempts).toBe(2);
+  expect(screen.queryByText('Edit business profile')).toBeNull();
 });
 
 test('validates draft fields, preserves entered values on failure and gates repeat submits', async () => {

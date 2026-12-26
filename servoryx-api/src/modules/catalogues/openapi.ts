@@ -295,9 +295,20 @@ export const cataloguePaths = {
     }),
     patch: operation(
       'updateOwnerBusiness',
-      'Edit a business profile',
+      'Edit an active business profile',
       'Business',
       { ids: businessId, input: 'OwnerBusinessPatch' },
+    ),
+    delete: operation(
+      'deactivateOwnerBusiness',
+      'Deactivate a business and retain history',
+      null,
+      {
+        ids: businessId,
+        status: 204,
+        description:
+          'Owner only. Hides the business and its offerings from public discovery and stops new inquiries. Retains existing records and the company’s business type slot. Repeated requests return 204.',
+      },
     ),
   },
   [branches]: {

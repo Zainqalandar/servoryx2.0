@@ -27,6 +27,11 @@ verification, scope and save states.
 - Create one Plumbing and one Electrical business per company. Open a business
   to manage branches and the shared service catalogue. Scope labels show the
   current company, business and branch.
+- Open **Edit business profile → Delete business**. The warning identifies the
+  business and explains the impact on discovery, new inquiries and its type
+  slot. Confirm to deactivate it, or cancel to return to the form. A successful
+  deletion returns to the workspace with **Inactive business** status. Existing
+  conversations and the Plumbing or Electrical slot are retained.
 - Enter the address and phone number, then search for a Pakistani city and
   select one or more coverage areas. Changing the city clears the draft's
   areas and map pin. New branches use PK, PKR and Asia/Karachi by default.

@@ -518,7 +518,7 @@ function BranchDetails({
           </Stack>
         ))}
       </Card>
-      {branch.active ? (
+      {businessActive && branch.active ? (
         <Button
           label="Deactivate branch"
           variant="destructive"

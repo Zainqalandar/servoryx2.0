@@ -2853,6 +2853,43 @@
               }
             }
           ]
+        },
+        {
+          "name": "Deactivate business",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/owner/businesses/{{catalogueBusinessId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "owner",
+                "businesses",
+                "{{catalogueBusinessId}}"
+              ]
+            },
+            "description": "Run on a disposable business. The request deactivates the business and hides its public offerings. History and the business type slot are retained. Repeated requests return 204."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\", () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },

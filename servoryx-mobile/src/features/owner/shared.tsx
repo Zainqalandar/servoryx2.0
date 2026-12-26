@@ -402,9 +402,11 @@ export function applyFieldErrors<T extends FieldValues>(
 export function SaveFeedback({
   error,
   conflict,
+  fallback = 'Could not save. Your changes are still here. Try again.',
 }: {
   error: unknown;
   conflict?: string;
+  fallback?: string;
 }) {
   if (!error) return null;
   const status = error instanceof ApiError ? error.status : undefined;
@@ -416,7 +418,7 @@ export function SaveFeedback({
         'The record changed. Review the latest status before retrying.'
       : status === 400
       ? 'Check the form values and try again.'
-      : 'Could not save. Your changes are still here. Try again.';
+      : fallback;
   return (
     <AppText
       color="danger"

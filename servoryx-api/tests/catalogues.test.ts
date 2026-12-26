@@ -6,6 +6,10 @@ import request from 'supertest';
 import sharp from 'sharp';
 import { createCatalogueService } from '../src/modules/catalogues/service';
 import { catalogueRoutes } from '../src/modules/catalogues/routes';
+import { discoveryRoutes } from '../src/modules/discovery/routes';
+import { createDiscoveryService } from '../src/modules/discovery/service';
+import { inquiryRoutes } from '../src/modules/inquiries/routes';
+import { createInquiryService } from '../src/modules/inquiries/service';
 import { verificationFixture, fixtureProfile } from './database/companies';
 import { fingerprint, hours } from './database/records';
 
@@ -42,6 +46,13 @@ describe('owner catalogue APIs on an isolated replica set', () => {
     f.routes.use(
       catalogueRoutes(
         createCatalogueService(f.db.connection, f.db.models, f.media),
+        f.auth.authenticate,
+      ),
+    );
+    f.routes.use(discoveryRoutes(createDiscoveryService(f.db.models)));
+    f.routes.use(
+      inquiryRoutes(
+        createInquiryService(f.db.connection, f.db.models, f.media),
         f.auth.authenticate,
       ),
     );
@@ -514,6 +525,10 @@ describe('owner catalogue APIs on an isolated replica set', () => {
       .set(other.headers)
       .expect(404);
     await request(f.app)
+      .delete(`${root}/${plumbing}`)
+      .set(other.headers)
+      .expect(404);
+    await request(f.app)
       .post(`${root}/${plumbing}/branches`)
       .set(other.headers)
       .send(draftBranch())
@@ -540,5 +555,77 @@ describe('owner catalogue APIs on an isolated replica set', () => {
       .get(`${root}/${plumbing}/services`)
       .set(manager.headers)
       .expect(403);
+    await request(f.app)
+      .delete(`${root}/${plumbing}`)
+      .set(manager.headers)
+      .expect(403);
+  });
+
+  test('deactivates a business once, removes its public offerings and keeps its inquiry history', async () => {
+    const branchId = await branch(plumbing);
+    const serviceId = await service(plumbing);
+    const owner = f.verified.owner;
+    const customer = await f.account('business-closure-customer', 'CUSTOMER');
+    const path = `${root}/${plumbing}`;
+    const offering = linkPath(plumbing, branchId, serviceId);
+    const linked = await request(f.app)
+      .put(offering)
+      .set(owner.headers)
+      .send({ enabled: true })
+      .expect(201);
+    const inquiries = '/api/v1/inquiries';
+    const start = (requestKey: string) =>
+      request(f.app)
+        .post(inquiries)
+        .set(customer.headers)
+        .send({
+          branchServiceId: linked.body.data.id,
+          requestKey,
+          body: 'Please quote this service.',
+        });
+    const key = randomUUID();
+    const accepted = (await start(key).expect(201)).body.data;
+    const publicBranch = '/api/v1/public/branches/' + branchId;
+    await request(f.app).get(publicBranch).expect(200);
+    await request(f.app).delete(path).expect(401);
+    await request(f.app)
+      .delete(path)
+      .set(owner.headers)
+      .send({ companyId: f.pending.companyId })
+      .expect(400);
+    const deactivate = () => request(f.app).delete(path).set(owner.headers);
+    await Promise.all([deactivate().expect(204), deactivate().expect(204)]);
+
+    const archived = await request(f.app)
+      .get(path)
+      .set(owner.headers)
+      .expect(200);
+    assert.equal(archived.body.data.active, false);
+    await request(f.app)
+      .patch(path)
+      .set(owner.headers)
+      .send({ name: 'Inactive business edit' })
+      .expect(409);
+    await request(f.app)
+      .post(root)
+      .set(owner.headers)
+      .send({ ...businessFields, type: 'PLUMBING' })
+      .expect(409);
+    const savedLink = await request(f.app)
+      .get(offering)
+      .set(owner.headers)
+      .expect(200);
+    assert.equal(savedLink.body.data.enabled, true);
+    assert.equal(savedLink.body.data.available, false);
+    await request(f.app).get(publicBranch).expect(404);
+    await request(f.app).get(publicBranch + '/services').expect(404);
+    await start(randomUUID()).expect(404);
+    assert.deepEqual((await start(key).expect(200)).body.data, accepted);
+    for (const account of [owner, customer]) {
+      await request(f.app)
+        .get(`${inquiries}/${accepted.inquiry.id}/messages`)
+        .set(account.headers)
+        .expect(200);
+    }
   });
 });
