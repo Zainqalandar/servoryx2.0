@@ -40,7 +40,12 @@ Overview and Assigned show membership company names and granted business and
 branch context. Switch the company or business to change scope. An exact active
 permission is required to read or edit a branch, set availability and prices,
 or open shared catalogue tools. Branch pricing reads the branch's service
-options, and preserves decimal amounts and the branch currency.
+options and preserves decimal amounts and the branch currency.
+
+Open an assigned branch to see its local hours, location and configured
+services. **Edit** requires `BRANCH_UPDATE`, pricing controls require
+`BRANCH_SERVICE_MANAGE` and **Feedback** requires `REVIEW_READ` at the
+selected scope. Only Owners can deactivate a branch.
 
 The app refreshes access when Assigned receives focus, on manual refresh and
 every 12 seconds while the active app is online. A permission denial on a

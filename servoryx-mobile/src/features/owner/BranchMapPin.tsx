@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import { useIsFocused } from '@react-navigation/native';
+import { useSession } from '../../services/session';
 import { Modal, StyleSheet, View } from 'react-native';
 import {
   SafeAreaProvider,
@@ -17,7 +19,7 @@ import {
 import { useAppTheme } from '../../theme/ThemeProvider';
 import { useReducedMotion } from '../../theme/useReducedMotion';
 import { openMapStyle } from '../discovery/openMapStyle';
-import { BackHeader } from '../discovery/parts';
+import { BranchHeader } from './BranchUI';
 import { Stack } from './shared';
 
 export type BranchCoordinates = { latitude: number; longitude: number };
@@ -42,12 +44,15 @@ export function BranchMapPin({
   return (
     <Stack>
       {location ? (
-        <AppText variant="meta" color="muted">
-          {'Pin set · ' +
-            location.latitude.toFixed(5) +
-            ', ' +
-            location.longitude.toFixed(5)}
-        </AppText>
+        <>
+          <BranchMapPreview location={location} />
+          <AppText variant="meta" color="muted">
+            {'Pin set · ' +
+              location.latitude.toFixed(5) +
+              ', ' +
+              location.longitude.toFixed(5)}
+          </AppText>
+        </>
       ) : null}
       <Button
         label={location ? 'Adjust map pin' : 'Set pin on map'}
@@ -103,16 +108,16 @@ function PinMap({
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.canvas }]}>
+      <BranchHeader title="Set map pin" back={close} />
       <View
         style={{
           gap: space[8],
-          paddingTop: insets.top + space[12],
+          paddingTop: space[12],
           paddingLeft: Math.max(insets.left, space[20]),
           paddingRight: Math.max(insets.right, space[20]),
           paddingBottom: space[12],
         }}
       >
-        <BackHeader inline title="Branch map pin" onBack={close} />
         <AppText color="muted">Zoom in and tap the branch location.</AppText>
       </View>
       <View style={[styles.map, { backgroundColor: colors.primarySoft }]}>
@@ -179,6 +184,11 @@ function PinMap({
         )}
       </View>
       <BottomActionBar>
+        {point ? (
+          <AppText variant="meta" color="muted">
+            {point.latitude.toFixed(5) + ', ' + point.longitude.toFixed(5)}
+          </AppText>
+        ) : null}
         <Button
           label="Use this pin"
           disabled={!point || !ready || failed || !online}
@@ -192,6 +202,107 @@ function PinMap({
 }
 
 const styles = StyleSheet.create({
+  clip: { overflow: 'hidden' },
   flex: { flex: 1 },
   map: { flex: 1, justifyContent: 'center' },
 });
+
+export function BranchMapPreview({
+  location,
+  expanded = false,
+  open,
+}: {
+  location: BranchCoordinates;
+  expanded?: boolean;
+  open?: () => void;
+}) {
+  const online = useSession(state => state.online);
+  const focused = useIsFocused();
+  const { colors, space, sizes, mode, radius } = useAppTheme();
+  const [failed, setFailed] = useState(false);
+  const [ready, setReady] = useState(false);
+  const key = location.longitude + ',' + location.latitude;
+  useEffect(() => {
+    setFailed(false);
+    setReady(false);
+  }, [key, online, focused]);
+  useEffect(() => {
+    if (!ready && online && focused && !failed) {
+      const timer = setTimeout(() => setFailed(true), 12000);
+      return () => clearTimeout(timer);
+    }
+  }, [ready, online, focused, failed, key]);
+  if (!online || failed)
+    return (
+      <View style={{ padding: space[12] }}>
+        <AppText variant="meta" color="muted">
+          {online ? 'Map unavailable' : 'Map offline'} · Saved pin
+        </AppText>
+        {failed && online ? (
+          <Button
+            compact
+            variant="ghost"
+            label="Retry map"
+            onPress={() => {
+              setReady(false);
+              setFailed(false);
+            }}
+          />
+        ) : null}
+      </View>
+    );
+  return (
+    <View
+      style={[
+        styles.clip,
+        {
+          height: expanded
+            ? sizes.avatar * 6
+            : open
+            ? sizes.touch * 2
+            : sizes.avatar * 3,
+          backgroundColor: colors.primarySoft,
+          borderRadius: open ? space[0] : radius.card,
+        },
+      ]}
+    >
+      {focused ? (
+        <Map
+          key={key}
+          style={StyleSheet.absoluteFill}
+          androidView="texture"
+          mapStyle={openMapStyle[mode]}
+          logo={false}
+          attributionPosition={{ bottom: space[4], left: space[8] }}
+          accessibilityLabel="Saved branch pin"
+          dragPan={expanded}
+          touchZoom={expanded}
+          touchPitch={false}
+          touchRotate={false}
+          doubleTapZoom={expanded}
+          doubleTapHoldZoom={expanded}
+          onPress={open}
+          onDidFinishRenderingMapFully={() => setReady(true)}
+          onDidFailLoadingMap={() => setFailed(true)}
+        >
+          <Camera
+            initialViewState={{
+              center: [location.longitude, location.latitude],
+              zoom: expanded ? 16 : 14,
+            }}
+          />
+          <Marker
+            lngLat={[location.longitude, location.latitude]}
+            anchor="bottom"
+          >
+            <MapPinIcon
+              size={space[32]}
+              color={colors.surface}
+              fill={colors.primary}
+            />
+          </Marker>
+        </Map>
+      ) : null}
+    </View>
+  );
+}

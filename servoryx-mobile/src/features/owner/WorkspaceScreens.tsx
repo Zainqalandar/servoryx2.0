@@ -1,5 +1,5 @@
 import React from 'react';
-import { Alert } from 'react-native';
+import { Alert, View, Pressable, useWindowDimensions } from 'react-native';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useQueryClient } from '@tanstack/react-query';
@@ -17,7 +17,7 @@ import {
   Building2Icon,
   DropletIcon,
   ListIcon,
-  MapPinIcon,
+  PlusIcon,
   MessageSquareIcon,
   PackageIcon,
   ShieldCheckIcon,
@@ -44,6 +44,9 @@ import { OwnerCompanyIdentity } from './CompanyScreens';
 import { businessType, type Business, type BusinessType } from './contracts';
 import { businessForm } from './forms';
 import type { OwnerStack } from './navigation';
+import { BranchListRow } from './BranchProfile';
+import { BranchHeader, ui } from './BranchUI';
+import { Card } from '../../components/Surfaces';
 import { ownerApi } from './ownerApi';
 import { OwnerForm, OwnerIdentity, OwnerTitle } from './OwnerVisuals';
 import {
@@ -327,13 +330,16 @@ function BusinessForm({
           text: 'Delete business',
           style: 'destructive',
           onPress: () =>
-            deletion.run(() => ownerApi.deactivateBusiness(business.id), () => {
-              client.setQueryData<Business>(
-                [...ownerKey(account), 'business', business.id],
-                current => current && { ...current, active: false },
-              );
-              navigation.goBack();
-            }),
+            deletion.run(
+              () => ownerApi.deactivateBusiness(business.id),
+              () => {
+                client.setQueryData<Business>(
+                  [...ownerKey(account), 'business', business.id],
+                  current => current && { ...current, active: false },
+                );
+                navigation.goBack();
+              },
+            ),
         },
       ],
       { cancelable: true },
@@ -455,6 +461,8 @@ function BusinessTools({
   companyName: string;
   navigation: NativeStackScreenProps<OwnerStack, 'Business'>['navigation'];
 }) {
+  const { space, sizes, colors } = useAppTheme();
+  const { width, fontScale } = useWindowDimensions();
   const root = useNavigation<NavigationProp<AppStack>>();
   const business = useBusiness(id);
   const data = !business.error ? business.data : undefined;
@@ -464,134 +472,169 @@ function BusinessTools({
     !!data,
   );
   return (
-    <PublicList
-      items={
-        !branches.error || branches.isFetchNextPageError ? branches.items : []
-      }
-      identify={item => item.id}
-      header={
-        <Stack>
-          <OwnerTitle
-            title="Business workspace"
-            parent="Workspace"
-            back={navigation.goBack}
-          />
-          <FetchState
-            label="business profile"
-            pending={business.isPending}
-            error={business.error}
-            retry={() => {
-              business.refetch();
-            }}
-          />
-          {data ? (
-            <>
-              <OwnerIdentity
-                title={data.name}
-                detail={companyName + ' · ' + typeLabel[data.type]}
-                icon={data.type === 'PLUMBING' ? DropletIcon : ZapIcon}
-              >
-                <StatusBadge
-                  label={data.active ? 'Active business' : 'Inactive business'}
-                  tone={data.active ? 'success' : 'neutral'}
-                />
-                <AppText variant="meta" color="featureMuted">
-                  {data.description}
-                </AppText>
-              </OwnerIdentity>
-              <SectionHeader title="Branches" />
-            </>
-          ) : null}
-        </Stack>
-      }
-      empty={
-        data ? (
+    <View style={ui.flex}>
+      <BranchHeader title="Business workspace" back={navigation.goBack} />
+      <PublicList
+        grouped
+        insetHandled
+        items={
+          !branches.error || branches.isFetchNextPageError ? branches.items : []
+        }
+        identify={item => item.id}
+        header={
           <Stack>
             <FetchState
-              label="branches"
-              pending={branches.isPending}
-              error={branches.error}
+              label="business profile"
+              pending={business.isPending}
+              error={business.error}
               retry={() => {
-                branches.refetch();
+                business.refetch();
               }}
             />
-            {branches.isSuccess ? (
-              <EmptyState
-                title="No branches yet"
-                message="Add a branch with a location, coverage and working hours."
-              />
+            {data ? (
+              <>
+                <OwnerIdentity
+                  title={data.name}
+                  detail={companyName + ' · ' + typeLabel[data.type]}
+                  icon={data.type === 'PLUMBING' ? DropletIcon : ZapIcon}
+                >
+                  <StatusBadge
+                    label={
+                      data.active ? 'Active business' : 'Inactive business'
+                    }
+                    tone={data.active ? 'success' : 'neutral'}
+                  />
+                  <AppText variant="meta" color="featureMuted">
+                    {data.description}
+                  </AppText>
+                </OwnerIdentity>
+                <SectionHeader title="Branches" />
+              </>
             ) : null}
           </Stack>
-        ) : undefined
-      }
-      footer={
-        data ? (
-          <Stack>
-            <PageControls query={branches} />
-            {data.active ? (
-              <Button
-                label="Add branch"
-                variant="secondary"
-                onPress={() =>
-                  navigation.push('BranchEdit', { businessId: id })
-                }
+        }
+        empty={
+          data ? (
+            <Stack>
+              <FetchState
+                label="branches"
+                pending={branches.isPending}
+                error={branches.error}
+                retry={() => {
+                  branches.refetch();
+                }}
               />
-            ) : null}
-            <CompanyGroup title="Business tools">
+              {branches.isSuccess ? (
+                <EmptyState
+                  title="No branches yet"
+                  message="Add a branch with a location, coverage and working hours."
+                />
+              ) : null}
+            </Stack>
+          ) : undefined
+        }
+        footer={
+          data ? (
+            <Stack>
+              <PageControls query={branches} />
               {data.active ? (
-                <CompanyRow
-                  title="Edit business profile"
-                  icon={UserPenIcon}
+                <Button
+                  label="Add branch"
+                  icon={PlusIcon}
+                  variant="secondary"
                   onPress={() =>
-                    navigation.push('BusinessEdit', { businessId: id })
+                    navigation.push('BranchEdit', { businessId: id })
                   }
                 />
               ) : null}
-              <CompanyRow
-                title="Open service catalogue"
-                icon={ListIcon}
-                onPress={() => navigation.push('Catalogue', { businessId: id })}
-              />
-              <CompanyRow
-                title="Manage products"
-                icon={PackageIcon}
-                onPress={() =>
-                  root.navigate('ManageShowcase', {
-                    kind: 'products',
-                    scope: 'BUSINESS',
-                    targetId: id,
-                  })
-                }
-              />
-              <CompanyRow
-                title="View business feedback"
-                icon={MessageSquareIcon}
-                onPress={() =>
-                  root.navigate('CompanyFeedback', { scope: 'BUSINESS', id })
-                }
-              />
-            </CompanyGroup>
-          </Stack>
-        ) : undefined
-      }
-      render={({ item }) => (
-        <CompanyGroup>
-          <CompanyRow
-            title={item.name}
-            detail={`${item.city} · ${item.countryCode} · ${item.priceCurrencyCode}`}
-            icon={MapPinIcon}
-            accessibilityLabel={'Open branch ' + item.name}
-            onPress={() =>
+              <SectionHeader title="Business tools" />
+              <Card
+                style={[ui.line, ui.wrap, { padding: space[8], gap: space[0] }]}
+              >
+                {[
+                  ...(data.active
+                    ? [
+                        {
+                          name: 'Edit profile',
+                          label: 'Edit business profile',
+                          icon: UserPenIcon,
+                          open: () =>
+                            navigation.push('BusinessEdit', { businessId: id }),
+                        },
+                      ]
+                    : []),
+                  {
+                    name: 'Catalogue',
+                    label: 'Open service catalogue',
+                    icon: ListIcon,
+                    open: () =>
+                      navigation.push('Catalogue', { businessId: id }),
+                  },
+                  {
+                    name: 'Products',
+                    label: 'Manage products',
+                    icon: PackageIcon,
+                    open: () =>
+                      root.navigate('ManageShowcase', {
+                        kind: 'products',
+                        scope: 'BUSINESS',
+                        targetId: id,
+                      }),
+                  },
+                  {
+                    name: 'Feedback',
+                    label: 'View business feedback',
+                    icon: MessageSquareIcon,
+                    open: () =>
+                      root.navigate('CompanyFeedback', {
+                        scope: 'BUSINESS',
+                        id,
+                      }),
+                  },
+                ].map(({ icon: Icon, name, label, open }) => (
+                  <Pressable
+                    key={name}
+                    onPress={open}
+                    accessibilityLabel={label}
+                    accessibilityRole="button"
+                    style={({ pressed }) => [
+                      ui.line,
+                      {
+                        gap: space[8],
+                        width: width / fontScale < 340 ? '100%' : '50%',
+                        minHeight: sizes.touch,
+                        padding: space[8],
+                        backgroundColor: pressed
+                          ? colors.primarySoft
+                          : colors.surface,
+                      },
+                    ]}
+                  >
+                    <Icon
+                      accessible={false}
+                      size={sizes.smallIcon}
+                      color={colors.primary}
+                    />
+                    <AppText variant="meta" style={ui.bold}>
+                      {name}
+                    </AppText>
+                  </Pressable>
+                ))}
+              </Card>
+            </Stack>
+          ) : undefined
+        }
+        render={({ item, index }) => (
+          <BranchListRow
+            branch={item}
+            first={index === 0}
+            last={index === branches.items.length - 1}
+            open={() =>
               navigation.push('Branch', { businessId: id, branchId: item.id })
             }
-          >
-            <StatusBadge
-              label={item.active ? 'Active branch' : 'Inactive branch'}
-              tone={item.active ? 'success' : 'neutral'}
-            />
-          </CompanyRow>
-        </CompanyGroup>
-      )}
-    />
+          />
+        )}
+      />
+    </View>
   );
 }

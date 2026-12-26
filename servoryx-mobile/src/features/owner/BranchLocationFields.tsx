@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   FlatList,
+  Pressable,
   KeyboardAvoidingView,
   Linking,
   Modal,
@@ -15,7 +16,12 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
-import { ChevronDownIcon } from '../../components/icons';
+import {
+  CheckIcon,
+  MapPinIcon,
+  Building2Icon,
+  PencilIcon,
+} from '../../components/icons';
 import { BottomActionBar } from '../../components/Screen';
 import {
   ErrorState,
@@ -33,13 +39,14 @@ import {
   type AreaOption,
   type CityOption,
 } from '../discovery/discoveryApi';
-import { BackHeader } from '../discovery/parts';
+import { BranchHeader, BranchSheet, ui } from './BranchUI';
 import { branchLocationKey } from './forms';
 import { Stack } from './shared';
 
 type LocationFieldsProps = {
   city: string;
   areas: string[];
+  hasPin: boolean;
   cityError?: string;
   areaError?: string;
   disabled: boolean;
@@ -51,6 +58,7 @@ type LocationFieldsProps = {
 export function BranchLocationFields({
   city,
   areas,
+  hasPin,
   cityError,
   areaError,
   disabled,
@@ -61,6 +69,7 @@ export function BranchLocationFields({
   const [picker, setPicker] = useState<'city' | 'areas'>();
   const reducedMotion = useReducedMotion();
   const { space } = useAppTheme();
+  const [change, setChange] = useState<CityOption>();
   const close = () => setPicker(undefined);
 
   return (
@@ -70,9 +79,9 @@ export function BranchLocationFields({
         <Button
           label={city || 'Choose a city'}
           accessibilityLabel={city ? 'City: ' + city : 'Choose a city'}
-          icon={ChevronDownIcon}
+          icon={Building2Icon}
           variant="secondary"
-          disabled={disabled}
+          disabled={disabled || !online}
           onPress={() => setPicker('city')}
         />
         {cityError ? (
@@ -85,9 +94,9 @@ export function BranchLocationFields({
         <AppText variant="label">Coverage areas</AppText>
         <Button
           label={areas.length ? 'Edit coverage areas' : 'Choose coverage areas'}
-          icon={ChevronDownIcon}
+          icon={PencilIcon}
           variant="secondary"
-          disabled={disabled || !city}
+          disabled={disabled || !city || !online}
           onPress={() => setPicker('areas')}
         />
         {!city ? (
@@ -125,14 +134,51 @@ export function BranchLocationFields({
               online={online}
               close={close}
               onCity={option => {
-                onCity(option);
-                close();
+                if (
+                  city &&
+                  branchLocationKey(city) !== branchLocationKey(option.name) &&
+                  (hasPin || areas.length)
+                )
+                  setChange(option);
+                else {
+                  onCity(option);
+                  close();
+                }
               }}
               onAreas={values => {
                 onAreas(values);
                 close();
               }}
             />
+            {change ? (
+              <BranchSheet
+                title={'Change city to ' + change.name + '?'}
+                close={() => setChange(undefined)}
+                actions={
+                  <>
+                    <Button
+                      label="Change city"
+                      disabled={!online}
+                      onPress={() => {
+                        onCity(change);
+                        setChange(undefined);
+                        close();
+                      }}
+                    />
+                    <Button
+                      label={'Keep ' + city}
+                      variant="ghost"
+                      onPress={() => setChange(undefined)}
+                    />
+                  </>
+                }
+              >
+                <AppText color="muted">
+                  This clears the coverage areas and map pin from your draft.
+                  Check the street address before saving.
+                </AppText>
+              </BranchSheet>
+            ) : null}
           </SafeAreaProvider>
         </Modal>
       ) : null}
@@ -195,6 +241,10 @@ function LocationPicker({
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={[styles.flex, { backgroundColor: colors.canvas }]}
     >
+      <BranchHeader
+        title={showAreas ? 'Coverage areas' : 'Choose city'}
+        back={close}
+      />
       <View
         style={[
           styles.content,
@@ -202,21 +252,16 @@ function LocationPicker({
           {
             maxWidth: sizes.content,
             gap: space[12],
-            paddingTop: insets.top + space[16],
+            paddingTop: space[16],
             paddingLeft: Math.max(insets.left, space[20]),
             paddingRight: Math.max(insets.right, space[20]),
             paddingBottom: showAreas ? undefined : insets.bottom,
           },
         ]}
       >
-        <BackHeader
-          inline
-          title={showAreas ? 'Coverage areas' : 'Choose a city'}
-          onBack={close}
-        />
         {showAreas ? (
           <AppText color="muted">
-            {city} · {selected.length} selected
+            {city} · {selected.length} of 50 selected
           </AppText>
         ) : null}
         <SearchField
@@ -244,10 +289,10 @@ function LocationPicker({
           />
         ) : (
           <FlatList
-            data={options}
+            data={online ? options : []}
             keyExtractor={option => option.key}
             keyboardShouldPersistTaps="handled"
-            contentContainerStyle={{ gap: space[8], paddingBottom: space[12] }}
+            contentContainerStyle={{ paddingBottom: space[12] }}
             ListEmptyComponent={
               online ? (
                 <AppText color="muted">
@@ -285,35 +330,93 @@ function LocationPicker({
             }
             renderItem={({ item }) => {
               const checked = showAreas
-                ? selectedKeys.has(item.key)
+                ? selectedKeys.has(branchLocationKey(item.name))
                 : cityKey === item.key;
               const optionCity = item.city;
+              const title = optionCity
+                ? item.name + ' · ' + optionCity.region
+                : item.name;
               return (
-                <FilterChip
-                  label={
-                    optionCity
-                      ? item.name + ' · ' + optionCity.region
-                      : item.name
-                  }
-                  selection={showAreas ? 'checkbox' : 'radio'}
-                  selected={checked}
+                <Pressable
+                  accessibilityRole={showAreas ? 'checkbox' : 'radio'}
+                  accessibilityLabel={title}
+                  accessibilityState={{
+                    checked,
+                    disabled: showAreas && !checked && selected.length >= 50,
+                  }}
                   disabled={showAreas && !checked && selected.length >= 50}
+                  style={({ pressed }) => [
+                    ui.line,
+                    {
+                      gap: space[12],
+                      minHeight: sizes.avatar,
+                      padding: space[12],
+                      backgroundColor: pressed
+                        ? colors.primarySoft
+                        : colors.surface,
+                      borderBottomWidth: StyleSheet.hairlineWidth,
+                      borderColor: colors.border,
+                    },
+                  ]}
                   onPress={() => {
                     if (optionCity) onCity(optionCity);
                     else
                       setSelected(current =>
                         current.some(
-                          area => branchLocationKey(area) === item.key,
+                          area =>
+                            branchLocationKey(area) ===
+                            branchLocationKey(item.name),
                         )
                           ? current.filter(
-                              area => branchLocationKey(area) !== item.key,
+                              area =>
+                                branchLocationKey(area) !==
+                                branchLocationKey(item.name),
                             )
                           : current.length < 50
                           ? [...current, item.name]
                           : current,
                       );
                   }}
-                />
+                >
+                  {showAreas ? (
+                    <View
+                      style={[
+                        ui.middle,
+                        ui.outline,
+                        {
+                          width: sizes.icon,
+                          height: sizes.icon,
+                          borderRadius: space[4],
+                          backgroundColor: checked
+                            ? colors.primary
+                            : colors.surface,
+
+                          borderColor: checked
+                            ? colors.primary
+                            : colors.controlBorder,
+                        },
+                      ]}
+                    >
+                      {checked ? (
+                        <CheckIcon size={space[16]} color={colors.onPrimary} />
+                      ) : null}
+                    </View>
+                  ) : (
+                    <MapPinIcon
+                      color={checked ? colors.primary : colors.muted}
+                      size={sizes.smallIcon}
+                    />
+                  )}
+                  <AppText
+                    style={[ui.flex, checked && ui.bold]}
+                    color={checked ? 'primary' : 'ink'}
+                  >
+                    {title}
+                  </AppText>
+                  {!showAreas && checked ? (
+                    <CheckIcon size={sizes.smallIcon} color={colors.primary} />
+                  ) : null}
+                </Pressable>
               );
             }}
           />
@@ -322,7 +425,14 @@ function LocationPicker({
       {showAreas ? (
         <BottomActionBar>
           <Button
-            label="Apply coverage areas"
+            label={
+              'Apply ' +
+              selected.length +
+              ' ' +
+              (selected.length === 1 ? 'area' : 'areas')
+            }
+            accessibilityLabel="Apply coverage areas"
+            disabled={!selected.length || !online}
             onPress={() => onAreas(selected)}
           />
         </BottomActionBar>

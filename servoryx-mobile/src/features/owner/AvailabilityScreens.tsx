@@ -1,11 +1,25 @@
-import React, { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { StyleSheet, View, Pressable } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useQueryClient } from '@tanstack/react-query';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
-import { CompanyGroup, CompanyRow } from '../../components/CompanySurfaces';
-import { CircleAlertIcon, RotateCcwIcon } from '../../components/icons';
+import {
+  BranchHeader,
+  BranchPage,
+  BranchScopeLine,
+  BranchTabs,
+  useDraftGuard,
+  ui,
+  IconTile,
+} from './BranchUI';
+import { ServiceRow } from './ServiceRow';
+import {
+  CircleAlertIcon,
+  RotateCcwIcon,
+  ListIcon,
+  WrenchIcon,
+} from '../../components/icons';
 import { Screen } from '../../components/Screen';
 import { useAppTheme } from '../../theme/ThemeProvider';
 import {
@@ -13,7 +27,7 @@ import {
   OfflineBanner,
   UnavailableState,
 } from '../../components/States';
-import { Card, Divider, StatusBadge } from '../../components/Surfaces';
+import { Card, Divider } from '../../components/Surfaces';
 import { TextField } from '../../components/TextField';
 import { ApiError } from '../../services/http';
 import { PublicList } from '../discovery/parts';
@@ -21,7 +35,7 @@ import type { Branch, Offering, Service } from './contracts';
 import { amountInput, decimalAmount } from './forms';
 import type { BranchScope, OwnerStack } from './navigation';
 import { ownerApi } from './ownerApi';
-import { OwnerForm, OwnerNotice, OwnerTitle } from './OwnerVisuals';
+import { OwnerNotice } from './OwnerVisuals';
 import {
   useBranch,
   useBusiness,
@@ -32,7 +46,6 @@ import {
 import {
   FetchState,
   OwnerHeader,
-  OwnerChoice,
   OwnerToggle,
   PageControls,
   priceLabel,
@@ -54,13 +67,7 @@ export function AvailabilityScreen({
 }: NativeStackScreenProps<OwnerStack, 'Availability'>) {
   return (
     <VerifiedOperation title="Branch availability" back={navigation.goBack}>
-      {company => (
-        <Availability
-          {...route.params}
-          companyName={company.name}
-          navigation={navigation}
-        />
-      )}
+      {() => <Availability {...route.params} navigation={navigation} />}
     </VerifiedOperation>
   );
 }
@@ -68,101 +75,202 @@ export function AvailabilityScreen({
 function Availability({
   businessId,
   branchId,
-  companyName,
   navigation,
-}: BranchScope & {
-  companyName: string;
-  navigation: AvailabilityNavigation;
-}) {
+  saved,
+}: BranchScope & { navigation: AvailabilityNavigation; saved?: boolean }) {
+  useEffect(() => {
+    if (!saved) return;
+    const id = setTimeout(
+      () => navigation.setParams({ saved: undefined }),
+      4500,
+    );
+    return () => clearTimeout(id);
+  }, [saved, navigation]);
+  const { colors, space } = useAppTheme();
+  const [tab, setTab] = useState<'Configured' | 'Catalogue'>('Configured');
   const business = useBusiness(businessId);
   const branch = useBranch(businessId, branchId);
   const error = business.error ?? branch.error;
-  const pending = business.isPending || branch.isPending;
-  const hasScope = !error && !!business.data && !!branch.data;
+  const ready = !!business.data && !!branch.data && !error;
+  const active = !!business.data?.active && !!branch.data?.active;
+  const catalogue = active && tab === 'Catalogue';
   const services = useOwnerPage(
     ['business', businessId, 'services'],
     (cursor, signal) => ownerApi.services(businessId, cursor, signal),
-    hasScope,
+    ready && catalogue,
+  );
+  const configured = useOwnerPage(
+    ['business', businessId, 'branch', branchId, 'offerings'],
+    (cursor, signal) =>
+      ownerApi.offerings(businessId, branchId, cursor, signal),
+    ready && !catalogue,
+  );
+  const page = catalogue ? services : configured;
+  const items: {
+    id: string;
+    name: string;
+    base: Service['basePrice'];
+    active: boolean;
+    offering?: Offering;
+  }[] = catalogue
+    ? services.items.map(item => ({
+        id: item.id,
+        name: item.name,
+        base: item.basePrice,
+        active: item.active,
+        offering: undefined,
+      }))
+    : configured.items.map(item => ({
+        id: item.serviceId,
+        name: item.serviceName,
+        base: item.basePrice,
+        active: true,
+        offering: item,
+      }));
+  const browse = (
+    <Button
+      label="Browse catalogue"
+      icon={ListIcon}
+      variant="secondary"
+      onPress={() => setTab('Catalogue')}
+    />
   );
   return (
-    <PublicList
-      items={
-        hasScope && (!services.error || services.isFetchNextPageError)
-          ? services.items
-          : []
-      }
-      identify={item => item.id}
-      header={
-        <Stack>
-          <OwnerHeader
-            title="Branch availability"
-            scope={[
-              companyName,
-              ...(business.data ? [business.data.name] : []),
-              ...(branch.data ? [branch.data.name] : []),
-            ]}
-            back={navigation.goBack}
-          />
-          <FetchState
-            label="branch scope"
-            pending={pending}
-            error={error}
-            retry={() => {
-              business.refetch();
-              branch.refetch();
-            }}
-          />
-          {hasScope ? (
-            <AppText color="muted">
-              Branch currency {branch.data?.priceCurrencyCode}. Choose a
-              catalogue service to see and set its availability and price.
-            </AppText>
-          ) : null}
-        </Stack>
-      }
-      empty={
-        hasScope ? (
+    <View style={ui.flex}>
+      <BranchHeader
+        title={active ? 'Services & prices' : 'Branch services'}
+        back={navigation.goBack}
+      />
+      {active ? (
+        <BranchTabs
+          values={['Configured', 'Catalogue'] as const}
+          selected={tab}
+          change={setTab}
+        />
+      ) : null}
+      {saved && ready ? (
+        <AppText
+          style={[
+            ui.center,
+            ui.bold,
+            { padding: space[12], backgroundColor: colors.primarySoft },
+          ]}
+          color="primary"
+          accessibilityLiveRegion="polite"
+        >
+          Branch service saved
+        </AppText>
+      ) : null}
+      <PublicList
+        key={tab}
+        grouped
+        insetHandled
+        items={ready && (!page.error || page.isFetchNextPageError) ? items : []}
+        identify={item => item.id}
+        header={
           <Stack>
             <FetchState
-              label="catalogue services"
-              pending={services.isPending}
-              error={services.error}
+              label="branch"
+              pending={branch.isPending || business.isPending}
+              error={error}
               retry={() => {
-                services.refetch();
+                branch.refetch();
+                business.refetch();
               }}
             />
-            {services.isSuccess ? (
-              <EmptyState
-                title="No catalogue services"
-                message="Add a service to this business before enabling one at the branch."
-              />
+            {ready && branch.data && business.data ? (
+              <>
+                <BranchScopeLine
+                  scope={[business.data.name, branch.data.name]}
+                />
+                {!active ? (
+                  <OwnerNotice
+                    icon={CircleAlertIcon}
+                    tone="warning"
+                    title="Services unavailable"
+                    message="This branch or its business is inactive. Customers can’t start new inquiries."
+                  />
+                ) : null}
+                <AppText variant="section" accessibilityRole="header">
+                  {catalogue ? 'Business catalogue' : 'Branch services'}
+                </AppText>
+              </>
             ) : null}
           </Stack>
-        ) : undefined
-      }
-      footer={hasScope ? <PageControls query={services} /> : undefined}
-      render={({ item }) => (
-        <Card>
-          <AppText variant="subtitle">{item.name}</AppText>
-          <AppText color="muted">
-            Catalogue base {priceLabel(item.basePrice)}
-          </AppText>
-          {!item.active ? <StatusBadge label="Inactive service" /> : null}
-          <Button
-            label="View price and availability"
-            accessibilityLabel={'Price and availability for ' + item.name}
-            variant="secondary"
-            onPress={() =>
-              navigation.push('OfferingEdit', {
-                businessId,
-                branchId,
-                serviceId: item.id,
-              })
+        }
+        empty={
+          ready ? (
+            <Stack>
+              <FetchState
+                label="services"
+                pending={page.isPending}
+                error={page.error}
+                retry={() => {
+                  page.refetch();
+                }}
+              />
+              {page.isSuccess ? (
+                <>
+                  <EmptyState
+                    centered
+                    title={
+                      catalogue ? 'No catalogue services' : 'No services set up'
+                    }
+                    message={
+                      !active
+                        ? 'There are no saved services.'
+                        : catalogue
+                        ? 'Add a service to the business catalogue first.'
+                        : 'Choose a catalogue service to set its availability and price here.'
+                    }
+                  />
+                  {catalogue ? (
+                    <Button
+                      label="Open service catalogue"
+                      onPress={() =>
+                        navigation.push('Catalogue', { businessId })
+                      }
+                    />
+                  ) : null}
+                </>
+              ) : null}
+            </Stack>
+          ) : undefined
+        }
+        footer={
+          ready ? (
+            <Stack>
+              <PageControls query={page} />
+              {active && !catalogue ? (
+                browse
+              ) : catalogue && items.length ? (
+                <AppText variant="meta" color="muted">
+                  Choose a service to set its price and availability at{' '}
+                  {branch.data?.name}.
+                </AppText>
+              ) : null}
+            </Stack>
+          ) : undefined
+        }
+        render={({ item, index }) => (
+          <ServiceRow
+            {...item}
+            first={!index}
+            last={index === items.length - 1}
+            open={
+              active || item.offering?.enabled
+                ? () =>
+                    navigation.push('OfferingEdit', {
+                      businessId,
+                      branchId,
+                      serviceId: item.id,
+                    })
+                : undefined
             }
           />
-        </Card>
-      )}
-    />
+        )}
+      />
+    </View>
   );
 }
 
@@ -176,6 +284,16 @@ export function OfferingEditScreen({
         <OfferingContent
           {...route.params}
           companyName={company.name}
+          done={
+            navigation.getState().routes.at(-2)?.name === 'Availability'
+              ? () =>
+                  navigation.popTo('Availability', {
+                    businessId: route.params.businessId,
+                    branchId: route.params.branchId,
+                    saved: true,
+                  })
+              : undefined
+          }
           back={navigation.goBack}
         />
       )}
@@ -188,10 +306,12 @@ function OfferingContent({
   branchId,
   serviceId,
   companyName,
+  done,
   back,
 }: BranchScope & {
   serviceId: string;
   companyName: string;
+  done?: () => void;
   back: () => void;
 }) {
   const business = useBusiness(businessId);
@@ -220,6 +340,7 @@ function OfferingContent({
   )
     return (
       <OfferingEditor
+        done={done}
         saved={offering.data}
         branch={branch.data}
         service={service.data}
@@ -261,6 +382,7 @@ export function OfferingEditor({
   scope,
   back,
   onCommit,
+  done,
 }: {
   saved: Offering | null;
   branch: Branch;
@@ -269,6 +391,7 @@ export function OfferingEditor({
   scope: string[];
   back: () => void;
   onCommit?: (offering: Offering) => void;
+  done?: () => void;
 }) {
   const { space } = useAppTheme();
   const [enabled, setEnabled] = useState(saved?.enabled ?? false);
@@ -322,12 +445,13 @@ export function OfferingEditor({
       );
       return;
     }
-    const overridePrice =
-      mode === 'keep'
-        ? undefined
-        : mode === 'base'
-        ? null
-        : { amount: decimalAmount(amount), currencyCode: currency };
+    const overridePrice = !enabled
+      ? undefined
+      : mode === 'keep'
+      ? undefined
+      : mode === 'base'
+      ? null
+      : { amount: decimalAmount(amount), currencyCode: currency };
     write.run(
       () =>
         api.saveOffering(branch.businessId, branch.id, service.id, {
@@ -349,6 +473,11 @@ export function OfferingEditor({
             ],
             result,
           );
+        if (done) {
+          guard.release();
+          done();
+          return;
+        }
         setMode(result.overridePrice ? 'keep' : 'base');
         setAmount(result.overridePrice?.amount ?? '');
         setEnabled(result.enabled);
@@ -370,60 +499,139 @@ export function OfferingEditor({
       },
     );
   }
-  const action = canSave ? (
-    <Button
-      label="Save availability"
-      loading={write.busy}
-      disabled={!write.online}
-      onPress={save}
-    />
-  ) : null;
-  const currencyMismatch =
+  const parsed = amountInput.safeParse(amount);
+  const preview =
+    chosenPrice ??
+    (parsed.success
+      ? { currencyCode: currency, amount: decimalAmount(parsed.data) }
+      : null);
+  const mismatch =
     enabled &&
-    (conflict ||
-      (mode === 'override' &&
-        !amountInput.safeParse(amount).success &&
-        service.basePrice.currencyCode !== currency));
-  return (
-    <OwnerForm actions={action}>
-      <OwnerTitle
-        title="Branch availability"
-        parent={branch.name}
-        detail={scope.slice(-2).join(' · ')}
-        back={back}
-      />
-      {!write.online ? <OfflineBanner /> : null}
-      <Card style={{ padding: space[12], gap: space[8] }}>
-        <View style={[styles.priceLine, { gap: space[8] }]}>
-          <AppText variant="subtitle">{service.name}</AppText>
-          <StatusBadge
-            label={displayed?.available ? 'Available' : 'Unavailable'}
-            tone={displayed?.available ? 'success' : 'warning'}
-          />
+    (conflict || (!preview && service.basePrice.currencyCode !== currency));
+  const dirty =
+    enabled !== (saved?.enabled ?? false) ||
+    mode === 'override' ||
+    (mode === 'base' && !!saved?.overridePrice);
+  const guard = useDraftGuard(dirty, write.busy);
+  const { colors, radius, sizes } = useAppTheme();
+  const choice = (custom: boolean) => {
+    const selected = custom ? mode !== 'base' : mode === 'base';
+    return (
+      <Pressable
+        accessibilityRole="radio"
+        accessibilityLabel={
+          custom ? 'Set branch override' : 'Use catalogue base'
+        }
+        disabled={write.busy}
+        accessibilityState={{ checked: selected, disabled: write.busy }}
+        onPress={() => changeMode(custom ? 'override' : 'base')}
+        style={[
+          ui.line,
+          ui.wrap,
+          ui.outline,
+          {
+            minHeight: sizes.control,
+            padding: space[12],
+            gap: space[8],
+            borderRadius: radius.control,
+
+            borderColor: selected ? colors.primary : colors.controlBorder,
+            backgroundColor: selected ? colors.primarySoft : colors.surface,
+          },
+        ]}
+      >
+        <View
+          style={[
+            ui.middle,
+            ui.ring,
+            {
+              borderRadius: radius.pill,
+              width: sizes.smallIcon,
+              height: sizes.smallIcon,
+              borderColor: selected ? colors.primary : colors.controlBorder,
+            },
+          ]}
+        >
+          {selected ? (
+            <View
+              style={{
+                backgroundColor: colors.primary,
+                borderRadius: radius.pill,
+                width: space[12],
+                height: space[12],
+              }}
+            />
+          ) : null}
         </View>
-        <PriceLine
-          label="Catalogue base"
-          value={priceLabel(service.basePrice)}
-        />
-        {displayed?.overridePrice ? (
-          <PriceLine
-            label="Saved branch override"
-            value={priceLabel(displayed.overridePrice)}
-          />
+        <AppText style={ui.bold} color={selected ? 'primary' : 'ink'}>
+          {custom ? 'Custom price' : 'Catalogue price'}
+        </AppText>
+        {!custom ? (
+          <AppText variant="meta" style={ui.trailing}>
+            {priceLabel(service.basePrice)}
+          </AppText>
         ) : null}
-        {service.basePrice.currencyCode !== currency ? (
-          <PriceLine label="Branch currency" value={currency} />
+      </Pressable>
+    );
+  };
+  return (
+    <BranchPage
+      full
+      header={<BranchHeader title="Service pricing" back={back} />}
+      actions={
+        canSave ? (
+          <Button
+            label="Save changes"
+            accessibilityLabel="Save availability"
+            loading={write.busy}
+            disabled={!write.online || mismatch || (!active && enabled)}
+            onPress={save}
+          />
+        ) : undefined
+      }
+    >
+      {!write.online ? <OfflineBanner /> : null}
+      <View style={[ui.line, { gap: space[12] }]}>
+        <IconTile icon={WrenchIcon} tone="plumbing" />
+        <View style={ui.flex}>
+          <AppText variant="section">{service.name}</AppText>
+          <AppText variant="meta" color="muted">
+            {scope.slice(-2).join(' · ')} · {currency}
+          </AppText>
+        </View>
+      </View>
+      <Card style={{ padding: space[16] }}>
+        {canSave ? (
+          <OwnerToggle
+            label="Enable at this branch"
+            checked={enabled}
+            change={value => {
+              setEnabled(value);
+              setFeedback('');
+              setFieldError('');
+              if (!value) {
+                setMode(saved?.overridePrice ? 'keep' : 'base');
+                setAmount(
+                  saved?.overridePrice?.currencyCode === currency
+                    ? saved.overridePrice.amount
+                    : '',
+                );
+              }
+            }}
+            disabled={write.busy || (!active && !enabled)}
+          />
         ) : null}
         <Divider />
         <PriceLine
           label="Current effective price"
-          value={
-            displayed?.effectivePrice
-              ? priceLabel(displayed.effectivePrice)
-              : 'Not available'
-          }
-          highlight={!!displayed?.effectivePrice}
+          value={priceLabel(saved?.effectivePrice)}
         />
+        {saved?.overridePrice && !saved.available ? (
+          <PriceLine
+            label="Saved branch price"
+            value={priceLabel(saved.overridePrice)}
+          />
+        ) : null}
       </Card>
       {!active ? (
         <UnavailableState
@@ -431,67 +639,42 @@ export function OfferingEditor({
           message="An active business, branch and service are required to enable availability."
         />
       ) : null}
-      {canSave ? (
+      {active && enabled ? (
         <Stack>
-          <Card
-            style={{ paddingHorizontal: space[12], paddingVertical: space[8] }}
-          >
-            <OwnerToggle
-              label="Enable at this branch"
-              checked={enabled}
-              change={value => {
-                setEnabled(value);
-                setFeedback('');
-                setFieldError('');
+          <AppText variant="section">Price for this branch</AppText>
+          {choice(false)}
+          {choice(true)}
+          {mode !== 'base' ? (
+            <TextField
+              label="Branch price"
+              accessibilityLabel={'Override amount · ' + currency}
+              leading={
+                <AppText variant="label" color="muted">
+                  {currency}
+                </AppText>
+              }
+              value={amount}
+              placeholder={'Enter a ' + currency + ' amount'}
+              keyboardType="decimal-pad"
+              editable={!write.busy}
+              onChangeText={value => {
+                setAmount(value);
+                changeMode('override');
               }}
-              disabled={write.busy || (!active && !enabled)}
+              error={fieldError || undefined}
             />
-          </Card>
-          {active ? (
-            <>
-              <OwnerChoice
-                label="Pricing mode"
-                disclosure
-                value={mode}
-                onChange={changeMode}
-                disabled={write.busy}
-                options={[
-                  ...(displayed?.overridePrice
-                    ? [{ value: 'keep' as const, label: 'Keep saved override' }]
-                    : []),
-                  { value: 'base' as const, label: 'Use catalogue base' },
-                  { value: 'override' as const, label: 'Set branch override' },
-                ]}
-              />
-              {mode === 'override' ||
-              (mode === 'keep' &&
-                displayed?.overridePrice?.currencyCode === currency) ? (
-                <TextField
-                  label={'Override amount · ' + currency}
-                  placeholder={'Enter a ' + currency + ' amount'}
-                  value={amount}
-                  keyboardType="decimal-pad"
-                  onChangeText={value => {
-                    if (mode === 'keep') changeMode('override');
-                    setAmount(value);
-                    setFieldError('');
-                  }}
-                  editable={!write.busy}
-                  error={fieldError || undefined}
-                />
-              ) : null}
-              {displayed?.overridePrice && mode !== 'base' ? (
-                <CompanyGroup>
-                  <CompanyRow
-                    title="Reset to base price"
-                    icon={RotateCcwIcon}
-                    onPress={write.busy ? undefined : () => changeMode('base')}
-                  />
-                </CompanyGroup>
-              ) : null}
-            </>
           ) : null}
-          {currencyMismatch ? (
+          {saved?.overridePrice && mode !== 'base' ? (
+            <Button
+              label="Reset to catalogue price"
+              accessibilityLabel="Reset to base price"
+              icon={RotateCcwIcon}
+              variant="ghost"
+              disabled={write.busy}
+              onPress={() => changeMode('base')}
+            />
+          ) : null}
+          {mismatch ? (
             <OwnerNotice
               title="Currency mismatch"
               message={
@@ -501,20 +684,48 @@ export function OfferingEditor({
               icon={CircleAlertIcon}
             />
           ) : null}
-          {fieldError && mode !== 'override' && !currencyMismatch ? (
-            <AppText color="danger" accessibilityRole="alert">
-              {fieldError}
-            </AppText>
-          ) : null}
-          {feedback ? (
-            <AppText color="primary" accessibilityLiveRegion="polite">
-              {feedback}
-            </AppText>
-          ) : null}
-          <SaveFeedback error={write.error} />
         </Stack>
       ) : null}
-    </OwnerForm>
+      {!enabled && saved?.enabled ? (
+        <OwnerNotice
+          title="New inquiries will stop"
+          message={
+            'Existing conversations and the saved price at ' +
+            branch.name +
+            ' will remain.'
+          }
+          tone="warning"
+          icon={CircleAlertIcon}
+        />
+      ) : null}
+      {fieldError && mode === 'base' ? (
+        <AppText color="danger" accessibilityRole="alert">
+          {fieldError}
+        </AppText>
+      ) : null}
+      {dirty && (!enabled || (!mismatch && preview)) ? (
+        <View
+          style={{
+            backgroundColor: colors.primarySoft,
+            borderRadius: radius.control,
+            padding: space[16],
+          }}
+        >
+          <PriceLine
+            label="After saving"
+            highlight
+            value={enabled ? priceLabel(preview) : 'Disabled'}
+          />
+        </View>
+      ) : null}
+      {feedback ? (
+        <AppText color="primary" accessibilityLiveRegion="polite">
+          {feedback}
+        </AppText>
+      ) : null}
+      <SaveFeedback error={write.error} />
+      {guard.prompt}
+    </BranchPage>
   );
 }
 

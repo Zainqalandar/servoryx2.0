@@ -8,7 +8,7 @@ import {
 } from '../manager/OwnerAccess';
 import { useReducedMotion } from '../../theme/useReducedMotion';
 import { AvailabilityScreen, OfferingEditScreen } from './AvailabilityScreens';
-import { BranchEditScreen, BranchScreen } from './BranchScreens';
+import { BranchScreen } from './BranchScreens';
 import { CatalogueScreen, ServiceEditScreen } from './CatalogueScreens';
 import { CompanyEditScreen } from './CompanyScreens';
 import type { OwnerStack } from './navigation';
@@ -51,7 +51,7 @@ export function OwnerNavigator() {
       />
       <Stack.Screen name="BusinessEdit" component={BusinessEditScreen} />
       <Stack.Screen name="Business" component={BusinessScreen} />
-      <Stack.Screen name="BranchEdit" component={BranchEditScreen} />
+      <Stack.Screen name="BranchEdit" component={BranchScreen} />
       <Stack.Screen name="Branch" component={BranchScreen} />
       <Stack.Screen name="Catalogue" component={CatalogueScreen} />
       <Stack.Screen name="ServiceEdit" component={ServiceEditScreen} />

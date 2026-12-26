@@ -1,3 +1,7 @@
+import {
+  hoursToday,
+  localWeekday,
+} from '../src/features/owner/BranchWorkingHours';
 import React from 'react';
 import { Alert } from 'react-native';
 import {
@@ -158,6 +162,10 @@ async function press(label: string) {
   await act(async () => fireEvent.press(target));
 }
 
+async function tab(name: string) {
+  const control = await screen.findByRole('tab', { name });
+  await act(async () => fireEvent.press(control));
+}
 beforeEach(() => {
   queryClient.clear();
   transport.mockReset();
@@ -501,29 +509,37 @@ test('highlights overlapping branch hours and keeps location and hours through a
     name: 'BranchEdit',
     params: { businessId: business.id, branchId: branch.id },
   });
-  await press('Add interval');
+  await tab('Location');
   await press('Edit coverage areas');
   await act(async () =>
     fireEvent.press(await screen.findByRole('checkbox', { name: 'Clifton' })),
   );
   await press('Apply coverage areas');
+  await tab('Hours');
+  await press('Monday');
+  await press('Add interval');
   fireEvent.changeText(screen.getByLabelText('Opening time 2'), '16:00');
   fireEvent.changeText(screen.getByLabelText('Closing time 2'), '18:30');
-  await press('Save branch');
+  await press('Apply hours');
   expect(await screen.findByText('Intervals overlap')).toBeOnTheScreen();
   expect(writes).toHaveLength(0);
   fireEvent.changeText(screen.getByLabelText('Opening time 2'), '17:30');
+  await press('Apply hours');
   await press('Save branch');
   expect(
     await screen.findByText('Couldn’t save this branch'),
   ).toBeOnTheScreen();
+  await tab('Location');
   expect(
     screen.getByRole('checkbox', { name: 'Garden', checked: true }),
   ).toBeOnTheScreen();
   expect(
     screen.getByRole('checkbox', { name: 'Clifton', checked: true }),
   ).toBeOnTheScreen();
+  await tab('Hours');
+  await press('Monday');
   expect(screen.getByLabelText('Opening time 2')).toHaveDisplayValue('17:30');
+  await press('Close');
   await press('Retry save');
   expect(writes).toHaveLength(2);
   expect(writes[0]).toMatchObject({
@@ -588,6 +604,7 @@ test('sets a branch pin and saves only coverage selected for the current city', 
     screen.getByLabelText('Contact phone'),
     branch.contactPhone,
   );
+  await tab('Location');
   await press('Choose a city');
   fireEvent.press(
     await screen.findByRole('radio', { name: 'Karachi · Sindh' }),
@@ -599,6 +616,7 @@ test('sets a branch pin and saves only coverage selected for the current city', 
   fireEvent.press(
     await screen.findByRole('radio', { name: 'Lahore · Punjab' }),
   );
+  await press('Change city');
   expect(screen.queryByRole('checkbox', { name: 'Clifton' })).toBeNull();
   await press('Choose coverage areas');
   fireEvent.press(await screen.findByRole('checkbox', { name: 'Johar Town' }));
@@ -618,11 +636,14 @@ test('sets a branch pin and saves only coverage selected for the current city', 
     nativeEvent: { lngLat: [point.longitude, point.latitude] },
   });
   await press('Use this pin');
+  await tab('Hours');
+  await press('Monday');
   fireEvent(
     await screen.findByRole('switch', { name: 'Open on Monday' }),
     'valueChange',
     true,
   );
+  await press('Apply hours');
   await press('Save branch');
   expect(writes).toHaveLength(1);
   expect(writes[0]).toMatchObject({
@@ -636,7 +657,10 @@ test('sets a branch pin and saves only coverage selected for the current city', 
       },
     ]),
   });
-  expect(writes[0]).toMatchObject({ countryCode: 'PK', priceCurrencyCode: 'PKR' });
+  expect(writes[0]).toMatchObject({
+    countryCode: 'PK',
+    priceCurrencyCode: 'PKR',
+  });
 });
 
 test('blocks enablement when the catalogue price uses a different currency', async () => {
@@ -700,7 +724,9 @@ test('edits a branch override using the branch currency and preserves decimal ze
     name: 'Enable at this branch',
   });
   await act(async () => fireEvent(toggle, 'valueChange', true));
-  await press('Pricing mode: Use catalogue base');
+  expect(
+    screen.getByRole('radio', { name: 'Use catalogue base' }),
+  ).toBeChecked();
   const option = await screen.findByRole('radio', {
     name: 'Set branch override',
   });
@@ -710,4 +736,106 @@ test('edits a branch override using the branch currency and preserves decimal ze
   expect(
     await screen.findByLabelText('Current effective price, PKR 0.00'),
   ).toBeOnTheScreen();
+});
+
+test('uses the branch calendar day and includes overnight carry across the week boundary', () => {
+  const moment = new Date('2026-12-26T19:02:00Z');
+  expect(localWeekday('Asia/Karachi', moment)).toBe(0);
+  expect(localWeekday('UTC', moment)).toBe(6);
+  const hours = branch.workingHours.map(d =>
+    d.weekday === 6
+      ? {
+          ...d,
+          intervals: [{ open: '22:00', close: '03:00', overnight: true }],
+        }
+      : d,
+  );
+  expect(hoursToday(hours, 0)).toBe('00:00 – 03:00');
+  expect(hoursToday(hours, 1)).toBe('Closed');
+});
+
+test('list opens the correct profile, hours edit keeps its draft and deactivation requires confirmation', async () => {
+  let deletes = 0;
+  mockApi(request => {
+    if (request.url === companyPath) return company;
+    if (request.url === businessPath) return business;
+    if (request.url === businessPath + '/branches')
+      return page([{ ...branch, active: !deletes }]);
+    if (request.url === branchPath && request.method === 'DELETE') {
+      deletes++;
+      return undefined;
+    }
+    if (request.url === branchPath) return { ...branch, active: !deletes };
+    return page([]);
+  });
+  await open({ name: 'Business', params: { businessId: business.id } });
+  await press('Open branch ' + branch.name);
+  await press('Working hours');
+  await press('Edit working hours');
+  await press('Monday');
+  fireEvent(screen.getByLabelText('Open on Monday'), 'valueChange', true);
+  await press('Close');
+  await press('Monday');
+  expect(screen.getByLabelText('Open on Monday')).toHaveProp('value', false);
+  await press('Close');
+  await tab('Details');
+  fireEvent.changeText(screen.getByLabelText('Branch name'), 'Unsaved');
+  await press('Go back');
+  await press('Keep editing');
+  expect(screen.getByLabelText('Branch name')).toHaveDisplayValue('Unsaved');
+  await press('Deactivate branch');
+  await press('Discard and continue');
+  await press('Keep branch active');
+  expect(deletes).toBe(0);
+  expect(screen.getByLabelText('Branch name')).toHaveDisplayValue(branch.name);
+  await press('Deactivate branch');
+  const actions = screen.getAllByRole('button', { name: 'Deactivate branch' });
+  await act(async () => fireEvent.press(actions[actions.length - 1]!));
+  await waitFor(() => expect(deletes).toBe(1));
+  await press('Go back');
+  expect(await screen.findByText('Inactive branch')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Edit branch' })).toBeNull();
+});
+
+test('keeps configured and catalogue rates separate and restores the source list after saving', async () => {
+  let saved = link;
+  mockApi(request => {
+    if (request.url === companyPath) return company;
+    if (request.url === businessPath) return business;
+    if (request.url === branchPath) return branch;
+    if (request.url === branchPath + '/services') return page([saved]);
+    if (request.url === businessPath + '/services') return page([service]);
+    if (request.url === servicePath) return service;
+    if (request.url === linkPath) {
+      if (request.method === 'PUT') {
+        expect(request.data).toEqual({ enabled: true, overridePrice: null });
+        saved = {
+          ...link,
+          overridePrice: null,
+          effectivePrice: basePrice,
+          priceSource: 'BASE',
+        };
+      }
+      return saved;
+    }
+    return page([]);
+  });
+  await open({
+    name: 'Branch',
+    params: { businessId: business.id, branchId: branch.id },
+  });
+  await press('Services & prices');
+  expect(await screen.findByText('PKR 0.00')).toBeTruthy();
+  await tab('Catalogue');
+  expect(await screen.findByText('PKR 10.00')).toBeTruthy();
+  await press('Price and availability for ' + service.name);
+  await press('Reset to base price');
+  expect(screen.getByLabelText('After saving, PKR 10.00')).toBeTruthy();
+  await press('Save availability');
+  expect(await screen.findByText('Branch service saved')).toBeTruthy();
+  expect(
+    screen.getByRole('tab', { name: 'Catalogue', selected: true }),
+  ).toBeTruthy();
+  await tab('Configured');
+  expect(await screen.findByText('PKR 10.00')).toBeTruthy();
 });

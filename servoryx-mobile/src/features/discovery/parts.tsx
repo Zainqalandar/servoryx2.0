@@ -693,6 +693,7 @@ export function PublicList<T>({
   windowedFeed = false,
   onEndReached,
   fixedTopInset = false,
+  insetHandled = false,
 }: {
   items: T[];
   identify: (item: T) => string;
@@ -711,6 +712,7 @@ export function PublicList<T>({
   windowedFeed?: boolean;
   onEndReached?: () => void;
   fixedTopInset?: boolean;
+  insetHandled?: boolean;
 }) {
   const { colors, space, sizes } = useAppTheme();
   const insets = useSafeAreaInsets();
@@ -749,7 +751,7 @@ export function PublicList<T>({
           width: Math.min(width, sizes.content),
           paddingLeft: Math.max(gutter, insets.left),
           paddingRight: Math.max(gutter, insets.right),
-          paddingTop: heading ? space[8] : space[20] + (fixedTopInset ? 0 : insets.top),
+          paddingTop: heading ? space[8] : space[20] + (fixedTopInset || insetHandled ? 0 : insets.top),
           paddingBottom: space[24] + (bottomInset ? insets.bottom : 0),
         },
       ]}
@@ -768,7 +770,7 @@ export function PublicList<T>({
               width: Math.min(width, sizes.content),
               paddingLeft: Math.max(gutter, insets.left),
               paddingRight: Math.max(gutter, insets.right),
-              paddingTop: (fixedTopInset ? 0 : insets.top) + space[8],
+              paddingTop: (fixedTopInset || insetHandled ? 0 : insets.top) + space[8],
             },
           ]}
         >

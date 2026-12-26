@@ -1,166 +1,154 @@
 import React, { useState } from 'react';
-import { Modal, StyleSheet, View } from 'react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { FeedbackLink } from '../reviews/ReviewLinks';
-import type {
-  NativeStackNavigationProp,
-  NativeStackScreenProps,
-} from '@react-navigation/native-stack';
+import { View } from 'react-native';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useQueryClient } from '@tanstack/react-query';
-import { useForm, useWatch } from 'react-hook-form';
+import {
+  useForm,
+  useWatch,
+  type FieldErrors,
+  type FieldPath,
+} from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
 import { CompanyGroup, CompanyRow } from '../../components/CompanySurfaces';
 import {
   CircleAlertIcon,
-  ChevronDownIcon,
+  ClockIcon,
+  MapIcon,
   MapPinIcon,
+  PhoneIcon,
+  PowerIcon,
+  StoreIcon,
+  PencilIcon,
+  EyeOffIcon,
+  MessagesIcon,
+  MessageSquareIcon,
 } from '../../components/icons';
-import { BottomActionBar, Screen } from '../../components/Screen';
-import { OfflineBanner, UnavailableState } from '../../components/States';
 import {
-  AppHeader,
-  Card,
-  SectionHeader,
-  StatusBadge,
-} from '../../components/Surfaces';
+  OfflineBanner,
+  UnavailableState,
+  Skeleton,
+} from '../../components/States';
 import { ApiError } from '../../services/http';
 import { useAppTheme } from '../../theme/ThemeProvider';
-import { useReducedMotion } from '../../theme/useReducedMotion';
-import { BackHeader } from '../discovery/parts';
 import type { Branch } from './contracts';
 import {
   branchForm,
   branchLocationKey,
+  coordinatesForm,
   weekdayNames,
   type BranchFields,
 } from './forms';
-import type { OwnerStack } from './navigation';
+import type { BranchTab, OwnerStack } from './navigation';
 import { ownerApi } from './ownerApi';
-import { useBranch, useBusiness, useOwnerPage } from './queries';
+import { useBranch, useBusiness } from './queries';
 import { BranchMapPin, type BranchCoordinates } from './BranchMapPin';
 import { BranchLocationFields } from './BranchLocationFields';
 import { BranchWorkingHours } from './BranchWorkingHours';
-import { OwnerForm, OwnerNotice, OwnerPair, OwnerTitle } from './OwnerVisuals';
+import { BranchProfile } from './BranchProfile';
+import {
+  BranchHeader,
+  BranchPage,
+  BranchScopeLine,
+  BranchSheet,
+  BranchTabs,
+  ui,
+  useDraftGuard,
+} from './BranchUI';
+import { OwnerNotice } from './OwnerVisuals';
 import {
   applyFieldErrors,
   FetchState,
   OwnerField,
-  OwnerHeader,
-  PageControls,
   SaveFeedback,
-  Stack,
   useOwnerWrite,
   useOperations,
   VerifiedOperation,
-  priceLabel,
+  scopeLost,
 } from './shared';
 
-type BranchNavigation = NativeStackNavigationProp<OwnerStack>;
+type BranchProps =
+  | NativeStackScreenProps<OwnerStack, 'Branch'>
+  | NativeStackScreenProps<OwnerStack, 'BranchEdit'>;
 
-export function BranchEditScreen({
-  navigation,
-  route,
-}: NativeStackScreenProps<OwnerStack, 'BranchEdit'>) {
+export function BranchScreen(props: BranchProps) {
   return (
-    <VerifiedOperation title="Branch profile" back={navigation.goBack}>
-      {company => (
-        <BranchContent
-          {...route.params}
-          companyName={company.name}
-          navigation={navigation}
-          edit
-        />
-      )}
-    </VerifiedOperation>
-  );
-}
-
-export function BranchScreen({
-  navigation,
-  route,
-}: NativeStackScreenProps<OwnerStack, 'Branch'>) {
-  return (
-    <VerifiedOperation title="Branch" back={navigation.goBack}>
-      {company => (
-        <BranchContent
-          {...route.params}
-          companyName={company.name}
-          navigation={navigation}
-        />
-      )}
+    <VerifiedOperation title="Branch profile" back={props.navigation.goBack}>
+      {company => <BranchContent {...props} companyName={company.name} />}
     </VerifiedOperation>
   );
 }
 
 function BranchContent({
   companyName,
-  businessId,
-  branchId,
   navigation,
-  edit,
-}: {
-  companyName: string;
-  businessId: string;
-  branchId?: string;
-  navigation: BranchNavigation;
-  edit?: boolean;
-}) {
+  route,
+}: BranchProps & { companyName: string }) {
+  const { businessId, branchId } = route.params;
   const business = useBusiness(businessId);
   const branch = useBranch(businessId, branchId);
   const error = business.error ?? branch.error;
   const pending = business.isPending || (!!branchId && branch.isPending);
-  const scope = [
-    companyName,
-    ...(business.data ? [business.data.name] : []),
-    ...(branch.data ? [branch.data.name] : []),
-  ];
   const locked =
-    edit && (!business.data?.active || branch.data?.active === false);
+    route.name === 'BranchEdit' &&
+    (!business.data?.active || branch.data?.active === false);
+  const back = navigation.goBack;
   if (
     !pending &&
-    !error &&
+    !scopeLost(error) &&
     business.data &&
     (!branchId || branch.data) &&
     !locked
   ) {
-    if (edit)
+    const scope = [
+      companyName,
+      business.data.name,
+      ...(branch.data ? [branch.data.name] : []),
+    ];
+    if (route.name === 'BranchEdit')
       return (
         <BranchEditor
           key={branchId ?? businessId}
           businessId={businessId}
           branch={branch.data}
           scope={scope}
-          back={navigation.goBack}
+          back={back}
+          initialTab={route.params.tab}
+          allowDeactivate={!!branchId}
           onSaved={saved => {
-            if (branchId) navigation.goBack();
+            if (branchId) back();
             else
               navigation.replace('Branch', { businessId, branchId: saved.id });
           }}
         />
       );
-    if (branch.data)
+    if (branch.data) {
+      const params = { businessId, branchId: branch.data.id };
       return (
-        <BranchDetails
+        <BranchProfile
           branch={branch.data}
-          businessActive={business.data.active}
           scope={scope}
-          navigation={navigation}
+          businessActive={business.data.active}
+          type={business.data.type}
+          back={back}
+          canReview
+          canPrice
+          view={route.params.view}
+          show={view => navigation.push('Branch', { ...params, view })}
+          edit={tab => navigation.push('BranchEdit', { ...params, tab })}
+          services={() => navigation.push('Availability', params)}
         />
       );
+    }
   }
   return (
-    <Screen bottomInset={false}>
-      <OwnerHeader
-        title="Branch profile"
-        scope={scope}
-        back={navigation.goBack}
-      />
+    <BranchPage header={<BranchHeader title="Branch profile" back={back} />}>
+      {pending ? <Skeleton label="Loading branch" /> : null}
       <FetchState
-        label="branch scope"
-        pending={pending}
+        label="branch"
         error={error}
+        pending={pending}
         retry={() => {
           business.refetch();
           if (branchId) branch.refetch();
@@ -172,8 +160,31 @@ function BranchContent({
           message="An active business and branch are required."
         />
       ) : null}
-    </Screen>
+    </BranchPage>
   );
+}
+
+const tabs = ['Details', 'Location', 'Hours'] as const;
+const fields: Record<string, FieldPath<BranchFields>> = {
+  name: 'name',
+  address: 'address',
+  contactPhone: 'contactPhone',
+  city: 'city',
+  serviceAreas: 'serviceAreas',
+  'location.latitude': 'latitude',
+  'location.longitude': 'longitude',
+  location: 'latitude',
+  timezone: 'timezone',
+  workingHours: 'workingHours',
+};
+function invalidTabs(errors: FieldErrors<BranchFields>) {
+  const result: BranchTab[] = [];
+  if (errors.name || errors.contactPhone || errors.address)
+    result.push('Details');
+  if (errors.city || errors.serviceAreas || errors.latitude || errors.longitude)
+    result.push('Location');
+  if (errors.timezone || errors.workingHours) result.push('Hours');
+  return result;
 }
 
 export function BranchEditor({
@@ -182,19 +193,27 @@ export function BranchEditor({
   scope,
   back,
   onSaved,
+  initialTab = 'Details',
+  allowDeactivate = false,
 }: {
   businessId: string;
   branch?: Branch;
   scope: string[];
   back: () => void;
   onSaved: (branch: Branch) => void;
+  initialTab?: BranchTab;
+  allowDeactivate?: boolean;
 }) {
   const write = useOwnerWrite<Branch>();
+  const remove = useOwnerWrite<void>();
   const client = useQueryClient();
   const { key, api } = useOperations();
-  const [day, setDay] = useState<number | undefined>(1);
+  const { colors, space, sizes } = useAppTheme();
+  const [tab, setTab] = useState<BranchTab>(initialTab);
   const [cityCenter, setCityCenter] = useState<BranchCoordinates | null>();
-  const [manualPin, setManualPin] = useState(false);
+  const [manual, setManual] = useState(false);
+  const [changedCity, setChangedCity] = useState(false);
+  const [confirm, setConfirm] = useState<'discard' | 'deactivate'>();
   const form = useForm<BranchFields>({
     resolver: zodResolver(branchForm),
     defaultValues: {
@@ -206,34 +225,58 @@ export function BranchEditor({
       latitude: branch ? String(branch.location.latitude) : '',
       longitude: branch ? String(branch.location.longitude) : '',
       timezone: branch?.timezone ?? 'Asia/Karachi',
-      workingHours:
-        branch?.workingHours ??
-        weekdayNames.map((_, weekday) => ({ weekday, intervals: [] })),
+      workingHours: weekdayNames.map((_, weekday) => ({
+        weekday,
+        intervals:
+          branch?.workingHours.find(entry => entry.weekday === weekday)
+            ?.intervals ?? [],
+      })),
     },
   });
-  const [lat, lng, city, areas] = useWatch({
-    control: form.control,
-    name: ['latitude', 'longitude', 'city', 'serviceAreas'],
+  const {
+    control,
+    setValue,
+    formState: { errors, isDirty },
+  } = form;
+  const busy = write.busy || remove.busy;
+  const guard = useDraftGuard(isDirty, busy);
+  const [latitude, longitude, city, areas, zone] = useWatch({
+    control,
+    name: ['latitude', 'longitude', 'city', 'serviceAreas', 'timezone'],
   });
-  const pin =
-    lat.trim() &&
-    lng.trim() &&
-    Math.abs(Number(lat)) <= 90 &&
-    Math.abs(Number(lng)) <= 180
-      ? { latitude: Number(lat), longitude: Number(lng) }
-      : undefined;
+  const point = coordinatesForm.safeParse({ latitude, longitude });
+  const pin = point.success
+    ? { latitude: Number(latitude), longitude: Number(longitude) }
+    : undefined;
+  const branchKey = [...key, 'business', businessId, 'branch', branch?.id];
+  const savePin = (location: BranchCoordinates) => {
+    setValue('latitude', String(location.latitude), {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+    setValue('longitude', String(location.longitude), {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+  };
+  function showFirstError(issues: FieldErrors<BranchFields>) {
+    const next = invalidTabs(issues)[0];
+    if (!next) return;
+    setTab(next);
+    const focus = (
+      ['name', 'contactPhone', 'address', 'timezone'] as const
+    ).find(name => issues[name]);
+    if (focus) requestAnimationFrame(() => form.setFocus(focus));
+  }
   const submit = form.handleSubmit(
-    ({ latitude, longitude, ...values }) =>
+    ({ latitude: lat, longitude: lng, ...values }) =>
       write.run(
         () =>
           api.saveBranch(
             businessId,
             {
               ...values,
-              location: {
-                latitude: Number(latitude),
-                longitude: Number(longitude),
-              },
+              location: { latitude: Number(lat), longitude: Number(lng) },
             },
             branch?.id,
           ),
@@ -242,52 +285,60 @@ export function BranchEditor({
             [...key, 'business', businessId, 'branch', saved.id],
             saved,
           );
+          guard.release();
           onSaved(saved);
         },
-        error =>
-          applyFieldErrors(error, form.setError, {
-            name: 'name',
-            address: 'address',
-            contactPhone: 'contactPhone',
-            city: 'city',
-            serviceAreas: 'serviceAreas',
-            'location.latitude': 'latitude',
-            'location.longitude': 'longitude',
-            timezone: 'timezone',
-            workingHours: 'workingHours',
-          }),
+        error => {
+          applyFieldErrors(error, form.setError, fields);
+          if (error instanceof ApiError) {
+            const field = error.details
+              .map(
+                issue => fields[issue.path] ?? fields[issue.path.split('.')[0]],
+              )
+              .find(Boolean);
+            if (field) showFirstError({ [field]: { type: 'server' } });
+          }
+        },
       ),
-    errors => {
-      const schedule = errors.workingHours;
-      if (Array.isArray(schedule)) {
-        const first = schedule.findIndex(Boolean);
-        if (first >= 0) setDay(first);
-      }
-    },
+    showFirstError,
   );
-  const errors = form.formState.errors;
-  const requestStatus =
-    write.error instanceof ApiError ? write.error.status : undefined;
-  const retry = !!write.error && (!requestStatus || requestStatus >= 500);
+  const retry =
+    !!write.error &&
+    (!(write.error instanceof ApiError) ||
+      !write.error.status ||
+      write.error.status >= 500);
+  const title = branch ? 'Edit branch' : 'Add branch';
+  const changeTab = (next: BranchTab) => {
+    if (!busy) setTab(next);
+  };
   return (
-    <OwnerForm
+    <BranchPage
+      section={tab}
+      header={
+        <>
+          <BranchHeader title={title} back={back} />
+          <BranchTabs
+            values={tabs}
+            selected={tab}
+            change={changeTab}
+            errors={invalidTabs(errors)}
+            disabled={busy}
+          />
+        </>
+      }
       actions={
         <Button
-          label={retry ? 'Retry save' : 'Save branch'}
+          label={retry ? 'Retry save' : branch ? 'Save changes' : 'Save branch'}
+          accessibilityLabel={retry ? 'Retry save' : 'Save branch'}
           loading={write.busy}
-          disabled={!write.online}
+          disabled={!write.online || remove.busy}
           onPress={() => {
             submit();
           }}
         />
       }
     >
-      <OwnerTitle
-        title={branch ? 'Edit branch' : 'Add branch'}
-        parent={scope[1] ?? scope[0] ?? 'Workspace'}
-        detail={retry ? branch?.name : undefined}
-        back={back}
-      />
+      <BranchScopeLine scope={scope} />
       {!write.online ? <OfflineBanner /> : null}
       {retry ? (
         <OwnerNotice
@@ -299,370 +350,328 @@ export function BranchEditor({
       ) : (
         <SaveFeedback error={write.error} />
       )}
-      <Stack>
-        <SectionHeader title="Branch details" />
-        <OwnerPair>
+      {invalidTabs(errors).length ? (
+        <AppText accessibilityRole="alert" variant="meta" color="danger">
+          Check {invalidTabs(errors).join(' and ')}. Your entries are still
+          here.
+        </AppText>
+      ) : null}
+      {tab === 'Details' ? (
+        <>
           <OwnerField
             name="name"
             label="Branch name"
-            control={form.control}
+            placeholder="Enter a name"
+            leading={
+              <StoreIcon
+                accessible={false}
+                color={colors.muted}
+                size={sizes.smallIcon}
+              />
+            }
+            control={control}
             maxLength={160}
-            editable={!write.busy}
+            editable={!busy}
           />
           <OwnerField
             name="contactPhone"
             label="Contact phone"
-            keyboardType="phone-pad"
-            control={form.control}
-            maxLength={40}
-            editable={!write.busy}
-          />
-        </OwnerPair>
-        <OwnerField
-          name="address"
-          label="Address"
-          control={form.control}
-          maxLength={500}
-          editable={!write.busy}
-        />
-      </Stack>
-      <Stack>
-        <SectionHeader title="Location and coverage" />
-        <BranchLocationFields
-          city={city}
-          areas={areas}
-          cityError={errors.city?.message}
-          areaError={errors.serviceAreas?.message}
-          disabled={write.busy}
-          online={write.online}
-          onCity={option => {
-            if (branchLocationKey(city) !== branchLocationKey(option.name)) {
-              form.setValue('serviceAreas', [], { shouldDirty: true });
-              form.setValue('latitude', '', { shouldDirty: true });
-              form.setValue('longitude', '', { shouldDirty: true });
-              form.clearErrors(['serviceAreas', 'latitude', 'longitude']);
+            placeholder="Enter a phone number"
+            leading={
+              <PhoneIcon
+                accessible={false}
+                color={colors.muted}
+                size={sizes.smallIcon}
+              />
             }
-            setCityCenter(option.center);
-            form.setValue('city', option.name, {
-              shouldDirty: true,
-              shouldValidate: true,
-            });
-          }}
-          onAreas={values =>
-            form.setValue('serviceAreas', values, {
+            keyboardType="phone-pad"
+            control={control}
+            maxLength={40}
+            editable={!busy}
+          />
+          <OwnerField
+            name="address"
+            label="Street address"
+            accessibilityLabel="Address"
+            placeholder="Building, street and block"
+            leading={
+              <MapPinIcon
+                accessible={false}
+                color={colors.muted}
+                size={sizes.smallIcon}
+              />
+            }
+            multiline
+            style={{ minHeight: space[40] * 2 }}
+            control={control}
+            maxLength={500}
+            editable={!busy}
+          />
+          {retry && branch && form.getValues('address') !== branch.address ? (
+            <AppText color="muted" variant="meta">
+              Last saved address · {branch.address}
+            </AppText>
+          ) : null}
+          <CompanyGroup title="Branch settings">
+            <CompanyRow
+              title={
+                city
+                  ? [city, branch?.countryCode ?? 'PK'].join(', ')
+                  : 'Location'
+              }
+              detail={
+                city
+                  ? areas.length +
+                    ' coverage ' +
+                    (areas.length === 1 ? 'area' : 'areas') +
+                    (pin ? ' · Pin set' : ' · Pin required')
+                  : 'City, coverage and pin'
+              }
+              icon={MapIcon}
+              onPress={() => changeTab('Location')}
+            />
+            <CompanyRow
+              title="Working hours"
+              detail={zone}
+              icon={ClockIcon}
+              onPress={() => changeTab('Hours')}
+            />
+          </CompanyGroup>
+          {allowDeactivate && branch ? (
+            <Button
+              label="Deactivate branch"
+              icon={PowerIcon}
+              variant="dangerGhost"
+              disabled={busy || !write.online}
+              onPress={() => setConfirm(isDirty ? 'discard' : 'deactivate')}
+            />
+          ) : null}
+        </>
+      ) : tab === 'Location' ? (
+        <>
+          {changedCity ? (
+            <OwnerNotice
+              icon={MapPinIcon}
+              tone="warning"
+              title="City changed"
+              message="Check the street address, coverage areas and map pin before saving."
+            />
+          ) : null}
+          <BranchLocationFields
+            city={city}
+            areas={areas}
+            hasPin={!!latitude || !!longitude}
+            cityError={errors.city?.message}
+            areaError={errors.serviceAreas?.message}
+            disabled={busy}
+            online={write.online}
+            onCity={option => {
+              if (branchLocationKey(city) !== branchLocationKey(option.name)) {
+                setChangedCity(!!city);
+                setValue('serviceAreas', [], { shouldDirty: true });
+                setValue('latitude', '', { shouldDirty: true });
+                setValue('longitude', '', { shouldDirty: true });
+                form.clearErrors(['serviceAreas', 'latitude', 'longitude']);
+              }
+              setCityCenter(option.center);
+              setValue('city', option.name, {
+                shouldDirty: true,
+                shouldValidate: true,
+              });
+            }}
+            onAreas={values =>
+              setValue('serviceAreas', values, {
+                shouldDirty: true,
+                shouldValidate: true,
+              })
+            }
+          />
+          <AppText variant="subtitle">Branch pin</AppText>
+          <BranchMapPin
+            location={pin}
+            cityCenter={cityCenter}
+            disabled={busy || !city}
+            online={write.online}
+            onChange={savePin}
+          />
+          <Button
+            label="Enter coordinates"
+            icon={PencilIcon}
+            variant="ghost"
+            disabled={busy || !city}
+            onPress={() => setManual(true)}
+          />
+          {errors.latitude || errors.longitude ? (
+            <AppText color="danger" accessibilityRole="alert">
+              Set a map pin or enter valid coordinates.
+            </AppText>
+          ) : null}
+          {manual ? (
+            <Coordinates
+              latitude={latitude}
+              longitude={longitude}
+              close={() => setManual(false)}
+              apply={savePin}
+            />
+          ) : null}
+        </>
+      ) : (
+        <BranchWorkingHours
+          control={control}
+          disabled={busy}
+          apply={value =>
+            setValue('workingHours', value, {
               shouldDirty: true,
               shouldValidate: true,
             })
           }
+          error={errors.workingHours?.message}
         />
-      </Stack>
-      <Stack>
-        <SectionHeader title="Map pin" />
-        <BranchMapPin
-          location={pin}
-          cityCenter={cityCenter}
-          disabled={write.busy}
-          online={write.online}
-          onChange={point => {
-            form.setValue('latitude', String(point.latitude), {
-              shouldValidate: true,
-              shouldDirty: true,
-            });
-            form.setValue('longitude', String(point.longitude), {
-              shouldValidate: true,
-              shouldDirty: true,
-            });
-          }}
-        />
-        <Button
-          label={manualPin ? 'Hide coordinates' : 'Enter coordinates'}
-          icon={ChevronDownIcon}
-          variant="ghost"
-          accessibilityState={{ expanded: manualPin }}
-          disabled={write.busy}
-          onPress={() => setManualPin(value => !value)}
-        />
-        {manualPin ? (
-          <OwnerPair>
-            <OwnerField
-              name="latitude"
-              label="Latitude"
-              control={form.control}
-              keyboardType="numbers-and-punctuation"
-              editable={!write.busy}
-            />
-            <OwnerField
-              name="longitude"
-              label="Longitude"
-              control={form.control}
-              keyboardType="numbers-and-punctuation"
-              editable={!write.busy}
-            />
-          </OwnerPair>
-        ) : errors.latitude || errors.longitude ? (
-          <AppText color="danger" accessibilityRole="alert">
-            Set a map pin or enter valid coordinates.
+      )}
+      {guard.prompt}
+      {confirm === 'discard' ? (
+        <BranchSheet
+          title="Discard edits first?"
+          close={() => setConfirm(undefined)}
+          actions={
+            <>
+              <Button
+                label="Keep editing"
+                onPress={() => setConfirm(undefined)}
+              />
+              <Button
+                variant="dangerGhost"
+                label="Discard and continue"
+                onPress={() => {
+                  form.reset();
+                  setCityCenter(undefined);
+                  setChangedCity(false);
+                  setConfirm('deactivate');
+                }}
+              />
+            </>
+          }
+        >
+          <AppText>
+            Deactivation uses the saved branch details. Your unsaved changes
+            will be lost.
           </AppText>
-        ) : null}
-      </Stack>
-      <BranchWorkingHours
-        control={form.control}
-        day={day}
-        onDay={setDay}
-        disabled={write.busy}
-        error={errors.workingHours}
-      />
-    </OwnerForm>
-  );
-}
-
-function BranchDetails({
-  branch,
-  scope,
-  businessActive,
-  navigation,
-}: {
-  branch: Branch;
-  scope: string[];
-  businessActive: boolean;
-  navigation: BranchNavigation;
-}) {
-  const [confirm, setConfirm] = useState(false);
-  const write = useOwnerWrite<void>();
-  const params = { businessId: branch.businessId, branchId: branch.id };
-  const offerings = useOwnerPage(
-    ['business', branch.businessId, 'branch', branch.id, 'offerings'],
-    (cursor, signal) =>
-      ownerApi.offerings(branch.businessId, branch.id, cursor, signal),
-  );
-  return (
-    <Screen bottomInset={false}>
-      <OwnerHeader title={branch.name} scope={scope} back={navigation.goBack} />
-      <Card>
-        <StatusBadge
-          label={branch.active ? 'Active branch' : 'Inactive branch'}
-          tone={branch.active ? 'success' : 'neutral'}
-        />
-        <AppText>{branch.address}</AppText>
-        <AppText color="muted">
-          {branch.city}, {branch.countryCode} · {branch.priceCurrencyCode}
-        </AppText>
-        <AppText>{branch.contactPhone}</AppText>
-        <AppText variant="meta" color="muted">
-          Map pin {branch.location.latitude}, {branch.location.longitude}
-        </AppText>
-        <AppText variant="meta" color="muted">
-          Coverage {branch.serviceAreas.join(', ')}
-        </AppText>
-        {businessActive && branch.active ? (
-          <Button
-            label="Edit branch"
-            variant="secondary"
-            onPress={() => navigation.push('BranchEdit', params)}
-          />
-        ) : null}
-      </Card>
-      <Button
-        label="Manage branch availability"
-        onPress={() => navigation.push('Availability', params)}
-      />
-      <FeedbackLink
-        target={{ scope: 'BRANCH', id: branch.id }}
-        label="View branch feedback"
-      />
-      <Card>
-        <SectionHeader title="Configured services" />
-        <FetchState
-          label="configured services"
-          pending={offerings.isPending}
-          error={offerings.isFetchNextPageError ? undefined : offerings.error}
-          retry={() => {
-            offerings.refetch();
-          }}
-        />
-        {offerings.isSuccess && !offerings.items.length ? (
-          <AppText color="muted">
-            No services are configured at this branch.
-          </AppText>
-        ) : null}
-        {offerings.items.map(item => (
-          <Stack key={item.id}>
-            <AppText variant="label">{item.serviceName}</AppText>
-            <AppText color="muted">
-              {item.available
-                ? priceLabel(item.effectivePrice)
-                : item.enabled
-                ? 'Unavailable'
-                : 'Disabled'}
-            </AppText>
-          </Stack>
-        ))}
-        <PageControls query={offerings} />
-      </Card>
-      <Card>
-        <SectionHeader title="Working hours" description={branch.timezone} />
-        {branch.workingHours.map(day => (
-          <Stack key={day.weekday}>
-            <AppText variant="label">{weekdayNames[day.weekday]}</AppText>
-            <AppText color="muted">
-              {day.intervals
-                .map(
-                  value =>
-                    value.open +
-                    '–' +
-                    value.close +
-                    (value.overnight ? ' (next day)' : ''),
-                )
-                .join(', ') || 'Closed'}
-            </AppText>
-          </Stack>
-        ))}
-      </Card>
-      {businessActive && branch.active ? (
-        <Button
-          label="Deactivate branch"
-          variant="destructive"
-          disabled={!write.online}
-          onPress={() => setConfirm(true)}
-        />
+        </BranchSheet>
       ) : null}
-      {confirm ? (
-        <BranchDeactivation
-          branch={branch}
-          businessName={scope[1]}
-          close={() => setConfirm(false)}
-        />
-      ) : null}
-    </Screen>
-  );
-}
-
-function BranchDeactivation({
-  branch,
-  businessName,
-  close,
-}: {
-  branch: Branch;
-  businessName?: string;
-  close: () => void;
-}) {
-  const write = useOwnerWrite<void>();
-  const reduced = useReducedMotion();
-  const { colors, space, radius } = useAppTheme();
-  const dismiss = () => {
-    if (!write.busy) close();
-  };
-  return (
-    <Modal
-      visible
-      animationType={reduced ? 'none' : 'slide'}
-      onRequestClose={dismiss}
-      statusBarTranslucent
-      navigationBarTranslucent
-    >
-      <SafeAreaProvider>
-        <Screen
-          bottomInset={false}
-          style={{ gap: space[16] }}
-          footer={
-            <BottomActionBar>
+      {confirm === 'deactivate' && branch && allowDeactivate ? (
+        <BranchSheet
+          title={'Deactivate ' + branch.name + '?'}
+          locked={remove.busy}
+          close={() => setConfirm(undefined)}
+          actions={
+            <>
               <Button
                 label="Deactivate branch"
                 variant="destructive"
-                disabled={!write.online || !branch.active}
-                loading={write.busy}
-                onPress={() => {
-                  write.run(
-                    () =>
-                      ownerApi.deactivateBranch(branch.businessId, branch.id),
-                    close,
-                  );
-                }}
+                disabled={!remove.online}
+                loading={remove.busy}
+                onPress={() =>
+                  remove.run(
+                    () => ownerApi.deactivateBranch(businessId, branch.id),
+                    () => {
+                      guard.release();
+                      setConfirm(undefined);
+                      client.setQueryData(branchKey, {
+                        ...branch,
+                        active: false,
+                      });
+                      back();
+                    },
+                  )
+                }
               />
               <Button
-                label="Keep branch"
-                variant="secondary"
-                disabled={write.busy}
-                onPress={dismiss}
+                label="Keep branch active"
+                variant="ghost"
+                disabled={remove.busy}
+                onPress={() => setConfirm(undefined)}
               />
-            </BottomActionBar>
+            </>
           }
         >
-          <BackHeader title={branch.name} onBack={dismiss} inline />
-          <View
-            style={[
-              styles.deactivateArt,
-              {
-                backgroundColor: colors.dangerSoft,
-                borderRadius: radius.feature,
-              },
-            ]}
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-          >
-            {[90, 116, 142].map((size, index) => (
-              <View
-                key={size}
-                style={[
-                  styles.deactivateRing,
-                  {
-                    width: size,
-                    height: size,
-                    borderRadius: radius.pill,
-                    borderColor: colors.danger,
-                    opacity: 0.28 - index * 0.06,
-                  },
-                ]}
-              />
-            ))}
-            <View
-              style={[
-                styles.deactivateIcon,
-                { backgroundColor: colors.surface, borderRadius: radius.pill },
-              ]}
-            >
-              <MapPinIcon
-                accessible={false}
-                size={space[32]}
-                color={colors.danger}
-              />
-            </View>
+          <AppText color="muted">
+            {scope[1]} · {branch.city}, {branch.countryCode}
+          </AppText>
+          <View style={[ui.line, { gap: space[12] }]}>
+            <EyeOffIcon color={colors.muted} />
+            <AppText>Customers won’t find this branch in search.</AppText>
           </View>
-          <AppHeader title="Deactivate branch?" display />
-          <CompanyGroup>
-            <CompanyRow
-              title={branch.name}
-              icon={MapPinIcon}
-              detail={[businessName, branch.city].filter(Boolean).join(' · ')}
-            />
-          </CompanyGroup>
-          <OwnerNotice
-            title="Discovery will change"
-            icon={CircleAlertIcon}
-            tone="danger"
-            message="This branch will stop accepting new inquiries and disappear from discovery. Existing records stay available."
+          <View style={[ui.line, { gap: space[12] }]}>
+            <MessageSquareIcon color={colors.muted} />
+            <AppText>New inquiries will stop.</AppText>
+          </View>
+          <View style={[ui.line, { gap: space[12] }]}>
+            <MessagesIcon color={colors.muted} />
+            <AppText>
+              Existing conversations and records will stay available.
+            </AppText>
+          </View>
+          <SaveFeedback
+            error={remove.error}
+            fallback="Couldn’t deactivate this branch. Try again."
           />
-          <SaveFeedback error={write.error} />
-        </Screen>
-      </SafeAreaProvider>
-    </Modal>
+        </BranchSheet>
+      ) : null}
+    </BranchPage>
   );
 }
 
-const styles = StyleSheet.create({
-  deactivateArt: {
-    minHeight: 146,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  deactivateIcon: {
-    width: 76,
-    height: 76,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  deactivateRing: {
-    position: 'absolute',
-    borderWidth: StyleSheet.hairlineWidth,
-  },
-});
+function Coordinates({
+  latitude,
+  longitude,
+  close,
+  apply,
+}: {
+  latitude: string;
+  longitude: string;
+  close: () => void;
+  apply: (point: BranchCoordinates) => void;
+}) {
+  const { control, handleSubmit } = useForm<{
+    latitude: string;
+    longitude: string;
+  }>({
+    resolver: zodResolver(coordinatesForm),
+    defaultValues: { latitude, longitude },
+  });
+  return (
+    <BranchSheet
+      title="Enter coordinates"
+      close={close}
+      actions={
+        <Button
+          label="Apply coordinates"
+          onPress={() =>
+            handleSubmit(values => {
+              apply({
+                latitude: Number(values.latitude),
+                longitude: Number(values.longitude),
+              });
+              close();
+            })()
+          }
+        />
+      }
+    >
+      <OwnerField
+        control={control}
+        name="latitude"
+        label="Latitude"
+        keyboardType="numbers-and-punctuation"
+        hint="Between −90 and 90"
+      />
+      <OwnerField
+        control={control}
+        name="longitude"
+        label="Longitude"
+        keyboardType="numbers-and-punctuation"
+        hint="Between −180 and 180"
+      />
+    </BranchSheet>
+  );
+}

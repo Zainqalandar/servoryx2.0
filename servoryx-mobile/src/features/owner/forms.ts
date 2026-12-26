@@ -73,6 +73,10 @@ function coordinate(max: number, label: string) {
       'Enter ' + label.toLowerCase() + ' from −' + max + ' to ' + max + '.',
     );
 }
+export const coordinatesForm = z.object({
+  latitude: coordinate(90, 'Latitude'),
+  longitude: coordinate(180, 'Longitude'),
+});
 const timezone = text(100).refine(value => {
   if (!/^UTC$|^[A-Za-z][A-Za-z0-9_+-]*(\/[A-Za-z0-9_+-]+)+$/i.test(value))
     return false;
@@ -99,7 +103,7 @@ const period = z
 const minute = (time: string) =>
   Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
 const week = 7 * 1440;
-const workingHours = z
+export const workingHours = z
   .array(
     z.object({
       weekday: z.number().int().min(0).max(6),
@@ -159,8 +163,7 @@ export const branchForm = z.object({
           message: 'Select each coverage area once.',
         });
     }),
-  latitude: coordinate(90, 'Latitude'),
-  longitude: coordinate(180, 'Longitude'),
+  ...coordinatesForm.shape,
   timezone,
   workingHours,
 });

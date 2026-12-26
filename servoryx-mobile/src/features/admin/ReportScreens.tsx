@@ -1,8 +1,12 @@
 import React, { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useNavigation, type NavigationProp } from '@react-navigation/native';
+import {
+  useNavigation,
+  useIsFocused,
+  type NavigationProp,
+} from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import type { AppStack } from '../../app/navigation/types';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
@@ -15,7 +19,11 @@ import {
 } from '../../components/icons';
 import { BottomActionBar, KeyboardForm, Screen } from '../../components/Screen';
 import { OfflineBanner } from '../../components/States';
-import { FilterChip, SectionHeader } from '../../components/Surfaces';
+import { BranchPage, BranchHeader, ui } from '../owner/BranchUI';
+import { reviewApi } from '../reviews/reviewApi';
+import { RatingStars, reviewDate } from '../reviews/reviewPresentation';
+import { denied, useInquiryAccount } from '../inquiries/queries';
+import { Card, FilterChip, SectionHeader } from '../../components/Surfaces';
 import { TextArea } from '../../components/TextField';
 import { requestKey } from '../../services/requestKey';
 import { useSession } from '../../services/session';
@@ -74,6 +82,78 @@ export function ReportFormScreen({
   const [input, setInput] = useState('');
   const [fieldError, setFieldError] = useState<string>();
   const [receipt, setReceipt] = useState<Report>();
+  const [revoked, setRevoked] = useState(false);
+  const branchId =
+    target.targetType === 'REVIEW' ? target.feedbackBranchId : undefined;
+  const focused = useIsFocused();
+  const account = useInquiryAccount();
+  // Share only the authorized, account-scoped pages. Route params contain IDs only.
+  const feedback = useInfiniteQuery({
+    queryKey: ['company-feedback', account, 'BRANCH', branchId],
+    enabled:
+      !!branchId && !!account && online && focused && !receipt && !revoked,
+    initialPageParam: null as string | null,
+    queryFn: ({ pageParam, signal }) =>
+      reviewApi.feedback({ scope: 'BRANCH', id: branchId! }, pageParam, signal),
+    getNextPageParam: page => page.page.nextCursor ?? undefined,
+    refetchInterval: 12000,
+  });
+  const accessLost = denied(feedback.error);
+  React.useEffect(() => {
+    if (branchId && accessLost) {
+      setRevoked(true);
+      setInput('');
+      stable.current = undefined;
+    }
+  }, [branchId, accessLost]);
+  React.useEffect(() => {
+    if (branchId && revoked)
+      client.removeQueries({
+        queryKey: ['company-feedback', account, 'BRANCH', branchId],
+        exact: true,
+      });
+  }, [account, branchId, revoked, client]);
+  const selected =
+    focused && !revoked && !feedback.isError
+      ? feedback.data?.pages
+          .flatMap(page => page.items)
+          .find(row => row.id === target.targetId)
+      : undefined;
+  if (receipt && branchId)
+    return (
+      <BranchPage
+        full
+        header={<BranchHeader title="Your report" back={navigation.goBack} />}
+        actions={
+          <>
+            <Button
+              label="View your reports"
+              onPress={() => navigation.replace('YourReports')}
+            />
+            <Button
+              label="Return to feedback"
+              variant="ghost"
+              onPress={navigation.goBack}
+            />
+          </>
+        }
+      >
+        <AdminGraphic icon={BadgeCheckIcon} tone="notice" />
+        <AppText variant="section" style={ui.center}>
+          Report received
+        </AppText>
+        <AppText color="muted" style={ui.center}>
+          Track the case in Your reports.
+        </AppText>
+        <AdminTile
+          title="Review"
+          description={showDate(receipt.createdAt)}
+          icon={FlagIcon}
+        >
+          <StateBadge value={receipt.status} />
+        </AdminTile>
+      </BranchPage>
+    );
   if (receipt)
     return (
       <Screen
@@ -126,6 +206,90 @@ export function ReportFormScreen({
       },
     );
   }
+  if (branchId)
+    return (
+      <BranchPage
+        full
+        header={<BranchHeader title="Report review" back={navigation.goBack} />}
+        actions={
+          <>
+            <Button
+              label="Submit report"
+              disabled={!online || !selected || !input.trim()}
+              loading={operation.busy}
+              onPress={submit}
+            />
+            <Button
+              label="Cancel"
+              variant="ghost"
+              disabled={operation.busy}
+              onPress={navigation.goBack}
+            />
+          </>
+        }
+      >
+        {!online ? <OfflineBanner /> : null}
+        {selected ? (
+          <>
+            <AppText style={ui.bold} color="primary">
+              {feedback.data?.pages[0]?.scopeName}
+            </AppText>
+            <Card>
+              <View style={[ui.line, ui.wrap, { gap: space[8] }]}>
+                <AppText style={[ui.bold, ui.flex]}>
+                  {selected.offering?.serviceName ?? 'Branch review'}
+                </AppText>
+                <AppText variant="meta" color="muted">
+                  {reviewDate.format(new Date(selected.createdAt))}
+                </AppText>
+              </View>
+              <RatingStars accent value={selected.stars} size={space[16]} />
+              <AppText>{selected.text}</AppText>
+            </Card>
+            <TextArea
+              label="Reason"
+              placeholder="Describe what happened"
+              value={input}
+              onChangeText={setInput}
+              editable={!operation.busy}
+              maxLength={2000}
+              hint={
+                'Avoid unrelated personal details.  ' +
+                input.length +
+                ' / 2,000'
+              }
+              error={fieldError}
+            />
+            <AdminPanel tone="notice">
+              <AppText variant="meta">
+                Your report goes to the moderation team. Check its status in
+                Your reports.
+              </AppText>
+            </AdminPanel>
+            {operation.error ? (
+              <AppText color="danger" accessibilityRole="alert">
+                {operationError(operation.error)}
+              </AppText>
+            ) : null}
+          </>
+        ) : (
+          <>
+            <AppText>
+              {feedback.isPending && !revoked && online
+                ? 'Loading review…'
+                : 'Review unavailable. Return to feedback to check your access.'}
+            </AppText>
+            {feedback.isError && !accessLost && !revoked ? (
+              <Button
+                label="Retry"
+                disabled={!online}
+                onPress={() => feedback.refetch()}
+              />
+            ) : null}
+          </>
+        )}
+      </BranchPage>
+    );
   const message = target.targetType === 'MESSAGE';
   return (
     <KeyboardForm

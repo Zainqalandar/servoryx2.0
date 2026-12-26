@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Servoryx Company · Branch profile study</title>
+<style>
+* {box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+:root {--paper:#F6F7F4;--ink:#142D3E;--muted:#536472;--green:#006B5F;--mint:#E6F3EE;--line:#D9E1DD;--red:#B42335;--danger:#FCECF0;--blue:#235C9A;--pale:#EBF3FC;--amber:#795000;--sand:#FFF4D9;--success:#146C43;--soft:#E8F5ED;--accent:#e9a53b}
+body{margin:0;background:#dce9e4;color:var(--ink);font:16px/1.45 system-ui,"Noto Sans",sans-serif;letter-spacing:-.27px}
+h1,h2,h3,p{margin:0}h1{font-size:28px;line-height:34px;letter-spacing:-1px}
+h2{font-size:21px;line-height:28px;letter-spacing:-.65px}
+h3{font-size:17px;line-height:24px;letter-spacing:-.42px}
+p{color:var(--muted);font-size:14px;line-height:21px;letter-spacing:-.13px}b,strong{font-weight:700}
+svg{display:inline-block;vertical-align:middle;flex:none} a{cursor:pointer;text-decoration:none;color:inherit}
+a:hover{filter:brightness(.94);outline:2px solid #398e8066;outline-offset:0}a:focus-visible{outline:3px solid var(--accent);z-index:4}
+.screen{display:flex;flex-direction:column;position:relative;width:390px;height:850px;overflow:hidden;background:var(--paper);border-radius:32px;box-shadow:0 0 0 1px #16363120,0 14px 34px #18384915,0 2px 5px #142D3E0d;isolation:isolate}
+.screen>*{flex:none} .row,.pair,.item,.action,.center,.pill,.ico,.top,.status,.tabs,.bar,.tool,.smalllink,.input,.note,.minitext,.flag,.token,.head{display:flex;align-items:center}
+.col{display:flex;flex-direction:column;align-items:stretch}.center,.action,.ico,.pill,.smalllink,.minitext,.token{justify-content:center}
+.pair,.status,.head{justify-content:space-between} .grow{flex:1;min-width:0}.gap4{gap:4px}.gap6{gap:6px}.gap8{gap:8px}.gap12{gap:12px}.gap16{gap:16px}.gap20{gap:20px}.gap24{gap:24px}
+.pad{padding:16px}.pt{padding-top:16px}.mt{margin-top:16px}.mt8{margin-top:8px}.mb{margin-bottom:16px}.mb8{margin-bottom:8px}
+.green{color:var(--green)}.muted{color:var(--muted)}.red{color:var(--red)}.white{color:white}.sm{font-size:14px;line-height:20px}.micro{font-size:13px;line-height:18px;letter-spacing:-.1px}.sub{font-size:15px;line-height:21px}.tight{letter-spacing:-.55px}.num{font-variant-numeric:tabular-nums}.right{text-align:right}.tc{text-align:center}.bold{font-weight:700}
+.status{height:40px;padding:6px 26px 0;font-weight:700;font-size:15px;letter-spacing:0;background:white}
+.top{background:white;min-height:56px;padding:0 12px;justify-content:space-between;position:relative;box-shadow:inset 0 -1px #142d3e12}
+.top h3{letter-spacing:-.5px;font-size:18px;text-align:center;position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+.top .cta,.back{display:flex;align-items:center;min-width:48px;min-height:48px;justify-content:center;gap:6px}
+.top .cta{font-size:15px;color:var(--green);font-weight:700;margin-right:8px}.back{margin-left:-4px}
+main{padding:20px;position:relative;min-height:0;flex:1!important;overflow-y:auto;scrollbar-width:none}
+main>*{flex:none} main::-webkit-scrollbar{display:none}
+.nav{display:flex;background:white;padding:6px 6px 0;box-shadow:0 -1px 0 var(--line);height:64px;position:relative}
+.nav>div{display:flex;flex:1;flex-direction:column;align-items:center;gap:3px;color:var(--muted);font-size:12px;font-weight:600}
+.nav .pick{color:var(--green);font-weight:700}.nav span{display:flex;width:68px;height:30px;align-items:center;justify-content:center;border-radius:20px}.nav .pick span{background:var(--mint)}
+.gesture{height:23px;background:white;display:flex;justify-content:center;align-items:center;padding:3px 0 8px}
+.gesture:after{content:"";background:var(--ink);width:118px;height:4.5px;border-radius:10px}
+.action{height:52px;border-radius:13px;gap:8px;color:white;background:var(--green);font-weight:700;font-size:16px;letter-spacing:-.35px}
+.action.alt{background:white;color:var(--green);border:1.2px solid #97b9b3}.action.light{background:var(--mint);color:var(--green)}.action.danger{background:var(--red)}.action.ghost{background:transparent;color:var(--ink)}
+.action.disabled{background:#E8EDE9;color:var(--muted)}footer{padding:12px 20px 8px;background:white;box-shadow:0 -1px 0 var(--line);position:relative}
+.card{background:white;border:1px solid #e0e6e2;box-shadow:0 2px 4px #142D3E04;border-radius:18px;overflow:hidden}
+.line{height:1px;background:#e6ebe8} .inset{margin:0 16px}.insetIcon{margin:0 16px 0 72px}
+.smalllink{font-size:14px;font-weight:700;gap:6px;color:var(--green)}.smalllink.red{color:var(--red)}
+.ico{position:relative;height:42px;width:42px;flex:none;border-radius:13px;background:var(--mint);color:var(--green)}
+.ico.round{border-radius:50%}.ico.blue,.bluebox{background:var(--pale);color:var(--blue)} .ico.gold,.amberbox{background:var(--sand);color:var(--amber)}
+.ico.neutral,.graybox{background:#eef1f3;color:var(--muted)}.ico.danger,.redbox{background:var(--danger);color:var(--red)}
+.pill{font-size:12.5px;line-height:18px;letter-spacing:-.1px;font-weight:600;padding:4px 10px;border-radius:99px;gap:6px;align-self:flex-start;white-space:nowrap;width:max-content}
+.pill.good{color:var(--success);background:var(--soft)}.dot{width:7px;height:7px;border-radius:50%;display:inline-block;background:currentColor}
+.item{gap:12px;min-height:62px;padding:12px 16px}.item p{margin-top:2px}.next{color:#627b79;display:flex;justify-content:flex-end}
+.hero{background:radial-gradient(ellipse at 96% 80%,#087568,transparent 60%),linear-gradient(110deg,#142d3e,#0b4a4d);border-radius:22px;padding:18px 18px 20px;color:white;position:relative;overflow:hidden;isolation:isolate}
+.hero:after,.hero:before{content:"";position:absolute;border-radius:50%;width:253px;height:253px;top:-95px;right:-93px;border:1px solid #a9f7ed21;box-shadow:0 0 0 23px #9bece009,0 0 0 46px #9bece007,0 0 0 69px #9bece007;z-index:-2}
+.hero:after{width:150px;height:150px;right:-40px;top:76px}
+.hero img{position:absolute;right:-2px;top:50%;transform:translateY(-50%);width:153px;height:153px;object-fit:contain;filter:drop-shadow(0 6px 7px #09282c45);z-index:-1}
+.hero .pill.good{background:#9cf5ce1f;color:#c0ffe1}.hero .dot{background:#7ce6b8}.hero p{color:#d2e5e6}.hero h1{font-size:27px}
+.hero .pre{font-size:13px;letter-spacing:.05px;color:#c8e6e1;font-weight:500}
+.scope{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);letter-spacing:-.15px}
+.tabs{background:white;justify-content:space-around;padding:0 12px;box-shadow:inset 0 -1px var(--line)}
+.tabs>*{position:relative;flex:1;text-align:center;padding:13px 0 14px;color:var(--muted);font-size:15px;font-weight:600}
+.tabs .sel{color:var(--green);font-weight:700}.tabs .sel:after{content:"";position:absolute;bottom:0;left:10px;right:10px;height:3px;border-radius:5px 5px 0 0;background:var(--green)}
+.label{font-size:14px;font-weight:650;display:flex;align-items:center;margin:0 0 7px;gap:5px}
+.input{font-size:16px;min-height:52px;gap:10px;padding:12px 14px;border-radius:12px;border:1px solid #84988f;background:white;letter-spacing:-.24px}
+.input.focus{border:2px solid var(--green);padding:11px 13px}.input.invalid{border:1.5px solid var(--red)}.input.area{align-items:flex-start;min-height:85px}.input svg{color:var(--muted)}
+.note{background:var(--mint);padding:14px;border-radius:14px;gap:10px;color:var(--green);font-size:14px;line-height:20px;align-items:start}.note.danger{color:var(--red);background:var(--danger)}.note.warning{color:var(--amber);background:var(--sand)}.note.blue{color:var(--blue);background:var(--pale)}
+.note svg{margin-top:1px}.toggle{width:48px;height:28px;background:var(--green);border-radius:18px;position:relative}.toggle:before{content:"";position:absolute;right:3px;top:3px;width:22px;height:22px;background:white;border-radius:12px;box-shadow:0 2px 3px #142D3E25}
+.toggle.off{background:#84948d}.toggle.off:before{left:3px}
+.check,.radio{display:flex;width:22px;height:22px;align-items:center;justify-content:center;border-radius:6px;border:1.6px solid #75857E;flex:none}
+.check.sel{background:var(--green);color:white;border-color:var(--green)}.radio{border-radius:20px}.radio.sel{border:2px solid var(--green)}.radio.sel:after{content:"";display:block;width:12px;height:12px;border-radius:50%;background:var(--green)}
+.token{background:var(--mint);color:var(--green);font-size:13px;font-weight:600;letter-spacing:0;padding:6px 10px;gap:8px;border-radius:8px}
+.map{position:relative;isolation:isolate;overflow:hidden;background:#e9ede7}
+.map .mapart{width:100%;height:100%;position:absolute;inset:0;z-index:-2}
+.map .pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-90%);filter:drop-shadow(0 3px 2px #142d3e42)}
+.map .marker{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:32px;width:32px;background:#177a671f;border-radius:42px;border:1px solid #16776444}
+.shade{position:absolute;inset:0;background:rgba(10,33,45,.44);z-index:5;display:flex;flex-direction:column;justify-content:end}
+.sheet{background:white;border-radius:26px 26px 0 0;padding:0 20px}.sheet .handle{width:40px;height:4px;border-radius:10px;background:#c5d2cd;margin:10px auto 20px}
+.sheet .gesture{margin-top:8px}.sheet .action{margin-top:10px}
+.rating svg{color:#d48b13;fill:#eba638}.rating svg.blank{fill:#d9e1dd;color:#d9e1dd}
+.loading{background:#e5ebe8;border-radius:8px}
+
+a.card{display:block}.hero img{height:139px;width:139px;right:4px}
+#f1 .hero{padding:16px 18px}#f1 main{gap:17px}
+#f4 main,#f22 main,#f6 main,#f12 main,#f36 main{gap:16px}
+#f4 .area,#f22 .area{min-height:66px}#f4 .item,#f22 .item{padding:10px 16px}
+#f6 .item,#f12 .item,#f36 .item{min-height:54px!important}#f6 main,#f12 main,#f36 main{padding-bottom:12px}
+#f2 .hero,#f23 .hero,#f24 .hero{padding:18px}
+#f2 main{gap:18px}
+
+#f1 .item{padding:12px 14px!important}#f1 main{gap:16px;padding-bottom:14px}
+#f2 main{gap:16px;padding:16px 20px 14px}#f2 .item{padding:11px 16px}#f2 .card.pad,#f2 .pad{padding:14px 16px}
+#f2 .hero{padding:16px 18px}
+
+.svc{padding:16px 12px;gap:8px;min-height:84px}.svc .ico{height:38px;width:38px;border-radius:12px}.svc .next svg{width:15px}
+.warn{color:var(--amber)}
+.opt{padding:14px 16px;border:1px solid #94a79e;background:white;border-radius:14px;min-height:56px}
+.opt.on{background:var(--mint);color:var(--green);border:1.5px solid var(--green)}
+#f14 main{gap:16px}#f14 .svc{min-height:78px;padding:14px 12px}
+#f19 .report{color:var(--muted);font-weight:500;font-size:13px}
+#f19 main{gap:16px}
+.area.reportarea{min-height:152px}
+
+.hero .graybox .dot{background:#667681}.redtext.ghost{color:var(--red)}
+#f13 main{gap:18px}
+#f23 main{gap:14px;padding:16px 20px}#f23 .item{padding:10px 16px}#f23 .pad{padding:14px}
+#f23 .hero{padding:16px 18px}
+#f23 .note{padding:12px}
+
+.screen{width:384px;container-type:inline-size}.hero.branch{padding-right:140px!important}.hero.branch p{font-size:13.5px}
+#f25 main,#f34 main{gap:16px}#f34 main{padding-bottom:10px}#f23 main{gap:12px}
+#f2 .pad .sub,#f23 .pad .sub{font-size:14px}
+#f5 .token,#f29 .token{padding:6px 9px}
+.svc .grow,.hero.branch,.card,.input{overflow-wrap:anywhere}
+@container (max-width:379px){main{padding-inline:16px!important}.hero.branch{padding-right:125px!important}.hero img{width:118px;height:118px}.item.svc{flex-wrap:wrap}.item.svc>.grow{min-width:110px}.head,.input,.item .grow,.pair,.scope{flex-wrap:wrap}.top h3{font-size:17px}.token{padding:6px 7px}.item{padding-inline:12px}.sheet{max-height:100%;overflow:auto}.screen .label{flex-wrap:wrap}.card,.note{overflow-wrap:anywhere}.nav>div{font-size:11px}}
+@container (max-width:345px){.hero.branch{padding-right:104px!important}.hero img{width:96px;height:96px}.svc .right{width:100%;text-align:left;margin-left:46px}.svc>.next{display:none}.item .ico{width:35px;height:35px}.top h3{font-size:16px}.top .cta{font-size:14px}.item{gap:8px} .hero h1{font-size:24px}.top .cta svg{display:none}.card .item .sub{font-size:14px}.nav span{width:56px}}
+body{background:#edf3ef} .group{width:1270px;max-width:100%;margin:auto;display:flex;flex-direction:column;align-items:center;padding:32px 26px 38px;gap:22px;break-inside:avoid;break-after:page;background:radial-gradient(ellipse at 75% 0%,#e2eeed,transparent 60%),linear-gradient(120deg,#e6efea,#d8e6e0)}
+.group:last-child{break-after:auto}
+.brand{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 5px}
+.brand span{color:var(--green);font-weight:650;font-size:18px;display:flex;align-items:center;gap:9px;letter-spacing:-.4px}
+.brand h2{font-size:22px;letter-spacing:-.6px}.groupTitle{display:flex;align-items:center;gap:18px}.groupTitle strong{color:var(--green);font-size:20px;letter-spacing:-.35px}
+.gallery{display:flex;flex-wrap:wrap;justify-content:center;gap:24px}
+.frame{display:flex;flex-direction:column;align-items:center;position:relative;scroll-margin:12px} 
+.frame:target .screen{outline:3px solid #006b5f;outline-offset:5px}
+.frame:target .legend{color:#006B5F}.legend{margin-top:22px;display:flex;gap:10px;align-items:center;font-size:17px;font-weight:600}
+.legend small{padding:3px 9px;border-radius:14px;background:#ffffffb0;color:var(--green);font-size:13px;font-weight:700}
+@media screen and (max-width:480px){.group{padding:24px 0}.brand{flex-direction:column;gap:8px}.screen{border-radius:22px}.frame{zoom:var(--phoneZoom,1)}}
+@page{size:1270px 1024px;margin:0}
+@media print{body,.group{width:1270px}.group{height:1024px;padding:36px 26px}.frame:target .screen{outline:none}.frame:target .legend{color:var(--ink)}}
+html{scrollbar-width:none} .group{height:auto;min-height:1024px} @media screen and (min-width:1270px){.group{height:1024px}} </style></head><body>
+<!--
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
+<svg aria-hidden="true" style="position:absolute;width:0;height:0"><defs>
+<g id="i-badge-check"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76"/><path d="m16 9-5.5 5.5L8 12"/></g>
+<g id="i-bold"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"/></g>
+<g id="i-building-2"><path d="M10 12h4"/><path d="M10 8h4"/><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/></g>
+<g id="i-check"><path d="M20 6 9 17l-5-5"/></g>
+<g id="i-chevron-left"><path d="m15 18-6-6 6-6"/></g>
+<g id="i-chevron-right"><path d="m9 18 6-6-6-6"/></g>
+<g id="i-circle-alert"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></g>
+<g id="i-circle-check"><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></g>
+<g id="i-circle-user-round"><path d="M17.925 20.056a6 6 0 0 0-11.851.001"/><circle cx="12" cy="11" r="4"/><circle cx="12" cy="12" r="10"/></g>
+<g id="i-clock-3"><circle cx="12" cy="12" r="10"/><path d="M12 6v6h4"/></g>
+<g id="i-container"><path d="M22 7.7c0-.6-.4-1.2-.8-1.5l-6.3-3.9a1.72 1.72 0 0 0-1.7 0l-10.3 6c-.5.2-.9.8-.9 1.4v6.6c0 .5.4 1.2.8 1.5l6.3 3.9a1.72 1.72 0 0 0 1.7 0l10.3-6c.5-.3.9-1 .9-1.5Z"/><path d="M10 21.9V14L2.1 9.1"/><path d="m10 14 11.9-6.9"/><path d="M14 19.8v-8.1"/><path d="M18 17.5V9.4"/></g>
+<g id="i-crosshair"><circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/></g>
+<g id="i-droplets"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05"/><path d="M12.56 6.6A11 11 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></g>
+<g id="i-eye-off"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></g>
+<g id="i-flag"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/></g>
+<g id="i-focus"><circle cx="12" cy="12" r="3"/><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/></g>
+<g id="i-ghost"><path d="M15 10v1"/><path d="M7.528 20.472a1.6 1.6 0 0 1 2.277 0l1.057 1.056a1.6 1.6 0 0 0 2.276 0l1.057-1.056a1.6 1.6 0 0 1 2.277 0l1.114 1.114a1.4 1.4 0 0 0 2.414-1V10a8 8 0 0 0-16 0v10.586a1.4 1.4 0 0 0 2.414 1z"/><path d="M9 10v1"/></g>
+<g id="i-globe"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></g>
+<g id="i-hammer"><path d="m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/></g>
+<g id="i-house"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></g>
+<g id="i-info"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></g>
+<g id="i-layers"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></g>
+<g id="i-lightbulb"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></g>
+<g id="i-list-checks"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></g>
+<g id="i-list-plus"><path d="M16 5H3"/><path d="M11 12H3"/><path d="M16 19H3"/><path d="M18 9v6"/><path d="M21 12h-6"/></g>
+<g id="i-locate-fixed"><line x1="2" x2="5" y1="12" y2="12"/><line x1="19" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="5"/><line x1="12" x2="12" y1="19" y2="22"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></g>
+<g id="i-lock-keyhole"><circle cx="12" cy="16" r="1"/><rect x="3" y="10" width="18" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></g>
+<g id="i-map-pin-off"><path d="M12.75 7.09a3 3 0 0 1 2.16 2.16"/><path d="M17.072 17.072c-1.634 2.17-3.527 3.912-4.471 4.727a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 1.432-4.568"/><path d="m2 2 20 20"/><path d="M8.475 2.818A8 8 0 0 1 20 10c0 1.183-.31 2.377-.81 3.533"/><path d="M9.13 9.13a3 3 0 0 0 3.74 3.74"/></g>
+<g id="i-map-pin-pen"><path d="M17.97 9.304A8 8 0 0 0 2 10c0 4.69 4.887 9.562 7.022 11.468"/><path d="M21.378 16.626a1 1 0 0 0-3.004-3.004l-4.01 4.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/><circle cx="10" cy="10" r="3"/></g>
+<g id="i-map-pin-plus"><path d="M19.914 11.105A7 7 0 0 0 20 10a8 8 0 0 0-16 0c0 4.993 5.539 10.193 7.399 11.799a1 1 0 0 0 1.202 0 32 32 0 0 0 .824-.738"/><circle cx="12" cy="10" r="3"/><path d="M16 18h6"/><path d="M19 15v6"/></g>
+<g id="i-map-pin"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></g>
+<g id="i-map"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></g>
+<g id="i-message-square-off"><path d="M19 19H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.7.7 0 0 1 2 21.286V5a2 2 0 0 1 1.184-1.826"/><path d="m2 2 20 20"/><path d="M8.656 3H20a2 2 0 0 1 2 2v11.344"/></g>
+<g id="i-messages-square"><path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1"/></g>
+<g id="i-minus"><path d="M5 12h14"/></g>
+<g id="i-package"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></g>
+<g id="i-pencil"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></g>
+<g id="i-phone"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></g>
+<g id="i-plus"><path d="M5 12h14"/><path d="M12 5v14"/></g>
+<g id="i-power"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></g>
+<g id="i-rotate-ccw"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></g>
+<g id="i-rotate-cw"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></g>
+<g id="i-search"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></g>
+<g id="i-shield-check"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></g>
+<g id="i-square-pen"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></g>
+<g id="i-star"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"/></g>
+<g id="i-store"><path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"/><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"/><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"/></g>
+<g id="i-trash-2"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></g>
+<g id="i-user-pen"><path d="M11.5 15H7a4 4 0 0 0-4 4v2"/><path d="M21.378 16.626a1 1 0 0 0-3.004-3.004l-4.01 4.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/><circle cx="10" cy="7" r="4"/></g>
+<g id="i-waves"><path d="M2 12q2.5 2 5 0t5 0 5 0 5 0"/><path d="M2 19q2.5 2 5 0t5 0 5 0 5 0"/><path d="M2 5q2.5 2 5 0t5 0 5 0 5 0"/></g>
+<g id="i-wifi-off"><path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/></g>
+<g id="i-wifi"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.859a10 10 0 0 1 14 0"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/></g>
+<g id="i-wrench"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></g>
+<g id="i-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g>
+</defs></svg>
+<svg style="position:absolute;width:0;height:0"><defs><linearGradient id="partial"><stop offset="80%" stop-color="#eba638"/><stop offset="80%" stop-color="#75857E"/></linearGradient></defs></svg>
+<div id="design"></div>
+<script>
+const groups=[
+  [
+    "Branch workspace",
+    "Business workspace",
+    "Branch profile",
+    "Weekly schedule"
+  ],
+  [
+    "Edit a branch",
+    "Branch details",
+    "Location & coverage",
+    "Working hours"
+  ],
+  [
+    "Service area",
+    "City search",
+    "City change",
+    "Coverage selection"
+  ],
+  [
+    "Map & schedule",
+    "Select a pin",
+    "Manual coordinates",
+    "Daily hours"
+  ],
+  [
+    "Services & prices",
+    "Configured services",
+    "Business catalogue",
+    "Branch price"
+  ],
+  [
+    "Pricing & availability",
+    "Reset price",
+    "Currency mismatch",
+    "Empty service list"
+  ],
+  [
+    "Branch feedback",
+    "Ratings & reviews",
+    "Report a review",
+    "Report receipt"
+  ],
+  [
+    "Branch access",
+    "Deactivate branch",
+    "Inactive branch",
+    "Access changed"
+  ],
+  [
+    "Edits & recovery",
+    "Loading profile",
+    "Save failed",
+    "Unsaved changes"
+  ],
+  [
+    "More states",
+    "No feedback",
+    "Offline",
+    "Add branch"
+  ],
+  [
+    "View only",
+    "Saved location",
+    "Manager access",
+    "Inactive services"
+  ],
+  [
+    "Form validation",
+    "City changed",
+    "Missing details",
+    "Overlapping hours"
+  ],
+  [
+    "Service changes & retry",
+    "Disable a service",
+    "Price saved",
+    "Connection error"
+  ]
+];
+
+
+const frames = {};
+const page = (id, html) => frames[id] = html;
+const i = (name, size=21, cls='') => `<svg class="${cls}" aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><use href="#i-${name}"/></svg>`;
+const link=(to, body,cls='',attrs='')=>to?`<a href="#f${to}" class="${cls}" ${attrs}>${body}</a>`:`<div class="${cls}" ${attrs}>${body}</div>`;
+const textlink=(to,txt,icon='',cls='')=>link(to,(icon?i(icon,17):'')+txt,'smalllink '+cls);
+const ico=(name,cls='',s=22)=>`<div class="ico ${cls}">${i(name,s)}</div>`;
+const next=`<span class="next">${i('chevron-right',19)}</span>`;
+const pill=(name,cls='good',dot=true)=>`<span class="pill ${cls}">${dot?'<span class="dot"></span>':''}${name}</span>`;
+const btn=(txt,to,cls='',icon='')=>link(to,(icon?i(icon,20):'')+txt,'action '+cls);
+const line=(what='')=>`<div class="line ${what}"></div>`;
+const list=(items,divider='insetIcon',cls='')=>`<div class="card ${cls}">${items.join(line(divider))}</div>`;
+const item=(icon,txt,sub,to,cls='',tail='',iconClass='')=>link(to,`${icon?ico(icon,iconClass):''}<div class="grow"><b>${txt}</b>${sub?`<p>${sub}</p>`:''}</div>${tail}${to?next:''}`,'item '+cls);
+const field=(name,val,icon='',to=0,cls='',tail='')=>`<div>${name?`<div class="label">${name}</div>`:''}${link(to,`${icon?i(icon,20):''}<span class="grow">${val}</span>${tail||(to?next:'')}`,'input '+cls)}</div>`;
+const note=(txt,kind='',icon='info')=>`<div class="note ${kind}">${i(icon,19)}<span>${txt}</span></div>`;
+const toggle=(on=true)=>`<div class="toggle ${on?'':'off'}"></div>`;
+const check=(sel)=>`<div class="check ${sel?'sel':''}">${sel?i('check',17):''}</div>`;
+const radio=(sel)=>`<div class="radio ${sel?'sel':''}"></div>`;
+const tabs=(names,active)=>`<div class="tabs">${names.map(([name,to])=>link(to,name,active===to?'sel':'')).join('')}</div>`;
+const status=`<div class="status"><span>9:41</span><div class="row gap6"><svg width="18" height="14" viewBox="0 0 18 14" fill="currentColor"><rect width="3" height="5" y="9" rx=".9"/><rect width="3" height="8" x="5" y="6" rx=".9"/><rect width="3" height="11" x="10" y="3" rx=".9"/><rect width="3" height="14" x="15" rx=".9"/></svg>${i('wifi',18)}<svg width="24" height="13" viewBox="0 0 24 13"><rect x=".65" y=".65" width="20" height="11.7" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.25"/><rect x="2.3" y="2.3" width="16.6" height="8.4" rx="1.6" fill="currentColor"/><path d="M22 4.6q3 2 0 4" fill="currentColor"/></svg></div></div>`;
+const gesture='<div class="gesture"></div>';
+const nav=`<div class="nav">${['house','layers','messages-square','circle-user-round'].map((name,n)=>`<div class="${n===1?'pick':''}"><span>${i(name,22)}</span>${['Overview','Workspace','Messages','Account'][n]}</div>`).join('')}</div>`;
+const screen=(title,back,content,{cta='',head='',bar='',bottom=false,plain=false,cancel=false}={})=>`${status}<div class="top">${link(back,i(cancel?'x':'chevron-left',25),'back','aria-label="Back"')}<h3>${title}</h3><div class="cta">${cta}</div></div>${head}<main class="${plain?'':'col gap20'}">${content}</main>${bar?`<footer>${bar}</footer>`:''}${bottom?nav:''}${gesture}`;
+const sheet=(base,body)=>`${frames[base]}<div class="shade"><div class="sheet"><div class="handle"></div>${body}${gesture}</div></div>`;
+const section=(title,body,cta='')=>`<div class="col gap12"><div class="head"><h2>${title}</h2>${cta}</div>${body}</div>`;
+const caption=(title,sub)=>`<div class="col gap6"><h2>${title}</h2><p>${sub}</p></div>`;
+const scope=(end='',prefix='Aab Plumbing')=>`<div class="scope">${i('map-pin',16,'green')}<span>${prefix}</span>${i('chevron-right',14)}<b class="green">Johar Town</b>${end?`<span class="grow"></span>${end}`:''}</div>`;
+const branch='Johar Town', address='24 G1 Road, Block G1', tel='+92 42 0000 1234';
+const chips=()=>`<div class="row gap6" style="flex-wrap:wrap">${['Johar Town','Wapda Town','Faisal Town'].map(a=>`<span class="token">${a}</span>`).join('')}</div>`;
+// Diagrammatic streets for layout review. No network, geocoding or live map data.
+function map(h=130,micro=0,big=false){
+ const roads=(angle,x,y,dx,dy,cols=9,rows=12)=>`<g transform="translate(${x} ${y}) rotate(${angle})"><rect width="${dx*cols}" height="${dy*rows}" fill="#fefefe"/>${Array.from({length:cols},(_,n)=>Array.from({length:rows},(_,m)=>`<rect x="${n*dx+1.7}" y="${m*dy+1.7}" width="${dx-3.4}" height="${dy-3.4}" rx="2.2" fill="${(m===3&&n===4)||(m===8&&n===7)||(m===5&&n===1)||(m===10&&n===4)?'#abdabc':(m+n)%4===0?'#e0e8e5':'#eaece7'}"/>`).join('')).join('')}</g>`;
+ const height=big?510:200,w=micro?138:400,dx=micro?135:0,dy=big?-155:0;
+ return `<div class="map" style="height:${h}px;${micro?'width:52px;border-radius:14px;flex:none':''}">
+ <svg class="mapart" viewBox="${dx} ${dy} ${w} ${height}" preserveAspectRatio="xMidYMid slice" style="transform:rotate(${micro?(micro-1)*90:0}deg);${micro?'scale:1.65':''}"><rect width="900" height="1000" x="-250" y="-280" fill="#fff"/>
+ ${roads(-26,-145,-93,41,24,14,24)}${roads(21,260,-220,38,20,12,16)}${roads(13,266,72,45,23,10,15)}
+ <path d="M-40 5L180 451" stroke="#fcfcfa" stroke-width="42"/><path d="M-40 5L180 451" stroke="#a4d8ea" stroke-width="31"/>
+ <path d="M38 55l17-8 18 35-17 9zM248 12l24-12 12 24-26 10zM304 137l33 8-9 38-33-8zM96 145l26-12 13 26-26 12z" fill="#b5dfc2"/>
+ ${['M-60 232L470 -30','M140 -24L305 327','M402 -183L301 88Q291 111 318 116L451 143','M-50 -58L238 -200M20 335L463 151'].map((d,n)=>`<path d="${d}" fill="none" stroke="#fff" stroke-width="${n===0?16:12}"/><path d="${d}" fill="none" stroke="${n===0?'#f6d994':'#fbebc3'}" stroke-width="${n===0?9:6}"/>`).join('')}
+ ${!micro?`<g font-size="11" font-weight="600" fill="#5e717d" text-anchor="middle"><text x="91" y="69" transform="rotate(-26 91 69)">Block G1</text><text x="306" y="70" transform="rotate(-26 306 70)">G1 Road</text><text x="175" y="146" transform="rotate(-26 175 146)">Johar Town</text><text x="329" y="164" fill="#477250">Park</text><text x="92" y="-70" transform="rotate(-26 92 -70)">Block G</text><text x="304" y="-50">Market</text><text x="223" y="274">College Road</text><text x="125" y="214">Block H</text></g>`:''}</svg>
+ ${micro?'':'<div class="marker"></div>'}
+ <svg class="pin" width="${micro?21:big?44:34}" viewBox="0 0 36 46"><path fill="${micro===3?'#536472':'#006B5F'}" stroke="#fff" stroke-width="2.5" d="M18 44S2 30 2 18a16 16 0 1 1 32 0c0 12-16 26-16 26Z"/><circle cx="18" cy="18" r="6" fill="white"/></svg>
+ ${big?`<div class="card col center" style="position:absolute;right:18px;bottom:18px;width:46px;height:96px;justify-content:space-evenly">${i('plus')}${line()}${i('minus')}</div>`:''}</div>`;
+}
+const editLink=to=>link(to,i('pencil',17)+'Edit','row gap6');
+const hero=(inactive=false)=>`<div class="hero col branch" style="gap:10px"><img alt="" src="branch.png">${pill(inactive?'Inactive':'Active',inactive?'graybox':'good')}<div><h1>${branch}</h1><p class="mt4">Aab Services · Aab Plumbing</p></div><div class="row gap6 sm">${i('map-pin',16)} Lahore, PK &nbsp;·&nbsp; PKR</div></div>`;
+
+
+// Entry, branch profile and schedule
+const previews=[['Johar Town','Lahore',2],['Gulberg','Lahore',0],['Clifton','Karachi',0]];
+const branchRows=list(previews.map(([title,city,to],n)=>link(to,`${map(52,n+1)}<div class="grow"><h3>${title}</h3><p>${city} · PKR</p></div><div>${pill(n===2?'Inactive':'Active',n===2?'graybox':'good')}</div>${next}`,'item','style="gap:10px;padding:14px"')),'inset');
+const intro=`<div class="hero col gap12"><div class="row gap12"><div class="ico" style="color:#b6f0e4;background:#ffffff19">${i('droplets',25)}</div><div><h2>Aab Plumbing</h2><p>Aab Services · Plumbing</p></div></div><div class="row gap8 sm" style="color:#c3f5dc">${i('circle-check',17)} Active business</div></div>`;
+page(1,screen('Business workspace',0,intro+section('Branches',branchRows+btn('Add branch',30,'alt','plus'))+section('Business tools','<div class="card" style="display:grid;grid-template-columns:1fr 1fr;padding:4px 6px">'+[['user-pen','Edit profile'],['list-checks','Catalogue'],['package','Products'],['messages-square','Feedback']].map(([name,label])=>`<div class="row gap8 sub bold" style="padding:14px 10px">${i(name,20,'green')} ${label}</div>`).join('')+'</div>'),{bottom:true}));
+const locationBlock=(inactive=false)=>`<div class="card">${inactive?'':link(31,map(78),"col")}<div class="pad col gap12"><div class="row gap12">${i('map-pin',20,'green')}<div class="grow"><b class="sub">${address}, Lahore</b></div>${textlink(31,'Map')}</div><div class="row gap12">${i('phone',19,'green')}<span class="sub">${tel}</span></div><div class="row gap12">${i('map',19,'green')}${link(31,'3 coverage areas'+next,'pair grow sub')}</div></div></div>`;
+const profile=(inactive=false,read=false)=>screen('Branch profile',1,hero(inactive)+(inactive?note('Hidden from search. Existing conversations stay available.','warning','eye-off'):'')+
+list([item('wrench',read||inactive?'Branch services':'Services & prices',read||inactive?'View configured services':'Availability and branch pricing',read?32:inactive?33:13,'','', 'blue'),item('clock-3','Working hours',inactive?'Saved schedule':'Today  ·  09:00 – 18:00',inactive?0:3,'',inactive?next:''),...read?[]:[item('star','Feedback','Customer reviews',19,'','','gold')]])+
+section('Location & contact',locationBlock(inactive||read)),{cta:inactive?'':read?i('lock-keyhole',18):editLink(4),bottom:true});
+page(2,profile());
+const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const times=['09:00 – 18:00','09:00 – 18:00','09:00 – 18:00','09:00 – 18:00','09:00 – 12:30<br>14:00 – 18:00','09:00 – 15:00','Closed'];
+const week=(editing=false)=>list(days.map((day,n)=>link(editing&&n===0?12:0,`<span class="grow row gap8"><b class="sub">${day}</b>${n===0?'<span class="micro green bold">Today</span>':''}</span><span class="num right sub ${n===6?'muted':''}">${times[n]}</span>${editing?next:''}`,'item',`style="min-height:${editing?54:62}px;${n===0?'background:#e6f3ee;color:var(--green)':''}"`)),'inset');
+page(3,screen('Working hours',2,scope()+`<div class="row gap12">${ico('clock-3')}<div class="grow"><h3>Today, Monday</h3><p>09:00 – 18:00 · Asia/Karachi</p></div></div>`+section('Weekly schedule',week()),{cta:editLink(6),bottom:true}));
+// Branch editor
+const editTabs=id=>tabs([['Details',4],['Location',5],['Hours',6]],id);
+const editor=(tab,body,bar=btn('Save changes',2),back=27)=>screen('Edit branch',back,body,{bar,head:editTabs(tab)});
+const details=(isNew=false,failed=false)=>`<div class="col gap16">${field('Branch name',isNew?'<span class="muted">Enter a name</span>':branch,'store')}${field('Contact phone',isNew?'<span class="muted">Enter a phone number</span>':tel,'phone')}${field('Street address',isNew?'<span class="muted">Building, street and block</span>':failed?'26 G1 Road, Block G1':address,'map-pin',0,'area')}</div>`;
+const summary=`<div class="col gap8"><div class="head"><h3>Branch settings</h3></div>${list([item('map','Lahore, PK','3 coverage areas · Pin set',5),item('clock-3','Working hours','Asia/Karachi',6)])}</div>`;
+const deactivate=link(22,i('power',20)+'<b class="grow sub">Deactivate branch</b>'+i('chevron-right',18),'row gap12 red','style="padding:14px 2px"');
+page(4,editor(4,scope()+details()+summary+deactivate,btn('Save changes',2),2));
+const place=`<div class="col gap16">${field('City','Lahore','building-2',7)}<div><div class="head mb8"><b class="sub">Coverage areas</b>${textlink(9,'Edit areas','pencil')}</div>${link(9,chips(),'card','style="padding:14px 12px"')}</div></div>`;
+const coords='31.4697, 74.2728';
+page(5,editor(5,scope()+place+`<div><div class="head mb8"><h3>Branch pin</h3>${textlink(10,'Adjust pin','map-pin')}</div>${link(10,map(174)+`<div class="row gap8 sm" style="padding:14px">${i('locate-fixed',19,'green')}<span class="grow num">${coords}</span>${next}</div>`,'card','style="display:block"')}</div>`+textlink(11,'Enter coordinates','square-pen')));
+page(6,editor(6,scope()+field('Time zone','Asia/Karachi','globe')+section('Weekly hours',week(true))));
+const search=txt=>field('',`<span class="muted">${txt}</span>`,'search');
+const cityRows=list(['Lahore','Faisalabad','Islamabad','Karachi','Multan','Peshawar','Rawalpindi'].map((city,n)=>link(n===0?5:n===3?8:0,`${i('map-pin',20,n===0?'green':'muted')}<span class="grow ${n===0?'green bold':''}">${city}</span>${n===0?i('check',20,'green'):''}`,'item')),'inset');
+page(7,screen('Choose city',5,search('Search cities')+section('Pakistan',cityRows)+note('A different city needs new coverage areas and a new map pin.'),{cancel:true}));
+page(8,sheet(7,`${ico('map-pin-pen','gold')}<h2 class="mt">Change city to Karachi?</h2><p class="mt8">This clears the three Lahore coverage areas and the map pin from your draft. Check the street address before saving.</p><div class="mt">${btn('Change city',34)}${btn('Keep Lahore',7,'ghost')}</div>`));
+const areas=['Johar Town','Wapda Town','Faisal Town','Garden Town','Iqbal Town','Model Town','Township'];
+page(9,screen('Coverage areas',5,`<div class="pair"><div class="row gap6 green">${i('map-pin',18)}<b>Lahore</b></div><p>3 of 50 selected</p></div>`+search('Search areas in Lahore')+list(areas.map((v,n)=>`<div class="item">${check(n<3)}<span class="grow ${n<3?'bold':''}">${v}</span></div>`),'inset')+`<p>Choose at least one area.</p>`,{bar:btn('Apply 3 areas',5),cancel:true}));
+const pinScreen=(view=false)=>screen(view?'Branch location':'Set map pin',view?2:5,`<div class="col gap16"><div class="row gap12">${ico('map-pin')}<div><h3>${branch}, Lahore</h3><p>${view?address:'Zoom in and tap the branch location.'}</p></div></div><div class="card">${map(view?335:458,0,true)}</div><div class="row gap12 pad card">${i('crosshair',22,'green')}<div class="grow"><p>Latitude, longitude</p><b class="num">${coords}</b></div></div>${view?section("Coverage areas",chips()):""}</div>`,{bar:btn(view?'Done':'Use this pin',view?2:5)});
+page(10,pinScreen());
+page(11,screen('Enter coordinates',5,scope()+note('Map unavailable. You can still set the branch pin using coordinates.','warning','map-pin-off')+`<div class="card pad col gap20">${field('Latitude','31.4697')}<p style="margin-top:-14px">Between −90 and 90</p>${field('Longitude','74.2728')}<p style="margin-top:-14px">Between −180 and 180</p></div>`+textlink(10,'Retry map','rotate-cw'),{bar:btn('Apply coordinates',5)}));
+const interval=(start,end,invalid=false)=>`<div class="col gap12"><div class="row gap12"><div class="grow">${field('Opens',start,'clock-3',0,invalid?'invalid':'')}</div><div class="grow">${field('Closes',end,'clock-3')}</div>${invalid?`<div style="padding-top:26px">${i('trash-2',20,'red')}</div>`:''}</div><div class="row gap8 sm">${check(false)} Closes the next day</div></div>`;
+const dayPanel=error=>sheet(6,`<div class="head"><h2>Monday hours</h2>${link(6,i('x',22),'row','aria-label="Close"')}</div><div class="col gap20 mt"><div class="pair"><b>Open on Monday</b>${toggle()}</div>${line()}${interval('09:00',error?'13:00':'18:00')}${error?interval('12:30','18:00',true)+note('These hours overlap. Start the second interval at 13:00 or later.','danger','circle-alert'):note('Use 24-hour time. You can add up to three intervals per day.')}<div style="margin-bottom:8px">${textlink(36,'Add interval','plus')}</div></div>${btn('Apply hours',error?0:6,error?'disabled':'')}`);
+page(12,dayPanel(false));
+
+
+// Service lists keep separate cursor pages for configured links and the business catalogue.
+const services=[
+ ['Leak inspection','droplets','1,200.00','1,500.00','Available','blue'],
+ ['Drain cleaning','waves','1,800.00','1,800.00','Available',''],
+ ['Tap replacement','wrench','950.00',null,'Disabled','gold'],
+ ['Pipe repair','hammer','2,500.00',null,'Unavailable','neutral'],
+ ['Tank installation','container','6,000.00',null,'','blue']
+];
+const serviceTabs=id=>tabs([['Configured',13],['Catalogue',14]],id);
+const serviceList=(catalogue=false,read=false,inactive=false,saved=false)=>list(services.slice(0,catalogue?5:4).map(([name,symbol,base,amount,state,tint],n)=>{
+ const status=inactive&&state!=='Disabled'?'Unavailable':state;
+ const label=catalogue?(n===3?'Inactive service':'Catalogue base'):status;
+ const charge=catalogue?base:inactive?'':amount;
+ const sub=catalogue||status!=='Available'?'':base===charge?'Base price':'Branch price';
+ const color=label==='Available'?'green':label==='Unavailable'||label==='Inactive service'?'warn':'muted';
+ const price=charge?`<b class="sm num">PKR ${saved && n===0?'1,350.00':charge}</b>`:'';
+ const badge=`<span class="row gap6 micro ${color}" style="font-weight:600">${catalogue?'':'<span class="dot"></span>'}${label}</span>`;
+ return link(n===0&&!read&&!inactive&&!saved?15:0,`${ico(symbol,tint,21)}<div class="grow col gap6"><b class="sub">${name}</b>${badge}</div><div class="col right gap4">${price}${sub?`<span class="micro muted">${sub}</span>`:''}</div>${read||inactive&&state==='Disabled'?'':next}`,'item svc');
+}),'inset');
+const svcScreen=(catalogue=false)=>screen('Services & prices',2,scope()+section(catalogue?'Business catalogue':'Branch services',serviceList(catalogue))+note(catalogue?'Choose a service to set its availability and price at Johar Town.':'To enable another service, choose it from the business catalogue.','',catalogue?'store':'lightbulb')+(!catalogue?btn('Browse catalogue',14,'alt','list-plus'):''),{head:serviceTabs(catalogue?14:13),bottom:true});
+page(13,svcScreen());
+page(14,svcScreen(true));
+const serviceHeader=(conflict=false)=>`<div class="col gap12"><div class="row gap12">${ico('droplets','blue',24)}<div class="grow"><h2>Leak inspection</h2><p>Johar Town · PKR</p></div></div><div class="card pad col gap12"><div class="pair"><b>Enable at this branch</b>${link(conflict?0:37,toggle(),'row','aria-label="Enable at this branch"')}</div>${line()}<div class="pair sm"><span class="muted">Current price</span><b class="num">${conflict?'Unavailable':'PKR 1,500.00'}</b></div></div></div>`;
+const choice=(label,price,selected,to)=>link(to,`${radio(selected)}<b class="grow sub">${label}</b><span class="sm num">${price}</span>`,'row gap12 opt'+(selected?' on':''));
+const priceScreen=(mode)=>{const reset=mode==='reset',conflict=mode==='conflict';
+ return screen('Service pricing',13,serviceHeader(conflict)+section('Price for this branch',choice('Catalogue price',conflict?'USD 12.00':'PKR 1,200.00',reset,conflict?0:16)+choice('Custom price','',!reset,reset?15:0)+(!reset?
+ `<div>${field('Branch price',`<span class="muted bold sm" style="padding-right:12px;border-right:1px solid #c2d3ce;margin-right:12px">PKR</span>${conflict?'':'1,350.00'}`,'',0,conflict?'invalid':'focus')}${conflict?'<p class="red mt8">Enter an amount in PKR.</p>':''}</div>`:'')+
+ (!reset&&!conflict?textlink(16,'Reset to catalogue price','rotate-ccw'):'')
+ )+(conflict?note('The catalogue price is in USD. Enter a PKR price to enable this service.','danger','circle-alert'):(reset?note('Saving clears the custom price of PKR 1,500.00. This branch will use the catalogue price.','warning','rotate-ccw'):'')+`<div class="pair pad" style="border-radius:14px;background:#e6f3ee;color:var(--green)"><b class="sub">After saving</b><h3 class="num">PKR ${reset?'1,200.00':'1,350.00'}</h3></div>`),{bar:btn('Save changes',conflict||reset?0:38,conflict?'disabled':'')});
+};
+page(15,priceScreen('custom'));
+page(16,priceScreen('reset'));
+page(17,priceScreen('conflict'));
+const empty=(icon,title,copy,cta='',kind='')=>`<div class="col center tc gap16" style="padding:62px 16px 42px"><div class="ico round ${kind}" style="width:72px;height:72px;margin:12px auto;box-shadow:0 0 0 12px #ffffffc0">${i(icon,32)}</div><div class="col gap8"><h2>${title}</h2><p>${copy}</p></div>${cta?`<div class="mt8" style="width:100%">${cta}</div>`:''}</div>`;
+page(18,screen('Services & prices',2,scope()+empty('wrench','No services set up','Choose a service from the catalogue to set its price and availability at Johar Town.',btn('Browse catalogue',14,'','list-plus')),{head:serviceTabs(13),bottom:true}));
+// Branch feedback and the existing review report flow
+const stars=(n,size=17)=>`<span class="rating row gap4">${Array.from({length:5},(_,k)=>i('star',size,k>=n?'blank':'')).join('')}</span>`;
+const rating=`<div class="hero row gap20" style="padding:22px"><b style="font-size:51px;line-height:58px;letter-spacing:-2.2px">4.8</b><div class="col gap8">${stars(4,21).replace('class="blank"','style="fill:url(#partial)"')}<p>Based on 24 reviews</p></div></div>`;
+const reviews=[
+ ['Leak inspection',5,'21 Dec 2026','Gulberg gave me a clear estimate and explained how to check the valve.'],
+ ['Drain cleaning',4,'18 Dec 2026','Helpful advice. I had to ask twice for the full estimate.'],
+ ['Leak inspection',5,'16 Dec 2026','Quick response and a clear breakdown of parts and labour.']
+];
+const feedback=reviews.map(([service,rating,date,copy],n)=>`<div class="card pad col gap8"><div class="head">${stars(rating)}<span class="micro muted">${date}</span></div><div class="sub">${copy}</div><div class="pair" style="padding-top:4px"><p class="green bold micro">${service}</p>${textlink(n===0?20:0,'Report','flag','report')}</div></div>`).join('');
+page(19,screen('Branch feedback',2,scope()+rating+section('Reviews',feedback)));
+page(20,screen('Report review',19,scope()+`<div class="card pad col gap12"><div class="pair"><b>Leak inspection</b><p>21 Dec 2026</p></div>${stars(5)}<div class="sub">${reviews[0][3]}</div></div>`+`<div>${field('Reason','This review mentions the Gulberg branch. Please check whether it belongs to Johar Town.','',0,'area reportarea')}<div class="pair mt8"><p class="micro">Avoid unrelated personal details.</p><span class="micro muted">87 / 2,000</span></div></div>`+note('Your report goes to the moderation team. You can check its status in Your reports.','','shield-check'),{bar:btn('Submit report',21)+btn('Cancel',19,'ghost')}));
+page(21,screen('Your report',19,empty('badge-check','Report received','You can follow this review report in Your reports.')+list([item('flag','Review','22 Dec 2026',0,'',`<div>${pill('Open','amberbox',false)}</div>`)]),{bar:btn('View your reports',0)+btn('Return to feedback',19,'ghost')}));
+page(22,sheet(4,`${ico('power','danger')}<h2 class="mt">Deactivate Johar Town?</h2><p class="mt8">Aab Plumbing · Lahore, PK</p><div class="col gap16" style="margin:24px 0">${[['eye-off','Customers won’t find this branch in search.'],['message-square-off','New inquiries will stop.'],['messages-square','Existing conversations and records will stay available.']].map(([name,txt])=>`<div class="row gap12 sub">${i(name,21,'muted')}${txt}</div>`).join('')}</div>${btn('Deactivate branch',23,'danger')}${btn('Keep branch active',4,'ghost')}`));
+page(23,profile(true));
+page(24,screen('Branch unavailable',0,empty('lock-keyhole','Your access changed','You no longer have access to this branch. Go back to see your current assignments.',btn('Back to assigned branches',0),'gold'),{bottom:true}).replace('Workspace','Assigned'));
+
+
+// Recovery, read-only and validation examples
+const sk=(width,h)=>`<div class="loading" style="width:${width};height:${h}px"></div>`;
+page(25,screen('Branch profile',1,sk('100%',148)+list([1,2,3].map(()=>`<div class="item">${sk('42px',42)}<div class="col gap8 grow">${sk('60%',14)}${sk('80%',10)}</div></div>`))+sk('48%',21)+sk('100%',162)+`<p class="tc">Loading branch…</p>`,{bottom:true}));
+page(26,editor(4,scope()+note('<b>Couldn’t save changes</b><br>Your edits are still here. Check your connection and try again.','danger','circle-alert')+details(false,true)+`<p class="sm">Last saved address<br><b>${address}</b></p>`,btn('Retry save',0,'','rotate-cw')));
+page(27,sheet(26,`${ico('square-pen')}<h2 class="mt">Discard changes?</h2><p class="mt8">Your edits to Johar Town haven’t been saved. Leaving now will discard them.</p><div class="mt">${btn('Keep editing',26)}${btn('Discard changes',2,'ghost redtext')}</div>`));
+page(28,screen('Branch feedback',2,scope()+`<div class="hero col gap6"><h1>Unrated</h1><p>0 reviews</p></div>`+empty('messages-square','No reviews yet','Customer reviews for Johar Town will appear here after they are published.')));
+page(29,editor(5,scope()+note('<b>You’re offline</b><br>Keep editing this draft. Reconnect to save your changes.','warning','wifi-off')+place+`<div class="card pad col gap12"><div class="row gap12">${ico('map-pin-off','neutral')}<div><b>Saved map pin</b><p class="num">${coords}</p></div></div>${line()}<p>Map preview needs a connection.</p>${textlink(11,'Enter coordinates','pencil')}</div>`,btn('Save changes',0,'disabled')));
+page(30,screen('Add branch',1,`<div class="scope">${i('building-2',18)} Aab Services ${i('chevron-right',15)}<b class="green">Aab Plumbing</b></div>`+details(true)+section('Branch settings',list([item('map','Location','City, coverage and pin',0,'',next),item('clock-3','Working hours','All days closed · Asia/Karachi',0,'',next)])),{head:tabs([['Details',30],['Location',0],['Hours',0]],30),bar:btn('Save branch',35)}));
+page(31,pinScreen(true));
+page(32,screen('Branch services',0,scope()+note('You can view services at Johar Town. Ask the owner for access to change prices.','','lock-keyhole')+section('Configured services',serviceList(false,true)),{bottom:true}).replace('Workspace','Assigned'));
+page(33,screen('Branch services',23,scope()+note('This branch is inactive. Customers can’t start new inquiries.','warning','eye-off')+section('Configured services',serviceList(false,false,true))+`<p>Saved prices are kept with the branch records.</p>`,{bottom:true}));
+page(34,editor(5,scope()+note('City changed. Choose coverage areas and a new pin for Karachi before saving.','warning','map-pin')+field('City','Karachi','building-2',7)+field('Coverage areas','<span class="muted">Choose areas</span>','map',0,'',next)+section('Branch pin',`<div class="card pad col gap16 center">${ico('map-pin-plus')}<b>Set a pin in Karachi</b><div style="width:100%">${btn('Set pin on map',0,'alt')}${textlink(11,'Enter coordinates','pencil','mt')}</div></div>`),btn('Save changes',0,'disabled')));
+page(35,screen('Add branch',1,note('Check Details and Location. Your entries are still here.','danger','circle-alert')+`<div>${field('Branch name','','store',0,'invalid')}<p class="red mt8">Enter a branch name.</p></div><div>${field('Contact phone','042','phone',0,'invalid')}<p class="red mt8">Use 7 to 15 digits.</p></div>`+field('Street address',address,'map-pin',0,'area')+note('Select a city, at least one area and a map pin in Location.','warning','map'),{head:tabs([['Details',35],['Location •',0],['Hours',0]],35),bar:btn('Save branch',0)}));
+page(36,dayPanel(true));
+
+
+page(37,screen('Service pricing',13,`<div class="row gap12">${ico('droplets','blue',24)}<div><h2>Leak inspection</h2><p>Johar Town · PKR</p></div></div>`+`<div class="card pad col gap16"><div class="pair"><b>Enable at this branch</b>${link(15,toggle(false),'row','aria-label="Enable at this branch"')}</div>${line()}<div class="pair sm"><span>Current price</span><b>PKR 1,500.00</b></div><div class="pair sm"><span>After saving</span>${pill('Disabled','graybox')}</div></div>`+note('New inquiries for leak inspection will stop at Johar Town. Existing conversations and the saved price will remain.','warning','circle-alert')+`<p>Other branches will keep their own settings.</p>`,{bar:btn('Save changes',0)}));
+page(38,screen('Services & prices',2,scope()+note('<b>Branch price saved</b><br>Leak inspection now costs PKR 1,350.00 at Johar Town.','','circle-check')+section('Branch services',serviceList(false,false,false,true)),{head:serviceTabs(13),bottom:true}));
+page(39,screen('Branch profile',1,empty('wifi-off','Couldn’t load branch','Check your connection and try again. Your place in the branch list is saved.',btn('Try again',25,'','rotate-cw')+btn('Back to branches',1,'ghost'),'neutral'),{bottom:true}));
+
+function draw(){
+
+const markup = groups.map(([name,...labels],idx)=>{
+const count=idx*3+1;
+if(!frames[count])return '';
+return `<section class="group" id="board${idx+1}"><div class="brand"><div class="groupTitle"><strong>${String(idx+1).padStart(2,'0')}</strong><h2>${name}</h2></div><span>${i('layers',21)} Servoryx Company</span></div><div class="gallery">${labels.map((t,n)=>`<div class="frame" id="f${count+n}"><div class="screen">${frames[count+n]||''}</div><div class="legend"><small>${String(count+n).padStart(2,'0')}</small>${t}</div></div>`).join('')}</div></section>`;
+}).join('');
+document.getElementById('design').innerHTML=markup;
+function adapt(){document.body.style.setProperty('--phoneZoom',Math.min(1,(window.innerWidth-16)/384));}
+adapt(); window.addEventListener('resize',adapt);
+if(location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView({block:'center'});
+}
+draw();
+</script></body></html>

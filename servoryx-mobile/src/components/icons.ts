@@ -69,3 +69,6 @@ export { default as MicIcon } from 'lucide-react-native/icons/mic';
 export { default as PlayIcon } from 'lucide-react-native/icons/play';
 export { default as TrashIcon } from 'lucide-react-native/icons/trash-2';
 export { default as SquareIcon } from 'lucide-react-native/icons/square';
+export { default as PencilIcon } from 'lucide-react-native/icons/pencil';
+export { default as PowerIcon } from 'lucide-react-native/icons/power';
+export { default as StoreIcon } from 'lucide-react-native/icons/store';

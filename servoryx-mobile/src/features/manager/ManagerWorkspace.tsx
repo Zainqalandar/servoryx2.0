@@ -41,7 +41,11 @@ import { PublicList } from '../discovery/parts';
 import { BranchEditor } from '../owner/BranchScreens';
 import { ServiceForm } from '../owner/CatalogueScreens';
 import { OfferingEditor } from '../owner/AvailabilityScreens';
-import { weekdayNames } from '../owner/forms';
+import { BranchProfile, BranchListRow } from '../owner/BranchProfile';
+import type { BranchTab } from '../owner/navigation';
+import { BranchHeader, BranchScopeLine, ui } from '../owner/BranchUI';
+import { ServiceRow } from '../owner/ServiceRow';
+import { View } from 'react-native';
 import { createCatalogueClient } from '../owner/ownerApi';
 import { useOwnerPage } from '../owner/queries';
 import {
@@ -68,8 +72,8 @@ import { useManagerAccess } from './ManagerAccessProvider';
 
 type ManagerStack = {
   AssignedHome: undefined;
-  AssignedBranch: { branchId: string };
-  AssignedBranchEdit: { branchId: string };
+  AssignedBranch: { branchId: string; view?: 'hours' | 'location' };
+  AssignedBranchEdit: { branchId: string; tab?: BranchTab };
   AssignedAvailability: { branchId: string };
   AssignedPrice: { branchId: string; serviceId: string };
   AssignedCatalogue: undefined;
@@ -503,18 +507,14 @@ function AssignedHome({ navigation }: Props<'AssignedHome'>) {
           <PageControls query={branches} />
         </Stack>
       }
-      render={({ item }) => (
-        <CompanyGroup>
-          <CompanyRow
-            title={item.name}
-            detail={item.city + ' · ' + item.priceCurrencyCode}
-            icon={MapPinIcon}
-            accessibilityLabel={'Open branch ' + item.name}
-            onPress={() =>
-              navigation.push('AssignedBranch', { branchId: item.id })
-            }
-          />
-        </CompanyGroup>
+      grouped
+      render={({ item, index }) => (
+        <BranchListRow
+          branch={item}
+          first={!index}
+          last={index === branches.items.length - 1}
+          open={() => navigation.push('AssignedBranch', { branchId: item.id })}
+        />
       )}
     />
   );
@@ -553,12 +553,33 @@ function AssignedBranch({ navigation, route }: Props<'AssignedBranch'>) {
     business.id,
     branchId,
   );
+  if (data)
+    return (
+      <BranchProfile
+        manager
+        branch={data}
+        scope={path}
+        businessActive
+        type={business.type}
+        view={route.params.view}
+        back={navigation.goBack}
+        show={view => navigation.push('AssignedBranch', { branchId, view })}
+        edit={
+          canEdit
+            ? tab => navigation.push('AssignedBranchEdit', { branchId, tab })
+            : undefined
+        }
+        canReview={hasGrant(grants, 'REVIEW_READ', business.id, branchId)}
+        canPrice={canPrice}
+        services={() => navigation.push('AssignedAvailability', { branchId })}
+      />
+    );
   return (
     <Screen bottomInset={false}>
       <OwnerHeader
-        title={data?.name ?? 'Assigned branch'}
-        scope={path}
+        title="Assigned branch"
         back={navigation.goBack}
+        scope={path}
       />
       <FetchState
         label="branch"
@@ -568,52 +589,6 @@ function AssignedBranch({ navigation, route }: Props<'AssignedBranch'>) {
           branch.refetch();
         }}
       />
-      {data ? (
-        <>
-          <Card>
-            <AppText variant="subtitle">{data.address}</AppText>
-            <AppText color="muted">
-              {data.city}, {data.countryCode} · {data.contactPhone}
-            </AppText>
-            <AppText>Coverage {data.serviceAreas.join(', ')}</AppText>
-            <AppText>Branch currency {data.priceCurrencyCode}</AppText>
-          </Card>
-          {canEdit ? (
-            <Button
-              label="Edit branch details"
-              onPress={() =>
-                navigation.push('AssignedBranchEdit', { branchId })
-              }
-            />
-          ) : null}
-          <Button
-            label={
-              canPrice ? 'Availability and prices' : 'View branch services'
-            }
-            variant="secondary"
-            onPress={() =>
-              navigation.push('AssignedAvailability', { branchId })
-            }
-          />
-          <Card>
-            <SectionHeader title="Working hours" description={data.timezone} />
-            {data.workingHours.map(day => (
-              <AppText key={day.weekday}>
-                {weekdayNames[day.weekday]} ·{' '}
-                {day.intervals
-                  .map(
-                    item =>
-                      item.open +
-                      '–' +
-                      item.close +
-                      (item.overnight ? ' (next day)' : ''),
-                  )
-                  .join(', ') || 'Closed'}
-              </AppText>
-            ))}
-          </Card>
-        </>
-      ) : null}
     </Screen>
   );
 }
@@ -628,6 +603,7 @@ function AssignedBranchEdit({
   );
   return !denied && branch.data ? (
     <BranchEditor
+      initialTab={route.params.tab}
       branch={branch.data}
       businessId={business.id}
       scope={path}
@@ -696,88 +672,76 @@ function AssignedAvailability({
           active: true,
         }));
   return (
-    <PublicList
-      items={items}
-      identify={item => item.serviceId}
-      header={
-        <Stack>
-          <OwnerHeader
-            title="Branch availability"
-            scope={path}
-            back={navigation.goBack}
-          />
-          <FetchState
-            label="branch"
-            pending={branch.isPending}
-            error={branch.error}
-            retry={() => {
-              branch.refetch();
-            }}
-          />
-          <AppText color="muted">
-            {canPrice
-              ? 'Choose a service to set its availability or price for this branch.'
-              : 'You can view configured services for this branch.'}
-          </AppText>
-        </Stack>
-      }
-      empty={
-        branch.data ? (
+    <View style={ui.flex}>
+      <BranchHeader
+        title={canPrice ? 'Services & prices' : 'Branch services'}
+        back={navigation.goBack}
+      />
+      <PublicList
+        insetHandled
+        grouped
+        items={items}
+        identify={item => item.serviceId}
+        header={
           <Stack>
+            <BranchScopeLine scope={path} />
             <FetchState
-              label="branch services"
-              pending={page.isPending}
-              error={page.error}
+              label="branch"
+              pending={branch.isPending}
+              error={branch.error}
               retry={() => {
-                page.refetch();
+                branch.refetch();
               }}
             />
-            {page.isSuccess ? (
-              <EmptyState
-                title="No branch services"
-                message="There are no services to show for this branch."
-              />
-            ) : null}
+            <AppText color="muted">
+              {canPrice
+                ? 'Choose a service to set its availability or price for this branch.'
+                : 'You can view configured services for this branch.'}
+            </AppText>
           </Stack>
-        ) : undefined
-      }
-      footer={<PageControls query={page} />}
-      render={({ item }) => (
-        <Card>
-          <SectionHeader title={item.serviceName} />
-          <AppText>Base price {priceLabel(item.basePrice)}</AppText>
-          <StatusBadge
-            label={
-              item.offering?.available
-                ? 'Available'
-                : item.offering?.enabled
-                ? 'Unavailable'
-                : item.offering
-                ? 'Disabled'
-                : 'Unconfigured'
+        }
+        empty={
+          branch.data ? (
+            <Stack>
+              <FetchState
+                label="branch services"
+                pending={page.isPending}
+                error={page.error}
+                retry={() => {
+                  page.refetch();
+                }}
+              />
+              {page.isSuccess ? (
+                <EmptyState
+                  title="No branch services"
+                  message="There are no services to show for this branch."
+                />
+              ) : null}
+            </Stack>
+          ) : undefined
+        }
+        footer={<PageControls query={page} />}
+        render={({ item, index }) => (
+          <ServiceRow
+            first={!index}
+            last={index === items.length - 1}
+            name={item.serviceName}
+            base={item.basePrice}
+            offering={item.offering}
+            active={item.active}
+            open={
+              canPrice
+                ? () =>
+                    navigation.push('AssignedPrice', {
+                      branchId,
+                      serviceId: item.serviceId,
+                    })
+                : undefined
             }
           />
-          {item.offering?.effectivePrice ? (
-            <AppText>
-              Effective price {priceLabel(item.offering.effectivePrice)}
-            </AppText>
-          ) : null}
-          {canPrice ? (
-            <Button
-              label="Edit availability and price"
-              accessibilityLabel={'Edit price for ' + item.serviceName}
-              variant="secondary"
-              onPress={() =>
-                navigation.push('AssignedPrice', {
-                  branchId,
-                  serviceId: item.serviceId,
-                })
-              }
-            />
-          ) : null}
-        </Card>
-      )}
-    />
+        )}
+      />
+    </View>
   );
 }
 

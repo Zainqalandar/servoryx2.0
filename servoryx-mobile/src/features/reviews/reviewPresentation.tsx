@@ -9,8 +9,17 @@ export const reviewDate = new Intl.DateTimeFormat(undefined, {
   day: 'numeric',
 });
 
-export function RatingStars({ value, size }: { value: number; size: number }) {
+export function RatingStars({
+  value,
+  size,
+  accent = false,
+}: {
+  value: number;
+  size: number;
+  accent?: boolean;
+}) {
   const { colors, space } = useAppTheme();
+  const ink = accent ? colors.accent : colors.primary;
   return (
     <View
       accessible
@@ -21,13 +30,13 @@ export function RatingStars({ value, size }: { value: number; size: number }) {
         const fill = Math.min(1, Math.max(0, value - index));
         return (
           <View key={index}>
-            <StarIcon size={size} color={colors.primary} accessible={false} />
+            <StarIcon size={size} color={ink} accessible={false} />
             {fill > 0 ? (
               <View style={[styles.fill, { width: size * fill }]}>
                 <StarIcon
                   size={size}
-                  color={colors.primary}
-                  fill={colors.primary}
+                  color={ink}
+                  fill={ink}
                   accessible={false}
                 />
               </View>

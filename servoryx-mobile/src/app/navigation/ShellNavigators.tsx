@@ -79,6 +79,10 @@ function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   const activeTab = state.routes[state.index];
   const active = getFocusedRouteNameFromRoute(activeTab);
   if (
+    active === 'BranchEdit' ||
+    active === 'AssignedBranchEdit' ||
+    active === 'OfferingEdit' ||
+    active === 'AssignedPrice' ||
     active === 'Conversation' ||
     active === 'InquiryConversation' ||
     active === 'BranchSearch' ||

@@ -1,3 +1,4 @@
+import { ReportFormScreen } from '../src/features/admin/ReportScreens';
 import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -199,4 +200,104 @@ test('public review list displays unrated and empty states with a real browse re
   );
   expect(await screen.findByText('Not yet rated')).toBeTruthy();
   expect(screen.getByText('No reviews yet')).toBeTruthy();
+});
+
+test('opens the selected branch review and reuses the report key after failure', async () => {
+  useSession.setState({
+    session: { state: 'active', role: 'OWNER', accountId },
+  });
+  const posts: unknown[] = [];
+  jest.mocked(authorized).mockImplementation(async (schema, request) => {
+    if (request.url === '/reports') {
+      posts.push(request.data);
+      if (posts.length === 1) throw new ApiError('NETWORK');
+      return schema.parse({
+        id: id('9'),
+        targetId: row.id,
+        targetType: 'REVIEW',
+        reason: 'Unrelated review',
+        status: 'OPEN',
+        createdAt,
+        decidedAt: null,
+        resultingTargetState: null,
+      });
+    }
+    expect(request.url).toBe('/company/feedback/BRANCH/' + inquiry.branchId);
+    return schema.parse({
+      scopeName: 'Clifton branch',
+      rating: { average: 4, count: 1 },
+      items: [{ ...row, offering: inquiry.offering }],
+      page: { limit: 20, hasMore: false, nextCursor: null },
+    });
+  });
+  await nav(
+    <>
+      <Stack.Screen
+        name="CompanyFeedback"
+        component={CompanyFeedbackScreen}
+        initialParams={{ scope: 'BRANCH', id: inquiry.branchId }}
+      />
+      <Stack.Screen name="SubmitReport" component={ReportFormScreen} />
+    </>,
+  );
+  await press('Report');
+  expect(await screen.findByText('Report review')).toBeTruthy();
+  expect(screen.getByText(row.text)).toBeTruthy();
+  fireEvent.changeText(screen.getByLabelText('Reason'), 'Unrelated review');
+  await press('Submit report');
+  expect(screen.queryByText('Report received')).toBeNull();
+  await press('Submit report');
+  expect(await screen.findByText('Report received')).toBeTruthy();
+  expect(posts[0]).toMatchObject({
+    targetId: row.id,
+    targetType: 'REVIEW',
+    reason: 'Unrelated review',
+    requestKey: expect.any(String),
+  });
+  expect(posts[1]).toEqual(posts[0]);
+});
+
+test('removes the selected review and blocks submission if branch access is revoked during reporting', async () => {
+  useSession.setState({
+    session: { state: 'active', role: 'MANAGER', accountId },
+  });
+  let allowed = true;
+  jest.mocked(authorized).mockImplementation(async (schema, request) => {
+    expect(request.url).toBe('/company/feedback/BRANCH/' + inquiry.branchId);
+    if (!allowed) throw new ApiError('FORBIDDEN', 403);
+    return schema.parse({
+      scopeName: 'Clifton branch',
+      rating: { average: 4, count: 1 },
+      items: [{ ...row, offering: inquiry.offering }],
+      page: { limit: 20, hasMore: false, nextCursor: null },
+    });
+  });
+  await nav(
+    <Stack.Screen
+      name="SubmitReport"
+      component={ReportFormScreen}
+      initialParams={{
+        title: 'Branch review',
+        targetId: row.id,
+        targetType: 'REVIEW',
+        feedbackBranchId: inquiry.branchId,
+      }}
+    />,
+  );
+  fireEvent.changeText(
+    await screen.findByLabelText('Reason'),
+    'Unrelated review',
+  );
+  expect(screen.getByText(row.text)).toBeTruthy();
+  allowed = false;
+  await act(async () => {
+    await queryClient.invalidateQueries({ queryKey: ['company-feedback'] });
+  });
+  expect(await screen.findByText(/Review unavailable/)).toBeTruthy();
+  expect(screen.queryByText(row.text)).toBeNull();
+  expect(screen.queryByLabelText('Reason')).toBeNull();
+  expect(screen.getByRole('button', { name: 'Submit report' })).toBeDisabled();
+  expect(
+    queryClient.getQueriesData({ queryKey: ['company-feedback'] }),
+  ).toEqual([]);
 });

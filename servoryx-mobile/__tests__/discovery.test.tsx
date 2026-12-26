@@ -301,6 +301,8 @@ afterEach(() => {
   publicConfig.mapsAvailable = originalMaps;
   jest.restoreAllMocks();
 });
+// Release cached company branches and their eviction timers after the last test.
+afterAll(() => queryClient.clear());
 
 const press = async (name: string | RegExp) => {
   const item = await screen.findByRole('button', { name });

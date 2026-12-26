@@ -32,16 +32,24 @@ verification, scope and save states.
   slot. Confirm to deactivate it, or cancel to return to the form. A successful
   deletion returns to the workspace with **Inactive business** status. Existing
   conversations and the Plumbing or Electrical slot are retained.
-- Enter the address and phone number, then search for a Pakistani city and
-  select one or more coverage areas. Changing the city clears the draft's
-  areas and map pin. New branches use PK, PKR and Asia/Karachi by default.
+- Tap any row above **Add branch** to open its [branch profile](../design/branch-profile/plan.md).
+  **Working hours** shows the week in the branch time zone. **Location & contact**
+  shows the saved pin, address, phone and coverage. **Feedback** opens the
+  branch's ratings and reviews. Select **Report** on a review to submit a
+  reason. The confirmation links to **Your reports**.
+- **Add branch** and **Edit** share a draft across **Details**, **Location**
+  and **Hours**. Enter the address and phone number, then choose a Pakistani
+  city and coverage areas. Confirming a city change clears the draft's areas
+  and pin. New branches default to PK, PKR and Asia/Karachi.
 - Open **Set pin on map**, zoom to the address, tap it and choose **Use this
   pin**. The MapLibre/OpenFreeMap picker starts at the selected city's centre
   or the saved pin and requires no Google Maps key or location permission.
   **Enter coordinates** is available from the form if the map is unavailable.
 - Open a weekday and turn on its **Open** switch. A new open day starts at
   09:00–17:00. Adjust the times in 24-hour format and add up to three
-  intervals. Use **Closes the next day** for an overnight interval.
+  intervals. Use **Closes the next day** for an overnight interval. **Apply
+  hours** updates the draft. **Save branch** or **Save changes** submits
+  the whole form. Back offers to discard unsaved changes.
 - City search uses `GET /api/v1/public/explore/cities?q=...`. Branch setup
   uses `GET /api/v1/public/branch-coverage-areas?cityKey=karachi&q=clifton`.
   Its areas are available before the first branch is created. The bundled
@@ -57,13 +65,15 @@ verification, scope and save states.
 - Add a catalogue service with a P06 business-scoped image and a base price.
   Category is optional. The editor lists active categories for that business
   type and preserves an existing selection until changed.
-- Open **Manage branch availability** and choose a catalogue service. The
-  editor shows the catalogue base, saved override and effective branch price
-  with currency codes. **Reset to base price** stages an override removal.
-  **Save availability** applies it. An enabled service needs a compatible
-  price in that branch's currency. A zero price is valid.
-- Deactivation requires confirmation and keeps existing records. Failed saves
-  retain the current form and surface available validation details.
+- Open **Services & prices**. **Configured** lists existing branch services.
+  **Catalogue** shows business services with their base prices. Choose a
+  service to compare its current and proposed prices. **Reset to catalogue
+  price** stages removal of an override. **Save changes** applies the change
+  to this branch. An enabled service needs a compatible price in the branch
+  currency. A zero price is valid.
+- Owners can open **Edit → Details → Deactivate branch**. Confirming takes
+  the branch out of discovery and stops new inquiries. Existing conversations
+  remain available to authorized participants. Failed saves retain the draft.
 
 The API paths and Postman examples are in the
 [company verification](12-company-verification.md) and

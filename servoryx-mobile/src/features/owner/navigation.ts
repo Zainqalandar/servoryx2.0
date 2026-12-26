@@ -1,6 +1,7 @@
 import type { OwnedMembership, ScopedGrant } from '../manager/accessApi';
 
 export type BusinessScope = { businessId: string };
+export type BranchTab = 'Details' | 'Location' | 'Hours';
 export type BranchScope = BusinessScope & { branchId: string };
 export type ServiceScope = BusinessScope & { serviceId: string };
 
@@ -16,10 +17,10 @@ export type OwnerStack = {
   VerificationDetail: { submissionId: string };
   BusinessEdit: { businessId?: string } | undefined;
   Business: BusinessScope;
-  BranchEdit: BusinessScope & { branchId?: string };
-  Branch: BranchScope;
+  BranchEdit: BusinessScope & { branchId?: string; tab?: BranchTab };
+  Branch: BranchScope & { view?: 'hours' | 'location' };
   Catalogue: BusinessScope;
   ServiceEdit: BusinessScope & { serviceId?: string };
-  Availability: BranchScope;
+  Availability: BranchScope & { saved?: boolean };
   OfferingEdit: BranchScope & { serviceId: string };
 };
