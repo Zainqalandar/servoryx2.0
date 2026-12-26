@@ -33,6 +33,7 @@ export const reportsQuery = paginationSchema.extend({
 });
 export const recordsQuery = paginationSchema.extend({
   parentId: recordId.optional(),
+  q: text(160).transform((value) => value.toLowerCase()).optional(),
 });
 
 export const reportInput = z

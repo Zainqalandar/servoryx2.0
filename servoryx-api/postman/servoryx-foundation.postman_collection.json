@@ -6841,6 +6841,7 @@
           "name": "List platform records",
           "request": {
             "method": "GET",
+            "description": "List or search the selected record type. Enable q to search by name or another field supported by the type. data.total counts matches across all cursor pages.",
             "header": [
               {
                 "key": "Authorization",
@@ -6856,6 +6857,13 @@
                 "records",
                 "{{moderationRecordKind}}"
               ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "fixture",
+                  "disabled": true
+                }
+              ],
               "host": [
                 "{{baseUrl}}"
               ]
@@ -6867,7 +6875,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Expected status\", () => pm.expect([200]).to.include(pm.response.code));"
+                  "pm.test(\"Expected status\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "pm.test(\"Scoped total includes this page\", () => { const data = pm.response.json().data; pm.expect(data.total).to.be.at.least(data.items.length); });"
                 ]
               }
             }
@@ -7054,6 +7063,43 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Expected status\", () => pm.expect([200]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete unused category",
+          "request": {
+            "method": "DELETE",
+            "description": "Permanently delete the temporary category created by the earlier request. A category assigned to any service returns 409.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/service-categories/{{moderationCategoryId}}",
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "service-categories",
+                "{{moderationCategoryId}}"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Category deleted\", () => pm.response.to.have.status(204));"
                 ]
               }
             }

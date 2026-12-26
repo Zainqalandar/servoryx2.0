@@ -169,6 +169,9 @@ const recordDetail = record.extend({
   }),
   audit,
 });
+const recordPage = pageSchema(record).extend({
+  total: z.number().int().nonnegative().optional(),
+});
 const overview = z.object({
   pendingVerification: z.number().int().nonnegative(),
   openReports: z.number().int().nonnegative(),
@@ -292,12 +295,13 @@ export const adminApi = {
   records: (
     kind: RecordKind,
     parentId: string | undefined,
+    q: string,
     cursor: string | null,
     signal: AbortSignal,
   ) =>
-    authorized(pageSchema(record), {
+    authorized(recordPage, {
       url: '/admin/records/' + kind,
-      params: { parentId, cursor },
+      params: { parentId, cursor, q: q || undefined },
       signal,
     }),
   record: (target: RecordTarget, signal: AbortSignal) =>
@@ -311,6 +315,12 @@ export const adminApi = {
       method: 'POST',
       url: resourcePath(target) + '/decision',
       data,
+      signal,
+    }),
+  deleteCategory: (id: string, signal: AbortSignal) =>
+    authorized(z.undefined(), {
+      method: 'DELETE',
+      url: '/admin/service-categories/' + recordId.parse(id),
       signal,
     }),
   category: (

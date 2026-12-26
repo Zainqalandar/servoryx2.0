@@ -4,7 +4,7 @@ The root `AGENTS.md` also applies. Design source: `documentation/implementation/
 
 - Keep the existing React Native CLI app and its Android/iOS projects. Preserve the current React/React Native pairing unless a verified compatibility issue requires a documented change.
 - Use `src/app/` for providers and navigators, `src/features/` for role/domain screens, `src/components/` for reusable UI, `src/theme/` for tokens, `src/services/` for API/socket/storage, and `src/config/` for public build configuration.
-- Design new and changed screens and states in Pen.dev under `documentation/design/` before implementing them. Review the editable frames, reuse the shared tokens and compare the running native UI with the canvas.
+- Implement changed screens and states directly in React Native. Use the shared design tokens and verify the native UI where available. Leave all `.pen` files untouched during implementation.
 - One shared codebase produces Customer and Company apps; Company includes Owner, Manager and authorized Admin navigation. Build audiences filter routes and registration options; the server enforces actual roles.
 - Use typed React Navigation parameters and reusable primitives built with React Native styles. Do not introduce web CSS, DOM elements, Expo Router, a second navigation system or an unrelated component kit.
 - Create a component gallery before feature screens. Do not copy the report's wireframes as final styling; preserve their business interactions and improve their visual execution.

@@ -90,6 +90,13 @@ const projection = {
   categoryId: 1,
 } as const;
 
+const searchableFields: Partial<Record<Kind, readonly string[]>> = {
+  ACCOUNT: ["name", "normalizedEmail"],
+  BUSINESS: ["name", "type"],
+  BRANCH: ["name", "city"],
+  CATEGORY: ["name", "businessType"],
+};
+
 function recordDto(kind: Kind, row: Row) {
   const state: State =
     kind === "ACCOUNT" || kind === "PRODUCT"
@@ -208,7 +215,14 @@ export function createAdminRecords(
     });
   }
 
-  function list(actor: Actor, kind: Kind, page: PublicPage, parentId?: string) {
+  function list(
+    actor: Actor,
+    kind: Kind,
+    page: PublicPage,
+    parentId?: string,
+    search?: string
+  ) {
+    const term = search && search.replace(/[.*+?^{}$()|[\]\\]/g, "\\$&");
     return inTransaction(connection, async (session) => {
       await admin(actor, session);
       const parent = parentId ? new Types.ObjectId(parentId) : null;
@@ -218,15 +232,31 @@ export function createAdminRecords(
           : { companyId: parent };
       if (parent && ["ACCOUNT", "CATEGORY", "COMPANY"].includes(kind))
         throw unavailable();
+      const scope: PipelineStage[] = parent ? [{ $match: parentFilter }] : [];
+      if (term)
+        scope.push({
+          $match: {
+            $or: (searchableFields[kind] ?? ["name"]).map((field) => ({
+              [field]: { $regex: term, $options: "i" },
+            })),
+          },
+        });
       const rows = await stores[kind]
         .aggregate<Row>([
-          ...(parent ? [{ $match: parentFilter }] : []),
+          ...scope,
           ...pageStages(page),
           { $project: projection },
         ])
         .session(session)
         .option({ maxTimeMS: 8000 });
-      return publicPageResult(rows, page, (row) => recordDto(kind, row));
+      const [count] = await stores[kind]
+        .aggregate<{ total: number }>([...scope, { $count: "total" }])
+        .session(session)
+        .option({ maxTimeMS: 8000 });
+      return {
+        ...publicPageResult(rows, page, (row) => recordDto(kind, row)),
+        total: count?.total ?? 0,
+      };
     });
   }
 
@@ -456,6 +486,48 @@ export function createAdminRecords(
     });
   }
 
+  function deleteCategory(actor: Actor, id: string, requestId: string) {
+    return inTransaction(connection, async (session) => {
+      await admin(actor, session);
+      const row = await models.serviceCategories.findById(id).session(session);
+      if (!row) {
+        const deleted = await models.auditLogs
+          .exists({
+            targetType: "CATEGORY",
+            targetId: id,
+            action: "CATEGORY_DELETED",
+          })
+          .session(session);
+        if (!deleted) throw unavailable();
+        return;
+      }
+      if (
+        await models.services.exists({ categoryId: row._id }).session(session)
+      )
+        throw new AppError(
+          409,
+          "CONFLICT",
+          "This category is assigned to services. Deactivate it or remove the assignments before deleting.",
+          [{ path: "categoryId", code: "category_in_use" }]
+        );
+      await audit(
+        { actor, session, requestId },
+        {
+          action: "CATEGORY_DELETED",
+          targetType: "CATEGORY",
+          targetId: id,
+          previousState: row.active ? "ACTIVE" : "DISABLED",
+          newState: "REMOVED",
+        }
+      );
+      // The Admin check, reference check and audit precede this category-only deletion.
+      await models.serviceCategories.collection.deleteOne(
+        { _id: row._id },
+        { session }
+      );
+    });
+  }
+
   return {
     admin,
     overview,
@@ -464,6 +536,7 @@ export function createAdminRecords(
     list,
     decide,
     category,
+    deleteCategory,
     audit,
     history,
     apply,

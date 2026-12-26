@@ -10,6 +10,9 @@ import { discoveryRoutes } from '../src/modules/discovery/routes';
 import { createDiscoveryService } from '../src/modules/discovery/service';
 import { inquiryRoutes } from '../src/modules/inquiries/routes';
 import { createInquiryService } from '../src/modules/inquiries/service';
+import { createAdminRecords } from '../src/modules/moderation/records';
+import { createReports } from '../src/modules/moderation/reports';
+import { moderationRoutes } from '../src/modules/moderation/routes';
 import { verificationFixture, fixtureProfile } from './database/companies';
 import { fingerprint, hours } from './database/records';
 
@@ -49,6 +52,17 @@ describe('owner catalogue APIs on an isolated replica set', () => {
         f.auth.authenticate,
       ),
     );
+    const { connection, models } = f.db;
+    const records = createAdminRecords(connection, models);
+    f.routes.use(
+      moderationRoutes(
+        records,
+        createReports(connection, models, records, f.media),
+        f.companies,
+        f.media,
+        f.auth.authenticate,
+      ),
+    );
     f.routes.use(discoveryRoutes(createDiscoveryService(f.db.models)));
     f.routes.use(
       inquiryRoutes(
@@ -85,6 +99,73 @@ describe('owner catalogue APIs on an isolated replica set', () => {
       .expect(201);
     return post.body.data.id as string;
   }
+
+  test('only Admin can delete an unused category, with one audit entry and no dangling assignments', async () => {
+    const { models } = f.db;
+    const category = await models.serviceCategories.create({
+      name: 'Fixture temporary category',
+      businessType: 'PLUMBING',
+    });
+    const url = '/api/v1/admin/service-categories/' + category.id;
+    const remove = () => request(f.app).delete(url).set(f.admin.headers);
+    await request(f.app).delete(url).expect(401);
+    await request(f.app).delete(url).set(f.verified.owner.headers).expect(403);
+    await remove().send({ name: 'Unknown field' }).expect(400);
+
+    const serviceId = await service(plumbing, '1200.00', {
+      categoryId: category.id,
+    });
+    const rejected = await remove().expect(409);
+    assert.deepEqual(rejected.body.error.details, [
+      { path: 'categoryId', code: 'category_in_use' },
+    ]);
+    const patch = (categoryId: string | null) =>
+      request(f.app)
+        .patch(servicePath(plumbing, serviceId))
+        .set(f.verified.owner.headers)
+        .send({ categoryId });
+    await patch(null).expect(200);
+
+    const [assignment, deletion] = await Promise.all([
+      patch(category.id),
+      remove(),
+    ]);
+    if (assignment.status === 200) {
+      assert.equal(deletion.status, 409);
+      assert.ok(await models.serviceCategories.exists({ _id: category.id }));
+      await patch(null).expect(200);
+    } else {
+      assert.equal(assignment.status, 400);
+      assert.equal(deletion.status, 204);
+    }
+    await Promise.all([remove().expect(204), remove().expect(204)]);
+    await request(f.app)
+      .get('/api/v1/admin/records/CATEGORY/' + category.id)
+      .set(f.admin.headers)
+      .expect(404);
+    assert.equal(
+      await models.auditLogs.countDocuments({
+        targetId: category.id,
+        targetType: 'CATEGORY',
+        action: 'CATEGORY_DELETED',
+        actorId: f.admin.actor.id,
+      }),
+      1,
+    );
+    assert.equal(await models.services.exists({ categoryId: category.id }), null);
+    const recreated = await models.serviceCategories.create({
+      name: category.name,
+      businessType: category.businessType,
+    });
+    await request(f.app)
+      .delete('/api/v1/admin/service-categories/' + recreated.id)
+      .set(f.admin.headers)
+      .expect(204);
+    await request(f.app)
+      .delete(servicePath(plumbing, serviceId))
+      .set(f.verified.owner.headers)
+      .expect(204);
+  });
 
   async function stageImage(businessId: string) {
     const response = await request(f.app)

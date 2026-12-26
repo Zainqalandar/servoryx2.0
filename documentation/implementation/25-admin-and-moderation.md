@@ -18,11 +18,14 @@ Private evidence is the exact reported message and its attached photos. An activ
 
 Admin record DTOs expose relevant fields for accounts, companies, businesses, branches, services, products and service categories. Account records exclude credentials, session details and chat. Admin accounts require controlled provisioning and are protected from the account moderation action.
 
+- The selected record type shows its total above the list, including on the Service categories screen. The list response includes `data.total` for the selected type, optional parent and search across cursor pages. Active and inactive records are both counted.
+- Search accepts a case-insensitive literal `q` up to 160 characters. All types match the record name. Accounts also match email, branches match city, and businesses and categories match business type. A cursor belongs to the type, parent and search that produced it.
 - Blocking an account invalidates existing access and refresh credentials through the account authorization version. Existing sockets are disconnected after commit. Blocking an Owner also deactivates the company. Unblocking preserves the saved verification result and the company’s deactivated state. Reactivation requires an active Owner and an explicit audited company decision.
 - Company, business, branch and service deactivation prevents new public operations through the affected records. Existing references and historical records remain stored.
 - Review hiding or removal immediately excludes that review from source-based public and analytics totals. Visible reviews can be hidden or removed, and hidden reviews can be restored. Removal is terminal.
 - Product moderation uses a status alongside the company’s publication setting. Restoring moderation visibility preserves the original publication setting.
 - Service category names are normalized and unique within each type. Rename and activation changes are audited. Deactivation keeps saved references and excludes the category from new assignments.
+- In **Overview → Service categories → category**, **Delete category** permanently removes an unused category after confirmation and records the Admin action. Categories assigned to any service, including inactive services, can be deactivated or unassigned before deletion. Deletion and new assignments are coordinated in MongoDB transactions.
 
 ## Contracts
 
@@ -34,5 +37,6 @@ Admin record DTOs expose relevant fields for accounts, companies, businesses, br
 | Restricted evidence ticket | `POST /api/v1/admin/reports/{id}/evidence/{assetId}/access`, `POST /api/v1/admin/verification-submissions/{id}/evidence/{assetId}/access` |
 | Admin record list, detail and decision | `GET /api/v1/admin/records/{kind}`, `GET /api/v1/admin/records/{kind}/{id}`, `POST /api/v1/admin/records/{kind}/{id}/decision` |
 | Create and rename categories | `POST /api/v1/admin/service-categories`, `PATCH /api/v1/admin/service-categories/{id}` |
+| Delete unused category | `DELETE /api/v1/admin/service-categories/{id}` returns `204` for success or retry, `404` for an unknown category, and `409 CONFLICT` with detail code `category_in_use` when assigned |
 
 All lists enforce bounded cursors, newest-first UTC creation time with descending ID for ties, and current role. Admin record list cursors also bind the kind and parent, and report list cursors bind account, audience and status. Errors use the existing typed envelope. [OpenAPI implementation](../../servoryx-api/src/modules/moderation/openapi.ts)

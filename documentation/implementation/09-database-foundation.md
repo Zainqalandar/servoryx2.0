@@ -232,6 +232,10 @@ Raw collection access remains an administrative escape hatch, not a public
 persistence API; MongoDB references are not foreign keys. Future reviewed atomic
 repositories (for example P17 leasing) must deliberately preserve these invariants.
 Do not pass arbitrary request objects or use raw collection writes in controllers.
+The Admin moderation service can permanently delete an unused service category.
+It checks all service references and writes the audit in the same transaction.
+New category assignments update the category in their transaction so concurrent
+deletion and assignment cannot both commit.
 
 Model checks do not authenticate users or implement full workflow acceptance.
 P05/P07/P09/P14 must enforce current account/membership/grant status, derive actors

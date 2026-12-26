@@ -47,6 +47,7 @@ The user's current instructions take precedence. Chapters 1–3 define the busin
 
 ## Mobile quality
 
+- During implementation, do not open, edit, create or save `.pen` files. Apply UI changes directly in React Native using the shared design guidance. This rule takes precedence over any Pen.dev step in the phase prompts or implementation plans.
 - Follow `03-mobile-design.md`: shared tokens, reusable controls, clear spacing, strong type hierarchy, restrained motion, useful imagery and professional role-specific screens.
 - Implement loading, empty, error, retry, unavailable and permission-changed states. Respect safe areas, keyboard, large text, reduced motion and native back gestures.
 - Keep server data in TanStack Query, local UI/session metadata in the selected local state store, and credentials in secure storage. Clear scoped caches and subscriptions on logout, account/scope changes and revocation.

@@ -124,14 +124,15 @@ export function moderationRoutes(
     const actor = await actorFor(req);
     noBody(req);
     const { kind } = kindParams.parse(req.params);
-    const { parentId, ...pageInput } = recordsQuery.parse(req.query);
+    const { parentId, q, ...pageInput } = recordsQuery.parse(req.query);
     const page = scopedPage(pageInput, [
       'admin records',
       String(actor._id),
       kind,
       parentId,
+      ...(q ? [q] : []),
     ]);
-    res.json(success(req, await records.list(actor, kind, page, parentId)));
+    res.json(success(req, await records.list(actor, kind, page, parentId, q)));
   });
 
   router.get(recordPath + '/:id', async (req, res) => {
@@ -191,6 +192,18 @@ export function moderationRoutes(
         ),
       ),
     );
+  });
+
+  router.delete(categoryPath + '/:id', async (req, res) => {
+    const actor = await actorFor(req);
+    empty.parse(req.query);
+    noBody(req);
+    await records.deleteCategory(
+      actor,
+      idParams.parse(req.params).id,
+      responseMeta(req).requestId,
+    );
+    res.status(204).end();
   });
   return router;
 }

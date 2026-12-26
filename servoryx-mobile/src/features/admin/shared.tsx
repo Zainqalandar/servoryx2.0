@@ -152,6 +152,7 @@ export function useAdminData<T>(
   });
   const blocked = denied(query.error);
   return {
+    key,
     query,
     online,
     blocked,
@@ -212,6 +213,8 @@ export function Queue<T extends { id: string }>({
   read,
   render,
   header,
+  renderListHeader,
+  search,
   inTab = false,
   privateAdmin = true,
   heading,
@@ -222,9 +225,15 @@ export function Queue<T extends { id: string }>({
   read: (
     cursor: string | null,
     signal: AbortSignal,
-  ) => Promise<{ items: T[]; page: { nextCursor: string | null } }>;
+  ) => Promise<{
+    items: T[];
+    page: { nextCursor: string | null };
+    total?: number;
+  }>;
   render: (item: T) => React.ReactElement;
   header: React.ReactNode;
+  renderListHeader?: (total: number | undefined) => React.ReactNode;
+  search?: { term: string; pending: boolean };
   inTab?: boolean;
   privateAdmin?: boolean;
   heading?: React.ReactElement;
@@ -239,40 +248,51 @@ export function Queue<T extends { id: string }>({
     queryFn: ({ pageParam, signal }) => read(pageParam, signal),
     initialPageParam: null as string | null,
     getNextPageParam: page => page.page.nextCursor ?? undefined,
-    enabled: online && focused && !!account,
+    enabled: online && focused && !!account && !search?.pending,
   });
   const failed = query.isError && !query.isFetchNextPageError;
-  const items =
+  const pages =
     online &&
     focused &&
     !failed &&
+    !search?.pending &&
     (!query.isFetching || query.isFetchedAfterMount)
-      ? Array.from(
-          new Map(
-            query.data?.pages.flatMap(page =>
-              page.items.map(item => [item.id, item] as const),
-            ),
-          ).values(),
-        )
-      : [];
+      ? query.data?.pages
+      : undefined;
+  const items = Array.from(
+    new Map(
+      pages?.flatMap(page => page.items.map(item => [item.id, item] as const)),
+    ).values(),
+  );
   return (
     <PublicList
       bottomInset={!inTab && !dock}
       heading={heading}
       dock={dock}
-      header={<View style={{ gap: space[16] }}>{header}</View>}
+      header={
+        <View style={{ gap: space[16] }}>
+          {header}
+          {renderListHeader?.(pages?.at(-1)?.total)}
+        </View>
+      }
       items={items}
       identify={item => item.id}
       render={({ item }) => render(item)}
       empty={
-        !items.length &&
+        search?.pending && online && focused ? (
+          <LoadingState label={`Searching ${title}…`} />
+        ) : !items.length &&
         query.isSuccess &&
         online &&
         focused &&
         !query.isFetching ? (
           <EmptyState
-            title="No records here"
-            message="Records that match this selection will appear here."
+            title={search?.term ? 'No matching records' : 'No records here'}
+            message={
+              search?.term
+                ? 'Try a different search.'
+                : 'Records that match this selection will appear here.'
+            }
           />
         ) : (
           <LoadPanel

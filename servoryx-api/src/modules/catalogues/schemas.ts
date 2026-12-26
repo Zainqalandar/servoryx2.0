@@ -121,6 +121,7 @@ export const service = defineRecord(
   [
     [{ companyId: 1, businessId: 1, active: 1, _id: 1 }],
     [{ companyId: 1, businessId: 1, createdAt: -1, _id: -1 }],
+    [{ categoryId: 1 }, { sparse: true }],
   ],
 );
 export const branchService = defineRecord(
@@ -159,6 +160,7 @@ export const category = defineRecord(
       normalizedName: text(120),
       businessType: z.enum(businessTypes),
       active: z.boolean(),
+      assignmentRevision: z.number().int().nonnegative().optional(),
     })
     .refine(value => value.normalizedName === normalizedKey(value.name)),
   {
@@ -166,6 +168,7 @@ export const category = defineRecord(
     normalizedName: stringField(120),
     businessType: enumField(businessTypes),
     active: boolField,
+    assignmentRevision: Number,
   },
   [
     [{ businessType: 1, active: 1, createdAt: -1, _id: -1 }],

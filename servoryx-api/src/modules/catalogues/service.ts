@@ -395,21 +395,24 @@ export function createCatalogueService(
         categoryId !== undefined &&
         (categoryId === null || categoryId !== String(row.categoryId))
       ) {
-        if (
-          categoryId &&
-          !(await models.serviceCategories
-            .exists({
+        if (categoryId) {
+          const category = await models.serviceCategories
+            .findOne({
               _id: categoryId,
               active: true,
               businessType: business.type,
             })
-            .session(session))
-        )
-          throw new AppError(
-            400,
-            'VALIDATION_ERROR',
-            'Select an active category for this business type.',
-          );
+            .session(session);
+          if (!category)
+            throw new AppError(
+              400,
+              'VALIDATION_ERROR',
+              'Select an active category for this business type.',
+            );
+          // A write to the category makes concurrent deletion retry against the latest assignments.
+          category.assignmentRevision = (category.assignmentRevision ?? 0) + 1;
+          await category.save({ session, timestamps: false });
+        }
         row.set(
           'categoryId',
           categoryId ? new Types.ObjectId(categoryId) : undefined,

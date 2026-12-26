@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Alert, StyleSheet, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import type { AppStack } from '../../app/navigation/types';
 import { AppText } from '../../components/AppText';
-import { Button } from '../../components/Button';
+import { Button, IconButton } from '../../components/Button';
 import {
   BriefcaseBusinessIcon,
   Building2Icon,
@@ -14,13 +14,15 @@ import {
   PackageIcon,
   UserRoundIcon,
   WrenchIcon,
+  XIcon,
   ZapIcon,
   type LucideIcon,
 } from '../../components/icons';
 import { BottomActionBar, KeyboardForm } from '../../components/Screen';
 import { OfflineBanner } from '../../components/States';
 import { Card, FilterChip, SectionHeader } from '../../components/Surfaces';
-import { TextField } from '../../components/TextField';
+import { SearchField, TextField } from '../../components/TextField';
+import { ApiError } from '../../services/http';
 import { useSession } from '../../services/session';
 import { useAppTheme } from '../../theme/ThemeProvider';
 import { ChatHeader } from '../inquiries/parts';
@@ -72,6 +74,12 @@ const recordIcon: Record<RecordKind, LucideIcon> = {
   PRODUCT: PackageIcon,
   CATEGORY: ListIcon,
 };
+const searchPlaceholder: Partial<Record<RecordKind, string>> = {
+  ACCOUNT: 'Search by name or email',
+  BUSINESS: 'Search by name or business type',
+  BRANCH: 'Search by name or city',
+  CATEGORY: 'Search by name or business type',
+};
 
 export function AdminRecords({
   navigation,
@@ -80,14 +88,30 @@ export function AdminRecords({
   const fixed = route.params?.kind;
   const parent = route.params?.parentId;
   const [kind, setKind] = useState<RecordKind>(fixed ?? 'ACCOUNT');
+  const [input, setInput] = useState('');
+  const [search, setSearch] = useState('');
   const { colors, radius, sizes, space } = useAppTheme();
   const categories = kind === 'CATEGORY';
   const online = useSession(state => state.online);
+  const term = input.trim();
+  const title = plural[kind].toLowerCase();
+  useEffect(() => {
+    if (term === search) return;
+    const timer = setTimeout(() => setSearch(term), 300);
+    return () => clearTimeout(timer);
+  }, [search, term]);
+  function clearSearch() {
+    setInput('');
+    setSearch('');
+  }
   return (
     <Queue
-      title={plural[kind].toLowerCase()}
-      parts={['records', kind, parent ?? 'all']}
-      read={(cursor, signal) => adminApi.records(kind, parent, cursor, signal)}
+      title={title}
+      parts={['records', kind, parent ?? 'all', search]}
+      read={(cursor, signal) =>
+        adminApi.records(kind, parent, search, cursor, signal)
+      }
+      search={{ term: search, pending: term !== search }}
       heading={
         <ChatHeader title="Administration" onBack={navigation.goBack} compact />
       }
@@ -113,7 +137,11 @@ export function AdminRecords({
               <SectionHeader title="Record type" />
               <AdminChoices
                 value={kind}
-                onChange={setKind}
+                onChange={next => {
+                  if (next === kind) return;
+                  setKind(next);
+                  clearSearch();
+                }}
                 options={recordKind.options.map(value => ({
                   value,
                   label: value === 'CATEGORY' ? 'Categories' : plural[value],
@@ -122,6 +150,31 @@ export function AdminRecords({
               />
             </View>
           ) : null}
+          <SearchField
+            label={`Search ${title}`}
+            hideLabel
+            placeholder={searchPlaceholder[kind] ?? `Search ${title}`}
+            value={input}
+            onChangeText={value => {
+              if (value.trim()) setInput(value);
+              else clearSearch();
+            }}
+            onSubmitEditing={() => setSearch(term)}
+            submitBehavior="blurAndSubmit"
+            maxLength={160}
+            autoCapitalize="none"
+            autoCorrect={false}
+            editable={online}
+            trailing={
+              input ? (
+                <IconButton
+                  icon={XIcon}
+                  label="Clear record search"
+                  onPress={clearSearch}
+                />
+              ) : undefined
+            }
+          />
           {categories ? (
             <AdminPanel tone="feature">
               <AppText variant="subtitle" color="onFeature">
@@ -158,11 +211,25 @@ export function AdminRecords({
               </View>
             </AdminPanel>
           ) : null}
+        </>
+      }
+      renderListHeader={total => (
+        <View style={{ gap: space[4] }}>
+          {total !== undefined ? (
+            <AppText
+              variant="label"
+              color="muted"
+              accessibilityLiveRegion="polite"
+            >
+              {total.toLocaleString()}{' '}
+              {total === 1 ? 'total record' : 'total records'}
+            </AppText>
+          ) : null}
           {!fixed || categories ? (
             <SectionHeader title={categories ? 'Categories' : plural[kind]} />
           ) : null}
-        </>
-      }
+        </View>
+      )}
       render={item => {
         const description =
           [
@@ -316,8 +383,10 @@ export function AdminRecordDetail({
 }: NativeStackScreenProps<AppStack, 'AdminRecordDetail'>) {
   const target = route.params;
   const operation = useOperation();
+  const deletion = useOperation();
+  const client = useQueryClient();
   const [next, setNext] = useState<ModerationState>();
-  const { query, data, online, blocked, saved } = useAdminData(
+  const { key, query, data, online, blocked, saved } = useAdminData(
     ['record-detail', target.kind, target.id],
     signal => adminApi.record(target, signal),
   );
@@ -327,6 +396,60 @@ export function AdminRecordDetail({
     if (result.data?.state !== data?.state) setNext(undefined);
     operation.clear();
   }
+  function confirmCategoryDeletion(category: AdminRecord) {
+    Alert.alert(
+      'Delete category?',
+      `“${category.name}” will be permanently deleted if no services use it.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete category',
+          style: 'destructive',
+          onPress: () =>
+            deletion.run(
+              signal => adminApi.deleteCategory(category.id, signal),
+              () => {
+                const scope = key.slice(0, 2);
+                const lists = { queryKey: [...scope, 'records', 'CATEGORY'] };
+                client.setQueriesData<
+                  InfiniteData<{ items: { id: string }[]; total?: number }>
+                >(lists, current => {
+                  if (
+                    !current?.pages.some(page =>
+                      page.items.some(item => item.id === category.id),
+                    )
+                  ) {
+                    return current;
+                  }
+                  return {
+                    ...current,
+                    pages: current.pages.map(page => ({
+                      ...page,
+                      items: page.items.filter(item => item.id !== category.id),
+                      total:
+                        page.total === undefined
+                          ? undefined
+                          : Math.max(0, page.total - 1),
+                    })),
+                  };
+                });
+                client.invalidateQueries(lists);
+                client.removeQueries({ queryKey: key, exact: true });
+                client.removeQueries({
+                  queryKey: [...scope, 'category-edit', category.id],
+                  exact: true,
+                });
+                navigation.goBack();
+              },
+            ),
+        },
+      ],
+      { cancelable: true },
+    );
+  }
+  const categoryInUse =
+    deletion.error instanceof ApiError &&
+    deletion.error.details.some(detail => detail.code === 'category_in_use');
   const label = kindLabel[target.kind].toLowerCase();
   return (
     <KeyboardForm topInset>
@@ -407,6 +530,7 @@ export function AdminRecordDetail({
             <Button
               label="Edit category name"
               variant="secondary"
+              disabled={deletion.busy}
               onPress={() =>
                 navigation.navigate('AdminCategory', { id: data.id })
               }
@@ -460,11 +584,30 @@ export function AdminRecordDetail({
                     key={value}
                     label={prompts[value] + ' ' + label}
                     variant="secondary"
+                    disabled={deletion.busy}
                     onPress={() => setNext(value)}
                   />
                 ))}
               </Card>
             )
+          ) : null}
+          {data.kind === 'CATEGORY' && !next ? (
+            <Card>
+              {deletion.error ? (
+                <AppText color="danger" accessibilityLiveRegion="polite">
+                  {categoryInUse
+                    ? 'Services use this category. You can deactivate it or remove its service assignments before deleting.'
+                    : 'Could not delete the category. Try again.'}
+                </AppText>
+              ) : null}
+              <Button
+                label="Delete category"
+                variant="dangerGhost"
+                disabled={!online}
+                loading={deletion.busy}
+                onPress={() => confirmCategoryDeletion(data)}
+              />
+            </Card>
           ) : null}
           <AuditHistory items={data.audit} />
         </>

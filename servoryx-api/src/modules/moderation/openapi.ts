@@ -170,7 +170,16 @@ export const moderationSchemas = {
     })
   ),
   AdminRecordSummary: object(record),
-  AdminRecordPage: envelope(page("AdminRecordSummary")),
+  AdminRecordPage: envelope(
+    object({
+      ...page("AdminRecordSummary").properties,
+      total: {
+        ...count,
+        description:
+          "Total records matching the kind, optional parent and search, across all pages.",
+      },
+    })
+  ),
   AdminRecordDetail: envelope(
     object({
       ...record,
@@ -350,7 +359,16 @@ export const moderationPaths = {
       "listAdminRecords",
       "List one class of platform records",
       "AdminRecordPage",
-      [path("kind", kinds), query("parentId", id), ...paging]
+      [
+        path("kind", kinds),
+        query("parentId", id),
+        query("q", {
+          ...text(160),
+          description:
+            "Case-insensitive literal search by name. Accounts also match email, branches match city, and businesses and categories match business type.",
+        }),
+        ...paging,
+      ]
     ),
   },
   "/api/v1/admin/records/{kind}/{id}": {
@@ -387,5 +405,15 @@ export const moderationPaths = {
       [path("id")],
       "CategoryEditInput"
     ),
+    delete: {
+      tags,
+      security,
+      operationId: "deleteServiceCategory",
+      summary: "Permanently delete an unused service category",
+      description:
+        "Requires an active Admin. A retry after deletion succeeds with 204. Categories assigned to any service return 409 CONFLICT with category_in_use in the error details.",
+      parameters: [path("id")],
+      responses: { ...errors, 204: { description: "Service category deleted" } },
+    },
   },
 };

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Linking } from 'react-native';
+import { Alert, Linking } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { act, fireEvent, screen } from '@testing-library/react-native';
@@ -9,6 +9,10 @@ import {
   ReportFormScreen,
 } from '../src/features/admin/ReportScreens';
 import { AdminVerificationDetail } from '../src/features/admin/AdminQueues';
+import {
+  AdminRecordDetail,
+  AdminRecords,
+} from '../src/features/admin/RecordScreens';
 import { ApiError } from '../src/services/http';
 import { authorized, useSession } from '../src/services/session';
 import { queryClient } from '../src/services/queryClient';
@@ -57,6 +61,148 @@ beforeEach(() => {
     session: { state: 'active', role: 'ADMIN', accountId },
     online: true,
   });
+});
+
+const category = {
+  id,
+  kind: 'CATEGORY',
+  name: 'Bolling',
+  state: 'ACTIVE',
+  createdAt: date,
+  companyId: null,
+  businessId: null,
+  ownerId: null,
+  email: null,
+  role: null,
+  businessType: 'PLUMBING',
+  verificationStatus: null,
+  published: null,
+  city: null,
+  countryCode: null,
+  categoryId: null,
+};
+
+test('platform record search uses the selected kind and its filtered total', async () => {
+  jest.mocked(authorized).mockImplementation(async (schema, request) => {
+    const categories = request.url === '/admin/records/CATEGORY';
+    expect(request.url).toBe(
+      categories ? '/admin/records/CATEGORY' : '/admin/records/ACCOUNT',
+    );
+    const search = request.params.q as string | undefined;
+    const item = categories
+      ? category
+      : {
+          ...category,
+          kind: 'ACCOUNT',
+          name: 'Fixture account',
+          businessType: null,
+        };
+    const matched = categories ? 0 : 1;
+    const total = search ? matched : categories ? 16 : 75;
+    return schema.parse({
+      total,
+      items: total ? [item] : [],
+      page: {
+        nextCursor: total > 1 ? 'next-page' : null,
+        limit: 1,
+        hasMore: total > 1,
+      },
+    });
+  });
+  await nav(<Stack.Screen name="AdminRecords" component={AdminRecords} />);
+  expect(await screen.findByText('75 total records')).toBeTruthy();
+  fireEvent.changeText(
+    screen.getByLabelText('Search accounts'),
+    'owner@example.test',
+  );
+  expect(await screen.findByText('1 total record')).toBeTruthy();
+  expect(jest.mocked(authorized).mock.lastCall?.[1]).toMatchObject({
+    url: '/admin/records/ACCOUNT',
+    params: { q: 'owner@example.test' },
+  });
+
+  const categories = screen.getByRole('radio', { name: 'Categories' });
+  await act(async () => fireEvent.press(categories));
+  expect(await screen.findByText('16 total records')).toBeTruthy();
+  expect(screen.queryByText('75 total records')).toBeNull();
+  fireEvent.changeText(
+    screen.getByLabelText('Search service categories'),
+    'lighting',
+  );
+  expect(await screen.findByText('0 total records')).toBeTruthy();
+  expect(screen.getByText('No matching records')).toBeTruthy();
+  expect(jest.mocked(authorized).mock.lastCall?.[1]).toMatchObject({
+    url: '/admin/records/CATEGORY',
+    params: { q: 'lighting' },
+  });
+  await press('Clear record search');
+  expect(await screen.findByText('16 total records')).toBeTruthy();
+});
+
+test('category deletion confirms first, explains assigned services and refreshes the list on retry', async () => {
+  let attempts = 0;
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  jest.mocked(authorized).mockImplementation(async (schema, request) => {
+    if (request.method === 'DELETE') {
+      expect(request.url).toBe('/admin/service-categories/' + id);
+      if (++attempts === 1) {
+        throw new ApiError('CONFLICT', 409, [
+          { path: 'categoryId', code: 'category_in_use' },
+        ]);
+      }
+      return schema.parse(undefined);
+    }
+    if (request.url === '/admin/records/CATEGORY')
+      return schema.parse({
+        total: attempts < 2 ? 1 : 0,
+        items: attempts < 2 ? [category] : [],
+        page: { nextCursor: null, limit: 20, hasMore: false },
+      });
+    return schema.parse({
+      ...category,
+      details: {
+        description: null,
+        address: null,
+        contactPhone: null,
+        contactEmail: null,
+        employeeCount: null,
+        timezone: null,
+        currency: null,
+        serviceAreas: [],
+        price: null,
+        location: null,
+        hours: [],
+      },
+      audit: [],
+    });
+  });
+  try {
+    await nav(
+      <>
+        <Stack.Screen
+          name="AdminRecords"
+          component={AdminRecords}
+          initialParams={{ kind: 'CATEGORY' }}
+        />
+        <Stack.Screen name="AdminRecordDetail" component={AdminRecordDetail} />
+      </>,
+    );
+    expect(await screen.findByText('1 total record')).toBeTruthy();
+    await press('Inspect service category: Bolling');
+    await press('Delete category');
+    expect(alert.mock.lastCall?.[1]).toContain('Bolling');
+    expect(attempts).toBe(0);
+    await act(async () => alert.mock.lastCall?.[2]?.[1].onPress?.());
+    expect(await screen.findByText(/Services use this category/)).toBeTruthy();
+    await press('Delete category');
+    await act(async () => alert.mock.lastCall?.[2]?.[1].onPress?.());
+    expect(await screen.findByText('Service categories')).toBeTruthy();
+    expect(await screen.findByText('0 total records')).toBeTruthy();
+    expect(screen.queryByText('Bolling')).toBeNull();
+    expect(attempts).toBe(2);
+  } finally {
+    alert.mockRestore();
+  }
 });
 
 test('report reason is validated, retained on failure and retried with one request key', async () => {

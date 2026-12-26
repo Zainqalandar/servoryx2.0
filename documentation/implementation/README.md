@@ -7,7 +7,7 @@ Planning baseline: **11 December 2026**. Yeh pack Chapters 1–3, database diagr
 1. Pehle [project review](00-project-review.md) aur [master plan](01-master-plan.md) parh lein.
 2. Current phase [progress](PROGRESS.md) se dekhein. P24 handover available hai. Agla outstanding numbered phase **P22** hai. Outstanding native requirements progress mein recorded hain.
 3. AI us phase ka code, required dependency installation, configuration aur checks karega aur [progress tracker](PROGRESS.md) update karega.
-   Mobile UI change ho to AI pehle [Pen.dev canvas](../design/servoryx-mobile-ui.pen) par editable design aur states banayega, phir React Native mein apply karega.
+   Mobile UI changes seedha React Native mein implement hongi. Implementation ke dauran `.pen` files ko open, edit, create ya save na karein. Purane phase prompts ke Pen.dev steps par yeh rule apply hota hai.
 4. Result dekhne ke baad agla prompt dein. Har prompt ke liye context dobara likhne ki zaroorat nahi; rules aur progress files continuity rakhein gi.
 
 Aap seedha `Prompt 01 implement karo` bhi keh sakte hain. Sirf yeh planning pack banana implementation phases ki execution request nahi hai.

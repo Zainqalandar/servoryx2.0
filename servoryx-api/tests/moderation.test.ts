@@ -468,4 +468,83 @@ describe('P21 Admin decisions, reporting and bounded private evidence', () => {
       note: 'Retire category.',
     }).expect(200);
   });
+
+  test('returns an exact Admin record total across pages and within the requested parent', async () => {
+    const { models } = f.db;
+    await models.serviceCategories.create({
+      name: 'Additional count fixture',
+      businessType: 'ELECTRICAL',
+    });
+    await models.serviceCategories.create({
+      name: 'Second count fixture',
+      businessType: 'PLUMBING',
+    });
+    const expected = await models.serviceCategories.countDocuments();
+    const categoryList = recordPath + '/CATEGORY';
+    await request(f.app).get(categoryList).set(customer.headers).expect(403);
+    const first = await request(f.app)
+      .get(categoryList)
+      .set(f.admin.headers)
+      .query({ limit: 1 })
+      .expect(200);
+    assert.equal(first.body.data.items.length, 1);
+    assert.equal(first.body.data.total, expected);
+    assert.ok(first.body.data.page.nextCursor);
+    const second = await request(f.app)
+      .get(categoryList)
+      .set(f.admin.headers)
+      .query({ limit: 1, cursor: first.body.data.page.nextCursor })
+      .expect(200);
+    assert.equal(second.body.data.total, expected);
+    assert.notEqual(first.body.data.items[0].id, second.body.data.items[0].id);
+
+    const seeded = await graph(models);
+    const serviceList = recordPath + '/SERVICE';
+    const scoped = await request(f.app)
+      .get(serviceList)
+      .set(f.admin.headers)
+      .query({ parentId: seeded.business.id, q: seeded.service.name })
+      .expect(200);
+    assert.equal(scoped.body.data.total, 1);
+    assert.equal(scoped.body.data.items[0].id, seeded.service.id);
+    const empty = await request(f.app)
+      .get(serviceList)
+      .set(f.admin.headers)
+      .query({ parentId: seeded.company.id })
+      .expect(200);
+    assert.deepEqual(empty.body.data.items, []);
+    assert.equal(empty.body.data.total, 0);
+  });
+
+  test('searches the selected record type and binds pagination to the search term', async () => {
+    const account = await request(f.app)
+      .get(recordPath + '/ACCOUNT')
+      .set(f.admin.headers)
+      .query({ q: '  P21-CUSTOMER@EXAMPLE.TEST  ' })
+      .expect(200);
+    assert.equal(account.body.data.total, 1);
+    assert.equal(account.body.data.items[0].id, customer.actor.id);
+
+    await f.db.models.serviceCategories.create([
+      { name: 'Search [special] plumbing', businessType: 'PLUMBING' },
+      { name: 'Search [special] electrical', businessType: 'ELECTRICAL' },
+      { name: 'Other search example', businessType: 'PLUMBING' },
+    ]);
+    const categories = () =>
+      request(f.app).get(recordPath + '/CATEGORY').set(f.admin.headers);
+    const first = await categories()
+      .query({ q: '[special]', limit: 1 })
+      .expect(200);
+    assert.equal(first.body.data.total, 2);
+    assert.equal(first.body.data.items.length, 1);
+    const cursor = first.body.data.page.nextCursor;
+    assert.ok(cursor);
+    const second = await categories()
+      .query({ q: '[SPECIAL]', cursor, limit: 1 })
+      .expect(200);
+    assert.equal(second.body.data.total, 2);
+    assert.match(second.body.data.items[0].name, /\[special\]/);
+    await categories().query({ q: 'other', cursor, limit: 1 }).expect(400);
+    await categories().query({ q: 'x'.repeat(161) }).expect(400);
+  });
 });
